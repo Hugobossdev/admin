@@ -1,0 +1,66 @@
+class AdminReportPeriod {
+  const AdminReportPeriod({
+    required this.from,
+    required this.to,
+    required this.timeZone,
+    required this.label,
+  });
+  final String from;
+  final String to;
+  final String timeZone;
+  final String label;
+
+  static AdminReportPeriod? parse(dynamic value) {
+    if (value is! Map) return null;
+    final from = value['from'];
+    final to = value['to'];
+    final zone = value['timeZone'];
+    final label = value['label'];
+    if (from is! String ||
+        to is! String ||
+        zone is! String ||
+        label is! String ||
+        zone.isEmpty ||
+        label.isEmpty ||
+        DateTime.tryParse(from) == null ||
+        DateTime.tryParse(to) == null ||
+        DateTime.parse(from).isAfter(DateTime.parse(to))) {
+      return null;
+    }
+    return AdminReportPeriod(from: from, to: to, timeZone: zone, label: label);
+  }
+}
+
+/// Session memory for date choices. No tokens or report data are persisted.
+class AdminReportSelection {
+  AdminReportSelection(this.preset);
+  String preset;
+  String? from;
+  String? to;
+  AdminReportPeriod? resolved;
+  int revision = 0;
+
+  void choosePreset(String value) {
+    if (!['today', '7d', '30d', '90d'].contains(value)) {
+      throw ArgumentError.value(value);
+    }
+    preset = value;
+    from = null;
+    to = null;
+    resolved = null;
+    revision++;
+  }
+
+  void chooseBounds({String? from, String? to}) {
+    this.from = from;
+    this.to = to;
+    resolved = null;
+    revision++;
+  }
+
+  void accept(AdminReportPeriod period) {
+    from = period.from;
+    to = period.to;
+    resolved = period;
+  }
+}
