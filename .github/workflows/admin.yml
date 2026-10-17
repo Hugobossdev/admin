@@ -1,0 +1,26 @@
+name: Miadounou Admin Flutter Web
+on:
+  push:
+    paths: ['admin/**', 'packages/**', 'backend/**', 'AGENTS.md', '.github/workflows/admin.yml']
+  pull_request:
+    paths: ['admin/**', 'packages/**', 'backend/**', 'AGENTS.md', '.github/workflows/admin.yml']
+permissions:
+  contents: read
+jobs:
+  flutter-web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.7'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+        working-directory: admin
+      - run: flutter analyze --no-pub --no-fatal-infos
+        working-directory: admin
+      - run: flutter test --no-pub --concurrency=2
+        working-directory: admin
+      - run: flutter build web --no-pub --no-wasm-dry-run
+        working-directory: admin

@@ -1374,7 +1374,16 @@
       },
       "post": {
         "operationId": "AdminController_createProduct",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1386,8 +1395,15 @@
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogProductEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1434,6 +1450,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -1448,7 +1472,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogProductEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1480,14 +1511,21 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonDto"
+                "$ref": "#/components/schemas/CatalogArchiveDto"
               }
             }
           }
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogProductEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1722,7 +1760,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogCategoryPageEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1731,7 +1776,16 @@
       },
       "post": {
         "operationId": "AdminController_createCategory",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1760,6 +1814,14 @@
             "name": "id",
             "required": true,
             "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
             "schema": {
               "type": "string"
             }
@@ -5594,6 +5656,98 @@
         ]
       }
     },
+    "/api/v1/admin/catalog/images/upload-url": {
+      "post": {
+        "operationId": "CatalogStorageController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogUploadEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "CatalogStorage"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/images/{id}/complete": {
+      "post": {
+        "operationId": "CatalogStorageController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogImageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "CatalogStorage"
+        ]
+      }
+    },
+    "/api/v1/public/catalog/images/{id}": {
+      "get": {
+        "operationId": "PublicCatalogStorageController_image",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PublicCatalogStorage"
+        ]
+      }
+    },
     "/api/v1/group-orders": {
       "get": {
         "operationId": "EngagementController_groups",
@@ -7108,6 +7262,34 @@
           "reason"
         ]
       },
+      "CatalogCategoryContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "sortOrder": {
+            "type": "integer"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "sortOrder",
+          "updatedAt"
+        ]
+      },
       "CatalogVariantContract": {
         "type": "object",
         "properties": {
@@ -7126,6 +7308,9 @@
           },
           "available": {
             "type": "boolean"
+          },
+          "isDefault": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -7133,7 +7318,8 @@
           "name",
           "sku",
           "priceMinor",
-          "available"
+          "available",
+          "isDefault"
         ]
       },
       "CatalogProductContract": {
@@ -7149,6 +7335,30 @@
           },
           "name": {
             "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CatalogCategoryContract"
+              }
+            ]
+          },
+          "brandId": {
+            "type": "string",
+            "nullable": true
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
           },
           "description": {
             "type": "string",
@@ -7234,6 +7444,11 @@
           "id",
           "kitchenId",
           "name",
+          "slug",
+          "categoryId",
+          "category",
+          "brandId",
+          "imageUrl",
           "description",
           "status",
           "currency",
@@ -7563,13 +7778,174 @@
           "modifierGroups"
         ]
       },
+      "VariantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "sku": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "priceMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "sku",
+          "priceMinor",
+          "isDefault",
+          "available"
+        ]
+      },
       "ProductDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483646
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "brandId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ACTIVE",
+              "ARCHIVED"
+            ]
+          },
+          "basePriceMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "prepMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "configurable": {
+            "type": "boolean"
+          },
+          "allergens": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "tags": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "variants": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VariantDto"
+            }
+          },
+          "modifierGroups": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModifierGroupDto"
+            }
+          }
+        },
+        "required": [
+          "kitchenId",
+          "name",
+          "slug",
+          "status",
+          "basePriceMinor",
+          "available",
+          "prepMinutes",
+          "configurable",
+          "allergens",
+          "tags",
+          "variants",
+          "modifierGroups"
+        ]
       },
       "AvailabilityDto": {
         "type": "object",
         "properties": {}
+      },
+      "CatalogArchiveDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "AdjustmentDto": {
         "type": "object",
@@ -7584,9 +7960,78 @@
           "reason"
         ]
       },
+      "CatalogCategoryPageContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogCategoryContract"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "hasMore"
+        ]
+      },
+      "CatalogCategoryPageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CatalogCategoryPageContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "CategoryDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "expectedUpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "sortOrder"
+        ]
       },
       "IngredientContract": {
         "type": "object",
@@ -8995,6 +9440,104 @@
         "required": [
           "url",
           "expiresIn"
+        ]
+      },
+      "CatalogUploadDto": {
+        "type": "object",
+        "properties": {
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          }
+        },
+        "required": [
+          "kitchenId",
+          "mimeType",
+          "size"
+        ]
+      },
+      "CatalogUploadContract": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploadUrl": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "PUT"
+            ]
+          },
+          "headers": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "expiresIn": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "fileId",
+          "uploadUrl",
+          "method",
+          "headers",
+          "expiresIn"
+        ]
+      },
+      "CatalogUploadEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CatalogUploadContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CatalogImageContract": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "imageUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "imageUrl"
+        ]
+      },
+      "CatalogImageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CatalogImageContract"
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "GroupCreateDto": {

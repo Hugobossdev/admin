@@ -1,9 +1,9 @@
-# Miadounou — admin
+# Miadounou Admin
 
-admin-web/ : application Next.js de production ; admin/ : prototype Flutter Web ; packages/ : contrats et tokens partages.
+Interface officielle Flutter Web/Dart, connectée au backend central NestJS.
 
-Un seul ecosysteme Express + Dely + Admin utilisant Miadounou Core API. Les sous-dossiers sont conserves pour maintenir les chemins relatifs existants. Voir docs/PROJECT_STATE.md pour les validations et limites. Les fichiers locaux secrets, caches, builds et sauvegardes sont exclus.
+Ouvrir le dossier admin/ pour Flutter ou Dreamflow (APP_SCOPE=ADMIN). Voir [le guide de lancement et les modules raccordés](admin/README.md), [les règles](AGENTS.md) et [ADR 0002](docs/decisions/0002-admin-flutter-web.md).
 
-Depots : https://github.com/Hugobossdev/express — https://github.com/Hugobossdev/dely — https://github.com/Hugobossdev/admin — https://github.com/Hugobossdev/backend
+Le dossier Next.js admin-web/ est supprimé à la demande du propriétaire. Les contrats partagés restent dans packages/ ; les fonctions sans API ne sont pas simulées en session réelle.
 
-Les copies de packages/ dans admin et backend proviennent du meme export Core API ; regenerer depuis le backend et synchroniser les deux depots lors des evolutions contractuelles.
+Backend central : [Hugobossdev/backend](https://github.com/Hugobossdev/backend). Applications : [Express](https://github.com/Hugobossdev/express), [Dely](https://github.com/Hugobossdev/dely).

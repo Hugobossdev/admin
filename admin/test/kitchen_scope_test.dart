@@ -74,6 +74,11 @@ void main() {
       if (request.url.path.endsWith('/me')) {
         return ok({'role': 'STAFF', 'kitchenId': b, 'displayName': 'Cuisine'});
       }
+      if (request.url.path.endsWith('/capabilities')) {
+        return ok({
+          'permissions': ['dashboard.read'],
+        });
+      }
       if (request.url.path.endsWith('/kitchens')) {
         return ok({
           'items': [

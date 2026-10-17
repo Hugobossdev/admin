@@ -7,6 +7,9 @@ import 'features/orders/preparation_details.dart';
 import 'features/shell/kitchen_selector.dart';
 import 'features/shell/pagination_bar.dart';
 import 'features/shell/mutation_recovery.dart';
+import 'features/shell/operations_page.dart';
+import 'core/operations_api.dart';
+import 'features/orders/catalog_configuration.dart';
 
 void main() => runApp(const MiadounouAdminApp());
 
@@ -1535,10 +1538,39 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   int _dashboardRequestId = 0;
   AdminKitchenScope? get _scope => widget.api?.kitchenScope;
 
+  String _pagePermission(int page) =>
+      const {
+        0: 'dashboard.read',
+        1: 'orders.read',
+        2: 'production.read',
+        3: 'catalog.read',
+        4: 'catalog.read',
+        5: 'inventory.read',
+        7: 'dispatch.read',
+        8: 'drivers.read',
+        9: 'finance.read',
+        10: 'customers.read',
+        11: 'marketing.read',
+        12: 'iam.manage',
+        13: 'audit.read',
+        14: 'audit.read',
+        17: 'support.read',
+      }[page] ??
+      '';
+
+  bool _pageAllowed(int page) =>
+      widget.demoMode ||
+      widget.api?.permissions == null ||
+      widget.api!.allows(_pagePermission(page));
+
   @override
   void initState() {
     super.initState();
     _dashboard = widget.dashboard;
+    if (!_pageAllowed(selectedPage)) {
+      selectedPage = [for (var page = 0; page <= 17; page++) page]
+          .firstWhere(_pageAllowed, orElse: () => 16);
+    }
     if (widget.dashboard?.period != null) {
       widget.api?.dashboardPeriod.accept(widget.dashboard!.period!);
     }
@@ -1584,16 +1616,16 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   void _onLiveUpdated() {
     if (!mounted) return;
     final sync = _live!;
-    if (sync.syncedAt != null &&
-        sync.syncedAt != _lastLiveRead &&
-        sync.dashboard != null) {
+    if (sync.syncedAt != null && sync.syncedAt != _lastLiveRead) {
       _lastLiveRead = sync.syncedAt;
-      if (sync.dashboard!.period != null) {
+      if (sync.dashboard?.period != null) {
         widget.api!.dashboardPeriod.accept(sync.dashboard!.period!);
       }
       setState(() {
-        _dashboard = sync.dashboard;
-        _dashboardError = null;
+        if (sync.dashboard != null) {
+          _dashboard = sync.dashboard;
+          _dashboardError = null;
+        }
       });
       widget.api!.liveVersion.value++;
     } else {
@@ -1645,6 +1677,10 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
 
   Future<void> _refreshDashboard() async {
     if (!mounted || widget.api == null || _scope?.hasAccess != true) return;
+    if (widget.api!.permissions != null &&
+        !widget.api!.allows('dashboard.read')) {
+      return;
+    }
     final revision = _scope!.revision;
     final requestId = ++_dashboardRequestId;
     setState(() {
@@ -1701,6 +1737,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     NavEntry('Audit & sécurité', Icons.policy_outlined, 14),
     NavEntry('Assistant IA', Icons.auto_awesome_outlined, 15),
     NavEntry('Paramètres', Icons.settings_outlined, 16),
+    NavEntry('Assistance', Icons.support_agent_outlined, 17),
   ];
 
   @override
@@ -2035,9 +2072,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
               child: Text(
                 widget.demoMode
                     ? 'DÉMO LOCALE'
-                    : ([0, 1, 2, 3, 5, 9].contains(selectedPage)
-                          ? 'API CORE'
-                          : 'NON RACCORDÉ'),
+                    : (selectedPage != 15 ? 'API CORE' : 'NON RACCORDÉ'),
                 style: TextStyle(
                   color: Color(0xFFF45D3B),
                   fontSize: 10,
@@ -2150,6 +2185,24 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   };
 
   Widget _scopedPage(int page) {
+    if (!_pageAllowed(page)) {
+      return const PermissionState(
+        title: 'Permission insuffisante',
+        detail: 'Ton profil métier ne permet pas de consulter ce module.',
+      );
+    }
+    if (!widget.demoMode &&
+        widget.api != null &&
+        (operationResources.containsKey(page) || page == 13)) {
+      return OperationsPage(
+        api: widget.api!,
+        page: page,
+        role: widget.user?.role ?? '',
+      );
+    }
+    if (!widget.demoMode && page == 4 && widget.api != null) {
+      return CatalogConfigurationPage(api: widget.api!);
+    }
     if (!widget.demoMode && page == 16 && _live != null) {
       return LivePreferences(sync: _live!);
     }

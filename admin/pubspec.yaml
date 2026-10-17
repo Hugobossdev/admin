@@ -1,5 +1,5 @@
 name: miadounou_admin
-description: Back-office MIADOUNOU Admin - prototype Flutter Web.
+description: Interface officielle Flutter Web de Miadounou Admin, connectee au Core API NestJS.
 publish_to: none
 version: 1.0.0+1
 

@@ -695,6 +695,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/catalog/products/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/catalog/products/{id}/configuration": {
         parameters: {
             query?: never;
@@ -862,7 +878,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["AdminController_recipe"];
         put: operations["AdminController_updateRecipe"];
         post?: never;
         delete: operations["AdminController_deleteRecipe"];
@@ -2103,6 +2119,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/catalog/images/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CatalogStorageController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/images/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CatalogStorageController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/catalog/images/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicCatalogStorageController_image"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/group-orders": {
         parameters: {
             query?: never;
@@ -2691,6 +2755,14 @@ export interface components {
         RefundDto: {
             reason: string;
         };
+        CatalogCategoryContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+            sortOrder: number;
+            updatedAt: string;
+        };
         CatalogVariantContract: {
             /** Format: uuid */
             id: string;
@@ -2698,12 +2770,18 @@ export interface components {
             sku: string;
             priceMinor: number;
             available: boolean;
+            isDefault: boolean;
         };
         CatalogProductContract: {
             /** Format: uuid */
             id: string;
             kitchenId: string | null;
             name: string;
+            slug: string;
+            categoryId: string | null;
+            category: components["schemas"]["CatalogCategoryContract"] | null;
+            brandId: string | null;
+            imageUrl: string | null;
             description: string | null;
             /** @enum {string} */
             status: "DRAFT" | "ACTIVE" | "ARCHIVED";
@@ -2736,6 +2814,34 @@ export interface components {
         CatalogProductEnvelope: {
             data: components["schemas"]["CatalogProductContract"];
         };
+        CatalogSelectionDto: {
+            groupId: string;
+            optionId: string;
+        };
+        CatalogPreviewDto: {
+            expectedVersion: number;
+            quantity: number;
+            /** Format: uuid */
+            variantId?: string;
+            modifiers: components["schemas"]["CatalogSelectionDto"][];
+        };
+        CatalogPreviewContract: {
+            /** Format: uuid */
+            productId: string;
+            productVersion: number;
+            quantity: number;
+            unitBasePrice: number;
+            unitPrice: number;
+            lineTotal: number;
+            allergens: string[];
+            details: string;
+            prepMinutes: number;
+            requiresSchedule: boolean;
+            generatedAt: string;
+        };
+        CatalogPreviewEnvelope: {
+            data: components["schemas"]["CatalogPreviewContract"];
+        };
         ModifierOptionDto: {
             id: string;
             label: string;
@@ -2764,14 +2870,151 @@ export interface components {
             allergens: string[];
             modifierGroups: components["schemas"]["ModifierGroupDto"][];
         };
-        ProductDto: Record<string, never>;
+        VariantDto: {
+            /** Format: uuid */
+            id?: string;
+            name: string;
+            sku: string;
+            priceMinor: number;
+            isDefault: boolean;
+            available: boolean;
+        };
+        ProductDto: {
+            expectedVersion?: number;
+            reason?: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: uuid */
+            brandId?: string | null;
+            /** Format: uuid */
+            categoryId?: string | null;
+            name: string;
+            slug: string;
+            description?: string;
+            imageUrl?: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "ACTIVE" | "ARCHIVED";
+            basePriceMinor: number;
+            available: boolean;
+            prepMinutes: number;
+            configurable: boolean;
+            allergens: string[];
+            tags: string[];
+            variants: components["schemas"]["VariantDto"][];
+            modifierGroups: components["schemas"]["ModifierGroupDto"][];
+        };
         AvailabilityDto: Record<string, never>;
+        CatalogArchiveDto: {
+            reason: string;
+            expectedVersion?: number;
+        };
         AdjustmentDto: {
             reason: string;
         };
-        CategoryDto: Record<string, never>;
+        CatalogCategoryPageContract: {
+            items: components["schemas"]["CatalogCategoryContract"][];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        CatalogCategoryPageEnvelope: {
+            data: components["schemas"]["CatalogCategoryPageContract"];
+        };
+        CategoryDto: {
+            /** Format: date-time */
+            expectedUpdatedAt?: string;
+            reason?: string;
+            name: string;
+            slug: string;
+            sortOrder: number;
+        };
+        IngredientContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            kitchenId: string;
+            name: string;
+            /** @enum {string} */
+            unit: "g" | "ml" | "piece";
+            quantity: number;
+            reserved: number;
+            availableQuantity: number;
+            threshold: number;
+            costMinor: number;
+            allergens: string[];
+            lowStock: boolean;
+        };
+        IngredientPageContract: {
+            items: components["schemas"]["IngredientContract"][];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        IngredientPageEnvelope: {
+            data: components["schemas"]["IngredientPageContract"];
+        };
         IngredientDto: Record<string, never>;
-        RecipeDto: Record<string, never>;
+        RecipeLineDto: {
+            /** Format: uuid */
+            ingredientId: string;
+            quantity: number;
+        };
+        RecipeContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: uuid */
+            productId: string;
+            name: string;
+            instructions: string;
+            version: number;
+            updatedAt: string;
+            ingredients: components["schemas"]["RecipeLineDto"][];
+        };
+        RecipePageContract: {
+            items: components["schemas"]["RecipeContract"][];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        RecipePageEnvelope: {
+            data: components["schemas"]["RecipePageContract"];
+        };
+        RecipeDetailContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: uuid */
+            productId: string;
+            name: string;
+            instructions: string;
+            version: number;
+            updatedAt: string;
+            ingredients: components["schemas"]["RecipeLineDto"][];
+            ingredientsCatalog: components["schemas"]["IngredientContract"][];
+        };
+        RecipeDetailEnvelope: {
+            data: components["schemas"]["RecipeDetailContract"];
+        };
+        RecipeDto: {
+            expectedVersion?: number;
+            reason?: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: uuid */
+            productId: string;
+            name: string;
+            instructions: string;
+            ingredients: components["schemas"]["RecipeLineDto"][];
+        };
+        RecipeEnvelope: {
+            data: components["schemas"]["RecipeContract"];
+        };
         SupplierDto: Record<string, never>;
         PurchaseOrderDto: Record<string, never>;
         CouponDto: Record<string, never>;
@@ -3019,6 +3262,35 @@ export interface components {
         DriverDownloadContract: {
             url: string;
             expiresIn: number;
+        };
+        CatalogUploadDto: {
+            /** Format: uuid */
+            kitchenId: string;
+            /** @enum {string} */
+            mimeType: "image/jpeg" | "image/png";
+            size: number;
+        };
+        CatalogUploadContract: {
+            /** Format: uuid */
+            fileId: string;
+            uploadUrl: string;
+            /** @enum {string} */
+            method: "PUT";
+            headers: {
+                [key: string]: string;
+            };
+            expiresIn: number;
+        };
+        CatalogUploadEnvelope: {
+            data: components["schemas"]["CatalogUploadContract"];
+        };
+        CatalogImageContract: {
+            /** Format: uuid */
+            fileId: string;
+            imageUrl: string;
+        };
+        CatalogImageEnvelope: {
+            data: components["schemas"]["CatalogImageContract"];
         };
         GroupCreateDto: Record<string, never>;
         GroupJoinDto: Record<string, never>;
@@ -3954,7 +4226,9 @@ export interface operations {
     AdminController_createProduct: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -3964,11 +4238,13 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
             };
         };
     };
@@ -3996,7 +4272,9 @@ export interface operations {
     AdminController_updateProduct: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path: {
                 id: string;
             };
@@ -4012,7 +4290,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
             };
         };
     };
@@ -4029,7 +4309,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonDto"];
+                "application/json": components["schemas"]["CatalogArchiveDto"];
             };
         };
         responses: {
@@ -4037,7 +4317,34 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
+            };
+        };
+    };
+    AdminController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogPreviewDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogPreviewEnvelope"];
+                };
             };
         };
     };
@@ -4156,14 +4463,18 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CatalogCategoryPageEnvelope"];
+                };
             };
         };
     };
     AdminController_createCategory: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4184,7 +4495,9 @@ export interface operations {
     AdminController_updateCategory: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path: {
                 id: string;
             };
@@ -4245,7 +4558,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["IngredientPageEnvelope"];
+                };
             };
         };
     };
@@ -4360,14 +4675,18 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RecipePageEnvelope"];
+                };
             };
         };
     };
     AdminController_createRecipe: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4377,18 +4696,43 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RecipeEnvelope"];
+                };
+            };
+        };
+    };
+    AdminController_recipe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecipeDetailEnvelope"];
+                };
             };
         };
     };
     AdminController_updateRecipe: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                "idempotency-key": string;
+            };
             path: {
                 id: string;
             };
@@ -4404,7 +4748,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["RecipeEnvelope"];
+                };
             };
         };
     };
@@ -6453,6 +6799,71 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DriverDownloadContract"];
+                };
+            };
+        };
+    };
+    CatalogStorageController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogUploadEnvelope"];
+                };
+            };
+        };
+    };
+    CatalogStorageController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogImageEnvelope"];
+                };
+            };
+        };
+    };
+    PublicCatalogStorageController_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };

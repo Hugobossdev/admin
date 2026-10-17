@@ -799,6 +799,24 @@ class AdminApiClient {
   final recoveryVersion = ValueNotifier<int>(0);
   final liveVersion = ValueNotifier<int>(0);
   String? sessionError;
+  Set<String>? permissions;
+  bool allows(String permission) =>
+      permission.isEmpty || (permissions?.contains(permission) ?? false);
+
+  Future<void> fetchCapabilities() async {
+    final payload = await get('/admin/capabilities', authenticated: true);
+    if (payload is! Map<String, dynamic> ||
+        payload['permissions'] is! List ||
+        (payload['permissions'] as List).any((value) => value is! String)) {
+      throw const AdminApiException(
+        502,
+        'INVALID_CAPABILITIES',
+        'Permissions administratives invalides.',
+      );
+    }
+    permissions = (payload['permissions'] as List).cast<String>().toSet();
+  }
+
   int _sessionEpoch = 0;
   AdminMutationStore? _mutations;
   AdminMutationStore get mutations => _mutations ??= AdminMutationStore(this);
@@ -810,6 +828,7 @@ class AdminApiClient {
     accessToken = null;
     refreshToken = null;
     sessionError = message;
+    permissions = null;
     kitchenScope.reset();
     dashboardPeriod.choosePreset('today');
     financePeriod.choosePreset('30d');
@@ -2654,6 +2673,8 @@ class AdminSessionController extends ChangeNotifier {
       if (_disposed || attempt != _attempt) return;
       user = await api.fetchCurrentUser();
       if (_disposed || attempt != _attempt) return;
+      await api.fetchCapabilities();
+      if (_disposed || attempt != _attempt) return;
       final kitchens = await api.fetchAuthorizedKitchens();
       if (_disposed || attempt != _attempt) return;
       api.kitchenScope.configure(
@@ -2661,7 +2682,7 @@ class AdminSessionController extends ChangeNotifier {
         role: user!.role,
         staffKitchenId: user!.kitchenId,
       );
-      dashboard = api.kitchenScope.hasAccess
+      dashboard = api.kitchenScope.hasAccess && api.allows('dashboard.read')
           ? await api.fetchDashboard()
           : null;
       if (_disposed || attempt != _attempt) return;
@@ -2722,6 +2743,8 @@ bool _isKitchenScopedPath(String path) {
     'finance',
     'dispatch',
     'purchase-orders',
+    'support',
+    'analytics',
   ].any((prefix) => resource == prefix || resource.startsWith('$prefix/'));
 }
 
@@ -2743,6 +2766,8 @@ bool _acceptsKitchenFilter(String path) {
     'finance/reconciliation',
     'dispatch/jobs',
     'purchase-orders',
+    'support/tickets',
+    'analytics',
   }.contains(path.substring(index + '/admin/'.length));
 }
 

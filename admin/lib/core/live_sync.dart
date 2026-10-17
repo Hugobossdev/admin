@@ -90,9 +90,10 @@ class AdminLiveSync extends ChangeNotifier {
         Future<void>.microtask(() async {
           AdminDashboardSnapshot? verified;
           try {
-            final snapshot = await api.fetchDashboard(
-              range: api.dashboardPeriod.preset,
-            );
+            final snapshot =
+                api.permissions != null && !api.allows('dashboard.read')
+                ? null
+                : await api.fetchDashboard(range: api.dashboardPeriod.preset);
             if (_disposed ||
                 generation != _generation ||
                 preset != api.dashboardPeriod.preset) {

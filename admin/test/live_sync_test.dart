@@ -172,53 +172,69 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
-  testWidgets('real shell blocks demo dispatch and uses scoped server search', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1440, 1000);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(() async {
-      await tester.pumpWidget(const SizedBox.shrink());
-      tester.view.resetPhysicalSize();
-      tester.view.resetDevicePixelRatio();
-    });
-    final requests = <Uri>[];
-    final store = AdminStore();
-    final api = client((r) async {
-      requests.add(r.url);
-      if (r.url.path.endsWith('/dashboard')) return ok(reportFixture(r.url));
-      if (r.url.path.endsWith('/unread-count')) return ok({'count': 0});
-      return ok({'items': [], 'total': 0, 'nextCursor': null});
-    });
-    await tester.pumpWidget(
-      MaterialApp(
-        home: AdminShell(
-          api: api,
-          store: store,
-          user: const AdminUser(displayName: 'Admin', email: '', role: 'ADMIN'),
+  testWidgets(
+    'real shell connects dispatch without demo data and uses scoped server search',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() async {
+        await tester.pumpWidget(const SizedBox.shrink());
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final requests = <Uri>[];
+      final store = AdminStore();
+      final api = client((r) async {
+        requests.add(r.url);
+        if (r.url.path.endsWith('/dashboard')) return ok(reportFixture(r.url));
+        if (r.url.path.endsWith('/unread-count')) return ok({'count': 0});
+        if (r.url.path.endsWith('/dispatch/jobs')) {
+          return ok([
+            {
+              'id': 'mission-real',
+              'orderId': 'Commande serveur',
+              'status': 'UNASSIGNED',
+              'fee': 500,
+            },
+          ]);
+        }
+        return ok({'items': [], 'total': 0, 'nextCursor': null});
+      });
+      api.permissions = {'dispatch.read', 'dashboard.read', 'orders.read'};
+      await tester.pumpWidget(
+        MaterialApp(
+          home: AdminShell(
+            api: api,
+            store: store,
+            user: const AdminUser(
+              displayName: 'Admin',
+              email: '',
+              role: 'ADMIN',
+            ),
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Dispatch').first);
-    await tester.pumpAndSettle();
-    expect(find.text('Action indisponible'), findsOneWidget);
-    expect(find.textContaining('Non raccordé :'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).first, 'Client réel');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pumpAndSettle();
-    expect(find.text('#MD-2048'), findsNothing);
-    expect(
-      requests.any(
-        (u) =>
-            u.path.endsWith('/orders') &&
-            u.queryParameters['search'] == 'Client réel' &&
-            u.queryParameters['kitchenId'] == 'kitchen-a',
-      ),
-      true,
-    );
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Dispatch').first);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Commande serveur'), findsOneWidget);
+      expect(find.textContaining('Non raccordé :'), findsNothing);
+      await tester.enterText(find.byType(TextField).first, 'Client réel');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+      expect(find.text('#MD-2048'), findsNothing);
+      expect(
+        requests.any(
+          (u) =>
+              u.path.endsWith('/orders') &&
+              u.queryParameters['search'] == 'Client réel' &&
+              u.queryParameters['kitchenId'] == 'kitchen-a',
+        ),
+        true,
+      );
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
   testWidgets('paid order appears in the active list after one polling cycle', (
     tester,
   ) async {
