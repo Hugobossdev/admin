@@ -457,6 +457,111 @@
         ]
       }
     },
+    "/api/v1/checkout/quotes/{quoteId}/resolve": {
+      "post": {
+        "operationId": "CommerceController_resolveQuote",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "quoteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "properties": {
+                    "data": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "required": [
+                            "outcome",
+                            "orderId"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "outcome": {
+                              "type": "string",
+                              "enum": [
+                                "ORDER_FOUND"
+                              ]
+                            },
+                            "orderId": {
+                              "type": "string",
+                              "format": "uuid"
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "outcome"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "outcome": {
+                              "type": "string",
+                              "enum": [
+                                "QUOTE_CLOSED"
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "required": [
+                        "requestId"
+                      ],
+                      "properties": {
+                        "requestId": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Resolve an interrupted checkout: return its order or close the unused quote atomically",
+        "tags": [
+          "Commerce"
+        ]
+      }
+    },
     "/api/v1/orders": {
       "post": {
         "operationId": "CommerceController_createOrder",
@@ -504,6 +609,31 @@
             "description": ""
           }
         },
+        "tags": [
+          "Commerce"
+        ]
+      }
+    },
+    "/api/v1/orders/by-quote/{quoteId}": {
+      "get": {
+        "operationId": "CommerceController_byQuote",
+        "parameters": [
+          {
+            "name": "quoteId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Recover the current customer order committed from a known quote (read only)",
         "tags": [
           "Commerce"
         ]
@@ -725,6 +855,307 @@
         ]
       }
     },
+    "/api/v1/cake-quotes/{id}/checkout": {
+      "post": {
+        "operationId": "CakeQuotesController_checkout",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CakeCheckoutBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeCheckoutEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Compute a payable checkout quote from an accepted cake proposal, owned address, stock, recipe and kitchen capacity",
+        "tags": [
+          "CakeQuotes"
+        ]
+      }
+    },
+    "/api/v1/cake-quotes": {
+      "get": {
+        "operationId": "CakeQuotesController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeQuotePageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "CakeQuotes"
+        ]
+      },
+      "post": {
+        "operationId": "CakeQuotesController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CakeRequestBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeQuoteEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Request a manual cake proposal; no stock reservation or order",
+        "tags": [
+          "CakeQuotes"
+        ]
+      }
+    },
+    "/api/v1/cake-quotes/{id}/accept": {
+      "post": {
+        "operationId": "CakeQuotesController_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CakeAcceptBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeQuoteEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Accept an unexpired proposal version; does not create an order or payment",
+        "tags": [
+          "CakeQuotes"
+        ]
+      }
+    },
+    "/api/v1/admin/cake-quotes": {
+      "get": {
+        "operationId": "AdminCakeQuotesController_list",
+        "parameters": [
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeQuotePageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminCakeQuotes"
+        ]
+      }
+    },
+    "/api/v1/admin/cake-quotes/{id}/decision": {
+      "post": {
+        "operationId": "AdminCakeQuotesController_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CakeDecisionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeQuoteEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminCakeQuotes"
+        ]
+      }
+    },
     "/api/v1/admin/kitchens": {
       "get": {
         "operationId": "AdminController_kitchens",
@@ -777,6 +1208,170 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/KitchenPageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/kitchen-management": {
+      "get": {
+        "operationId": "AdminController_managedKitchens",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedKitchenPageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createKitchen",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitchenCreateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedKitchenEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/kitchen-management/{id}": {
+      "put": {
+        "operationId": "AdminController_editKitchen",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitchenEditDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ManagedKitchenEnvelope"
                 }
               }
             }
@@ -1175,6 +1770,30 @@
             }
           },
           {
+            "name": "station",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 32,
+              "pattern": "^[A-Z][A-Z0-9_]{0,31}$",
+              "type": "string"
+            }
+          },
+          {
+            "name": "taskState",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "available",
+                "blocked",
+                "completed"
+              ]
+            }
+          },
+          {
             "name": "status",
             "required": false,
             "in": "query",
@@ -1193,7 +1812,74 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KdsPageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/kds/tickets/{id}/checklist": {
+      "post": {
+        "operationId": "AdminController_checklist",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductionChecklistDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductionTicketEnvelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Version obsolète, ticket terminal, ligne ou contrôle non autorisé."
           }
         },
         "tags": [
@@ -2193,7 +2879,7 @@
           }
         },
         "responses": {
-          "200": {
+          "201": {
             "description": "",
             "content": {
               "application/json": {
@@ -3720,6 +4406,218 @@
         },
         "tags": [
           "AdminMutationIntents"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/payouts": {
+      "get": {
+        "operationId": "AdminPayoutController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "APPROVED",
+                "PROCESSING",
+                "PAID",
+                "REJECTED",
+                "FAILED"
+              ]
+            }
+          },
+          {
+            "name": "driverId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutPageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayout"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/payouts/{id}": {
+      "get": {
+        "operationId": "AdminPayoutController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDetailEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayout"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/payouts/{id}/receipts/{key}": {
+      "get": {
+        "operationId": "AdminPayoutController_receipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "key",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayout"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/payouts/{id}/actions": {
+      "post": {
+        "operationId": "AdminPayoutController_action",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayout"
         ]
       }
     },
@@ -5748,6 +6646,287 @@
         ]
       }
     },
+    "/api/v1/admin/finance/payouts/{id}/proofs/upload-url": {
+      "post": {
+        "operationId": "PayoutProofStorageController_upload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutProofUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogUploadEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PayoutProofStorage"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/payouts/{id}/proofs/{fileId}/complete": {
+      "post": {
+        "operationId": "PayoutProofStorageController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutProofCompleteEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PayoutProofStorage"
+        ]
+      }
+    },
+    "/api/v1/admin/finance/payouts/{id}/proofs/{fileId}/download-url": {
+      "get": {
+        "operationId": "PayoutProofStorageController_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateDownloadEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "PayoutProofStorage"
+        ]
+      }
+    },
+    "/api/v1/cake-quotes/{id}/images/upload-url": {
+      "post": {
+        "operationId": "CakeStorageController_upload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CakeImageUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogUploadEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "CakeStorage"
+        ]
+      }
+    },
+    "/api/v1/cake-quotes/{id}/images/{fileId}/complete": {
+      "post": {
+        "operationId": "CakeStorageController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "fileId": {
+                          "type": "string",
+                          "format": "uuid"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "CakeStorage"
+        ]
+      }
+    },
+    "/api/v1/cake-quotes/{id}/images/{fileId}/download-url": {
+      "get": {
+        "operationId": "CakeStorageController_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateDownloadEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "CakeStorage"
+        ]
+      }
+    },
+    "/api/v1/admin/cake-quotes/{id}/images/{fileId}/download-url": {
+      "get": {
+        "operationId": "AdminCakeStorageController_download",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrivateDownloadEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminCakeStorage"
+        ]
+      }
+    },
     "/api/v1/group-orders": {
       "get": {
         "operationId": "EngagementController_groups",
@@ -6868,6 +8047,8 @@
             "items": {
               "type": "string",
               "enum": [
+                "kitchens.read",
+                "kitchens.write",
                 "dashboard.read",
                 "orders.read",
                 "orders.cancel",
@@ -6885,6 +8066,7 @@
                 "drivers.write",
                 "finance.read",
                 "finance.refund",
+                "finance.payout",
                 "marketing.read",
                 "marketing.write",
                 "customers.read",
@@ -6940,6 +8122,297 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "CakeCheckoutBody": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          },
+          "addressId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "addressId"
+        ]
+      },
+      "CakeCheckoutRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "subtotal": {
+            "type": "number"
+          },
+          "deliveryFee": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "allergens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "terms": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "expiresAt",
+          "subtotal",
+          "deliveryFee",
+          "total",
+          "allergens",
+          "terms"
+        ]
+      },
+      "CakeCheckoutEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CakeCheckoutRecord"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CakeQuoteRecord": {
+        "type": "object",
+        "properties": {
+          "productionSnapshot": {
+            "type": "object",
+            "nullable": true
+          },
+          "orderId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "requestedTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "OFFERED",
+              "REJECTED",
+              "ACCEPTED"
+            ]
+          },
+          "version": {
+            "type": "number"
+          },
+          "amount": {
+            "type": "number",
+            "nullable": true,
+            "description": "XOF hors livraison"
+          },
+          "terms": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expired": {
+            "type": "boolean",
+            "description": "Projection de lecture, sans mutation du statut"
+          }
+        },
+        "required": [
+          "productionSnapshot",
+          "orderId",
+          "images",
+          "id",
+          "customerId",
+          "kitchenId",
+          "productId",
+          "productName",
+          "description",
+          "requestedTime",
+          "status",
+          "version",
+          "amount",
+          "terms",
+          "expiresAt",
+          "acceptedAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CakeQuotePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CakeQuoteRecord"
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "hasMore"
+        ]
+      },
+      "CakeQuotePageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CakeQuotePage"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CakeRequestBody": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "requestedTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date souhaitée avec fuseau, soumise à étude de capacité et livraison"
+          }
+        },
+        "required": [
+          "productId",
+          "description",
+          "requestedTime"
+        ]
+      },
+      "CakeQuoteEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CakeQuoteRecord"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CakeAcceptBody": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "expectedVersion"
+        ]
+      },
+      "CakeDecisionBody": {
+        "type": "object",
+        "properties": {
+          "recipeConfirmed": {
+            "type": "boolean",
+            "description": "Obligatoirement true pour une offre : recette du produit et allergènes vérifiés pour cette création."
+          },
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "OFFERED",
+              "REJECTED"
+            ]
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 1,
+            "description": "Entier XOF, gâteau hors livraison. Requis pour OFFERED, interdit pour REJECTED."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Requis pour OFFERED, futur, au plus 30 jours et avant la date souhaitée."
+          },
+          "terms": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "decision",
+          "terms"
         ]
       },
       "KitchenContract": {
@@ -7003,6 +8476,152 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "ManagedKitchenContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "address",
+          "capacity",
+          "active",
+          "updatedAt"
+        ]
+      },
+      "ManagedKitchenPageContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManagedKitchenContract"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "hasMore"
+        ]
+      },
+      "ManagedKitchenPageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ManagedKitchenPageContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "KitchenCreateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "capacity",
+          "reason"
+        ]
+      },
+      "ManagedKitchenEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ManagedKitchenContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "KitchenEditDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "reason": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "expectedUpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "name",
+          "address",
+          "capacity",
+          "reason",
+          "active",
+          "expectedUpdatedAt"
         ]
       },
       "PeriodContract": {
@@ -7260,6 +8879,397 @@
         },
         "required": [
           "reason"
+        ]
+      },
+      "ProductionTaskContract": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11
+          },
+          "station": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "completedBy": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "index",
+          "station",
+          "label",
+          "completedAt",
+          "completedBy"
+        ]
+      },
+      "ProductionLineContract": {
+        "type": "object",
+        "properties": {
+          "steps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionTaskContract"
+            }
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "station": {
+            "type": "string"
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "completedBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "index",
+          "productId",
+          "name",
+          "quantity",
+          "station",
+          "completedAt",
+          "completedBy"
+        ]
+      },
+      "ProductionChecklistContract": {
+        "type": "object",
+        "properties": {
+          "schemaVersion": {
+            "type": "number",
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionLineContract"
+            }
+          },
+          "checkedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "checkedBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "schemaVersion",
+          "lines",
+          "checkedAt",
+          "checkedBy"
+        ]
+      },
+      "StationTaskContract": {
+        "type": "object",
+        "properties": {
+          "lineIndex": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "stepIndex": {
+            "type": "integer",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "station": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "BLOCKED",
+              "COMPLETED"
+            ]
+          },
+          "blockedReason": {
+            "type": "string",
+            "enum": [
+              "PREVIOUS_STEP",
+              "ORDER_NOT_PRODUCIBLE"
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "lineIndex",
+          "stepIndex",
+          "name",
+          "quantity",
+          "station",
+          "label",
+          "state",
+          "blockedReason"
+        ]
+      },
+      "KdsTicketContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "QUEUED",
+              "PREPARING",
+              "READY",
+              "HANDED_OFF",
+              "CANCELED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checklistVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checklist": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductionChecklistContract"
+              }
+            ]
+          },
+          "stationTasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StationTaskContract"
+            }
+          },
+          "order": {
+            "type": "object",
+            "nullable": true,
+            "description": "Snapshot de la commande : id, items, instructions, createdAt, productionStatus."
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "kitchenId",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "checklistVersion",
+          "checklist"
+        ]
+      },
+      "KdsPageContract": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string"
+          },
+          "taskState": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "available",
+              "blocked",
+              "completed"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KdsTicketContract"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "hasMore"
+        ]
+      },
+      "KdsPageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/KdsPageContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ProductionChecklistDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "initialize",
+              "complete_line",
+              "complete_step",
+              "upgrade",
+              "verify"
+            ]
+          },
+          "lineIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "stepIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "action"
+        ]
+      },
+      "ProductionTicketContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "QUEUED",
+              "PREPARING",
+              "READY",
+              "HANDED_OFF",
+              "CANCELED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checklistVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "checklist": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductionChecklistContract"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "kitchenId",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "checklistVersion",
+          "checklist"
+        ]
+      },
+      "ProductionTicketEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProductionTicketContract"
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "CatalogCategoryContract": {
@@ -7656,6 +9666,14 @@
           },
           "incompatibleWith": {
             "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "requiresOptionIds": {
+            "maxItems": 50,
+            "description": "All referenced options must be selected",
             "type": "array",
             "items": {
               "type": "string"
@@ -8139,6 +10157,24 @@
         "type": "object",
         "properties": {}
       },
+      "ProductionStepDto": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string",
+            "maxLength": 32,
+            "pattern": "^[A-Z][A-Z0-9_]{0,31}$"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "required": [
+          "station",
+          "label"
+        ]
+      },
       "RecipeLineDto": {
         "type": "object",
         "properties": {
@@ -8160,6 +10196,12 @@
       "RecipeContract": {
         "type": "object",
         "properties": {
+          "productionSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionStepDto"
+            }
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -8192,6 +10234,7 @@
           }
         },
         "required": [
+          "productionSteps",
           "id",
           "kitchenId",
           "productId",
@@ -8246,6 +10289,12 @@
       "RecipeDetailContract": {
         "type": "object",
         "properties": {
+          "productionSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionStepDto"
+            }
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -8284,6 +10333,7 @@
           }
         },
         "required": [
+          "productionSteps",
           "id",
           "kitchenId",
           "productId",
@@ -8309,6 +10359,13 @@
       "RecipeDto": {
         "type": "object",
         "properties": {
+          "productionSteps": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductionStepDto"
+            }
+          },
           "expectedVersion": {
             "type": "integer",
             "minimum": 0,
@@ -8525,10 +10582,12 @@
               "order.refund",
               "kds.start",
               "kds.complete",
+              "kds.checklist",
               "ingredient.adjust",
               "product.adjust",
               "product.archive",
               "purchase.receive",
+              "purchase.create",
               "dispatch.offer",
               "dispatch.assign",
               "dispatch.reassign"
@@ -8628,6 +10687,318 @@
         },
         "required": [
           "kitchenId"
+        ]
+      },
+      "PayoutRecord": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "driverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "APPROVED",
+              "PROCESSING",
+              "PAID",
+              "REJECTED",
+              "FAILED"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "paymentReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentMethod": {
+            "type": "string",
+            "nullable": true
+          },
+          "paidAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "proofFileId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "driverId",
+          "amount",
+          "status",
+          "version",
+          "reference",
+          "paymentReference",
+          "paymentMethod",
+          "paidAt",
+          "proofFileId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "PayoutPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutRecord"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "hasMore"
+        ]
+      },
+      "PayoutPageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PayoutPage"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "DriverBalanceContract": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "integer"
+          },
+          "requested": {
+            "type": "integer"
+          },
+          "approved": {
+            "type": "integer"
+          },
+          "processing": {
+            "type": "integer"
+          },
+          "paid": {
+            "type": "integer"
+          },
+          "reserved": {
+            "type": "integer"
+          },
+          "reservedOrPaid": {
+            "type": "integer"
+          },
+          "available": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XOF"
+            ]
+          }
+        },
+        "required": [
+          "earned",
+          "requested",
+          "approved",
+          "processing",
+          "paid",
+          "reserved",
+          "reservedOrPaid",
+          "available",
+          "currency"
+        ]
+      },
+      "PayoutDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "driverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "APPROVED",
+              "PROCESSING",
+              "PAID",
+              "REJECTED",
+              "FAILED"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "paymentReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentMethod": {
+            "type": "string",
+            "nullable": true
+          },
+          "paidAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "proofFileId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/DriverBalanceContract"
+          }
+        },
+        "required": [
+          "id",
+          "driverId",
+          "amount",
+          "status",
+          "version",
+          "reference",
+          "paymentReference",
+          "paymentMethod",
+          "paidAt",
+          "proofFileId",
+          "createdAt",
+          "updatedAt",
+          "balance"
+        ]
+      },
+      "PayoutDetailEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PayoutDetail"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PayoutEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PayoutRecord"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PayoutActionDto": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "process",
+              "reject",
+              "confirm_paid"
+            ]
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483646
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "paymentReference": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "bank_transfer",
+              "mobile_money",
+              "cash"
+            ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "proofFileId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "action",
+          "expectedVersion",
+          "reason"
         ]
       },
       "ProfileDto": {
@@ -9538,6 +11909,95 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "PayoutProofUploadDto": {
+        "type": "object",
+        "properties": {
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png",
+              "application/pdf"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          }
+        },
+        "required": [
+          "mimeType",
+          "size"
+        ]
+      },
+      "PayoutProofCompleteContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PAYOUT_PROOF"
+            ]
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "verifiedAt"
+        ]
+      },
+      "PayoutProofCompleteEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PayoutProofCompleteContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PrivateDownloadEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DriverDownloadContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CakeImageUploadDto": {
+        "type": "object",
+        "properties": {
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ]
+          },
+          "size": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 5242880
+          }
+        },
+        "required": [
+          "mimeType",
+          "size"
         ]
       },
       "GroupCreateDto": {

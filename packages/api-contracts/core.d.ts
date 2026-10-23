@@ -359,6 +359,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checkout/quotes/{quoteId}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve an interrupted checkout: return its order or close the unused quote atomically */
+        post: operations["CommerceController_resolveQuote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders": {
         parameters: {
             query?: never;
@@ -369,6 +386,23 @@ export interface paths {
         get: operations["CommerceController_list"];
         put?: never;
         post: operations["CommerceController_createOrder"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/by-quote/{quoteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recover the current customer order committed from a known quote (read only) */
+        get: operations["CommerceController_byQuote"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -609,6 +643,22 @@ export interface paths {
         get: operations["AdminController_tickets"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/kds/tickets/{id}/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_checklist"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1233,6 +1283,70 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminMutationIntentsController_acknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/payouts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminPayoutController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/payouts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminPayoutController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/payouts/{id}/receipts/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminPayoutController_receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/payouts/{id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminPayoutController_action"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2167,6 +2281,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/finance/payouts/{id}/proofs/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PayoutProofStorageController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/payouts/{id}/proofs/{fileId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PayoutProofStorageController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/payouts/{id}/proofs/{fileId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PayoutProofStorageController_download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/group-orders": {
         parameters: {
             query?: never;
@@ -2678,7 +2840,7 @@ export interface components {
             role: "ADMIN" | "STAFF";
             /** @enum {string|null} */
             profile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | null;
-            permissions: ("dashboard.read" | "orders.read" | "orders.cancel" | "production.read" | "production.write" | "catalog.read" | "catalog.write" | "inventory.read" | "inventory.write" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "marketing.read" | "marketing.write" | "customers.read" | "support.read" | "support.write" | "audit.read" | "iam.manage")[];
+            permissions: ("dashboard.read" | "orders.read" | "orders.cancel" | "production.read" | "production.write" | "catalog.read" | "catalog.write" | "inventory.read" | "inventory.write" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "support.read" | "support.write" | "audit.read" | "iam.manage")[];
             profiles: ("super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur")[];
             kitchenId: string | null;
             globalScope: boolean;
@@ -2754,6 +2916,105 @@ export interface components {
         ReasonDto: Record<string, never>;
         RefundDto: {
             reason: string;
+        };
+        ProductionTaskContract: {
+            index: number;
+            station: string;
+            label: string;
+            completedAt: string | null;
+            completedBy: string | null;
+        };
+        ProductionLineContract: {
+            steps?: components["schemas"]["ProductionTaskContract"][];
+            index: number;
+            /** Format: uuid */
+            productId: string;
+            name: string;
+            quantity: number;
+            station: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: uuid */
+            completedBy: string | null;
+        };
+        ProductionChecklistContract: {
+            /** @enum {number} */
+            schemaVersion: 1 | 2;
+            lines: components["schemas"]["ProductionLineContract"][];
+            /** Format: date-time */
+            checkedAt: string | null;
+            /** Format: uuid */
+            checkedBy: string | null;
+        };
+        StationTaskContract: {
+            lineIndex: number;
+            stepIndex: number | null;
+            name: string;
+            quantity: number;
+            station: string;
+            label: string;
+            /** @enum {string} */
+            state: "AVAILABLE" | "BLOCKED" | "COMPLETED";
+            /** @enum {string|null} */
+            blockedReason: "PREVIOUS_STEP" | "ORDER_NOT_PRODUCIBLE" | null;
+        };
+        KdsTicketContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** @enum {string} */
+            status: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            checklistVersion: number;
+            checklist: components["schemas"]["ProductionChecklistContract"] | null;
+            stationTasks?: components["schemas"]["StationTaskContract"][];
+            /** @description Snapshot de la commande : id, items, instructions, createdAt, productionStatus. */
+            order?: Record<string, never> | null;
+        };
+        KdsPageContract: {
+            station?: string;
+            /** @enum {string} */
+            taskState?: "pending" | "available" | "blocked" | "completed";
+            items: components["schemas"]["KdsTicketContract"][];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        KdsPageEnvelope: {
+            data: components["schemas"]["KdsPageContract"];
+        };
+        ProductionChecklistDto: {
+            expectedVersion: number;
+            /** @enum {string} */
+            action: "initialize" | "complete_line" | "complete_step" | "upgrade" | "verify";
+            lineIndex?: number;
+            stepIndex?: number;
+        };
+        ProductionTicketContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            orderId: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** @enum {string} */
+            status: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            checklistVersion: number;
+            checklist: components["schemas"]["ProductionChecklistContract"] | null;
+        };
+        ProductionTicketEnvelope: {
+            data: components["schemas"]["ProductionTicketContract"];
         };
         CatalogCategoryContract: {
             /** Format: uuid */
@@ -2956,12 +3217,17 @@ export interface components {
             data: components["schemas"]["IngredientPageContract"];
         };
         IngredientDto: Record<string, never>;
+        ProductionStepDto: {
+            station: string;
+            label: string;
+        };
         RecipeLineDto: {
             /** Format: uuid */
             ingredientId: string;
             quantity: number;
         };
         RecipeContract: {
+            productionSteps: components["schemas"]["ProductionStepDto"][];
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -2985,6 +3251,7 @@ export interface components {
             data: components["schemas"]["RecipePageContract"];
         };
         RecipeDetailContract: {
+            productionSteps: components["schemas"]["ProductionStepDto"][];
             /** Format: uuid */
             id: string;
             /** Format: uuid */
@@ -3002,6 +3269,7 @@ export interface components {
             data: components["schemas"]["RecipeDetailContract"];
         };
         RecipeDto: {
+            productionSteps?: components["schemas"]["ProductionStepDto"][];
             expectedVersion?: number;
             reason?: string;
             /** Format: uuid */
@@ -3051,7 +3319,7 @@ export interface components {
             /** Format: uuid */
             key: string;
             /** @enum {string} */
-            operation: "order.cancel" | "order.refund" | "kds.start" | "kds.complete" | "ingredient.adjust" | "product.adjust" | "product.archive" | "purchase.receive" | "dispatch.offer" | "dispatch.assign" | "dispatch.reassign";
+            operation: "order.cancel" | "order.refund" | "kds.start" | "kds.complete" | "kds.checklist" | "ingredient.adjust" | "product.adjust" | "product.archive" | "purchase.receive" | "purchase.create" | "dispatch.offer" | "dispatch.assign" | "dispatch.reassign";
             /** Format: uuid */
             resourceId: string;
             /** Format: uuid */
@@ -3076,6 +3344,91 @@ export interface components {
         ExecuteMutationDto: {
             /** Format: uuid */
             kitchenId: string;
+        };
+        PayoutRecord: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            driverId: string;
+            amount: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "APPROVED" | "PROCESSING" | "PAID" | "REJECTED" | "FAILED";
+            version: number;
+            reference: string;
+            paymentReference: string | null;
+            paymentMethod: string | null;
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: uuid */
+            proofFileId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PayoutPage: {
+            items: components["schemas"]["PayoutRecord"][];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        PayoutPageEnvelope: {
+            data: components["schemas"]["PayoutPage"];
+        };
+        DriverBalanceContract: {
+            earned: number;
+            requested: number;
+            approved: number;
+            processing: number;
+            paid: number;
+            reserved: number;
+            reservedOrPaid: number;
+            available: number;
+            /** @enum {string} */
+            currency: "XOF";
+        };
+        PayoutDetail: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            driverId: string;
+            amount: number;
+            /** @enum {string} */
+            status: "REQUESTED" | "APPROVED" | "PROCESSING" | "PAID" | "REJECTED" | "FAILED";
+            version: number;
+            reference: string;
+            paymentReference: string | null;
+            paymentMethod: string | null;
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: uuid */
+            proofFileId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            balance: components["schemas"]["DriverBalanceContract"];
+        };
+        PayoutDetailEnvelope: {
+            data: components["schemas"]["PayoutDetail"];
+        };
+        PayoutEnvelope: {
+            data: components["schemas"]["PayoutRecord"];
+        };
+        PayoutActionDto: {
+            /** @enum {string} */
+            action: "approve" | "process" | "reject" | "confirm_paid";
+            expectedVersion: number;
+            reason: string;
+            amount?: number;
+            paymentReference?: string;
+            /** @enum {string} */
+            paymentMethod?: "bank_transfer" | "mobile_money" | "cash";
+            /** Format: date-time */
+            paidAt?: string;
+            /** Format: uuid */
+            proofFileId?: string;
         };
         ProfileDto: Record<string, never>;
         VehicleDto: Record<string, never>;
@@ -3291,6 +3644,25 @@ export interface components {
         };
         CatalogImageEnvelope: {
             data: components["schemas"]["CatalogImageContract"];
+        };
+        PayoutProofUploadDto: {
+            /** @enum {string} */
+            mimeType: "image/jpeg" | "image/png" | "application/pdf";
+            size: number;
+        };
+        PayoutProofCompleteContract: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            kind: "PAYOUT_PROOF";
+            /** Format: date-time */
+            verifiedAt: string;
+        };
+        PayoutProofCompleteEnvelope: {
+            data: components["schemas"]["PayoutProofCompleteContract"];
+        };
+        PrivateDownloadEnvelope: {
+            data: components["schemas"]["DriverDownloadContract"];
         };
         GroupCreateDto: Record<string, never>;
         GroupJoinDto: Record<string, never>;
@@ -3763,6 +4135,43 @@ export interface operations {
             };
         };
     };
+    CommerceController_resolveQuote: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                quoteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: {
+                            /** @enum {string} */
+                            outcome: "ORDER_FOUND";
+                            /** Format: uuid */
+                            orderId: string;
+                        } | {
+                            /** @enum {string} */
+                            outcome: "QUOTE_CLOSED";
+                        };
+                        meta: {
+                            requestId: string;
+                        };
+                    };
+                };
+            };
+        };
+    };
     CommerceController_list: {
         parameters: {
             query: {
@@ -3795,6 +4204,25 @@ export interface operations {
         requestBody?: never;
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CommerceController_byQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                quoteId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4118,6 +4546,8 @@ export interface operations {
                 limit?: number;
                 kitchenId?: string;
                 search?: string;
+                station?: string;
+                taskState?: "pending" | "available" | "blocked" | "completed";
                 status?: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
             };
             header?: never;
@@ -4127,6 +4557,43 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KdsPageEnvelope"];
+                };
+            };
+        };
+    };
+    AdminController_checklist: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductionChecklistDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductionTicketEnvelope"];
+                };
+            };
+            /** @description Version obsolète, ticket terminal, ligne ou contrôle non autorisé. */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4696,7 +5163,7 @@ export interface operations {
             };
         };
         responses: {
-            200: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5449,6 +5916,103 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminPayoutController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+                status?: "REQUESTED" | "APPROVED" | "PROCESSING" | "PAID" | "REJECTED" | "FAILED";
+                driverId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutPageEnvelope"];
+                };
+            };
+        };
+    };
+    AdminPayoutController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutDetailEnvelope"];
+                };
+            };
+        };
+    };
+    AdminPayoutController_receipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutEnvelope"];
+                };
+            };
+        };
+    };
+    AdminPayoutController_action: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutActionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutEnvelope"];
+                };
             };
         };
     };
@@ -6864,6 +7428,75 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    PayoutProofStorageController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayoutProofUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogUploadEnvelope"];
+                };
+            };
+        };
+    };
+    PayoutProofStorageController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PayoutProofCompleteEnvelope"];
+                };
+            };
+        };
+    };
+    PayoutProofStorageController_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivateDownloadEnvelope"];
                 };
             };
         };

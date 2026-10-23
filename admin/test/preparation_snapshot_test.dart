@@ -137,17 +137,40 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         var completeCalls = 0;
+        var lineCalls = 0;
+        var controlCalls = 0;
+        var lineDone = false;
+        var reviewed = false;
+        var version = 1;
         final api =
             AdminApiClient(
                 baseUrl: 'https://api.example.test/api/v1',
                 client: MockClient(
                   MutationBackend((request) async {
                     if (request.method == 'POST') {
+                      if (request.url.path.endsWith('/checklist')) {
+                        final body =
+                            jsonDecode(request.body) as Map<String, dynamic>;
+                        expect(body['expectedVersion'], version);
+                        if (body['action'] == 'complete_line') {
+                          expect(body['lineIndex'], 0);
+                          lineDone = true;
+                          lineCalls++;
+                        } else {
+                          expect(body['action'], 'verify');
+                          expect(lineDone, isTrue);
+                          reviewed = true;
+                          controlCalls++;
+                        }
+                        version++;
+                        return ok({'checklistVersion': version});
+                      }
                       expect(
                         request.url.path,
                         '/api/v1/admin/kds/tickets/ticket-1/complete',
                       );
                       expect(request.headers['Idempotency-Key'], isNotEmpty);
+                      expect(reviewed, isTrue);
                       completeCalls++;
                       return ok({});
                     }
@@ -157,6 +180,31 @@ void main() {
                           'id': 'ticket-1',
                           'orderId': 'order-1',
                           'status': 'PREPARING',
+                          'checklistVersion': version,
+                          'checklist': {
+                            'schemaVersion': 1,
+                            'checkedAt': reviewed
+                                ? '2026-10-18T00:00:00Z'
+                                : null,
+                            'lines': [
+                              {
+                                'index': 0,
+                                'name': 'Bowl commandé',
+                                'quantity': 2,
+                                'station': 'PREPARATION',
+                                'completedAt': lineDone
+                                    ? '2026-10-18T00:00:00Z'
+                                    : null,
+                              },
+                              {
+                                'index': 1,
+                                'name': 'Jus',
+                                'quantity': 1,
+                                'station': 'PREPARATION',
+                                'completedAt': '2026-10-18T00:00:00Z',
+                              },
+                            ],
+                          },
                           'order': {
                             'items': [
                               snapshot(),
@@ -192,6 +240,20 @@ void main() {
           find.text('Note article : ${snapshot()['note']}'),
         );
         expect(note.maxLines, isNull);
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Marquer prête'),
+              )
+              .onPressed,
+          isNull,
+        );
+        expect(controlCalls, 0);
+        await tester.ensureVisible(find.text('Terminer'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Terminer'));
+        await tester.pumpAndSettle();
+        expect(lineCalls, 1);
         await tester.ensureVisible(find.text('Marquer prête'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Marquer prête'));
@@ -212,6 +274,7 @@ void main() {
         await tester.tap(find.text('Confirmer prête'));
         await tester.pumpAndSettle();
         expect(completeCalls, 1);
+        expect(controlCalls, 1);
         expect(tester.takeException(), isNull);
         await tester.pumpWidget(const SizedBox.shrink());
       },

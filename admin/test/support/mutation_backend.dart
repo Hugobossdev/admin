@@ -52,8 +52,10 @@ class MutationBackend {
         'order.refund' => 'orders/$id/refund',
         'order.cancel' => 'orders/$id/cancel',
         'ingredient.adjust' => 'ingredients/$id/adjustments',
+        'purchase.create' => 'purchase-orders',
         'kds.start' => 'kds/tickets/$id/start',
         'kds.complete' => 'kds/tickets/$id/complete',
+        'kds.checklist' => 'kds/tickets/$id/checklist',
         _ => throw StateError('Unsupported explicit mutation double: $op'),
       };
       final forwarded =
@@ -64,7 +66,13 @@ class MutationBackend {
             ..headers.addAll(request.headers)
             ..body = jsonEncode(row['payload']);
       final response = await native(forwarded);
-      if (response.statusCode >= 400) return response;
+      if (response.statusCode >= 400) {
+        if (response.statusCode < 500) {
+          row['state'] = 'FAILED';
+          row['lastStatus'] = response.statusCode;
+        }
+        return response;
+      }
       row['result'] =
           (jsonDecode(response.body) as Map<String, dynamic>)['data'];
       row['state'] = 'CONFIRMED';

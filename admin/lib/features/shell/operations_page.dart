@@ -1,3 +1,4 @@
+import 'cake_images.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -8,6 +9,10 @@ import 'operation_actions.dart';
 import 'operation_form.dart';
 import 'operation_records.dart';
 import 'support_conversation.dart';
+import 'driver_documents.dart';
+import 'purchase_order_form.dart';
+import 'purchase_order_lines.dart';
+import 'dispatch_tracking_panel.dart';
 
 class OperationsPage extends StatefulWidget {
   const OperationsPage({
@@ -136,7 +141,30 @@ class _OperationsPageState extends State<OperationsPage> {
         record: record ?? const {},
       ),
     );
-    if (changed == true && mounted) await load();
+    if (changed == true && mounted) {
+      if (action.path.startsWith('/admin/kitchen-management')) {
+        final epoch = widget.api.sessionVersion.value;
+        final selected = widget.api.kitchenScope.selectedId;
+        // Block operational actions while reloading the active kitchen selector.
+        widget.api.kitchenScope.configure(const [], role: widget.role);
+        try {
+          final kitchens = await widget.api.fetchAuthorizedKitchens();
+          if (!mounted || widget.api.sessionVersion.value != epoch) return;
+          widget.api.kitchenScope.configure(kitchens, role: widget.role);
+          if (selected != null && kitchens.any((k) => k.id == selected)) {
+            widget.api.kitchenScope.select(selected);
+          }
+        } catch (_) {
+          if (mounted && widget.api.sessionVersion.value == epoch) {
+            setState(
+              () => error = 'Cuisine enregistrée. Sélecteur indisponible : reconnecte-toi pour recharger les cuisines autorisées.',
+            );
+          }
+          return;
+        }
+      }
+      await load();
+    }
   }
 
   List<OperationAction> actions([Map<String, dynamic>? row]) {
@@ -190,7 +218,27 @@ class _OperationsPageState extends State<OperationsPage> {
             title: Text(target.title),
             content: SizedBox(
               width: 600,
-              child: SingleChildScrollView(child: RecordDetails(data: data)),
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RecordDetails(data: data),
+                    if (target.path == '/admin/dispatch/jobs')
+                      DispatchTrackingPanel(api: api, deliveryId: id),
+                    if (target.path == '/admin/drivers' &&
+                        data is Map &&
+                        data['profile'] is Map)
+                      DriverDocuments(
+                        api: api,
+                        driverId: id,
+                        documents: data['profile']['documents'] is List
+                            ? data['profile']['documents'] as List
+                            : const [],
+                      ),
+                  ],
+                ),
+              ),
             ),
             actions: [
               TextButton(
@@ -270,6 +318,25 @@ class _OperationsPageState extends State<OperationsPage> {
                 icon: const Icon(Icons.add),
                 label: Text(action.title),
               ),
+            if (widget.page != 13 &&
+                resource.path == '/admin/purchase-orders' &&
+                widget.role == 'ADMIN' &&
+                widget.api.allows('purchases.write') &&
+                widget.api.allows('inventory.read'))
+              FilledButton.icon(
+                onPressed: loading || !widget.api.kitchenScope.canMutate
+                    ? null
+                    : () async {
+                        final changed = await showDialog<bool>(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (_) => PurchaseOrderDialog(api: widget.api),
+                        );
+                        if (changed == true && mounted) await load();
+                      },
+                icon: const Icon(Icons.add),
+                label: const Text('Nouveau bon d’achat'),
+              ),
           ],
         ),
         const SizedBox(height: 12),
@@ -336,8 +403,20 @@ class _OperationsPageState extends State<OperationsPage> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: SelectableText(
-                          '${entry.value} : ${displayValue(row[entry.key])}',
+                          '${entry.value} : ${resource.path == '/admin/purchase-orders' && entry.key == 'status' ? purchaseStatusLabel(row[entry.key]) : displayValue(row[entry.key])}',
                         ),
+                      ),
+                    if (resource.path == '/admin/cake-quotes') CakeReferenceImages(
+                      key: ValueKey(row['id']), api: widget.api, quoteId: row['id'] as String, images: row['images'] as List? ?? const []),
+                    if (resource.path == '/admin/purchase-orders')
+                      ExpansionTile(
+                        title: const Text('Lignes du bon d’achat'),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: PurchaseOrderLines(items: row['items']),
+                          ),
+                        ],
                       ),
                     Wrap(
                       spacing: 8,

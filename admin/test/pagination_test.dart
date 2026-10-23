@@ -6,6 +6,44 @@ import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
 
 void main() {
+  test('category selectors receive categories beyond the first 100', () async {
+    final pages = <int>[];
+    final api = AdminApiClient(
+      baseUrl: 'https://example.test/api/v1',
+      client: MockClient((request) async {
+        expect(request.url.path, '/api/v1/admin/catalog/categories');
+        final page = int.parse(request.url.queryParameters['page']!);
+        pages.add(page);
+        final start = (page - 1) * 100;
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'items': List.generate(
+                page == 1 ? 100 : 1,
+                (i) => {
+                  'id': 'category-${start + i}',
+                  'name': 'Catégorie ${start + i}',
+                  'slug': 'category-${start + i}',
+                  'sortOrder': start + i,
+                },
+              ),
+              'total': 101,
+              'page': page,
+              'hasMore': page == 1,
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      }),
+    )..accessToken = 'test';
+    final result = await api.fetchCategories();
+    expect(pages, [1, 2]);
+    expect(result.total, 101);
+    expect(result.items.length, 101);
+    expect(result.items.last.id, 'category-100');
+  });
+
   test(
     'collects 275 records without omissions and retains query on every page',
     () async {

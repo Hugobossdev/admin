@@ -12,6 +12,7 @@ const mutationLabels = {
   'product.adjust': 'Ajustement produit',
   'product.archive': 'Archivage produit',
   'purchase.receive': 'Réception fournisseur',
+  'purchase.create': 'Création de bon d’achat',
   'dispatch.offer': 'Offre de mission',
   'dispatch.assign': 'Affectation livreur',
   'dispatch.reassign': 'Réaffectation livreur',

@@ -186,7 +186,11 @@ void main() {
       const AdminDashboardKitchen(id: 'a', name: 'A'),
       const AdminDashboardKitchen(id: 'b', name: 'B'),
     ], role: 'ADMIN');
-    final request = api.fetchResource(operationResources[17]!.single);
+    final request = api.fetchResource(
+      operationResources[17]!.firstWhere(
+        (r) => r.path == '/admin/support/tickets',
+      ),
+    );
     final assertion = expectLater(
       request,
       throwsA(

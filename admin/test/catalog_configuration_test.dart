@@ -52,7 +52,30 @@ void main() {
                 'version': 7,
                 'basePriceMinor': 2500,
                 'prepMinutes': 15,
-                'modifierGroups': [],
+                'modifierGroups': [
+                  {
+                    'id': 'g',
+                    'title': 'Options',
+                    'selection': 'multiple',
+                    'min': 0,
+                    'max': 2,
+                    'options': [
+                      {
+                        'id': 'a',
+                        'label': 'Option A',
+                        'priceDelta': 0,
+                        'available': true,
+                        'requiresOptionIds': ['b'],
+                      },
+                      {
+                        'id': 'b',
+                        'label': 'Option B',
+                        'priceDelta': 0,
+                        'available': true,
+                      },
+                    ],
+                  },
+                ],
                 'variants': [],
                 'allergens': [],
               }),
@@ -69,6 +92,10 @@ void main() {
       await tester.enterText(reason, 'Mise à jour du prix');
       await tester.tap(find.text('Enregistrer'));
       await tester.pumpAndSettle();
+      expect(
+        submitted?['modifierGroups'][0]['options'][0]['requiresOptionIds'],
+        ['b'],
+      );
       expect(submitted?['expectedVersion'], 7);
       expect(submitted?['basePriceMinor'], 2500);
       expect(submitted?['reason'], 'Mise à jour du prix');

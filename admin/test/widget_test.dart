@@ -42,6 +42,14 @@ void main() {
     expect(find.text('Bonjour Jean 👋'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    await tester.tap(find.byTooltip('Ouvrir la navigation'));
+    await tester.pumpAndSettle();
+    expect(find.text('Poste de cuisine'), findsOneWidget);
+    await tester.tap(find.text('Poste de cuisine'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kitchen Display System'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
     addTearDown(() {
       tester.view.resetPhysicalSize();
       tester.view.resetDevicePixelRatio();

@@ -76,6 +76,90 @@ List<OperationAction> operationsFor(
   String role,
 ) {
   final id = row?['id'] ?? row?['userId'];
+  if (path == '/admin/reviews') {
+    if (row == null) return [];
+    return [for (final status in ['PUBLISHED', 'REJECTED'])
+      if (row['status'] != status) OperationAction(
+        status == 'PUBLISHED' ? 'Publier' : 'Refuser / retirer', '$path/$id/moderate', 'support.write',
+        const [OperationInput('reason', 'Motif de modération (5 caractères minimum)', type: 'multiline')],
+        scoped: true, defaults: {'expectedVersion': row['version'], 'status': status},
+      ),
+    ];
+  }
+  if (path == '/admin/referrals') {
+    if (row == null || row['status'] == 'REVOKED' || role != 'ADMIN') return [];
+    return [OperationAction('Révoquer et annuler les points', '$path/$id/revoke', 'marketing.write',
+      const [OperationInput('reason', 'Motif de révocation', type: 'multiline')],
+      defaults: {'expectedVersion': row['version']})];
+  }
+  if (path == '/admin/cake-quotes') {
+    if (row == null || row['status'] != 'REQUESTED') return [];
+    return [
+      OperationAction(
+        'Proposer un prix',
+        '$path/$id/decision',
+        'catalog.write',
+        const [
+          OperationInput('recipeConfirmed', 'Je confirme que la recette et les allergènes du produit correspondent à une création complète de ce devis', type: 'bool'),
+          OperationInput(
+            'amount',
+            'Montant du gâteau hors livraison (XOF entier)',
+            type: 'int',
+          ),
+          OperationInput(
+            'terms',
+            'Composition et conditions (2000 caractères maximum)',
+            type: 'multiline',
+          ),
+          OperationInput(
+            'expiresAt',
+            'Expiration avant la date souhaitée (date ISO)',
+            type: 'date',
+          ),
+        ],
+        scoped: true,
+        defaults: {'expectedVersion': row['version'], 'decision': 'OFFERED', 'recipeConfirmed': false},
+      ),
+      OperationAction(
+        'Refuser la demande',
+        '$path/$id/decision',
+        'catalog.write',
+        const [OperationInput('terms', 'Motif du refus', type: 'multiline')],
+        scoped: true,
+        defaults: {'expectedVersion': row['version'], 'decision': 'REJECTED'},
+      ),
+    ];
+  }
+  if (path == '/admin/kitchen-management') {
+    if (role != 'ADMIN') return [];
+    return [
+      OperationAction(
+        row == null ? 'Nouvelle cuisine (inactive)' : 'Modifier la cuisine',
+        row == null ? path : '$path/$id',
+        'kitchens.write',
+        [
+          const OperationInput('name', 'Nom (120 caractères maximum)'),
+          const OperationInput('address', 'Adresse (500 caractères maximum)'),
+          const OperationInput(
+            'capacity',
+            'Capacité (1 à 10 000 commandes ouvertes)',
+            type: 'int',
+          ),
+          if (row != null)
+            const OperationInput(
+              'active',
+              'Active — désactivation refusée si opérations ouvertes',
+              type: 'bool',
+            ),
+          reasonInput,
+        ],
+        method: row == null ? 'POST' : 'PUT',
+        defaults: row == null
+            ? const {'capacity': 100}
+            : {'expectedUpdatedAt': row['updatedAt']},
+      ),
+    ];
+  }
   if (path == '/admin/suppliers') {
     return [
       OperationAction(

@@ -4,13 +4,26 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 
 import 'admin_api.dart';
+import 'admin_realtime.dart';
+import 'realtime_wire.dart';
 
-/// REST polling fallback. Does not subscribe to socket rooms or invent events.
+/// Authorized socket invalidations plus an independent REST polling safety net.
 class AdminLiveSync extends ChangeNotifier {
-  AdminLiveSync(this.api, {this.interval = const Duration(seconds: 60)}) {
+  AdminLiveSync(
+    this.api, {
+    this.interval = const Duration(seconds: 60),
+    RealtimeWire? Function(Uri)? openRealtime,
+  }) {
+    realtime = AdminRealtime(
+      endpoint: api.realtimeEndpoint,
+      onInvalidate: _invalidated,
+      open: openRealtime,
+    )..addListener(_realtimeChanged);
     api.sessionVersion.addListener(_sessionChanged);
     api.kitchenScope.addListener(_contextChanged);
+    api.accessTokenChanges.addListener(_configureRealtime);
   }
+  late final AdminRealtime realtime;
   final AdminApiClient api;
   final Duration interval;
   Timer? _timer;
@@ -21,6 +34,22 @@ class AdminLiveSync extends ChangeNotifier {
   AdminDashboardSnapshot? dashboard;
   String? error;
   bool get running => _flight != null;
+  bool get realtimeConnected => realtime.connected;
+  void _realtimeChanged() => notifyListeners();
+  void _configureRealtime() => realtime.configure(
+    token: api.accessToken,
+    kitchenId: api.kitchenScope.selectedId,
+    enabled: enabled && foreground && available && api.allows('orders.read'),
+  );
+  void _invalidated() {
+    if (!enabled || !foreground || !available) return;
+    if (running) {
+      _again = true;
+    } else {
+      unawaited(refresh());
+    }
+  }
+
   bool get available =>
       !_disposed && api.accessToken != null && api.kitchenScope.hasAccess;
   Duration get nextDelay => Duration(
@@ -36,6 +65,8 @@ class AdminLiveSync extends ChangeNotifier {
     syncedAt = null;
     unread = 0;
     error = null;
+    _again = false;
+    _configureRealtime();
     notifyListeners();
   }
 
@@ -46,6 +77,7 @@ class AdminLiveSync extends ChangeNotifier {
     syncedAt = null;
     error = null;
     failures = 0;
+    _configureRealtime();
     if (enabled && foreground && available) {
       if (running) {
         _again = true;
@@ -59,6 +91,7 @@ class AdminLiveSync extends ChangeNotifier {
   void setEnabled(bool value) {
     enabled = value;
     _timer?.cancel();
+    _configureRealtime();
     if (value && foreground && available) unawaited(refresh());
     notifyListeners();
   }
@@ -68,6 +101,7 @@ class AdminLiveSync extends ChangeNotifier {
     foreground = value;
     _timer?.cancel();
     _generation++;
+    _configureRealtime();
     if (value && enabled && available) {
       if (running) {
         _again = true;
@@ -80,6 +114,7 @@ class AdminLiveSync extends ChangeNotifier {
 
   Future<void> refresh() {
     if (!available || !foreground) return Future.value();
+    _configureRealtime();
     final current = _flight;
     if (current != null) return current;
     _timer?.cancel();
@@ -164,6 +199,9 @@ class AdminLiveSync extends ChangeNotifier {
     _timer?.cancel();
     api.sessionVersion.removeListener(_sessionChanged);
     api.kitchenScope.removeListener(_contextChanged);
+    api.accessTokenChanges.removeListener(_configureRealtime);
+    realtime.removeListener(_realtimeChanged);
+    realtime.dispose();
     super.dispose();
   }
 }

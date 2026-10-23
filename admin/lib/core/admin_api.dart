@@ -660,6 +660,7 @@ class AdminRecipeRecord {
     required this.instructions,
     required this.ingredients,
     required this.version,
+    this.productionSteps = const [],
   });
 
   final String id;
@@ -669,6 +670,7 @@ class AdminRecipeRecord {
   final String instructions;
   final List<Map<String, dynamic>> ingredients;
   final int version;
+  final List<Map<String, dynamic>> productionSteps;
 
   factory AdminRecipeRecord.fromJson(Map<String, dynamic> json) =>
       AdminRecipeRecord(
@@ -679,6 +681,7 @@ class AdminRecipeRecord {
         instructions: _string(json['instructions']),
         ingredients: _maps(json['ingredients']),
         version: _int(json['version'], fallback: 1),
+        productionSteps: _maps(json['productionSteps']),
       );
 }
 
@@ -730,6 +733,11 @@ class AdminKdsTicket {
     required this.instructions,
     required this.productionStatus,
     this.orderedItems = const [],
+    this.checklistVersion = 0,
+    this.productionLines = const [],
+    this.controlChecked = false,
+    this.checklistSchema = 1,
+    this.stationTasks = const [],
   });
 
   final String id;
@@ -740,6 +748,14 @@ class AdminKdsTicket {
   final String instructions;
   final String productionStatus;
   final List<AdminOrderedItem> orderedItems;
+  final int checklistVersion;
+  final List<AdminProductionLine> productionLines;
+  final bool controlChecked;
+  final int checklistSchema;
+  final List<AdminStationTask> stationTasks;
+  bool get allLinesCompleted =>
+      productionLines.isNotEmpty &&
+      productionLines.every((line) => line.completed);
 
   factory AdminKdsTicket.fromJson(Map<String, dynamic> json) {
     final order = json['order'];
@@ -751,6 +767,17 @@ class AdminKdsTicket {
       createdAt: DateTime.tryParse(_string(json['createdAt'])),
       items: _formatItems(orderJson['items']),
       orderedItems: orderedSnapshot(orderJson['items']),
+      checklistVersion: _int(json['checklistVersion']),
+      stationTasks: _mapItems(json['stationTasks'], AdminStationTask.fromJson),
+      checklistSchema: json['checklist'] is Map<String, dynamic>
+          ? _int(json['checklist']['schemaVersion'], fallback: 1)
+          : 1,
+      productionLines: json['checklist'] is Map<String, dynamic>
+          ? _mapItems(json['checklist']['lines'], AdminProductionLine.fromJson)
+          : const [],
+      controlChecked:
+          json['checklist'] is Map<String, dynamic> &&
+          json['checklist']['checkedAt'] is String,
       instructions: _string(orderJson['instructions']),
       productionStatus: _string(
         orderJson['productionStatus'],
@@ -758,6 +785,68 @@ class AdminKdsTicket {
       ),
     );
   }
+}
+
+class AdminStationTask {
+  AdminStationTask.fromJson(Map<String, dynamic> json)
+    : lineIndex = json['lineIndex'] as int,
+      stepIndex = json['stepIndex'] as int?,
+      name = json['name'] as String,
+      quantity = json['quantity'] as int,
+      label = json['label'] as String,
+      state = json['state'] as String,
+      blockedReason = json['blockedReason'] as String?;
+  final int lineIndex;
+  final int? stepIndex;
+  final String name, label, state;
+  final int quantity;
+  final String? blockedReason;
+}
+
+class AdminProductionLine {
+  const AdminProductionLine({
+    required this.index,
+    required this.name,
+    required this.quantity,
+    required this.station,
+    required this.completed,
+    this.steps = const [],
+  });
+  final int index;
+  final String name;
+  final int quantity;
+  final String station;
+  final bool completed;
+  final List<AdminProductionStep> steps;
+  factory AdminProductionLine.fromJson(Map<String, dynamic> json) =>
+      AdminProductionLine(
+        index: _int(json['index']),
+        name: _string(json['name']),
+        quantity: _int(json['quantity']),
+        station: _string(json['station']),
+        completed: json['completedAt'] is String,
+        steps: _mapItems(json['steps'], AdminProductionStep.fromJson),
+      );
+}
+
+class AdminProductionStep {
+  const AdminProductionStep({
+    required this.index,
+    required this.station,
+    required this.label,
+    required this.completed,
+  });
+  final int index;
+  final String station;
+  final String label;
+  final bool completed;
+  factory AdminProductionStep.fromJson(Map<String, dynamic> json) =>
+      AdminProductionStep(
+        index: _int(json['index']),
+        station: _string(json['station']),
+        label: _string(json['label']),
+        completed: json['completedAt'] is String,
+      );
 }
 
 class AdminKdsPage {
@@ -799,6 +888,11 @@ class AdminApiClient {
   final recoveryVersion = ValueNotifier<int>(0);
   final liveVersion = ValueNotifier<int>(0);
   String? sessionError;
+  // Set only from the authenticated /me response, for account-scoped recovery.
+  String? recoveryActorId;
+  String? get payoutRecoveryNamespace => recoveryActorId == null
+      ? null
+      : '${_baseUri.toString()}|$recoveryActorId';
   Set<String>? permissions;
   bool allows(String permission) =>
       permission.isEmpty || (permissions?.contains(permission) ?? false);
@@ -829,6 +923,7 @@ class AdminApiClient {
     refreshToken = null;
     sessionError = message;
     permissions = null;
+    recoveryActorId = null;
     kitchenScope.reset();
     dashboardPeriod.choosePreset('today');
     financePeriod.choosePreset('30d');
@@ -839,7 +934,16 @@ class AdminApiClient {
   final kitchenScope = AdminKitchenScope();
   final dashboardPeriod = AdminReportSelection('today');
   final financePeriod = AdminReportSelection('30d');
-  String? accessToken;
+  final accessTokenChanges = ValueNotifier<String?>(null);
+  String? get accessToken => accessTokenChanges.value;
+  set accessToken(String? value) => accessTokenChanges.value = value;
+  Uri get realtimeEndpoint => Uri(
+    scheme: _baseUri.scheme == 'https' ? 'wss' : 'ws',
+    host: _baseUri.host,
+    port: _baseUri.hasPort ? _baseUri.port : null,
+    path: '/socket.io/',
+    queryParameters: {'EIO': '4', 'transport': 'websocket'},
+  );
   String? refreshToken;
   Future<void>? _refreshing;
 
@@ -890,6 +994,7 @@ class AdminApiClient {
         'Profil administratif invalide.',
       );
     }
+    recoveryActorId = payload['id'] is String ? payload['id'] as String : null;
     return AdminUser.fromJson(payload);
   }
 
@@ -1266,10 +1371,16 @@ class AdminApiClient {
   Future<AdminKdsPage> fetchKdsTickets({
     String? status,
     String? search,
+    String? station,
+    String? taskState,
     int? page,
     int limit = 25,
   }) async {
     final query = <String, String>{'page': '1', 'limit': '100'};
+    if (station != null && station.isNotEmpty) {
+      query['station'] = station;
+      query['taskState'] = taskState ?? 'pending';
+    }
     if (status != null && status.isNotEmpty) query['status'] = status;
     if (search != null && search.trim().isNotEmpty) {
       query['search'] = search.trim();
@@ -1606,6 +1717,18 @@ class AdminApiClient {
           idempotencyKey: idempotencyKey,
         )
       : mutations.run('kds.complete', id, {});
+
+  Future<dynamic> updateKdsChecklist(
+    AdminKdsTicket ticket,
+    String action, {
+    int? lineIndex,
+    int? stepIndex,
+  }) => mutations.run('kds.checklist', ticket.id, {
+    'expectedVersion': ticket.checklistVersion,
+    'action': action,
+    if (lineIndex != null) 'lineIndex': lineIndex,
+    if (stepIndex != null) 'stepIndex': stepIndex,
+  });
   Future<dynamic> receivePurchaseOrder(String id, String reason) =>
       mutations.run('purchase.receive', id, {'reason': reason.trim()});
   Future<dynamic> adjustProductStock(String id, int quantity, String reason) =>
@@ -2275,6 +2398,23 @@ class AdminFinanceController extends AdminKitchenController {
 class AdminKdsController extends AdminKitchenController {
   AdminKdsController(super.api);
 
+  String station = '';
+  String taskState = 'pending';
+  Future<void> stationChanged(String value) async {
+    station = value.trim().toUpperCase();
+    taskState = 'pending';
+    query.reset();
+    items = const [];
+    await load();
+  }
+
+  Future<void> taskStateChanged(String value) async {
+    taskState = value;
+    query.reset();
+    items = const [];
+    await load();
+  }
+
   List<AdminKdsTicket> items = const [];
   int total = 0;
   @override
@@ -2313,6 +2453,8 @@ class AdminKdsController extends AdminKitchenController {
     notifyListeners();
     try {
       final page = await api.fetchKdsTickets(
+        station: station,
+        taskState: taskState,
         status: query.filter,
         search: query.search,
         page: query.page,
@@ -2341,8 +2483,24 @@ class AdminKdsController extends AdminKitchenController {
   Future<bool> start(AdminKdsTicket ticket) =>
       _mutate(() => api.startKdsTicket(ticket.id));
 
-  Future<bool> complete(AdminKdsTicket ticket) =>
-      _mutate(() => api.completeKdsTicket(ticket.id));
+  Future<bool> complete(AdminKdsTicket ticket) => _mutate(() async {
+    if (!ticket.controlChecked) await api.updateKdsChecklist(ticket, 'verify');
+    return api.completeKdsTicket(ticket.id);
+  });
+
+  Future<bool> checklist(
+    AdminKdsTicket ticket,
+    String action, {
+    int? lineIndex,
+    int? stepIndex,
+  }) => _mutate(
+    () => api.updateKdsChecklist(
+      ticket,
+      action,
+      lineIndex: lineIndex,
+      stepIndex: stepIndex,
+    ),
+  );
 
   Future<bool> _mutate(Future<dynamic> Function() operation) =>
       performMutation(operation, load, (exception) {
@@ -2642,6 +2800,7 @@ class AdminSessionController extends ChangeNotifier {
     state = AdminSessionState.signedOut;
     user = null;
     dashboard = null;
+    dashboardError = null;
     error = api.sessionError ?? error;
     if (!_disposed) notifyListeners();
   }
@@ -2657,6 +2816,7 @@ class AdminSessionController extends ChangeNotifier {
   AdminSessionState state = AdminSessionState.signedOut;
   AdminUser? user;
   AdminDashboardSnapshot? dashboard;
+  String? dashboardError;
   String? error;
 
   Future<void> signIn({
@@ -2667,6 +2827,7 @@ class AdminSessionController extends ChangeNotifier {
     final attempt = ++_attempt;
     state = AdminSessionState.signingIn;
     error = null;
+    dashboardError = null;
     notifyListeners();
     try {
       await api.login(email: email, password: password, totp: totp);
@@ -2682,9 +2843,20 @@ class AdminSessionController extends ChangeNotifier {
         role: user!.role,
         staffKitchenId: user!.kitchenId,
       );
-      dashboard = api.kitchenScope.hasAccess && api.allows('dashboard.read')
-          ? await api.fetchDashboard()
-          : null;
+      dashboard = null;
+      if (api.kitchenScope.hasAccess && api.allows('dashboard.read')) {
+        try {
+          dashboard = await api.fetchDashboard();
+        } on AdminApiException catch (exception) {
+          if (exception.statusCode == 401 || exception.statusCode == 403) {
+            rethrow;
+          }
+          dashboardError = exception.message;
+        } catch (_) {
+          dashboardError =
+              'Tableau de bord indisponible. Réessaie son chargement.';
+        }
+      }
       if (_disposed || attempt != _attempt) return;
       state = AdminSessionState.authenticated;
     } catch (exception) {
@@ -2729,6 +2901,11 @@ bool _isKitchenScopedPath(String path) {
   final index = path.indexOf('/admin/');
   if (index < 0) return false;
   final resource = path.substring(index + '/admin/'.length);
+  // Driver payouts reserve earnings globally, independently of kitchens.
+  if (resource == 'finance/payouts' ||
+      resource.startsWith('finance/payouts/')) {
+    return false;
+  }
   return [
     'mutation-intents',
     'dashboard',
@@ -2744,6 +2921,7 @@ bool _isKitchenScopedPath(String path) {
     'dispatch',
     'purchase-orders',
     'support',
+    'cake-quotes',
     'analytics',
   ].any((prefix) => resource == prefix || resource.startsWith('$prefix/'));
 }
@@ -2767,6 +2945,7 @@ bool _acceptsKitchenFilter(String path) {
     'dispatch/jobs',
     'purchase-orders',
     'support/tickets',
+    'cake-quotes',
     'analytics',
   }.contains(path.substring(index + '/admin/'.length));
 }

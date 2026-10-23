@@ -462,11 +462,14 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'instruction');
+    await tester.enterText(find.byType(TextField).last, 'instruction');
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('instruction'), findsOneWidget);
     expect(
-      tester.widget<EditableText>(find.byType(EditableText)).focusNode.hasFocus,
+      tester
+          .widget<EditableText>(find.byType(EditableText).last)
+          .focusNode
+          .hasFocus,
       true,
     );
     pending.complete(ok({'items': [], 'total': 0}));

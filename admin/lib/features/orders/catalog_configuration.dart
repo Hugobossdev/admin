@@ -168,6 +168,7 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
       for (final o in g['options'] as List) {
         o['allergens'] ??= <String>[];
         o['incompatibleWith'] ??= <String>[];
+        o['requiresOptionIds'] ??= <String>[];
       }
     }
   }
@@ -468,6 +469,55 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                           ),
                                         ],
                                       ),
+                                    if ((o['requiresOptionIds'] as List)
+                                        .isNotEmpty)
+                                      Text(
+                                        'Choix requis : ${displayValue(o['requiresOptionIds'])}',
+                                      ),
+                                    if (writable)
+                                      ExpansionTile(
+                                        title: const Text(
+                                          'Choix requis (tous)',
+                                        ),
+                                        children: [
+                                          Wrap(
+                                            spacing: 8,
+                                            children: [
+                                              for (final otherGroup in groups)
+                                                for (final other
+                                                    in otherGroup['options']
+                                                        as List)
+                                                  if (other['id'] != o['id'])
+                                                    FilterChip(
+                                                      label: Text(
+                                                        '${otherGroup['title']} · ${other['label']}',
+                                                      ),
+                                                      selected:
+                                                          (o['requiresOptionIds']
+                                                                  as List)
+                                                              .contains(
+                                                                other['id'],
+                                                              ),
+                                                      onSelected:
+                                                          busy || uncertain
+                                                          ? null
+                                                          : (v) => change(() {
+                                                              final list =
+                                                                  o['requiresOptionIds']
+                                                                      as List;
+                                                              v
+                                                                  ? list.add(
+                                                                      other['id'],
+                                                                    )
+                                                                  : list.remove(
+                                                                      other['id'],
+                                                                    );
+                                                            }),
+                                                    ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
                                     if (writable)
                                       TextButton(
                                         onPressed: busy || uncertain
@@ -484,11 +534,14 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                                     (option['incompatibleWith']
                                                             as List)
                                                         .remove(o['id']);
+                                                    (option['requiresOptionIds']
+                                                            as List)
+                                                        .remove(o['id']);
                                                   }
                                                 }
                                               }),
                                         child: const Text(
-                                          'Retirer l’option et ses incompatibilités',
+                                          'Retirer l’option et ses liens',
                                         ),
                                       ),
                                   ],
@@ -510,6 +563,7 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                             'available': true,
                                             'allergens': <String>[],
                                             'incompatibleWith': <String>[],
+                                            'requiresOptionIds': <String>[],
                                           }),
                                         ),
                                   child: const Text('Ajouter une option'),
@@ -529,10 +583,15 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                               (option['incompatibleWith']
                                                       as List)
                                                   .removeWhere(ids.contains);
+                                              (option['requiresOptionIds']
+                                                      as List)
+                                                  .removeWhere(ids.contains);
                                             }
                                           }
                                         }),
-                                  child: const Text('Retirer le groupe'),
+                                  child: const Text(
+                                    'Retirer le groupe et ses liens',
+                                  ),
                                 ),
                               ],
                             ),

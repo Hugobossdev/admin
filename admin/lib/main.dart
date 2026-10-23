@@ -1,6 +1,11 @@
 import 'package:flutter/material.dart';
 
+import 'widgets/kds_checklist.dart';
+import 'widgets/kds_station.dart';
+import 'widgets/recipe_production_editor.dart';
+
 import 'core/admin_api.dart';
+import 'features/finance/payouts_page.dart';
 import 'core/live_sync.dart';
 import 'features/shell/live_panels.dart';
 import 'features/orders/preparation_details.dart';
@@ -115,6 +120,7 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
         return AdminShell(
           store: AdminStore(),
           dashboard: session.dashboard,
+          dashboardError: session.dashboardError,
           user: session.user,
           api: session.api,
           demoMode: false,
@@ -1507,6 +1513,7 @@ class AdminShell extends StatefulWidget {
   const AdminShell({
     required this.store,
     this.dashboard,
+    this.dashboardError,
     this.user,
     this.api,
     this.demoMode = false,
@@ -1515,6 +1522,7 @@ class AdminShell extends StatefulWidget {
   });
   final AdminStore store;
   final AdminDashboardSnapshot? dashboard;
+  final String? dashboardError;
   final AdminUser? user;
   final AdminApiClient? api;
   final bool demoMode;
@@ -1561,12 +1569,13 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   bool _pageAllowed(int page) =>
       widget.demoMode ||
       widget.api?.permissions == null ||
-      widget.api!.allows(_pagePermission(page));
+      (widget.api!.allows(_pagePermission(page)) || (page == 17 && widget.api!.allows('catalog.read')));
 
   @override
   void initState() {
     super.initState();
     _dashboard = widget.dashboard;
+    _dashboardError = widget.dashboardError;
     if (!_pageAllowed(selectedPage)) {
       selectedPage = [for (var page = 0; page <= 17; page++) page]
           .firstWhere(_pageAllowed, orElse: () => 16);
@@ -1997,9 +2006,12 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       child: Row(
         children: [
           if (compact)
-            IconButton(
-              onPressed: () => Scaffold.of(context).openDrawer(),
-              icon: const Icon(Icons.menu_rounded),
+            Builder(
+              builder: (drawerContext) => IconButton(
+                tooltip: 'Ouvrir la navigation',
+                onPressed: () => Scaffold.of(drawerContext).openDrawer(),
+                icon: const Icon(Icons.menu_rounded),
+              ),
             ),
           Expanded(
             child: SizedBox(
@@ -2205,6 +2217,14 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     }
     if (!widget.demoMode && page == 16 && _live != null) {
       return LivePreferences(sync: _live!);
+    }
+    if (!widget.demoMode && page == 9 && widget.api != null) {
+      return FinancePage(
+        store: widget.store,
+        api: widget.api,
+        role: widget.user?.role,
+        kitchenId: _scope?.selectedId,
+      );
     }
     if (!widget.demoMode &&
         (widget.api == null || ![0, 1, 2, 3, 5, 9].contains(page))) {
@@ -4367,6 +4387,26 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
         ],
         child: Column(
           children: [
+            KdsStationFilter(onApply: controller.stationChanged),
+            if (controller.station.isNotEmpty) ...[
+              Text('Poste ${controller.station} · total en tickets'),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final entry in const {
+                    'pending': 'À faire',
+                    'available': 'Disponibles',
+                    'blocked': 'Bloquées',
+                    'completed': 'Terminées',
+                  }.entries)
+                    ChoiceChip(
+                      label: Text(entry.value),
+                      selected: controller.taskState == entry.key,
+                      onSelected: (_) => controller.taskStateChanged(entry.key),
+                    ),
+                ],
+              ),
+            ],
             TextField(
               onChanged: controller.searchChanged,
               decoration: const InputDecoration(
@@ -4416,6 +4456,22 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
                     title: 'KDS indisponible',
                     detail: controller.error!,
                     onRetry: controller.load,
+                  )
+                : controller.station.isNotEmpty
+                ? Column(
+                    children: [
+                      if (controller.items.isEmpty)
+                        const Text('Aucune tâche pour ces filtres.'),
+                      for (final ticket in controller.items)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: _ticketCard(
+                            context,
+                            ticket,
+                            const Color(0xFFF45D3B),
+                          ),
+                        ),
+                    ],
                   )
                 : LayoutBuilder(
                     builder: (context, constraints) {
@@ -4561,7 +4617,21 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
             instructions: ticket.instructions,
           ),
           const SizedBox(height: 10),
-          if (ticket.status == 'QUEUED')
+          if (controller.station.isNotEmpty)
+            KdsStationTasks(
+              tasks: ticket.stationTasks,
+              enabled:
+                  !controller.busy &&
+                  widget.api.kitchenScope.canMutate &&
+                  widget.api.allows('production.write'),
+              onComplete: (task) => _checklist(
+                ticket,
+                task.stepIndex == null ? 'complete_line' : 'complete_step',
+                lineIndex: task.lineIndex,
+                stepIndex: task.stepIndex,
+              ),
+            )
+          else if (ticket.status == 'QUEUED')
             SizedBox(
               width: double.infinity,
               child: FilledButton.tonal(
@@ -4571,23 +4641,41 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
                 child: const Text('Démarrer la préparation'),
               ),
             )
-          else if (ticket.status == 'PREPARING')
+          else if (ticket.status == 'PREPARING') ...[
+            KdsChecklist(
+              ticket: ticket,
+              enabled: !controller.busy && widget.api.kitchenScope.canMutate,
+              onInitialize: () => _checklist(ticket, 'initialize'),
+              onCompleteLine: (index) =>
+                  _checklist(ticket, 'complete_line', lineIndex: index),
+              onCompleteStep: (line, step) => _checklist(
+                ticket,
+                'complete_step',
+                lineIndex: line,
+                stepIndex: step,
+              ),
+              onUpgrade: () => _checklist(ticket, 'upgrade'),
+            ),
             SizedBox(
               width: double.infinity,
               child: FilledButton.tonal(
                 onPressed: controller.busy || !widget.api.kitchenScope.canMutate
                     ? null
-                    : () => _complete(ticket),
+                    : ticket.allLinesCompleted
+                    ? () => _complete(ticket)
+                    : null,
                 child: const Text('Marquer prête'),
               ),
-            )
-          else
+            ),
+          ] else
             Row(
               children: [
                 Icon(Icons.check_circle_outline, size: 17, color: color),
                 const SizedBox(width: 6),
                 Text(
-                  'Contrôle prêt',
+                  ticket.controlChecked
+                      ? 'Contrôle final enregistré'
+                      : 'Prête (historique)',
                   style: TextStyle(
                     color: color,
                     fontWeight: FontWeight.w700,
@@ -4605,6 +4693,23 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
     final ok = await controller.start(ticket);
     if (mounted && !ok) {
       _snack(context, controller.error ?? 'Action impossible');
+    }
+  }
+
+  Future<void> _checklist(
+    AdminKdsTicket ticket,
+    String action, {
+    int? lineIndex,
+    int? stepIndex,
+  }) async {
+    final ok = await controller.checklist(
+      ticket,
+      action,
+      lineIndex: lineIndex,
+      stepIndex: stepIndex,
+    );
+    if (mounted && !ok) {
+      _snack(context, controller.error ?? 'Mise à jour impossible');
     }
   }
 
@@ -6734,6 +6839,8 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
     }
     final name = TextEditingController(text: recipe?.name);
     final instructions = TextEditingController(text: recipe?.instructions);
+    List<Map<String, dynamic>>? productionStepsValue =
+        recipe?.productionSteps ?? [];
     var productId =
         recipe?.productId ??
         (controller.products.isEmpty ? null : controller.products.first.id);
@@ -6792,6 +6899,10 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                     decoration: const InputDecoration(
                       labelText: 'Instructions de production',
                     ),
+                  ),
+                  RecipeProductionEditor(
+                    initialSteps: recipe?.productionSteps ?? [],
+                    onChanged: (value) => productionStepsValue = value,
                   ),
                   const SizedBox(height: 16),
                   const Text(
@@ -6872,6 +6983,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                 if (productId == null ||
                     name.text.trim().isEmpty ||
                     instructions.text.trim().isEmpty ||
+                    productionStepsValue == null ||
                     !validLines) {
                   return;
                 }
@@ -6922,6 +7034,8 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
         'productId': productValue,
         'name': nameValue,
         'instructions': instructionsValue,
+        'productionSteps': productionStepsValue!,
+        'expectedVersion': recipe?.version ?? 0,
         'ingredients': ingredientsValue,
       },
     );
@@ -7570,7 +7684,32 @@ class FinancePage extends StatelessWidget {
           ),
         );
       }
-      return RemoteFinancePage(api: api!, kitchenId: kitchenId);
+      return DefaultTabController(
+        length: 2,
+        child: Column(
+          children: [
+            const TabBar(
+              tabs: [
+                Tab(text: 'Flux et rapprochement'),
+                Tab(text: 'Règlements livreurs'),
+              ],
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  api!.kitchenScope.hasAccess
+                      ? RemoteFinancePage(api: api!, kitchenId: kitchenId)
+                      : const PermissionState(
+                          title: 'Aucune cuisine active autorisée',
+                          detail: 'Les flux par cuisine nécessitent une cuisine autorisée.',
+                        ),
+                  PayoutsPage(api: api!),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
     }
     final gross = store.transactions
         .where((transaction) => transaction.type == 'Encaissement')
