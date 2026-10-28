@@ -448,8 +448,8 @@
           }
         ],
         "responses": {
-          "201": {
-            "description": ""
+          "429": {
+            "description": "RATE_LIMITED : quota de devis atteint."
           }
         },
         "tags": [
@@ -471,8 +471,11 @@
           }
         ],
         "responses": {
-          "201": {
-            "description": ""
+          "409": {
+            "description": "UNPAID_ORDER_LIMIT : payez ou annulez une commande en attente."
+          },
+          "429": {
+            "description": "RATE_LIMITED : quota de création atteint."
           }
         },
         "tags": [
@@ -5563,8 +5566,8 @@
           }
         },
         "responses": {
-          "201": {
-            "description": ""
+          "429": {
+            "description": "STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint."
           }
         },
         "tags": [
@@ -5680,6 +5683,9 @@
                 }
               }
             }
+          },
+          "429": {
+            "description": "STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint."
           }
         },
         "tags": [
@@ -6860,7 +6866,8 @@
               "finance",
               "marketing",
               "support",
-              "auditeur"
+              "auditeur",
+              "legacy_staff"
             ]
           },
           "permissions": {
@@ -8480,7 +8487,10 @@
               "auditeur"
             ]
           }
-        }
+        },
+        "required": [
+          "adminProfile"
+        ]
       },
       "StaffUpdateDto": {
         "type": "object",

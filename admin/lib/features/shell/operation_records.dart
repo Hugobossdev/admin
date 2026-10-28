@@ -10,6 +10,8 @@ String displayValue(dynamic value) => value == null
           .join(' · ')
     : value is List
     ? (value.isEmpty ? 'Aucun' : value.map(displayValue).join('\n'))
+    : value == 'legacy_staff'
+    ? 'Personnel historique (à réattribuer)'
     : '$value';
 String fieldLabel(String key) =>
     const {

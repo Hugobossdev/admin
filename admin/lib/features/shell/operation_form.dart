@@ -42,7 +42,9 @@ class _OperationDialogState extends State<OperationDialog> {
       if (field.type == 'bool') {
         values[field.key] = initial is bool ? initial : true;
       } else if (field.reference != null || field.choices != null) {
-        values[field.key] = initial;
+        values[field.key] = field.choices != null && !field.choices!.contains(initial)
+            ? null
+            : initial;
       } else {
         inputs[field.key] = TextEditingController(
           text: initial == null ? '' : '$initial',

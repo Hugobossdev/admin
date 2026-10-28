@@ -2677,7 +2677,7 @@ export interface components {
             /** @enum {string} */
             role: "ADMIN" | "STAFF";
             /** @enum {string|null} */
-            profile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | null;
+            profile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | "legacy_staff" | null;
             permissions: ("dashboard.read" | "orders.read" | "orders.cancel" | "production.read" | "production.write" | "catalog.read" | "catalog.write" | "inventory.read" | "inventory.write" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "marketing.read" | "marketing.write" | "customers.read" | "support.read" | "support.write" | "audit.read" | "iam.manage")[];
             profiles: ("super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur")[];
             kitchenId: string | null;
@@ -3040,7 +3040,7 @@ export interface components {
         };
         StaffDto: {
             /** @enum {string} */
-            adminProfile?: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur";
+            adminProfile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur";
         };
         StaffUpdateDto: {
             reason: string;
@@ -3755,7 +3755,8 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            201: {
+            /** @description RATE_LIMITED : quota de devis atteint. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3794,7 +3795,15 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            201: {
+            /** @description UNPAID_ORDER_LIMIT : payez ou annulez une commande en attente. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RATE_LIMITED : quota de création atteint. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6735,7 +6744,8 @@ export interface operations {
             };
         };
         responses: {
-            201: {
+            /** @description STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint. */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6823,6 +6833,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CatalogUploadEnvelope"];
                 };
+            };
+            /** @description STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

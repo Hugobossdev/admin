@@ -16,6 +16,17 @@ http.Response _ok(dynamic data) => http.Response(
 );
 
 void main() {
+  for (final status in [409, 429]) {
+    test('preserves security quota message for HTTP $status', () async {
+      const message = 'Payez ou annulez une commande en attente.';
+      final api = AdminApiClient(baseUrl: 'https://api.example.test/api/v1', client: MockClient((_) async => http.Response(
+        jsonEncode({'error': {'code': status == 409 ? 'UNPAID_ORDER_LIMIT' : 'RATE_LIMITED', 'message': message}}),
+        status, headers: {'content-type': 'application/json; charset=utf-8'},
+      )));
+      await expectLater(api.get('/admin/staff'), throwsA(isA<AdminApiException>().having((e) => e.statusCode, 'status', status).having((e) => e.message, 'message', message)));
+    });
+  }
+
   test('maps the Core API dashboard envelope', () async {
     final api = AdminApiClient(
       baseUrl: 'https://api.example.test/api/v1',

@@ -125,10 +125,13 @@ List<OperationAction> operationsFor(
           const OperationInput('displayName', 'Nom'),
           if (row == null) const OperationInput('email', 'Email'),
           const OperationInput('role', 'Rôle', choices: ['ADMIN', 'STAFF']),
-          const OperationInput(
+          OperationInput(
             'adminProfile',
-            'Profil métier',
+            row?['adminProfile'] == 'legacy_staff'
+                ? 'Profil métier (vide : conserver le profil historique)'
+                : 'Profil métier',
             choices: profileNames,
+            optional: row?['adminProfile'] == 'legacy_staff',
           ),
           const OperationInput(
             'kitchenId',
