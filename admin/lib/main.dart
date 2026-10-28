@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'core/admin_api.dart';
+import 'core/app_environment.dart';
 import 'core/live_sync.dart';
 import 'features/shell/live_panels.dart';
 import 'features/orders/preparation_details.dart';
@@ -73,7 +74,12 @@ class MiadounouAdminApp extends StatelessWidget {
       ),
       home: demo
           ? AdminShell(store: AdminStore(), demoMode: true)
-          : const AdminAuthGate(),
+          : AppEnvironment.apiConfigured
+          ? const AdminAuthGate()
+          : const Scaffold(body: Center(child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text('Configuration de connexion manquante. Renseigne API_BASE_URL dans .env et relance avec --dart-define-from-file=.env.'),
+            ))),
     );
   }
 }
@@ -81,10 +87,7 @@ class MiadounouAdminApp extends StatelessWidget {
 class AdminAuthGate extends StatefulWidget {
   const AdminAuthGate({super.key});
 
-  static const apiBaseUrl = String.fromEnvironment(
-    'API_BASE_URL',
-    defaultValue: 'http://localhost:3000/api/v1',
-  );
+  static const apiBaseUrl = AppEnvironment.apiBaseUrl;
 
   @override
   State<AdminAuthGate> createState() => _AdminAuthGateState();

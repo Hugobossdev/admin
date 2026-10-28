@@ -1,0 +1,19 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:miadounou_admin/core/app_environment.dart';
+import 'package:miadounou_admin/main.dart' as app;
+
+void main() {
+  test('API address comes only from the build environment', () {
+    expect(AppEnvironment.apiBaseUrl, const String.fromEnvironment('API_BASE_URL'));
+    expect(AppEnvironment.isValidApiUrl(''), isFalse);
+    expect(AppEnvironment.isValidApiUrl('/api/v1'), isFalse);
+    expect(AppEnvironment.isValidApiUrl('https://user:secret@example.test'), isFalse);
+    expect(AppEnvironment.isValidApiUrl('https://api.example.test/api/v1'), isTrue);
+  });
+
+  testWidgets('missing API configuration prevents starting a live session', (tester) async {
+    app.main();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Configuration de connexion manquante'), findsOneWidget);
+  }, skip: AppEnvironment.apiConfigured);
+}
