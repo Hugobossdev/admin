@@ -72,7 +72,7 @@ class _CatalogConfigurationPageState extends State<CatalogConfigurationPage> {
       children: [
         Text('Food Builder', style: Theme.of(context).textTheme.headlineSmall),
         const Text(
-          'Options, contraintes et allergènes du catalogue serveur. Les prix sont recalculés par NestJS.',
+          'Options, contraintes et allergènes du catalogue. La prévisualisation calcule le prix sans valider le stock ni ouvrir les commandes.',
         ),
         const SizedBox(height: 14),
         TextField(

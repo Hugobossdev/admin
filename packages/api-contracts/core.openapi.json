@@ -1297,6 +1297,68 @@
         ]
       }
     },
+    "/api/v1/admin/catalog/preparation": {
+      "get": {
+        "operationId": "AdminController_catalogPreparation",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogPreparationPageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/catalog/products": {
       "get": {
         "operationId": "AdminController_products",
@@ -7269,6 +7331,143 @@
           "reason"
         ]
       },
+      "CatalogPreparationItemContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "kitchenId": {
+            "type": "string",
+            "nullable": true
+          },
+          "current": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Stored commercial values; no proposal is applied."
+          },
+          "proposal": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Unverified working quantities, ingredients and photo brief. Never used for checkout."
+          },
+          "kitchen": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "recipe": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true
+          },
+          "preview": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "Server price for one valid default selection, without stock reservation."
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "label"
+              ]
+            }
+          },
+          "reviewComplete": {
+            "type": "boolean",
+            "description": "Preparation checklist only; checkout still performs current business checks."
+          },
+          "notice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "version",
+          "kitchenId",
+          "current",
+          "proposal",
+          "kitchen",
+          "zones",
+          "recipe",
+          "preview",
+          "blockers",
+          "reviewComplete",
+          "notice"
+        ]
+      },
+      "CatalogPreparationPageContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogPreparationItemContract"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "generatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "hasMore",
+          "generatedAt"
+        ]
+      },
+      "CatalogPreparationPageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CatalogPreparationPageContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "CatalogCategoryContract": {
         "type": "object",
         "properties": {
@@ -7572,6 +7771,10 @@
       "CatalogPreviewContract": {
         "type": "object",
         "properties": {
+          "priceOnly": {
+            "type": "boolean",
+            "description": "Price calculation only; does not validate stock or kitchen availability."
+          },
           "productId": {
             "type": "string",
             "format": "uuid"
@@ -7611,6 +7814,7 @@
           }
         },
         "required": [
+          "priceOnly",
           "productId",
           "productVersion",
           "quantity",

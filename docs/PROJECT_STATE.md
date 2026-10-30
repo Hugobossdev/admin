@@ -1383,3 +1383,65 @@ Tests non effectués : builds Web complets Dely/Admin, Android/iOS, PowerShell (
 Décisions prises : les valeurs de configuration résident dans les .env ; les fixtures synthétiques de tests restent isolées et ne réutilisent pas les identifiants de développement. Les paramètres publics Flutter sont intégrés au build ; les secrets restent côté backend. Les variables DOCKER_* distinguent les adresses internes Compose des services natifs.
 Incohérences / risques connus : cette validation ne constitue pas une recette de production ; les intégrations optionnelles nécessitent leurs identifiants réels. Après modification du .env frontend, relancer/recompiler l’application.
 Prochaine tâche recommandée : recette authentifiée Dely/Admin et validation des prestataires configurés sur les plateformes cibles.
+
+
+## Connexion Admin au backend local — 2026-10-28
+
+Date : 2026-10-28.
+Périmètre : ADMIN et vérification BACKEND.
+Objectif du lot : activer et vérifier la connexion au Core API local.
+Fonctionnalités réellement terminées : Admin lancé sur http://127.0.0.1:3001 avec son .env existant (API_BASE_URL=http://localhost:3000/api/v1). API health/ready confirme PostgreSQL et Redis disponibles ; préflight navigateur accepté. Test réel du client Flutter authentifié réussi après mise à jour de sa fixture MFA chiffrée.
+Fichiers modifiés : backend/scripts/verify-flutter-admin.cjs ; journaux admin/docs/PROJECT_STATE.md et backend/docs/PROJECT_STATE.md.
+API / tables / événements modifiés : aucun. Fixtures dans une base temporaire dédiée, supprimée après vérification.
+Tests effectués et résultats : health/ready 200 ; CORS OPTIONS 204 avec origine http://127.0.0.1:3001 ; verify-flutter-admin.cjs réussi (1 test Flutter réel, authentification MFA, contrats NestJS, PostgreSQL, Redis et CORS).
+Tests non effectués : connexion navigateur avec le compte du propriétaire, suite complète et build release.
+Décisions prises : réutiliser le raccordement et le .env existants ; aucune modification des comptes réels. Clé de chiffrement MFA aléatoire propre au test.
+Incohérences / risques connus : validation locale uniquement ; session réelle nécessitant les identifiants et le code MFA du propriétaire.
+Prochaine tâche recommandée : recette navigateur des modules avec le compte et les permissions souhaités.
+
+## Test visuel Admin — 2026-10-28
+
+Date : 2026-10-28.
+Périmètre : ADMIN, écran de connexion.
+Objectif du lot : lancer l’interface, tester visuellement et corriger les bugs constatés.
+Fonctionnalités réellement terminées : serveur Flutter relancé sur 127.0.0.1:3001 ; débordement vertical de 118 pixels reproduit à 390 × 360 puis corrigé par défilement/SafeArea ; validation explicite email/mot de passe/code MFA ; soumission au clavier sur le code, garde contre doubles soumissions et nettoyage des espaces de l’email.
+Fichiers modifiés : lib/main.dart ; test/login_visual_test.dart ; docs/testing/screenshots/admin-login-2026-10-28.jpg ; ce journal.
+API / tables / événements modifiés : aucun.
+Tests effectués et résultats : nouveau test widget réussi (écran court, erreur visible, absence d’appel avec saisie invalide, soumission clavier) ; analyse ciblée sans diagnostic. Contrôle navigateur réel : défilement jusqu’au bouton sans débordement et message de validation visible, viewport normal rétabli.
+Tests non effectués : recette visuelle des pages authentifiées, connexion propriétaire non effectuée. Suite complète non validée : premier essai interrompu avec erreur interne de nettoyage du lanceur Flutter après 42 tests ; relance en série interrompue (code 143) après 52 tests réussis.
+Décisions prises : aucune désactivation de MFA, aucune modification de compte ; session navigateur laissée ouverte pour connexion utilisateur.
+Incohérences / risques connus : couverture visuelle limitée à la connexion ; ne pas conclure que tous les modules ont été audités.
+Prochaine tâche recommandée : après connexion utilisateur, tester dashboard, commandes, KDS, catalogue et formulaires protégés dans le navigateur.
+
+
+## 29 octobre 2026 — préparation vérifiable des 40 plats
+- Périmètre : CLIENT Express / ADMIN Flutter / Core API. Objectif : auditer les 40 plats et préparer leur ouverture sans inventer le stock ni valider des données commerciales à la place du propriétaire.
+- État réel relu en base : 40 ACTIVE, 40 descriptions et 40 compositions minimales valides ; 0 disponible, 0 stock libre positif, 0 recette de production, 0 ingrédient, 0 photo, 0 zone. Cuisine inactive, adresse et horaires vides, capacité technique provisoire 1. Les prix restent proposés.
+- Sauvegarde : backend/.tmp/backups/avant-preparation-catalogue-20261029.dump (143343 octets, permissions 0600), pg_dump complet ; catalogue pg_restore lisible. Restauration non exécutée. Aucune donnée métier de la base réelle modifiée dans ce lot.
+- Réalisé : GET /admin/catalog/preparation, lecture protégée par catalog.read et périmètre cuisine ; tableau Admin Catalogue → Préparer la mise en vente (tableau grand écran, liste compacte mobile), fiches distinguant état/propositions, quantités indicatives brut/sec/cuit, allergènes non exhaustifs à confirmer, options conservées et brief photo par plat. Formulaire de portions réellement comptées sans valeur par défaut, permission inventory.write, registre existant de mutations, blocage après résultat incertain, suppression de l’affichage après changement de cuisine/session.
+- Corrections techniques : préparation du catalogue/ingrédients/recettes autorisée pour une cuisine inactive, sans activer cette cuisine ; prévisualisation administrative priceOnly=true utilisant le même moteur de prix sans exiger un stock déjà ouvert. Les contrôles de commande restent inchangés. Express utilise imageUrl pour les photos ; aucun plat sans photo n’emprunte désormais l’image d’un autre plat. Illustration neutre en absence/erreur. Les options ne sont plus présentées comme une liste vérifiée d’ingrédients ; texte allergènes manquants explicite.
+- Livrables : backend/data/catalogue-express-audit.html et .json (40 lignes détaillées) ; scripts/audit-catalogue-express.cjs en lecture seule et répétable ; backend/data/README.md. Aucun prix, identifiant, personnalisation ni disponibilité réelle écrasé.
+- API/contrats : nouvel endpoint de lecture, ajout priceOnly au contrat de prévisualisation ; aucun schéma/table/événement modifié. OpenAPI exporté, copies Admin/backend identiques. Générateur de types habituel indisponible (timeout npm sur change-case) : ajout ciblé généré depuis OpenAPI par scripts/sync-preparation-types.cjs ; contrôle TypeScript et répétabilité à l’identique réussis. Aucune dépendance ajoutée au projet.
+- Tests backend : build et suite complète 270 tests, 265 réussis, 5 intégrations optionnelles ignorées, 0 échec. Audit réel : 40 projections Admin/Express cohérentes, 270 choix d’options et 40 compositions minimales calculés par le moteur serveur. Vérification PostgreSQL catalogue isolée réussie : concurrence, permissions, versions et préparation sur cuisine inactive.
+- Tests HTTP/PostgreSQL/Redis : première suite 16/16 réussie ; après ajout du test du nouvel endpoint, les 16 contrôles plateforme réussissent (dont accès authentifié, refus client/hors cuisine et invariance des stocks). Test migration isolé expiré sous pression mémoire durant compilation Flutter ; relance ciblée réussie sans changement des assertions ni des délais. Dernière unité manquante donc revalidée séparément. Paiements exclusivement simulés, aucune transaction réelle.
+- Express : 5 tests ciblés réussis dont lecture réelle des 40 fiches après redémarrage API ; analyse des fichiers modifiés sans erreur ni avertissement, 9 informations de style préexistantes. Premier test live sans API a échoué puis a été rejoué avec succès après démarrage.
+- Limites commerciales : aucune validation reçue pour prix/recettes/allergènes/quantités et cuisine ; aucune photo réelle autorisée fournie, aucune photographie générique substituée. Les propositions ne sont pas des recettes de production persistées.
+- Limites techniques ouvertes : horaires Kitchen.schedules non appliqués automatiquement par le checkout ; consommation des ingrédients définie par produit, sans ventilation par variante/option. Leur résolution reste requise avant exploitation des compositions variables. Aucune aptitude production ni mise en vente des 40 plats déclarée.
+- Prochaine étape : recevoir en une fois les prix définitifs, recettes/grammages et allergènes confirmés, photos autorisées, quantités comptées, adresse/horaires/capacité et zones/frais/délais ; finaliser les contrôles horaires/consommations d’options puis ouvrir quelques plats et faire une recette réelle complète.
+
+### Clôture des contrôles de préparation — 29 octobre 2026
+- ADMIN : 4 tests du bilan/formulaire réussis à 360 et 1280 px, plus le test existant de conflit de version catalogue réussi. Captures avec thème réel et navigation retour ; seule la police Arial est substituée par DejaVu Sans dans les captures de test. Espacement des champs corrigé après revue visuelle ; nouvelle revue sans point bloquant. Ce contrôle utilise des données synthétiques, pas une session propriétaire.
+- Analyse Dart Admin des 4 fichiers concernés : aucun problème. Express : 15 tests supplémentaires du dépôt HTTP réussis, dont intégration prix/livraison et authentification ; ils complètent les 5 tests catalogue/live déjà documentés.
+- Dernière relecture réelle : 40 plats, 270 choix tarifés, 40 projections Admin/Express concordantes, 0 plat activé avec stock positif. Les 40 partagent les 11 blocages détaillés dans le rapport HTML/JSON.
+- Procédure répétable : audit en lecture seule ; aucune écriture métier réelle dans ce lot. La sauvegarde préalable reste disponible. Les journaux et rapports ne constituent pas une validation commerciale.
+- Restent non réalisés : photos de produits réels, validation propriétaire, contrôle serveur des horaires, consommation différenciée des ingrédients par option, parcours client réel complet avec ces plats et prestataire de paiement réel. Aucun feu vert à l’ouverture commerciale.
+- Accès vérifié en base : 0 compte ADMIN. Le tableau est intégré à l’Admin et testé avec des sessions synthétiques ; sa consultation réelle nécessite la création du compte propriétaire. Le rapport HTML local permet déjà de consulter les 40 fiches sans créer de compte ni modifier la base. Aucun compte inventé.
+- API locale : health/ready répond ok, PostgreSQL et Redis up après le dernier audit.
+- Aperçu Admin final : compilation Web réussie en 183,6 s ; serveur local lancé sur http://127.0.0.1:3001. La connexion réelle au tableau n’a pas été testée, aucun compte ADMIN n’étant présent.
+
+### Préparation publication GitHub — 30 octobre 2026
+- Demande utilisateur : publier les changements locaux des quatre composants. Comparaison avec main distant en conservant les fichiers distants absents de l’export local et les exclusions Git existantes.
+- Contrôles réussis : compilation TypeScript ; fichiers de tests backend admin-catalog, catalog-preparation, identity/otp-delivery, notifications ; 21 tests Flutter Express ; 6 tests Flutter Admin.
+- Suites complètes non confirmées après interruption ; les résultats ci-dessus correspondent aux tests ciblés terminés à la reprise. Dely ne présente aucune différence publiable.
+- Secrets .env, compte de service Firebase, configurations Firebase générées, caches et builds exclus. Une clé Brevo trouvée dans backend/.env.example a été retirée avant publication ; le fichier d’exemple correspond à nouveau à la version distante, le .env local reste intact.
+- Publication prévue sur les branches main avec vérification du parent attendu, sans réécriture de l’historique. Les identifiants finaux seront consignés après vérification distante.

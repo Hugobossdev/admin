@@ -11,6 +11,7 @@ import 'features/shell/mutation_recovery.dart';
 import 'features/shell/operations_page.dart';
 import 'core/operations_api.dart';
 import 'features/orders/catalog_configuration.dart';
+import 'features/orders/catalog_preparation.dart';
 
 void main() => runApp(const MiadounouAdminApp());
 
@@ -76,10 +77,16 @@ class MiadounouAdminApp extends StatelessWidget {
           ? AdminShell(store: AdminStore(), demoMode: true)
           : AppEnvironment.apiConfigured
           ? const AdminAuthGate()
-          : const Scaffold(body: Center(child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Text('Configuration de connexion manquante. Renseigne API_BASE_URL dans .env et relance avec --dart-define-from-file=.env.'),
-            ))),
+          : const Scaffold(
+              body: Center(
+                child: Padding(
+                  padding: EdgeInsets.all(24),
+                  child: Text(
+                    'Configuration de connexion manquante. Renseigne API_BASE_URL dans .env et relance avec --dart-define-from-file=.env.',
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
@@ -152,6 +159,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   final password = TextEditingController();
   final totp = TextEditingController();
   bool submitting = false;
+  String? validationError;
 
   @override
   void dispose() {
@@ -162,14 +170,21 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   }
 
   Future<void> _submit() async {
-    if (email.text.trim().isEmpty ||
-        password.text.isEmpty ||
-        !RegExp(r'^\d{6}$').hasMatch(totp.text.trim())) {
-      return;
-    }
+    if (submitting) return;
+    final validEmail = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
+        .hasMatch(email.text.trim());
+    final message = !validEmail
+        ? 'Saisis une adresse email valide.'
+        : password.text.isEmpty
+        ? 'Saisis ton mot de passe.'
+        : !RegExp(r'^\d{6}$').hasMatch(totp.text.trim())
+        ? 'Saisis le code à 6 chiffres de ton application d’authentification.'
+        : null;
+    setState(() => validationError = message);
+    if (message != null) return;
     setState(() => submitting = true);
     await widget.onSubmit(
-      email: email.text,
+      email: email.text.trim(),
       password: password.text,
       totp: totp.text.trim(),
     );
@@ -179,71 +194,82 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: const Color(0xFFF7F8FA),
-    body: Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Card(
-          margin: const EdgeInsets.all(24),
-          child: Padding(
-            padding: const EdgeInsets.all(30),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const CircleAvatar(
-                  radius: 26,
-                  backgroundColor: Color(0xFFF45D3B),
-                  child: Icon(Icons.auto_awesome, color: Colors.white),
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 460),
+            child: Card(
+              margin: const EdgeInsets.all(24),
+              child: Padding(
+                padding: const EdgeInsets.all(30),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const CircleAvatar(
+                      radius: 26,
+                      backgroundColor: Color(0xFFF45D3B),
+                      child: Icon(Icons.auto_awesome, color: Colors.white),
+                    ),
+                    const SizedBox(height: 18),
+                    const Text(
+                      'MIADOUNOU ADMIN',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    const Text(
+                      'Connexion sécurisée au Core API',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF667085)),
+                    ),
+                    const SizedBox(height: 24),
+                    if (validationError != null || widget.error != null) ...[
+                      ErrorState(
+                        title: 'Connexion impossible',
+                        detail: validationError ?? widget.error!,
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    TextField(
+                      controller: email,
+                      keyboardType: TextInputType.emailAddress,
+                      decoration: const InputDecoration(
+                        labelText: 'Email administrateur',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: password,
+                      obscureText: true,
+                      decoration: const InputDecoration(
+                        labelText: 'Mot de passe',
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      controller: totp,
+                      keyboardType: TextInputType.number,
+                      maxLength: 6,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _submit(),
+                      decoration: const InputDecoration(
+                        labelText: 'Code TOTP',
+                        counterText: '',
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    FilledButton(
+                      onPressed: submitting ? null : _submit,
+                      child: Text(submitting ? 'Connexion…' : 'Se connecter'),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 18),
-                const Text(
-                  'MIADOUNOU ADMIN',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Connexion sécurisée au Core API',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: Color(0xFF667085)),
-                ),
-                const SizedBox(height: 24),
-                if (widget.error != null) ...[
-                  ErrorState(
-                    title: 'Connexion impossible',
-                    detail: widget.error!,
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                TextField(
-                  controller: email,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    labelText: 'Email administrateur',
-                  ),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: password,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Mot de passe'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: totp,
-                  keyboardType: TextInputType.number,
-                  maxLength: 6,
-                  decoration: const InputDecoration(
-                    labelText: 'Code TOTP',
-                    counterText: '',
-                  ),
-                ),
-                const SizedBox(height: 20),
-                FilledButton(
-                  onPressed: submitting ? null : _submit,
-                  child: Text(submitting ? 'Connexion…' : 'Se connecter'),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -4917,6 +4943,14 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
             ? 'Chargement du catalogue…'
             : '${controller.total} articles Core API · données serveur',
         actions: [
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => CatalogPreparationPage(api: widget.api),
+            )),
+            icon: const Icon(Icons.fact_check_outlined, size: 18),
+            label: const Text('Préparer la mise en vente'),
+          ),
+          const SizedBox(width: 8),
           OutlinedButton.icon(
             onPressed: controller.busy ? null : _categoriesDialog,
             icon: const Icon(Icons.category_outlined, size: 18),
