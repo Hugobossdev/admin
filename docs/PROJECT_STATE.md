@@ -1445,3 +1445,10 @@ Prochaine tâche recommandée : après connexion utilisateur, tester dashboard, 
 - Suites complètes non confirmées après interruption ; les résultats ci-dessus correspondent aux tests ciblés terminés à la reprise. Dely ne présente aucune différence publiable.
 - Secrets .env, compte de service Firebase, configurations Firebase générées, caches et builds exclus. Une clé Brevo trouvée dans backend/.env.example a été retirée avant publication ; le fichier d’exemple correspond à nouveau à la version distante, le .env local reste intact.
 - Publication prévue sur les branches main avec vérification du parent attendu, sans réécriture de l’historique. Les identifiants finaux seront consignés après vérification distante.
+
+### Publication GitHub vérifiée — 30 octobre 2026
+- Publication sur main avec contrôle du parent attendu et sans force push : Express 9e639e92f495c5a9368355a0642af6907550cf8c (15 fichiers), Admin cda06ccfb7ef65fd6b4de3ff61fd39304387af89 (9 fichiers), Backend 3b45ffd52cfeacfb729bf57c3d7d854aa6d38020 (29 fichiers). Dely déjà à jour : ee52dcb4441b98176fba5bb6bd1d45a3c92c6b3b.
+- Empreintes de tous les fichiers publiés et conservation des fichiers distants non modifiés vérifiées dans les nouveaux arbres ; branches main relues après publication.
+- Vérifications : 21 tests Express, 6 tests Admin, compilation TypeScript et 4 fichiers de tests backend ciblés réussis. Suites complètes non confirmées après l’interruption ; CI GitHub non vérifiée.
+- Secrets locaux, JSON du compte de service Firebase, fichiers Firebase générés, caches et builds exclus. Aucune modification de service externe ou déploiement.
+- Ce reçu est local et ajouté après les commits ; les journaux de préparation sont inclus dans les commits publiés.
