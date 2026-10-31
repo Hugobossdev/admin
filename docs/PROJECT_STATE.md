@@ -1571,3 +1571,12 @@ Prochaine tâche recommandée : après connexion utilisateur, tester dashboard, 
 - Validations déjà acquises : L06 — 346 succès backend, 143 Admin, 18 Dely, 17 plateforme/migrations, deux clients Dart HTTP, build Web JavaScript et 14 captures ; tests conditionnels et limites détaillés dans le rapport L06. GeniusPay Payout reste désactivé et à raccorder après activation.
 - Confidentialité : fichiers .env réels, compte de service, configurations Firebase générées, bases de données, caches et builds exclus ; recherche de secrets dans les fichiers à publier sans afficher leurs valeurs.
 - Publication : commits descendants des parents distants vérifiés, mise à jour de main avec contrôle du parent attendu, sans force push. Les identifiants et la relecture des arbres seront consignés dans le reçu de publication après l’envoi. Aucun déploiement ni activation de prestataire demandé.
+
+
+## Publication GitHub — périmètre de la CI Admin — 31 octobre 2026
+
+- Périmètre : CI du dépôt Admin isolé ; aucune modification du code métier.
+- Constat : le run 41240542401 a échoué à l’analyse globale parce que `test_live/dispatch_api_test.dart` importe le vrai client Dely du dossier voisin, absent du checkout Admin seul. Les tests et le build du run ont donc été ignorés.
+- Correction : `.github/workflows/admin.yml` analyse explicitement `lib` et `test`, puis conserve toute la suite unitaire/widget et le build Web. Les fixtures `test_live` restent vérifiées dans le workspace complet via les scripts backend dédiés et leur infrastructure jetable ; aucun test d’intégration supprimé ou client simulé. Cette CI isolée ne couvre pas les fixtures HTTP multi-dépôts.
+- Vérifié localement : `flutter analyze --no-pub --no-fatal-infos lib test`, code 0, aucun problème. Tests HTTP réels et suites L06 déjà validés ; pas de nouvelle exécution de base ou de prestataire pour ce correctif CI.
+- Prochaine vérification : résultat de la nouvelle CI GitHub après publication ; pas de déploiement.
