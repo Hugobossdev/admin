@@ -31,6 +31,25 @@ AdminApiClient apiFor(
       ], role: 'ADMIN');
 
 void main() {
+  test('lost KDS update response recovers its versioned receipt without a second effect', () async {
+    var effects = 0;
+    final backend = MutationBackend((r) async {
+      effects++;
+      expect(r.url.path.endsWith('/update'), true);
+      expect(jsonDecode(r.body)['expectedVersion'], 3);
+      return ok({'version': 4});
+    })..loseResponse = true;
+    final api = apiFor(backend.call);
+    final result = await api.updateKdsTicket('ticket', {
+      'action': 'LINE',
+      'expectedVersion': 3,
+      'lineIndex': 0,
+      'station': 'Chaud',
+      'state': 'DONE',
+    });
+    expect(result['version'], 4);
+    expect(effects, 1);
+  });
   test(
     'lost committed response reads receipt and performs one refund',
     () async {

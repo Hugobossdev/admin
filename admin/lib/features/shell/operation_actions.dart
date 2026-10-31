@@ -7,12 +7,17 @@ class OperationInput {
     this.type = 'text',
     this.optional = false,
     this.choices,
+    this.choiceLabels = const {},
     this.reference,
+    this.minimum = 0,
+    this.maximum = 100000000,
   });
   final String key, label, type;
   final bool optional;
   final List<String>? choices;
+  final Map<String, String> choiceLabels;
   final AdminResource? reference;
+  final int minimum, maximum;
 }
 
 class OperationAction {
@@ -25,10 +30,11 @@ class OperationAction {
     this.scoped = false,
     this.operation,
     this.defaults = const {},
+    this.recoverable = false,
   });
   final String title, path, permission, method;
   final List<OperationInput> fields;
-  final bool scoped;
+  final bool scoped, recoverable;
   final String? operation;
   final Map<String, dynamic> defaults;
 }
@@ -76,13 +82,28 @@ List<OperationAction> operationsFor(
   String role,
 ) {
   final id = row?['id'] ?? row?['userId'];
+  if (path == '/admin/purchase-orders') {
+    return row == null
+        ? [
+            OperationAction(
+              'Nouvel achat',
+              path,
+              'purchases.write',
+              const [],
+              scoped: true,
+            ),
+          ]
+        : [];
+  }
   if (path == '/admin/suppliers') {
     return [
       OperationAction(
         row == null ? 'Nouveau fournisseur' : 'Modifier',
         row == null ? path : '$path/$id',
         'purchases.write',
-        supplierFields,
+        [...supplierFields, reasonInput],
+        recoverable: true,
+        defaults: {'expectedVersion': row?['version'] ?? 0},
         method: row == null ? 'POST' : 'PUT',
       ),
     ];
@@ -117,6 +138,14 @@ List<OperationAction> operationsFor(
   }
   if (path == '/admin/staff') {
     return [
+      if (row != null)
+        OperationAction(
+          'Configurer l’accès',
+          '$path/$id/security',
+          'iam.manage',
+          const [],
+          method: 'GET',
+        ),
       OperationAction(
         row == null ? 'Créer un membre' : 'Modifier le membre',
         row == null ? path : '$path/$id',
@@ -141,12 +170,7 @@ List<OperationAction> operationsFor(
               'name': 'Cuisine',
             }),
           ),
-          if (row == null)
-            const OperationInput(
-              'password',
-              'Mot de passe (12 caractères minimum)',
-              type: 'password',
-            ),
+
           if (row != null) ...[
             const OperationInput('active', 'Actif', type: 'bool'),
             reasonInput,
@@ -171,6 +195,15 @@ List<OperationAction> operationsFor(
   }
   if (path == '/admin/drivers') {
     return [
+      if (row['status'] == 'APPROVED' || row['status'] == 'SUSPENDED')
+        OperationAction(
+          row['status'] == 'APPROVED'
+              ? 'Suspendre le livreur'
+              : 'Réactiver le livreur',
+          '$path/$id/${row['status'] == 'APPROVED' ? 'suspend' : 'reactivate'}',
+          'drivers.write',
+          [reasonInput],
+        ),
       if (row['status'] == 'SUBMITTED') ...[
         OperationAction(
           'Approuver le dossier',
@@ -188,9 +221,18 @@ List<OperationAction> operationsFor(
     ];
   }
   if (path == '/admin/dispatch/jobs' &&
-      !['DELIVERED', 'FAILED', 'CANCELLED'].contains(row['status'])) {
+      [
+        'UNASSIGNED',
+        'OFFERED',
+        'ASSIGNED',
+        'TO_PICKUP',
+        'AT_PICKUP',
+      ].contains(row['status'])) {
     return [
-      for (final op in ['offer', 'assign', 'reassign'])
+      for (final op
+          in (['UNASSIGNED', 'OFFERED'].contains(row['status'])
+              ? ['offer', 'assign']
+              : ['reassign']))
         OperationAction(
           {
             'offer': 'Proposer à un livreur',
@@ -200,22 +242,29 @@ List<OperationAction> operationsFor(
           '$path/$id/${op == 'offer' ? 'offers' : op}',
           'dispatch.write',
           [
-            const OperationInput(
+            OperationInput(
               'driverId',
               'Livreur',
               reference: AdminResource(
                 'Livreurs',
-                '/admin/drivers',
-                'drivers.read',
+                '$path/$id/candidates',
+                'dispatch.write',
                 {'fullName': 'Nom'},
                 offset: true,
                 search: false,
               ),
             ),
             if (op != 'offer') reasonInput,
+            if (op == 'offer')
+              const OperationInput(
+                'expiresInSeconds',
+                'Validité (15–300 s)',
+                type: 'int',
+              ),
           ],
           scoped: true,
           operation: 'dispatch.$op',
+          defaults: op == 'offer' ? const {'expiresInSeconds': 60} : const {},
         ),
     ];
   }

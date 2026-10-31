@@ -128,7 +128,7 @@ void main() {
     },
   );
 
-  for (final width in [768.0, 1280.0]) {
+  for (final width in [360.0, 768.0, 1280.0]) {
     testWidgets(
       'real KDS exposes full snapshot and requires review before ready at width $width',
       (tester) async {
@@ -137,40 +137,64 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         var completeCalls = 0;
+        var version = 1;
+        var quality = false;
+        Map<String, dynamic> ticket() => {
+          'id': 'ticket-1',
+          'orderId': 'order-1',
+          'status': 'PREPARING',
+          'version': version,
+          'preparation': {
+            'lines': [
+              for (var i = 0; i < 2; i++)
+                {'index': i, 'station': 'Chaud', 'state': 'DONE', 'reason': ''},
+            ],
+            'quality': quality
+                ? {'actorId': 'staff', 'at': '2026-10-31T10:00:00Z'}
+                : null,
+            'packaging': quality
+                ? {'actorId': 'staff', 'at': '2026-10-31T10:00:00Z'}
+                : null,
+          },
+          'order': {
+            'items': [
+              snapshot(),
+              {'name': 'Jus', 'quantity': 1, 'allergens': []},
+            ],
+            'instructions': 'Vérifier les deux colis',
+          },
+        };
         final api =
             AdminApiClient(
                 baseUrl: 'https://api.example.test/api/v1',
                 client: MockClient(
                   MutationBackend((request) async {
                     if (request.method == 'POST') {
-                      expect(
-                        request.url.path,
-                        '/api/v1/admin/kds/tickets/ticket-1/complete',
-                      );
-                      expect(request.headers['Idempotency-Key'], isNotEmpty);
+                      final body =
+                          jsonDecode(request.body) as Map<String, dynamic>;
+                      expect(body['expectedVersion'], version);
+                      if (request.url.path.endsWith('/update')) {
+                        expect(body['quality'], true);
+                        expect(body['packaging'], true);
+                        quality = true;
+                        version++;
+                        return ok(ticket());
+                      }
+                      expect(quality, true);
+                      expect(request.url.path.endsWith('/complete'), true);
                       completeCalls++;
                       return ok({});
                     }
-                    return ok({
-                      'items': [
-                        {
-                          'id': 'ticket-1',
-                          'orderId': 'order-1',
-                          'status': 'PREPARING',
-                          'order': {
-                            'items': [
-                              snapshot(),
-                              {'name': 'Jus', 'quantity': 1, 'allergens': []},
-                            ],
-                            'instructions': 'Vérifier les deux colis',
-                          },
-                        },
-                      ],
-                      'total': 1,
-                    });
+                    return request.url.path.endsWith('/ticket-1')
+                        ? ok(ticket())
+                        : ok({
+                            'items': [ticket()],
+                            'total': 1,
+                          });
                   }).call,
                 ),
               )
+              ..permissions = {'production.write'}
               ..accessToken = 'test'
               ..kitchenScope.configure(const [
                 AdminDashboardKitchen(id: 'kitchen-test', name: 'Test'),
@@ -192,24 +216,46 @@ void main() {
           find.text('Note article : ${snapshot()['note']}'),
         );
         expect(note.maxLines, isNull);
-        await tester.ensureVisible(find.text('Marquer prête'));
+        await tester.ensureVisible(find.text('Ouvrir le suivi'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Marquer prête'));
+        await tester.tap(find.text('Ouvrir le suivi'));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<FilledButton>(
+                find.widgetWithText(FilledButton, 'Marquer prête'),
+              )
+              .onPressed,
+          isNull,
+        );
+        await tester.ensureVisible(find.text('Contrôler qualité et emballage'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Contrôler qualité et emballage'));
         await tester.pumpAndSettle();
         expect(completeCalls, 0);
         expect(
           tester
               .widget<FilledButton>(
-                find.widgetWithText(FilledButton, 'Confirmer prête'),
+                find.widgetWithText(FilledButton, 'Enregistrer les contrôles'),
               )
               .onPressed,
           isNull,
         );
-        await tester.ensureVisible(find.byType(CheckboxListTile));
+        for (final checkbox
+            in find.byType(CheckboxListTile).evaluate().toList()) {
+          final finder = find.byWidget(checkbox.widget);
+          await tester.ensureVisible(finder);
+          await tester.tap(finder);
+          await tester.pumpAndSettle();
+          await tester.pumpAndSettle();
+        }
+        await tester.tap(
+          find.widgetWithText(FilledButton, 'Enregistrer les contrôles'),
+        );
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(CheckboxListTile));
+        await tester.ensureVisible(find.text('Marquer prête'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Confirmer prête'));
+        await tester.tap(find.text('Marquer prête'));
         await tester.pumpAndSettle();
         expect(completeCalls, 1);
         expect(tester.takeException(), isNull);

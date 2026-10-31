@@ -86,3 +86,16 @@ des prix. Aucune migration à annuler.
 Tests supplémentaires : édition/reprise après réponse perdue, reload, conflit et
 lecture seule sur ordinateur/tablette ; PostgreSQL isolé pour concurrence,
 rejeux, audit/outbox, périmètre, stock/variantes/snapshots conservés et moteur de prix.
+
+## Mise à jour L01 validée — 31 octobre 2026 (Flutter Web)
+
+Cette section décrit les éditeurs Flutter actuels ; les mentions Next/BFF et les résultats datés ci-dessus sont historiques.
+
+- Les formulaires simples produit et recette transmettent la version chargée (`expectedVersion`, zéro à la création). La catégorie transmet son `expectedUpdatedAt` original. Une version produit/recette absente, mal formée ou non positive, ou un timestamp catégorie absent, bloque l’édition avant relecture ; aucune version 1 n’est inventée. Un motif de 3–500 caractères accompagne l’écriture. Les DTO serveur restent compatibles avec les anciens consommateurs : aucun nouveau champ obligatoire public.
+- Le payload de variante contient uniquement `id`, `name`, `sku`, `priceMinor`, `isDefault`, `available`. `productId` reçu de Prisma n’est jamais réémis. Les identifiants sont conservés ; les champs non édités du produit restent préservés. « Sans catégorie » envoie explicitement `categoryId:null`.
+- Chaque enregistrement simple conserve un UUID et un corps figé. Le double clic est bloqué. Une réponse réseau inconnue ou une réponse de succès illisible verrouille les champs ; la reprise explicite utilise exactement le même envoi. La demande reste en mémoire dans la session API après fermeture du dialogue, par ressource et cuisine (catégories globales). Un nouveau corps ne peut pas remplacer cette demande en attente.
+- Après un conflit définitif, fermer/recharger et ouvrir une nouvelle édition ; la version ne se met pas à jour silencieusement sous le brouillon. Les listes sont relues à la fermeture du dialogue, y compris après erreur.
+- La reprise automatique par l’utilisateur est bornée à 24 heures, sous la rétention serveur de sept jours. Après expiration, vérification manuelle requise. Aucun nouveau registre durable ni stockage navigateur : déconnexion/rechargement perd la mémoire locale ; relire les données avant une nouvelle opération. Le registre existant des mutations financières/KDS/stock reste inchangé.
+- `POST /admin/catalog/products/:id/preview` exige `catalog.read`, y compris lorsque le guard reçoit le template Nest `:id`. La vue globale peut prévisualiser sans autoriser une écriture. Les réponses tardives restent rejetées après changement de cuisine/session ; les droits et le périmètre STAFF restent imposés au serveur.
+
+Les preuves et limites L01 sont dans `docs/testing/ADMIN_L01_VALIDATION.md` à la racine du workspace. Une compilation ou un test avec double ne vaut pas validation PostgreSQL concurrente.

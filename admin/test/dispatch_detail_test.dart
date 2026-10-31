@@ -1,0 +1,265 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:miadounou_admin/core/admin_api.dart';
+import 'package:miadounou_admin/features/dispatch/dispatch_detail.dart';
+import 'package:miadounou_admin/features/shell/operation_actions.dart';
+import 'package:miadounou_admin/features/shell/operation_form.dart';
+
+http.Response ok(dynamic data) => http.Response(
+  jsonEncode({'data': data}),
+  200,
+  headers: {'content-type': 'application/json'},
+);
+Map<String, dynamic> job({String status = 'AT_PICKUP', DateTime? expiry}) => {
+  'delivery': {
+    'id': 'job',
+    'orderId': 'order',
+    'driverId': 'driver',
+    'status': status,
+    'fee': 750,
+  },
+  'order': {'productionStatus': 'READY', 'paymentStatus': 'SUCCEEDED'},
+  'pickup': {
+    'eligible': status == 'AT_PICKUP',
+    'state': expiry == null ? 'NONE' : 'VALID',
+    'expiresAt': expiry?.toIso8601String(),
+    'attemptsRemaining': 5,
+  },
+  'incidents': [],
+};
+AdminApiClient client(Future<http.Response> Function(http.Request) handler) =>
+    AdminApiClient(
+        baseUrl: 'http://localhost/api/v1',
+        client: MockClient(handler),
+      )
+      ..accessToken = 'synthetic'
+      ..permissions = {
+        'dispatch.read',
+        'dispatch.write',
+        'drivers.read',
+        'drivers.write',
+      }
+      ..kitchenScope.configure(const [
+        AdminDashboardKitchen(id: 'a', name: 'A'),
+        AdminDashboardKitchen(id: 'b', name: 'B'),
+      ], role: 'ADMIN');
+Future<void> press(WidgetTester tester, String label) async {
+  final f = find.text(label);
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  test('dispatch state determines offer/assign/transfer actions', () {
+    expect(
+      operationsFor('/admin/dispatch/jobs', {
+        'id': 'a',
+        'status': 'UNASSIGNED',
+      }, 'STAFF').map((a) => a.operation),
+      ['dispatch.offer', 'dispatch.assign'],
+    );
+    expect(
+      operationsFor('/admin/dispatch/jobs', {
+        'id': 'a',
+        'status': 'AT_PICKUP',
+      }, 'STAFF').single.operation,
+      'dispatch.reassign',
+    );
+    expect(
+      operationsFor('/admin/dispatch/jobs', {
+        'id': 'a',
+        'status': 'PICKED_UP',
+      }, 'STAFF'),
+      isEmpty,
+    );
+  });
+  testWidgets('pickup is explicit and is cleared by a kitchen change', (
+    tester,
+  ) async {
+    DateTime? expiry;
+    var issued = 0;
+    final api = client((r) async {
+      if (r.url.path.endsWith('/offers')) return ok([]);
+      if (r.method == 'POST') {
+        issued++;
+        expiry = DateTime.now().add(const Duration(seconds: 2));
+        return ok({
+          'code': 'opaque-secret',
+          'expiresAt': expiry!.toIso8601String(),
+        });
+      }
+      return ok(job(expiry: expiry));
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DispatchDetail(api: api, id: 'job'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(issued, 0);
+    await press(tester, 'Émettre le code de retrait');
+    expect(find.text('opaque-secret'), findsOneWidget);
+    api.kitchenScope.select('b');
+    await tester.pump();
+    expect(find.text('opaque-secret'), findsNothing);
+    expect(find.textContaining('Le périmètre ou la session'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets('pending sensitive response cannot survive a session change', (
+    tester,
+  ) async {
+    final response = Completer<http.Response>();
+    final api = client((r) async {
+      if (r.url.path.endsWith('/offers')) return ok([]);
+      if (r.method == 'POST') return response.future;
+      return ok(job());
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DispatchDetail(api: api, id: 'job'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Émettre le code de retrait'));
+    await tester.tap(find.text('Émettre le code de retrait'));
+    await tester.pump();
+    api.sessionVersion.value++;
+    await tester.pump();
+    response.complete(
+      ok({
+        'code': 'must-not-appear',
+        'expiresAt': DateTime.now()
+            .add(const Duration(minutes: 10))
+            .toIso8601String(),
+      }),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('must-not-appear'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets(
+    'stale GPS never calls the map provider; no collection endpoint',
+    (tester) async {
+      final paths = <String>[];
+      final api = client((r) async {
+        paths.add(r.url.path);
+        if (r.url.path.endsWith('/offers')) return ok([]);
+        if (r.url.path.endsWith('/tracking')) {
+          return ok({'state': 'STALE', 'point': null});
+        }
+        return ok(job());
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DispatchDetail(api: api, id: 'job'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await press(tester, 'Consulter la position');
+      expect(find.text('Suivi : Position périmée'), findsOneWidget);
+      expect(
+        paths.any((p) => p.endsWith('/map') || p.endsWith('/location')),
+        false,
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'dossier private link requires review right and history follows pagination',
+    (tester) async {
+      final offsets = <String?>[];
+      final api = client((r) async {
+        offsets.add(r.url.queryParameters['offset']);
+        expect(r.url.queryParameters['kitchenId'], 'a');
+        return ok({
+          'profile': {
+            'userId': 'driver',
+            'fullName': 'Dossier test',
+            'status': 'SUSPENDED',
+            'documents': [
+              {'kind': 'IDENTITY', 'fileId': 'f'},
+            ],
+          },
+          'activeDeliveries': 0,
+          'history': r.url.queryParameters['offset'] == '0'
+              ? List.generate(
+                  13,
+                  (i) => {'id': 'j$i', 'orderId': 'o$i', 'status': 'DELIVERED'},
+                )
+              : [],
+        });
+      })..permissions = {'drivers.read'};
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DispatchDetail(api: api, id: 'driver', driver: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Préparer le téléchargement'), findsNothing);
+      await press(tester, 'Suivant');
+      expect(offsets, ['0', '12']);
+      expect(find.text('Aucune mission dans ce périmètre.'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
+    'candidate selector is bounded and disables unavailable drivers',
+    (tester) async {
+      final offsets = <String?>[];
+      final api = client((r) async {
+        offsets.add(r.url.queryParameters['offset']);
+        return ok(
+          List.generate(
+            26,
+            (i) => {
+              'userId': 'd$i',
+              'fullName': 'Livreur $i',
+              'eligible': i != 0,
+              'reasons': i == 0 ? ['ACTIVE_DELIVERY'] : [],
+              'pendingOffer': false,
+            },
+          ),
+        );
+      });
+      final action = operationsFor('/admin/dispatch/jobs', {
+        'id': 'job',
+        'status': 'UNASSIGNED',
+      }, 'STAFF').first;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OperationDialog(
+              api: api,
+              action: action,
+              record: const {'id': 'job'},
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(offsets, ['0']);
+      final select = tester.widget<DropdownButton<String>>(
+        find.byType(DropdownButton<String>),
+      );
+      expect(select.items!.first.enabled, false);
+      await press(tester, 'Suivant');
+      expect(offsets, ['0', '25']);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+}

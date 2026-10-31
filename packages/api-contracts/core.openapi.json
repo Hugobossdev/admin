@@ -259,7 +259,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalSessionsEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -273,7 +280,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalSessionsEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -287,7 +301,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonalSessionsEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -382,6 +403,230 @@
         },
         "tags": [
           "AdminCapabilities"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/security": {
+      "get": {
+        "operationId": "AdminEnrollmentController_security",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminEnrollment"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{id}/security": {
+      "get": {
+        "operationId": "AdminEnrollmentController_member",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SecurityEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminEnrollment"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{id}/enrollment": {
+      "post": {
+        "operationId": "AdminEnrollmentController_issue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueEnrollmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuedEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminEnrollment"
+        ]
+      }
+    },
+    "/api/v1/admin/staff/{id}/enrollment/cancel": {
+      "post": {
+        "operationId": "AdminEnrollmentController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueEnrollmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CancelledEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminEnrollment"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/enrollment/open": {
+      "post": {
+        "operationId": "AdminEnrollmentController_open",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenEnrollmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminEnrollment"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/enrollment/finish": {
+      "post": {
+        "operationId": "AdminEnrollmentController_finish",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinishEnrollmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoneEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminEnrollment"
+        ]
+      }
+    },
+    "/api/v1/admin/auth/mfa/rotation": {
+      "post": {
+        "operationId": "AdminEnrollmentController_rotate",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminFactorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenedEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminEnrollment"
         ]
       }
     },
@@ -1196,7 +1441,100 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KdsPageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/kds/tickets/{id}": {
+      "get": {
+        "operationId": "AdminController_ticket",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KdsTicketEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/kds/tickets/{id}/update": {
+      "post": {
+        "operationId": "AdminController_updateTicket",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KdsUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KdsTicketEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1225,6 +1563,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KdsTransitionDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": ""
@@ -1256,6 +1604,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KdsTransitionDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": ""
@@ -1287,6 +1645,16 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KdsTransitionDto"
+              }
+            }
+          }
+        },
         "responses": {
           "201": {
             "description": ""
@@ -2006,7 +2374,16 @@
       },
       "post": {
         "operationId": "AdminController_createIngredient",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2019,7 +2396,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientWriteEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2038,6 +2422,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -2052,7 +2444,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientWriteEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2093,7 +2492,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientWriteEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2381,6 +2787,383 @@
         ]
       }
     },
+    "/api/v1/admin/ingredients/{id}/counts": {
+      "post": {
+        "operationId": "AdminController_countStock",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockCountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientWriteEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/ingredients/{id}/losses": {
+      "post": {
+        "operationId": "AdminController_loseStock",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockLossDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientWriteEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/purchase-orders/suppliers": {
+      "get": {
+        "operationId": "AdminController_purchaseSuppliers",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierChoiceEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/purchase-orders/{id}": {
+      "get": {
+        "operationId": "AdminController_purchaseDetail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDetailEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/purchase-orders/{id}/approve": {
+      "post": {
+        "operationId": "AdminController_approvePurchase",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseTransitionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/purchase-orders/{id}/cancel": {
+      "post": {
+        "operationId": "AdminController_cancelPurchase",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseTransitionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/purchase-orders/{id}/invoice": {
+      "post": {
+        "operationId": "AdminController_invoicePurchase",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseInvoiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/suppliers": {
       "get": {
         "operationId": "AdminController_suppliers",
@@ -2437,7 +3220,16 @@
       },
       "post": {
         "operationId": "AdminController_createSupplier",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2450,7 +3242,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2469,6 +3268,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -2483,7 +3290,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2538,7 +3352,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasePageEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2555,6 +3376,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "requestBody": {
@@ -2569,7 +3399,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2596,6 +3433,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         ],
         "requestBody": {
@@ -2603,14 +3449,21 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonDto"
+                "$ref": "#/components/schemas/PurchaseReceiveDto"
               }
             }
           }
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2962,7 +3815,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -2995,7 +3855,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -4022,7 +4889,38 @@
     "/api/v1/driver/deliveries/active": {
       "get": {
         "operationId": "DriversController_active",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -4036,7 +4934,38 @@
     "/api/v1/driver/deliveries/history": {
       "get": {
         "operationId": "DriversController_history",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": ""
@@ -4291,10 +5220,48 @@
     "/api/v1/driver/earnings": {
       "get": {
         "operationId": "DriversController_earnings",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EarningsContract"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -4305,10 +5272,51 @@
     "/api/v1/driver/payouts": {
       "get": {
         "operationId": "DriversController_payouts",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PayoutContract"
+                  }
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -4339,7 +5347,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutContract"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -4350,7 +5365,53 @@
     "/api/v1/admin/drivers": {
       "get": {
         "operationId": "AdminDriversController_list",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "SUBMITTED",
+                "APPROVED",
+                "REJECTED",
+                "SUSPENDED"
+              ]
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -4382,6 +5443,59 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "active",
+              "type": "string",
+              "enum": [
+                "active",
+                "history",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -4394,6 +5508,88 @@
                 }
               }
             }
+          }
+        },
+        "tags": [
+          "AdminDrivers"
+        ]
+      }
+    },
+    "/api/v1/admin/drivers/{id}/suspend": {
+      "post": {
+        "operationId": "AdminDriversController_suspend",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminDrivers"
+        ]
+      }
+    },
+    "/api/v1/admin/drivers/{id}/reactivate": {
+      "post": {
+        "operationId": "AdminDriversController_reactivate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
           }
         },
         "tags": [
@@ -4486,7 +5682,61 @@
     "/api/v1/admin/dispatch/jobs": {
       "get": {
         "operationId": "DriverDispatchController_jobs",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "view",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "active",
+              "type": "string",
+              "enum": [
+                "active",
+                "history",
+                "all"
+              ]
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "",
@@ -4518,6 +5768,36 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
           }
         ],
         "responses": {
@@ -4527,6 +5807,69 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DispatchDetailContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "DriverDispatch"
+        ]
+      }
+    },
+    "/api/v1/admin/dispatch/jobs/{id}/candidates": {
+      "get": {
+        "operationId": "DriverDispatchController_candidates",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DispatchCandidateContract"
+                  }
                 }
               }
             }
@@ -4577,6 +5920,36 @@
             "in": "path",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
             }
           }
         ],
@@ -4759,7 +6132,14 @@
         ],
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickupCodeContract"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -4787,6 +6167,402 @@
         },
         "tags": [
           "DeliveryProof"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts": {
+      "get": {
+        "operationId": "AdminPayoutsController_list",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "APPROVED",
+                "PROCESSING",
+                "RECONCILIATION_REQUIRED",
+                "PAID",
+                "FAILED",
+                "REJECTED"
+              ]
+            }
+          },
+          {
+            "name": "driverId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutPageContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayouts"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/export": {
+      "get": {
+        "operationId": "AdminPayoutsController_export",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "REQUESTED",
+                "APPROVED",
+                "PROCESSING",
+                "RECONCILIATION_REQUIRED",
+                "PAID",
+                "FAILED",
+                "REJECTED"
+              ]
+            }
+          },
+          {
+            "name": "driverId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutExportContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayouts"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}": {
+      "get": {
+        "operationId": "AdminPayoutsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutDetailContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayouts"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}/approve": {
+      "post": {
+        "operationId": "AdminPayoutsController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayouts"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}/reject": {
+      "post": {
+        "operationId": "AdminPayoutsController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayouts"
+        ]
+      }
+    },
+    "/api/v1/admin/payouts/{id}/reconcile": {
+      "post": {
+        "operationId": "AdminPayoutsController_reconcile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PayoutDecisionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PayoutContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminPayouts"
         ]
       }
     },
@@ -6904,6 +8680,51 @@
         "type": "object",
         "properties": {}
       },
+      "PersonalSessionContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "updatedAt",
+          "expiresAt",
+          "current"
+        ]
+      },
+      "PersonalSessionsEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonalSessionContract"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "CapabilitiesContract": {
         "type": "object",
         "properties": {
@@ -6954,6 +8775,7 @@
                 "drivers.write",
                 "finance.read",
                 "finance.refund",
+                "finance.payout",
                 "marketing.read",
                 "marketing.write",
                 "customers.read",
@@ -7009,6 +8831,289 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "EnrollmentState": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "INITIAL",
+              "RECOVERY",
+              "ROTATION"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ISSUED",
+              "OPENED",
+              "COMPLETED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "purpose",
+          "state",
+          "expiresAt"
+        ]
+      },
+      "AdminSecurity": {
+        "type": "object",
+        "properties": {
+          "mfaConfigured": {
+            "type": "boolean"
+          },
+          "recoveryPending": {
+            "type": "boolean"
+          },
+          "enrollment": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentState"
+              }
+            ]
+          }
+        },
+        "required": [
+          "mfaConfigured",
+          "recoveryPending",
+          "enrollment"
+        ]
+      },
+      "SecurityEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdminSecurity"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "IssueEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "totp": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "recover": {
+            "type": "boolean",
+            "default": false
+          },
+          "identityVerified": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "password",
+          "totp",
+          "reason",
+          "identityVerified"
+        ]
+      },
+      "EnrollmentIssued": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "MANUAL"
+            ]
+          }
+        },
+        "required": [
+          "token",
+          "expiresAt",
+          "delivery"
+        ]
+      },
+      "IssuedEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EnrollmentIssued"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "EnrollmentCancelled": {
+        "type": "object",
+        "properties": {
+          "cancelled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "cancelled"
+        ]
+      },
+      "CancelledEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EnrollmentCancelled"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "OpenEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 101,
+            "maxLength": 101,
+            "description": "Opaque one-time credential. Never put it in a URL."
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "token",
+          "email"
+        ]
+      },
+      "EnrollmentOpened": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "token",
+          "secret",
+          "email",
+          "expiresAt"
+        ]
+      },
+      "OpenedEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EnrollmentOpened"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "FinishEnrollmentDto": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 101,
+            "maxLength": 101,
+            "description": "Opaque one-time credential. Never put it in a URL."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          },
+          "totp": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "token",
+          "password",
+          "totp"
+        ]
+      },
+      "EnrollmentDone": {
+        "type": "object",
+        "properties": {
+          "enrolled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enrolled"
+        ]
+      },
+      "DoneEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EnrollmentDone"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AdminFactorDto": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "totp": {
+            "type": "string",
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "password",
+          "totp"
         ]
       },
       "KitchenContract": {
@@ -7316,7 +9421,16 @@
       },
       "ReasonDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "RefundDto": {
         "type": "object",
@@ -7330,6 +9444,343 @@
         "required": [
           "reason"
         ]
+      },
+      "KdsOrderContract": {
+        "type": "object",
+        "properties": {
+          "productionStatus": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "QUEUED",
+              "PREPARING",
+              "READY",
+              "HANDED_OFF",
+              "CANCELED"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Snapshots immuables complets : quantités, options, exclusions, allergènes et personnalisation."
+          },
+          "instructions": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "productionStatus",
+          "items",
+          "instructions"
+        ]
+      },
+      "KdsLineContract": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "station": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACTIVE",
+              "BLOCKED",
+              "DONE"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "at": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "index",
+          "station",
+          "state",
+          "reason",
+          "actorId",
+          "at"
+        ]
+      },
+      "KdsStampContract": {
+        "type": "object",
+        "properties": {
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "actorId",
+          "at"
+        ]
+      },
+      "KdsPreparationContract": {
+        "type": "object",
+        "properties": {
+          "sourceHash": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KdsLineContract"
+            }
+          },
+          "quality": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KdsStampContract"
+              }
+            ]
+          },
+          "packaging": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KdsStampContract"
+              }
+            ]
+          }
+        },
+        "required": [
+          "sourceHash",
+          "lines",
+          "quality",
+          "packaging"
+        ]
+      },
+      "KdsTicketContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NOT_STARTED",
+              "QUEUED",
+              "PREPARING",
+              "READY",
+              "HANDED_OFF",
+              "CANCELED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "estimatedReadyAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "order": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KdsOrderContract"
+              }
+            ]
+          },
+          "preparation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KdsPreparationContract"
+              }
+            ]
+          },
+          "preparationIssue": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "kitchenId",
+          "status",
+          "version",
+          "priority",
+          "estimatedReadyAt",
+          "createdAt",
+          "updatedAt",
+          "order",
+          "preparation",
+          "preparationIssue"
+        ]
+      },
+      "KdsPageContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KdsTicketContract"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "hasMore"
+        ]
+      },
+      "KdsPageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/KdsPageContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "KdsTicketEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/KdsTicketContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "KdsUpdateDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "LINE",
+              "PLAN",
+              "CHECK"
+            ]
+          },
+          "lineIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "ACTIVE",
+              "BLOCKED",
+              "DONE"
+            ]
+          },
+          "station": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "priority": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2
+          },
+          "etaMinutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440,
+            "description": "Minutes à partir de maintenant ; 0 efface l’estimation."
+          },
+          "quality": {
+            "type": "boolean"
+          },
+          "packaging": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expectedVersion",
+          "action"
+        ]
+      },
+      "KdsTransitionDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
       },
       "CatalogPreparationItemContract": {
         "type": "object",
@@ -8165,10 +10616,16 @@
             "type": "string",
             "minLength": 3,
             "maxLength": 500
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": -100000000,
+            "maximum": 100000000
           }
         },
         "required": [
-          "reason"
+          "reason",
+          "quantity"
         ]
       },
       "CatalogCategoryPageContract": {
@@ -8247,6 +10704,10 @@
       "IngredientContract": {
         "type": "object",
         "properties": {
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -8292,6 +10753,7 @@
           }
         },
         "required": [
+          "updatedAt",
           "id",
           "kitchenId",
           "name",
@@ -8348,7 +10810,173 @@
       },
       "IngredientDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "expectedUpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "ml",
+              "piece"
+            ]
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "costMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "allergens": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "kitchenId",
+          "name",
+          "unit",
+          "threshold",
+          "costMinor",
+          "allergens"
+        ]
+      },
+      "IngredientWriteContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "ml",
+              "piece"
+            ]
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "reserved": {
+            "type": "integer"
+          },
+          "threshold": {
+            "type": "integer"
+          },
+          "costMinor": {
+            "type": "integer"
+          },
+          "allergens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "kitchenId",
+          "name",
+          "unit",
+          "quantity",
+          "reserved",
+          "threshold",
+          "costMinor",
+          "allergens",
+          "updatedAt"
+        ]
+      },
+      "IngredientWriteEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IngredientWriteContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "RecipeDeltaDto": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": -100000000,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "ingredientId",
+          "quantity"
+        ]
+      },
+      "RecipeSelectionDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "VARIANT",
+              "OPTION"
+            ]
+          },
+          "selectionId": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "ingredients": {
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeDeltaDto"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "selectionId",
+          "ingredients"
+        ]
       },
       "RecipeLineDto": {
         "type": "object",
@@ -8371,6 +10999,19 @@
       "RecipeContract": {
         "type": "object",
         "properties": {
+          "selectionMode": {
+            "type": "string",
+            "enum": [
+              "BASE_ONLY",
+              "BY_SELECTION"
+            ]
+          },
+          "selectionRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeSelectionDto"
+            }
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -8403,6 +11044,8 @@
           }
         },
         "required": [
+          "selectionMode",
+          "selectionRules",
           "id",
           "kitchenId",
           "productId",
@@ -8457,6 +11100,19 @@
       "RecipeDetailContract": {
         "type": "object",
         "properties": {
+          "selectionMode": {
+            "type": "string",
+            "enum": [
+              "BASE_ONLY",
+              "BY_SELECTION"
+            ]
+          },
+          "selectionRules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeSelectionDto"
+            }
+          },
           "id": {
             "type": "string",
             "format": "uuid"
@@ -8495,6 +11151,8 @@
           }
         },
         "required": [
+          "selectionMode",
+          "selectionRules",
           "id",
           "kitchenId",
           "productId",
@@ -8520,6 +11178,20 @@
       "RecipeDto": {
         "type": "object",
         "properties": {
+          "selectionMode": {
+            "type": "string",
+            "enum": [
+              "BASE_ONLY",
+              "BY_SELECTION"
+            ]
+          },
+          "selectionRules": {
+            "maxItems": 1050,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeSelectionDto"
+            }
+          },
           "expectedVersion": {
             "type": "integer",
             "minimum": 0,
@@ -8574,13 +11246,758 @@
           "data"
         ]
       },
+      "StockCountDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "countedQuantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "expectedQuantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "expectedReserved": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "expectedUpdatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "reason",
+          "countedQuantity",
+          "expectedQuantity",
+          "expectedReserved",
+          "expectedUpdatedAt"
+        ]
+      },
+      "StockLossDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "EXPIRED",
+              "DAMAGED",
+              "SPOILED",
+              "OTHER"
+            ]
+          }
+        },
+        "required": [
+          "reason",
+          "quantity",
+          "category"
+        ]
+      },
+      "SupplierChoice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "SupplierChoicePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupplierChoice"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "hasMore"
+        ]
+      },
+      "SupplierChoiceEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SupplierChoicePage"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PurchaseLineContract": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "unitCostMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "ml",
+              "piece"
+            ]
+          },
+          "supplierName": {
+            "type": "string"
+          },
+          "lineTotal": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ingredientId",
+          "quantity",
+          "unitCostMinor",
+          "name",
+          "unit",
+          "supplierName",
+          "lineTotal"
+        ]
+      },
+      "PurchaseReceiptLineContract": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "unitCostMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "ml",
+              "piece"
+            ]
+          }
+        },
+        "required": [
+          "ingredientId",
+          "quantity",
+          "unitCostMinor",
+          "name",
+          "unit"
+        ]
+      },
+      "PurchaseReceiptContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseReceiptLineContract"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "actorId",
+          "createdAt",
+          "reason",
+          "items"
+        ]
+      },
+      "PurchaseInvoiceContract": {
+        "type": "object",
+        "properties": {
+          "reference": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amountMinor": {
+            "type": "integer"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "reference",
+          "issuedAt",
+          "amountMinor",
+          "recordedAt",
+          "actorId"
+        ]
+      },
+      "PurchaseRemainingContract": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "unitCostMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "g",
+              "ml",
+              "piece"
+            ]
+          },
+          "supplierName": {
+            "type": "string"
+          },
+          "lineTotal": {
+            "type": "integer"
+          },
+          "receivedQuantity": {
+            "type": "integer"
+          },
+          "remainingQuantity": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ingredientId",
+          "quantity",
+          "unitCostMinor",
+          "name",
+          "unit",
+          "supplierName",
+          "lineTotal",
+          "receivedQuantity",
+          "remainingQuantity"
+        ]
+      },
+      "PurchaseDetailContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ORDERED",
+              "PARTIALLY_RECEIVED",
+              "RECEIVED",
+              "CANCELED"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseLineContract"
+            }
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseReceiptContract"
+            }
+          },
+          "invoice": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseInvoiceContract"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseRemainingContract"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kitchenId",
+          "supplierId",
+          "status",
+          "version",
+          "total",
+          "items",
+          "receipts",
+          "invoice",
+          "createdAt",
+          "receivedAt",
+          "lines"
+        ]
+      },
+      "PurchaseDetailEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PurchaseDetailContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PurchaseTransitionDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "PurchaseContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "ORDERED",
+              "PARTIALLY_RECEIVED",
+              "RECEIVED",
+              "CANCELED"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseLineContract"
+            }
+          },
+          "receipts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseReceiptContract"
+            }
+          },
+          "invoice": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseInvoiceContract"
+              }
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "kitchenId",
+          "supplierId",
+          "status",
+          "version",
+          "total",
+          "items",
+          "receipts",
+          "invoice",
+          "createdAt",
+          "receivedAt"
+        ]
+      },
+      "PurchaseEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PurchaseContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PurchaseInvoiceDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "reason",
+          "reference",
+          "issuedAt",
+          "amountMinor"
+        ]
+      },
       "SupplierDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483646
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "phone",
+          "active"
+        ]
+      },
+      "SupplierContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "phone",
+          "email",
+          "active",
+          "version"
+        ]
+      },
+      "SupplierEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SupplierContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PurchasePage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseContract"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "hasMore"
+        ]
+      },
+      "PurchasePageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PurchasePage"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PurchaseLineDto": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000000
+          },
+          "unitCostMinor": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100000000
+          }
+        },
+        "required": [
+          "ingredientId",
+          "quantity",
+          "unitCostMinor"
+        ]
       },
       "PurchaseOrderDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "draft": {
+            "type": "boolean"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "supplierId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseLineDto"
+            }
+          }
+        },
+        "required": [
+          "kitchenId",
+          "supplierId",
+          "items"
+        ]
+      },
+      "PurchaseReceiveDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483646
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Omitted: receive all remaining quantities (legacy contract).",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeLineDto"
+            }
+          }
+        },
+        "required": [
+          "reason"
+        ]
       },
       "CouponDto": {
         "type": "object",
@@ -8601,6 +12018,14 @@
             "type": "string",
             "nullable": true
           },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
           "role": {
             "type": "string"
           },
@@ -8614,15 +12039,27 @@
           },
           "active": {
             "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
           "id",
           "displayName",
+          "email",
+          "phone",
           "role",
           "adminProfile",
           "kitchenId",
-          "active"
+          "active",
+          "createdAt",
+          "updatedAt"
         ]
       },
       "StaffPageContract": {
@@ -8690,10 +12127,55 @@
               "support",
               "auditeur"
             ]
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "email": {
+            "type": "string",
+            "format": "email",
+            "maxLength": 254
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{7,14}$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "STAFF"
+            ]
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128,
+            "description": "Legacy provisioning only; new members choose their password during MFA enrollment."
           }
         },
         "required": [
-          "adminProfile"
+          "adminProfile",
+          "displayName",
+          "email",
+          "role"
+        ]
+      },
+      "StaffEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StaffContract"
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "StaffUpdateDto": {
@@ -8719,6 +12201,30 @@
               "support",
               "auditeur"
             ]
+          },
+          "displayName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "ADMIN",
+              "STAFF"
+            ]
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
           }
         },
         "required": [
@@ -8739,10 +12245,16 @@
               "order.refund",
               "kds.start",
               "kds.complete",
+              "kds.update",
               "ingredient.adjust",
+              "ingredient.count",
+              "ingredient.loss",
               "product.adjust",
               "product.archive",
               "purchase.receive",
+              "purchase.approve",
+              "purchase.cancel",
+              "purchase.invoice",
               "dispatch.offer",
               "dispatch.assign",
               "dispatch.reassign"
@@ -8860,6 +12372,10 @@
         "type": "object",
         "properties": {}
       },
+      "Object": {
+        "type": "object",
+        "properties": {}
+      },
       "ProofDto": {
         "type": "object",
         "properties": {}
@@ -8872,9 +12388,226 @@
         "type": "object",
         "properties": {}
       },
+      "PayoutLedgerContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true
+          },
+          "orderId": {
+            "type": "string",
+            "nullable": true
+          },
+          "account": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "orderId",
+          "account",
+          "amount",
+          "reference",
+          "currency",
+          "createdAt"
+        ]
+      },
+      "EarningsContract": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "integer"
+          },
+          "reserved": {
+            "type": "integer"
+          },
+          "paid": {
+            "type": "integer"
+          },
+          "due": {
+            "type": "integer"
+          },
+          "reservedOrPaid": {
+            "type": "integer",
+            "description": "Compatibilité : réservé + payé."
+          },
+          "available": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XOF"
+            ]
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutLedgerContract"
+            }
+          },
+          "entriesTotal": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "earned",
+          "reserved",
+          "paid",
+          "due",
+          "reservedOrPaid",
+          "available",
+          "currency",
+          "entries",
+          "entriesTotal",
+          "limit",
+          "offset",
+          "hasMore"
+        ]
+      },
+      "PayoutContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "driverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XOF"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "APPROVED",
+              "PROCESSING",
+              "RECONCILIATION_REQUIRED",
+              "PAID",
+              "FAILED",
+              "REJECTED"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "decisionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "submittedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "checkedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "paidAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "lastIssue": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "driverId",
+          "amount",
+          "currency",
+          "status",
+          "reference",
+          "version",
+          "provider",
+          "providerReference",
+          "decisionReason",
+          "approvedAt",
+          "submittedAt",
+          "checkedAt",
+          "paidAt",
+          "lastIssue",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
       "PayoutDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "amount"
+        ]
       },
       "DriverDocumentContract": {
         "type": "object",
@@ -9009,6 +12742,9 @@
       "AdminDriverContract": {
         "type": "object",
         "properties": {
+          "activeDeliveries": {
+            "type": "number"
+          },
           "profile": {
             "$ref": "#/components/schemas/DriverProfileContract"
           },
@@ -9020,6 +12756,7 @@
           }
         },
         "required": [
+          "activeDeliveries",
           "profile",
           "history"
         ]
@@ -9126,6 +12863,37 @@
           "offers"
         ]
       },
+      "PickupStatusContract": {
+        "type": "object",
+        "properties": {
+          "eligible": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "EXPIRED",
+              "LOCKED",
+              "VALID"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "attemptsRemaining": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "eligible",
+          "state",
+          "expiresAt",
+          "attemptsRemaining"
+        ]
+      },
       "DispatchOrderContract": {
         "type": "object",
         "properties": {
@@ -9203,6 +12971,9 @@
       "DispatchDetailContract": {
         "type": "object",
         "properties": {
+          "pickup": {
+            "$ref": "#/components/schemas/PickupStatusContract"
+          },
           "delivery": {
             "$ref": "#/components/schemas/DispatchDeliveryContract"
           },
@@ -9217,9 +12988,49 @@
           }
         },
         "required": [
+          "pickup",
           "delivery",
           "order",
           "incidents"
+        ]
+      },
+      "DispatchCandidateContract": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "vehicleType": {
+            "type": "string"
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pendingOffer": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "userId",
+          "fullName",
+          "city",
+          "vehicleType",
+          "eligible",
+          "reasons",
+          "pendingOffer"
         ]
       },
       "TrackingPointContract": {
@@ -9279,11 +13090,441 @@
       },
       "OfferDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "driverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expiresInSeconds": {
+            "type": "number",
+            "minimum": 15,
+            "maximum": 300,
+            "default": 60
+          }
+        },
+        "required": [
+          "driverId"
+        ]
       },
       "AssignDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "driverId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "reason",
+          "driverId"
+        ]
+      },
+      "PickupCodeContract": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "code",
+          "expiresAt"
+        ]
+      },
+      "AdminPayoutContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "driverId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XOF"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "APPROVED",
+              "PROCESSING",
+              "RECONCILIATION_REQUIRED",
+              "PAID",
+              "FAILED",
+              "REJECTED"
+            ]
+          },
+          "reference": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "decisionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "submittedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "checkedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "paidAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "lastIssue": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "driverName": {
+            "type": "string"
+          },
+          "ledgerIssues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "driverId",
+          "amount",
+          "currency",
+          "status",
+          "reference",
+          "version",
+          "provider",
+          "providerReference",
+          "decisionReason",
+          "approvedAt",
+          "submittedAt",
+          "checkedAt",
+          "paidAt",
+          "lastIssue",
+          "createdAt",
+          "updatedAt",
+          "driverName",
+          "ledgerIssues"
+        ]
+      },
+      "PayoutSummaryContract": {
+        "type": "object",
+        "properties": {
+          "reserved": {
+            "type": "integer"
+          },
+          "paid": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reserved",
+          "paid",
+          "currency"
+        ]
+      },
+      "PayoutProviderContract": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "unavailableReason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "provider",
+          "configured",
+          "environment",
+          "unavailableReason"
+        ]
+      },
+      "PayoutPageContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPayoutContract"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/PayoutSummaryContract"
+          },
+          "provider": {
+            "$ref": "#/components/schemas/PayoutProviderContract"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "hasMore",
+          "summary",
+          "provider",
+          "generatedAt"
+        ]
+      },
+      "PayoutExportContract": {
+        "type": "object",
+        "properties": {
+          "csv": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "csv",
+          "count",
+          "total",
+          "offset",
+          "hasMore",
+          "generatedAt"
+        ]
+      },
+      "BalanceContract": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "integer"
+          },
+          "reserved": {
+            "type": "integer"
+          },
+          "paid": {
+            "type": "integer"
+          },
+          "due": {
+            "type": "integer"
+          },
+          "reservedOrPaid": {
+            "type": "integer",
+            "description": "Compatibilité : réservé + payé."
+          },
+          "available": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XOF"
+            ]
+          }
+        },
+        "required": [
+          "earned",
+          "reserved",
+          "paid",
+          "due",
+          "reservedOrPaid",
+          "available",
+          "currency"
+        ]
+      },
+      "PayoutAuditContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string"
+          },
+          "action": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "resourceId": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "actorId",
+          "action",
+          "reason",
+          "correlationId",
+          "resourceId",
+          "createdAt"
+        ]
+      },
+      "PayoutHistoryContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutAuditContract"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          },
+          "offset": {
+            "type": "integer"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset",
+          "hasMore"
+        ]
+      },
+      "PayoutDetailContract": {
+        "type": "object",
+        "properties": {
+          "payout": {
+            "$ref": "#/components/schemas/AdminPayoutContract"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/BalanceContract"
+          },
+          "ledger": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayoutLedgerContract"
+            }
+          },
+          "provider": {
+            "$ref": "#/components/schemas/PayoutProviderContract"
+          },
+          "history": {
+            "$ref": "#/components/schemas/PayoutHistoryContract"
+          }
+        },
+        "required": [
+          "payout",
+          "balance",
+          "ledger",
+          "provider",
+          "history"
+        ]
+      },
+      "PayoutDecisionDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "reason",
+          "expectedVersion"
+        ]
       },
       "AddressCreateDto": {
         "type": "object",

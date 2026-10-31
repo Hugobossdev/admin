@@ -4,7 +4,7 @@ Date : 2026-10-16. Source exécutable : `backend/src/modules/identity/admin-perm
 
 ## Identité et périmètre
 
-Les quatre rôles UserRole et les JWT existants sont conservés. `users.adminProfile` est nullable, contraint en SQL et limité à ADMIN/STAFF. `super_admin` exige ADMIN. Null préserve les droits historiques : aucune conversion silencieuse des comptes existants. Il faut affecter explicitement les profils avant un pilote pour supprimer ces accès historiques larges. Un profil inconnu est refusé ; les profils ne permettent jamais de dépasser le rôle ou l'affectation cuisine existants. ADMIN conserve le périmètre global adopté ; STAFF reste limité à sa cuisine active. Un profil finance sur STAFF ne donne pas accès aux routes ADMIN de finance.
+Les quatre rôles UserRole et les JWT existants sont conservés. `users.adminProfile` est nullable, contraint en SQL et limité à ADMIN/STAFF. `super_admin` exige ADMIN. État actuel vérifié le 31 octobre 2026 : null et profil inconnu ne donnent aucune permission. Les droits transitoires STAFF nécessitent le profil explicite `legacy_staff` ; aucun accès historique implicite ne doit être attribué à null. Les profils doivent être affectés explicitement ; les profils ne permettent jamais de dépasser le rôle ou l'affectation cuisine existants. ADMIN conserve le périmètre global adopté ; STAFF reste limité à sa cuisine active. Un profil finance sur STAFF ne donne pas accès aux routes ADMIN de finance.
 
 `GET /api/v1/admin/capabilities` retourne rôle, profil, permissions, profils disponibles, kitchenId et globalScope. Les informations sont calculées côté serveur sur le compte courant, sans faire confiance à un menu ou à un jeton de profil client. AuthService relit compte, session, rôle, cuisine et profil à chaque accès et abonnement WebSocket.
 
@@ -30,7 +30,7 @@ Les quatre rôles UserRole et les JWT existants sont conservés. `users.adminPro
 
 Les routes Admin appliquent une permission déclarée dans le guard global ; une nouvelle route non répertoriée est refusée. Les intentions L05 contrôlent la permission de l'opération à chaque préparation/lecture/exécution, avec le périmètre existant. Les routes alternatives commerce de remboursement/annulation, le support, les broadcasts et les documents privés ne conservent pas un accès ADMIN illimité après affectation d'un profil. Les documents étrangers restent réservés aux gestionnaires IAM ; les autres profils conservent seulement leurs fichiers propres.
 
-Les routes existantes `/admin/staff` sont réutilisées. StaffDto et StaffUpdateDto acceptent adminProfile validé, sans créer un second service IAM ni endpoint concurrent. Le changement de profil, rôle, cuisine, mot de passe ou désactivation révoque les sessions ; l'entrée d'audit est corrélée à l'événement outbox qui contient le profil. La modification prend un verrou transactionnel PostgreSQL commun et relit le gestionnaire dans la transaction. Elle empêche le retrait de son propre accès IAM et la suppression du dernier gestionnaire actif (ADMIN avec profil null ou super_admin), en plus de la règle existante du dernier ADMIN. Isolation Serializable et retries existants conservés. Aucun écran de création de compte sans MFA prêt n'est ajouté.
+Les routes existantes `/admin/staff` sont réutilisées. StaffDto et StaffUpdateDto acceptent adminProfile validé, sans créer un second service IAM ni endpoint concurrent. Le changement de profil, rôle, cuisine, mot de passe ou désactivation révoque les sessions ; l'entrée d'audit est corrélée à l'événement outbox qui contient le profil. La modification prend un verrou transactionnel PostgreSQL commun et relit le gestionnaire dans la transaction. Elle empêche le retrait de son propre accès IAM et la suppression du dernier gestionnaire utilisable (ADMIN disposant de `iam.manage`, mot de passe/MFA configurés et hors récupération), en plus de la règle existante du dernier ADMIN. Isolation Serializable et retries existants conservés. L02 ajoute désormais le parcours d’activation préalable au premier accès (voir le guide ci-dessous).
 
 ## Migration et retour arrière
 
@@ -43,3 +43,11 @@ Tests de matrice sur toutes les permissions, couverture de toutes les routes ado
 ## Compléments de validation du 17 octobre
 
 Le guard utilise le chemin canonique reconnu par Express et normalise la casse en repli : modifier la casse de l’URL ne contourne pas une permission. Les actions non déclarées sur commandes, finances et autres collections de lecture sont refusées. Les projections OpenAPI exposent les enums Prisma existants et les montants/compteurs comme entiers ; aucun enum concurrent. Les compteurs de restauration de session et de projection frontend sont distincts pour permettre un rechargement authentifié sans accepter une ancienne réponse de cuisine ou de session.
+
+### Prévisualisation catalogue — correction L01 du 31 octobre 2026
+
+Le POST exact `/admin/catalog/products/:id/preview` relève de `catalog.read`. La classification accepte le template Nest, le template OpenAPI `{id}` et l’URL UUID ; les autres verbes et écritures conservent `catalog.write`. La matrice HTTP L01 traverse le contrôleur et le guard pour les 11 profils ; STAFF hors cuisine est refusé par le service. Aucun rôle ni aucune permission supplémentaire.
+
+## Personnel et sécurité — L02, 31 octobre 2026
+
+Activation par code remis manuellement, récupération contrôlée, remplacement personnel du MFA et gestion des sessions sont décrits dans [ADMIN_ENROLLMENT.md](ADMIN_ENROLLMENT.md). Aucun envoi email/SMS. Les comptes non configurés ou en récupération ne comptent pas comme gestionnaires IAM utilisables pour la protection du dernier gestionnaire.

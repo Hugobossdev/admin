@@ -27,7 +27,7 @@ bash scripts/project.sh admin
 Ou depuis `admin/` :
 
 ```bash
-flutter run -d web-server --dart-define-from-file=.env
+flutter run -d web-server --web-hostname=localhost --web-port=3001 --dart-define-from-file=.env
 flutter build web --dart-define-from-file=.env
 ```
 
@@ -35,3 +35,13 @@ Le fichier `.env` est ignoré par Git. Toute modification exige une relance ou
 recompilation Flutter. Les paramètres publics compilés restent lisibles dans
 le client. Les URL de test et tokens synthétiques des tests ne sont pas des
 valeurs utilisées par l’application.
+
+Ouvrir http://localhost:3001. Un lancement avec seulement `flutter run -d web-server`
+ne charge pas le `.env`. Arrêter ce lancement avec `q`, puis utiliser la commande
+ci-dessus ou le profil VS Code **Admin Web — configuration locale** (F5), disponible
+depuis la racine commune et depuis le dossier `admin/`.
+
+Pour une API locale sur le réseau, renseigner aussi `DEV_API_HOST` avec le même
+hôte que `API_BASE_URL`, sans protocole ni port. Cet hôte précis est autorisé en
+HTTP uniquement en debug ; les builds release exigent HTTPS. Le port fixe 3001
+doit figurer dans `CORS_ALLOWED_ORIGINS` côté backend pour l’origine du navigateur.

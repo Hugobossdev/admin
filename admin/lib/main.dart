@@ -1,3 +1,13 @@
+import 'features/shell/inventory_forms.dart';
+import 'features/finance/payouts_panel.dart';
+import 'features/dispatch/dispatch_detail.dart';
+
+import 'dart:async';
+
+import 'core/kitchen_realtime.dart';
+import 'features/production/ticket_detail.dart';
+import 'features/identity/enrollment.dart';
+
 import 'package:flutter/material.dart';
 
 import 'core/admin_api.dart';
@@ -12,6 +22,7 @@ import 'features/shell/operations_page.dart';
 import 'core/operations_api.dart';
 import 'features/orders/catalog_configuration.dart';
 import 'features/orders/catalog_preparation.dart';
+import 'features/orders/catalog_editor.dart';
 
 void main() => runApp(const MiadounouAdminApp());
 
@@ -134,13 +145,28 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
       if (session.state == AdminSessionState.signingIn) {
         return const Scaffold(body: Center(child: CircularProgressIndicator()));
       }
-      return AdminLoginPage(error: session.error, onSubmit: session.signIn);
+      return AdminLoginPage(
+        error: session.error,
+        onSubmit: session.signIn,
+        onEnroll: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => AdminEnrollmentPage(api: session.api),
+          ),
+        ),
+      );
     },
   );
 }
 
 class AdminLoginPage extends StatefulWidget {
-  const AdminLoginPage({required this.onSubmit, this.error, super.key});
+  const AdminLoginPage({
+    required this.onSubmit,
+    this.error,
+    this.onEnroll,
+    super.key,
+  });
+
+  final VoidCallback? onEnroll;
 
   final Future<void> Function({
     required String email,
@@ -267,6 +293,11 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                       onPressed: submitting ? null : _submit,
                       child: Text(submitting ? 'Connexion…' : 'Se connecter'),
                     ),
+                    if (widget.onEnroll != null)
+                      TextButton(
+                        onPressed: submitting ? null : widget.onEnroll,
+                        child: const Text('Activer mon accès'),
+                      ),
                   ],
                 ),
               ),
@@ -3723,6 +3754,21 @@ class _RemoteOrdersPageState extends State<RemoteOrdersPage> {
                       if (current.customerPhone.isNotEmpty)
                         Text('Téléphone : ${current.customerPhone}'),
                       Text('Zone : ${current.order.zone}'),
+                      if (current.deliveryId != null &&
+                          widget.api.allows('dispatch.read'))
+                        TextButton.icon(
+                          onPressed: busy || !controller.isCurrentContext
+                              ? null
+                              : () => showDialog<void>(
+                                  context: context,
+                                  builder: (_) => DispatchDetail(
+                                    api: widget.api,
+                                    id: current.deliveryId!,
+                                  ),
+                                ),
+                          icon: const Icon(Icons.local_shipping_outlined),
+                          label: const Text('Mission, retrait et incidents'),
+                        ),
                       Text('Moyen de paiement : ${current.paymentMethod}'),
                       const SizedBox(height: 12),
                       _orderAmountLine('Sous-total', current.subtotal),
@@ -4333,17 +4379,56 @@ class RemoteKitchenPage extends StatefulWidget {
   State<RemoteKitchenPage> createState() => _RemoteKitchenPageState();
 }
 
-class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
+class _RemoteKitchenPageState extends State<RemoteKitchenPage>
+    with WidgetsBindingObserver {
   late final AdminKdsController controller;
+  late final KitchenRealtime realtime;
+  Timer? _poll, _invalidate;
+  bool _connected = false, _foreground = true;
+  String _station = '';
+  bool _blockedOnly = false;
+  void _refresh() {
+    if (!mounted || !_foreground || !controller.isCurrentContext) return;
+    realtime.sync();
+    if (!controller.busy) widget.api.liveVersion.value++;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _foreground = state == AppLifecycleState.resumed;
+    realtime.pause(!_foreground);
+    if (_foreground) _refresh();
+  }
 
   @override
   void initState() {
     super.initState();
     controller = AdminKdsController(widget.api)..load();
+    WidgetsBinding.instance.addObserver(this);
+    realtime = KitchenRealtime(
+      widget.api,
+      onChanged: () {
+        _invalidate?.cancel();
+        _invalidate = Timer(const Duration(milliseconds: 250), _refresh);
+      },
+      onConnection: (value) {
+        if (mounted) {
+          setState(() {
+            _connected = value;
+          });
+        }
+      },
+    );
+    realtime.sync();
+    _poll = Timer.periodic(const Duration(seconds: 30), (_) => _refresh());
   }
 
   @override
   void dispose() {
+    _poll?.cancel();
+    _invalidate?.cancel();
+    realtime.dispose();
+    WidgetsBinding.instance.removeObserver(this);
     controller.dispose();
     super.dispose();
   }
@@ -4357,14 +4442,29 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
         'PREPARING': [],
         'READY': [],
       };
+      final stations =
+          controller.items
+              .expand((t) => t.lines)
+              .map((l) => l['station'] as String? ?? '')
+              .where((s) => s.isNotEmpty)
+              .toSet()
+              .toList()
+            ..sort();
       for (final ticket in controller.items) {
+        if (_station.isNotEmpty &&
+            !ticket.lines.any((l) => l['station'] == _station)) {
+          continue;
+        }
+        if (_blockedOnly && !ticket.lines.any((l) => l['state'] == 'BLOCKED')) {
+          continue;
+        }
         grouped[ticket.status]?.add(ticket);
       }
       return PageFrame(
         title: 'Kitchen Display System',
         subtitle: controller.busy
             ? 'Chargement du KDS…'
-            : '${controller.total} tickets Core API · production serveur',
+            : '${controller.total} tickets · suivi de préparation',
         actions: [
           OutlinedButton.icon(
             onPressed: controller.busy ? null : controller.load,
@@ -4375,19 +4475,34 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFE8F7EF),
+              color: _connected
+                  ? const Color(0xFFE8F7EF)
+                  : const Color(0xFFF2F4F7),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Row(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.circle, size: 8, color: Color(0xFF16865D)),
+                Icon(
+                  Icons.circle,
+                  size: 8,
+                  color: _connected
+                      ? const Color(0xFF16865D)
+                      : const Color(0xFF667085),
+                ),
                 SizedBox(width: 7),
-                Text(
-                  'Cuisine connectée',
-                  style: TextStyle(
-                    color: Color(0xFF16865D),
-                    fontWeight: FontWeight.bold,
-                    fontSize: 12,
+                Flexible(
+                  child: Text(
+                    _connected
+                        ? 'Flux cuisine actif'
+                        : 'Actualisation périodique',
+                    style: TextStyle(
+                      color: _connected
+                          ? const Color(0xFF16865D)
+                          : const Color(0xFF667085),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12,
+                    ),
                   ),
                 ),
               ],
@@ -4421,6 +4536,38 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
                   ),
               ],
             ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  label: const Text('Tous les postes'),
+                  selected: _station.isEmpty,
+                  onSelected: (_) => setState(() {
+                    _station = '';
+                  }),
+                ),
+                for (final station in {
+                  ...stations,
+                  if (_station.isNotEmpty) _station,
+                })
+                  ChoiceChip(
+                    label: Text(station),
+                    selected: _station == station,
+                    onSelected: (_) => setState(() {
+                      _station = station;
+                    }),
+                  ),
+                FilterChip(
+                  label: const Text('Blocages'),
+                  selected: _blockedOnly,
+                  onSelected: (v) => setState(() {
+                    _blockedOnly = v;
+                  }),
+                ),
+              ],
+            ),
             AdminPaginationBar(
               query: controller.query,
               shown: controller.items.length,
@@ -4429,7 +4576,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
               onPage: controller.goToPage,
             ),
             const Text(
-              'Les compteurs des colonnes portent sur la page affichée.',
+              'Postes, blocages et compteurs : page affichée. Relecture de secours toutes les 30 s.',
               style: TextStyle(color: Color(0xFF667085), fontSize: 12),
             ),
             const SizedBox(height: 12),
@@ -4465,37 +4612,61 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
                                 ),
                               ),
                             ),
-                          GridView.count(
-                            crossAxisCount: count,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 14,
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            childAspectRatio: count == 1 ? 1.35 : .92,
-                            children: [
-                              _column(
-                                context,
-                                'QUEUED',
-                                'À préparer',
-                                const Color(0xFF2583D8),
-                                grouped['QUEUED']!,
+                          if (count == 1) ...[
+                            for (final entry in const {
+                              'QUEUED': 'À préparer',
+                              'PREPARING': 'En préparation',
+                              'READY': 'Prêtes',
+                            }.entries)
+                              Padding(
+                                padding: const EdgeInsets.only(bottom: 14),
+                                child: _column(
+                                  context,
+                                  entry.key,
+                                  entry.value,
+                                  entry.key == 'QUEUED'
+                                      ? const Color(0xFF1769A6)
+                                      : entry.key == 'PREPARING'
+                                      ? const Color(0xFF956000)
+                                      : const Color(0xFF16865D),
+                                  grouped[entry.key]!,
+                                  compact: true,
+                                ),
                               ),
-                              _column(
-                                context,
-                                'PREPARING',
-                                'En préparation',
-                                const Color(0xFFEAA238),
-                                grouped['PREPARING']!,
-                              ),
-                              _column(
-                                context,
-                                'READY',
-                                'Prêtes',
-                                const Color(0xFF16865D),
-                                grouped['READY']!,
-                              ),
-                            ],
-                          ),
+                          ] else
+                            GridView.count(
+                              crossAxisCount: count,
+                              crossAxisSpacing: 14,
+                              mainAxisSpacing: 14,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              mainAxisExtent: constraints.maxWidth < 600
+                                  ? 600
+                                  : 680,
+                              children: [
+                                _column(
+                                  context,
+                                  'QUEUED',
+                                  'À préparer',
+                                  const Color(0xFF1769A6),
+                                  grouped['QUEUED']!,
+                                ),
+                                _column(
+                                  context,
+                                  'PREPARING',
+                                  'En préparation',
+                                  const Color(0xFF956000),
+                                  grouped['PREPARING']!,
+                                ),
+                                _column(
+                                  context,
+                                  'READY',
+                                  'Prêtes',
+                                  const Color(0xFF16865D),
+                                  grouped['READY']!,
+                                ),
+                              ],
+                            ),
                         ],
                       );
                     },
@@ -4511,8 +4682,10 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
     String status,
     String title,
     Color color,
-    List<AdminKdsTicket> tickets,
-  ) => Card(
+    List<AdminKdsTicket> tickets, {
+    bool compact = false,
+  }) => Card(
+    color: Colors.white,
     child: Padding(
       padding: const EdgeInsets.all(14),
       child: Column(
@@ -4539,21 +4712,36 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
             ],
           ),
           const Divider(height: 25),
-          Expanded(
-            child: tickets.isEmpty
-                ? const Center(
-                    child: Text(
-                      'Aucun ticket',
-                      style: TextStyle(color: Color(0xFF98A2B3)),
+          if (compact) ...[
+            if (tickets.isEmpty)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 12),
+                child: Text(
+                  'Aucun ticket',
+                  style: TextStyle(color: Color(0xFF667085)),
+                ),
+              ),
+            for (final ticket in tickets)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _ticketCard(context, ticket, color),
+              ),
+          ] else
+            Expanded(
+              child: tickets.isEmpty
+                  ? const Center(
+                      child: Text(
+                        'Aucun ticket',
+                        style: TextStyle(color: Color(0xFF667085)),
+                      ),
+                    )
+                  : ListView(
+                      children: [
+                        for (final ticket in tickets)
+                          _ticketCard(context, ticket, color),
+                      ],
                     ),
-                  )
-                : ListView(
-                    children: [
-                      for (final ticket in tickets)
-                        _ticketCard(context, ticket, color),
-                    ],
-                  ),
-          ),
+            ),
         ],
       ),
     ),
@@ -4580,7 +4768,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
               ),
               Text(
                 ticket.createdAt?.toLocal().toString().substring(0, 16) ?? '—',
-                style: const TextStyle(color: Color(0xFF98A2B3), fontSize: 10),
+                style: const TextStyle(color: Color(0xFF667085), fontSize: 10),
               ),
             ],
           ),
@@ -4590,113 +4778,49 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage> {
             instructions: ticket.instructions,
           ),
           const SizedBox(height: 10),
-          if (ticket.status == 'QUEUED')
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.tonal(
-                onPressed: controller.busy || !widget.api.kitchenScope.canMutate
-                    ? null
-                    : () => _start(ticket),
-                child: const Text('Démarrer la préparation'),
+          Text(
+            '${ticket.lines.where((l) => l['state'] == 'DONE').length}/${ticket.lines.length} lignes terminées · ${['Normale', 'Haute', 'Urgente'][ticket.priority.clamp(0, 2)]}',
+          ),
+          if (ticket.lines.any((l) => l['state'] == 'BLOCKED'))
+            const Text(
+              'Article bloqué',
+              style: TextStyle(
+                color: Color(0xFFB42318),
+                fontWeight: FontWeight.bold,
               ),
-            )
-          else if (ticket.status == 'PREPARING')
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.tonal(
-                onPressed: controller.busy || !widget.api.kitchenScope.canMutate
-                    ? null
-                    : () => _complete(ticket),
-                child: const Text('Marquer prête'),
-              ),
-            )
-          else
-            Row(
-              children: [
-                Icon(Icons.check_circle_outline, size: 17, color: color),
-                const SizedBox(width: 6),
-                Text(
-                  'Contrôle prêt',
-                  style: TextStyle(
-                    color: color,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 12,
-                  ),
-                ),
-              ],
             ),
+          if (ticket.estimatedReadyAt != null)
+            Text('Prête estimée : ${kdsTime(ticket.estimatedReadyAt)}'),
+          if (ticket.preparationIssue != null)
+            Text(
+              ticket.preparationIssue!,
+              style: const TextStyle(color: Color(0xFFB42318)),
+            ),
+          if (ticket.status == 'READY')
+            Text(
+              ticket.checked
+                  ? 'Qualité et emballage enregistrés'
+                  : 'Contrôles historiques non renseignés',
+            ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonal(
+              onPressed: controller.busy ? null : () => _details(ticket),
+              child: const Text('Ouvrir le suivi'),
+            ),
+          ),
         ],
       ),
     ),
   );
 
-  Future<void> _start(AdminKdsTicket ticket) async {
-    final ok = await controller.start(ticket);
-    if (mounted && !ok) {
-      _snack(context, controller.error ?? 'Action impossible');
-    }
-  }
-
-  Future<void> _complete(AdminKdsTicket ticket) async {
-    var reviewed = false;
-    final confirmed = await showDialog<bool>(
+  Future<void> _details(AdminKdsTicket ticket) async {
+    await showDialog<void>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('Contrôler avant remise'),
-          content: SizedBox(
-            width: 560,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  PreparationDetails(
-                    items: ticket.orderedItems,
-                    instructions: ticket.instructions,
-                  ),
-                  const SizedBox(height: 12),
-                  CheckboxListTile(
-                    contentPadding: EdgeInsets.zero,
-                    value: reviewed,
-                    onChanged: (value) =>
-                        setDialogState(() => reviewed = value ?? false),
-                    title: const Text(
-                      'J’ai contrôlé tous les articles, options et consignes.',
-                    ),
-                    subtitle: const Text(
-                      'Cette confirmation ne remplace pas la validation serveur.',
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Retour'),
-            ),
-            FilledButton(
-              onPressed: reviewed
-                  ? () => Navigator.pop(dialogContext, true)
-                  : null,
-              child: const Text('Confirmer prête'),
-            ),
-          ],
-        ),
-      ),
+      builder: (_) => KdsTicketDetail(api: widget.api, ticketId: ticket.id),
     );
-    if (!mounted ||
-        !controller.isCurrentContext ||
-        !widget.api.kitchenScope.canMutate ||
-        confirmed != true) {
-      return;
-    }
-    final ok = await controller.complete(ticket);
-    if (mounted && !ok) {
-      _snack(context, controller.error ?? 'Action impossible');
-    }
+    if (mounted && controller.isCurrentContext) await controller.load();
   }
 }
 
@@ -4944,9 +5068,11 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
             : '${controller.total} articles Core API · données serveur',
         actions: [
           OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-              builder: (_) => CatalogPreparationPage(api: widget.api),
-            )),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => CatalogPreparationPage(api: widget.api),
+              ),
+            ),
             icon: const Icon(Icons.fact_check_outlined, size: 18),
             label: const Text('Préparer la mise en vente'),
           ),
@@ -5246,67 +5372,20 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
   );
 
   Future<void> _categoryDialog([AdminCategoryRecord? category]) async {
-    final name = TextEditingController(text: category?.name);
-    final sortOrder = TextEditingController(
-      text: category == null ? '0' : '${category.sortOrder}',
-    );
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          category == null ? 'Nouvelle catégorie' : 'Modifier la catégorie',
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: name,
-              decoration: const InputDecoration(labelText: 'Nom'),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: sortOrder,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Ordre'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (name.text.trim().isEmpty ||
-                  (int.tryParse(sortOrder.text.trim()) ?? -1) < 0) {
-                return;
-              }
-              Navigator.pop(dialogContext, true);
-            },
-            child: const Text('Enregistrer'),
-          ),
-        ],
+      barrierDismissible: false,
+      builder: (_) => CatalogEditorDialog(
+        api: widget.api,
+        kind: CatalogEditorKind.category,
+        kitchenId: widget.kitchenId,
+        category: category,
       ),
     );
-    final nameValue = name.text.trim();
-    final orderValue = int.tryParse(sortOrder.text.trim()) ?? -1;
-    name.dispose();
-    sortOrder.dispose();
-    if (saved != true || nameValue.isEmpty || orderValue < 0) return;
-    final payload = {
-      'name': nameValue,
-      'slug': category?.slug ?? _catalogSlug(nameValue),
-      'sortOrder': orderValue,
-    };
-    final ok = await controller.saveCategory(id: category?.id, body: payload);
-    if (mounted) {
-      _snack(
-        context,
-        ok
-            ? 'Catégorie enregistrée dans le Core API'
-            : controller.error ?? 'Catégorie non enregistrée',
-      );
+    if (!mounted || !controller.isCurrentContext) return;
+    await controller.load();
+    if (mounted && saved == true) {
+      _snack(context, 'Catégorie enregistrée dans le Core API');
     }
   }
 
@@ -5346,151 +5425,23 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
   }
 
   Future<void> _productDialog({AdminProductRecord? product}) async {
-    final name = TextEditingController(text: product?.name);
-    final price = TextEditingController(
-      text: product == null ? '' : '${product.basePriceMinor}',
-    );
-    final description = TextEditingController(text: product?.description);
-    var categoryId = product?.categoryId;
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(
-            product == null ? 'Nouvel article réel' : 'Modifier l’article',
-          ),
-          content: SizedBox(
-            width: 450,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: name,
-                  decoration: const InputDecoration(
-                    labelText: 'Nom de l’article',
-                  ),
-                ),
-                const SizedBox(height: 10),
-                if (controller.categories.isNotEmpty)
-                  DropdownButtonFormField<String?>(
-                    initialValue: categoryId,
-                    decoration: const InputDecoration(labelText: 'Catégorie'),
-                    items: [
-                      const DropdownMenuItem<String?>(
-                        value: null,
-                        child: Text('Sans catégorie'),
-                      ),
-                      for (final category in controller.categories)
-                        DropdownMenuItem<String?>(
-                          value: category.id,
-                          child: Text(category.name),
-                        ),
-                    ],
-                    onChanged: (value) =>
-                        setDialogState(() => categoryId = value),
-                  ),
-                if (controller.categories.isNotEmpty)
-                  const SizedBox(height: 10),
-                TextField(
-                  controller: price,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Prix XOF'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: description,
-                  maxLines: 3,
-                  decoration: const InputDecoration(labelText: 'Description'),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Annuler'),
-            ),
-            FilledButton(
-              onPressed: () =>
-                  name.text.trim().isEmpty ||
-                      (int.tryParse(price.text.trim()) ?? 0) <= 0
-                  ? null
-                  : Navigator.pop(dialogContext, true),
-              child: const Text('Enregistrer'),
-            ),
-          ],
-        ),
+      barrierDismissible: false,
+      builder: (_) => CatalogEditorDialog(
+        api: widget.api,
+        kind: CatalogEditorKind.product,
+        kitchenId: widget.kitchenId,
+        product: product,
+        categories: controller.categories,
       ),
     );
-    final nameValue = name.text.trim();
-    final priceValue = int.tryParse(price.text.trim()) ?? 0;
-    final descriptionValue = description.text.trim();
-    name.dispose();
-    price.dispose();
-    description.dispose();
-    if (saved != true ||
-        widget.kitchenId == null ||
-        nameValue.isEmpty ||
-        priceValue <= 0) {
-      if (saved == true && widget.kitchenId == null && mounted) {
-        _snack(context, 'Aucune cuisine autorisée pour cet article');
-      }
-      return;
-    }
-    final draft =
-        product ??
-        AdminProductRecord(
-          id: '',
-          kitchenId: widget.kitchenId!,
-          name: nameValue,
-          slug: _catalogSlug(nameValue),
-          description: descriptionValue,
-          categoryName: 'Sans catégorie',
-          categoryId: null,
-          status: 'ACTIVE',
-          basePriceMinor: priceValue,
-          available: true,
-          prepMinutes: 20,
-          configurable: false,
-          allergens: const [],
-          tags: const [],
-          variants: const [],
-          modifierGroups: const [],
-          stockQuantity: 0,
-          reservedQuantity: 0,
-          version: 1,
-        );
-    final payload = draft.toPayload(
-      kitchenId: product?.kitchenId ?? widget.kitchenId!,
-    );
-    if (categoryId == null) {
-      payload.remove('categoryId');
-    } else {
-      payload['categoryId'] = categoryId;
-    }
-    payload['name'] = nameValue;
-    payload['basePriceMinor'] = priceValue;
-    payload['description'] = descriptionValue;
-    final ok = await controller.save(id: product?.id, body: payload);
-    if (mounted) {
-      _snack(
-        context,
-        ok
-            ? 'Article enregistré dans le Core API'
-            : controller.error ?? 'Article non enregistré',
-      );
+    if (!mounted || !controller.isCurrentContext) return;
+    await controller.load();
+    if (mounted && saved == true) {
+      _snack(context, 'Article enregistré dans le Core API');
     }
   }
-}
-
-String _catalogSlug(String value) {
-  final slug = value
-      .toLowerCase()
-      .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
-      .replaceAll(RegExp(r'^-+|-+$'), '');
-  return slug.isEmpty
-      ? 'article-${DateTime.now().millisecondsSinceEpoch}'
-      : slug;
 }
 
 class FoodBuilderPage extends StatefulWidget {
@@ -6150,16 +6101,6 @@ class InventoryPage extends StatelessWidget {
   }
 }
 
-class _RecipeLineDraft {
-  _RecipeLineDraft({this.ingredientId, String? quantity})
-    : quantity = TextEditingController(text: quantity ?? '1');
-
-  String? ingredientId;
-  final TextEditingController quantity;
-
-  void dispose() => quantity.dispose();
-}
-
 class RemoteInventoryPage extends StatefulWidget {
   const RemoteInventoryPage({required this.api, this.kitchenId, super.key});
 
@@ -6206,7 +6147,10 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
           ),
           const SizedBox(width: 8),
           FilledButton.icon(
-            onPressed: widget.kitchenId == null || controller.busy
+            onPressed:
+                widget.kitchenId == null ||
+                    controller.busy ||
+                    !widget.api.allows('inventory.write')
                 ? null
                 : () => _ingredientDialog(),
             icon: const Icon(Icons.add, size: 18),
@@ -6217,7 +6161,8 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
             onPressed:
                 widget.kitchenId == null ||
                     controller.busy ||
-                    !widget.api.kitchenScope.canMutate
+                    (!widget.api.kitchenScope.canMutate ||
+                        !widget.api.allows('inventory.write'))
                 ? null
                 : () => _recipeDialog(),
             icon: const Icon(Icons.menu_book_outlined, size: 18),
@@ -6295,11 +6240,13 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                               ),
                             ),
                           ),
-                          Text(
-                            'Quantité disponible = stock - réservé',
-                            style: TextStyle(
-                              fontSize: 11,
-                              color: Color(0xFF98A2B3),
+                          Flexible(
+                            child: Text(
+                              'Quantité disponible = stock - réservé',
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: Color(0xFF667085),
+                              ),
                             ),
                           ),
                         ],
@@ -6412,7 +6359,9 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                     IconButton(
                       tooltip: 'Modifier',
                       onPressed:
-                          controller.busy || !widget.api.kitchenScope.canMutate
+                          controller.busy ||
+                              (!widget.api.kitchenScope.canMutate ||
+                                  !widget.api.allows('inventory.write'))
                           ? null
                           : () => _recipeDialog(recipe: recipe),
                       icon: const Icon(Icons.edit_outlined),
@@ -6420,7 +6369,9 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                     IconButton(
                       tooltip: 'Supprimer',
                       onPressed:
-                          controller.busy || !widget.api.kitchenScope.canMutate
+                          controller.busy ||
+                              (!widget.api.kitchenScope.canMutate ||
+                                  !widget.api.allows('inventory.write'))
                           ? null
                           : () => _deleteRecipe(recipe),
                       icon: const Icon(Icons.delete_outline),
@@ -6438,66 +6389,50 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
     BuildContext context,
     AdminIngredientRecord ingredient,
   ) {
-    final available = ingredient.availableQuantity;
-    final ratio = ingredient.threshold <= 0
-        ? 1.0
-        : (available / ingredient.threshold).clamp(0.0, 1.0);
-    final color = ingredient.lowStock
-        ? const Color(0xFFEAA238)
-        : const Color(0xFF16865D);
+    final canWrite =
+        !controller.busy &&
+        widget.api.kitchenScope.canMutate &&
+        widget.api.allows('inventory.write');
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 13),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(9),
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: .11),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(Icons.grain, color: color, size: 19),
+          Text(
+            ingredient.name,
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 145,
-            child: Text(
-              ingredient.name,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+          const SizedBox(height: 4),
+          Text(
+            'Physique : ${ingredient.quantity} ${ingredient.unit} · réservé : ${ingredient.reserved} ${ingredient.unit}',
+          ),
+          Text(
+            'Disponible : ${ingredient.availableQuantity} ${ingredient.unit} · seuil : ${ingredient.threshold} ${ingredient.unit}',
+            style: TextStyle(
+              color: ingredient.lowStock
+                  ? const Color(0xFF985B05)
+                  : const Color(0xFF16865D),
+              fontWeight: FontWeight.w600,
             ),
           ),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(5),
-              child: LinearProgressIndicator(
-                value: ratio,
-                minHeight: 9,
-                color: color,
-                backgroundColor: const Color(0xFFEFF1F4),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                onPressed: canWrite ? () => _adjustDialog(ingredient) : null,
+                icon: const Icon(Icons.tune_outlined),
+                label: const Text('Comptage / perte / ajustement'),
               ),
-            ),
+              TextButton.icon(
+                onPressed: canWrite
+                    ? () => _ingredientDialog(ingredient: ingredient)
+                    : null,
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Modifier la fiche'),
+              ),
+            ],
           ),
-          const SizedBox(width: 12),
-          SizedBox(
-            width: 115,
-            child: Text(
-              '$available ${ingredient.unit} · ${ingredient.reserved} réservé',
-              style: TextStyle(fontWeight: FontWeight.bold, color: color),
-            ),
-          ),
-          IconButton(
-            tooltip: 'Ajuster le stock',
-            onPressed: controller.busy || !widget.api.kitchenScope.canMutate
-                ? null
-                : () => _adjustDialog(ingredient),
-            icon: const Icon(Icons.tune_outlined),
-          ),
-          IconButton(
-            tooltip: 'Modifier',
-            onPressed: controller.busy || !widget.api.kitchenScope.canMutate
-                ? null
-                : () => _ingredientDialog(ingredient: ingredient),
-            icon: const Icon(Icons.edit_outlined),
-          ),
+          const Divider(height: 1),
         ],
       ),
     );
@@ -6553,7 +6488,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
-                  '${movement.reason} · ${movement.createdAt?.toLocal().toString().substring(0, 16) ?? '—'}',
+                  '${movementKind(movement.kind)} · ${movement.reason} · ${movement.createdAt?.toLocal().toString().substring(0, 16) ?? '—'}',
                 ),
                 trailing: Text(
                   '${movement.quantity > 0 ? '+' : ''}${movement.quantity}',
@@ -6567,195 +6502,16 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
   }
 
   Future<void> _adjustDialog(AdminIngredientRecord ingredient) async {
-    final quantity = TextEditingController();
-    final reason = TextEditingController();
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Ajuster ${ingredient.name}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: quantity,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Variation',
-                hintText: 'Ex. 10 ou -2',
-              ),
-            ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: reason,
-              minLines: 2,
-              maxLines: 3,
-              decoration: const InputDecoration(labelText: 'Motif obligatoire'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final delta = int.tryParse(quantity.text.trim());
-              if (delta == null ||
-                  delta == 0 ||
-                  reason.text.trim().length < 3) {
-                return;
-              }
-              Navigator.pop(dialogContext, true);
-            },
-            child: const Text('Valider'),
-          ),
-        ],
-      ),
-    );
-    final delta = int.tryParse(quantity.text.trim());
-    final reasonValue = reason.text.trim();
-    quantity.dispose();
-    reason.dispose();
-    if (saved != true || delta == null || delta == 0) return;
-    final ok = await controller.adjust(
-      ingredient.id,
-      quantity: delta,
-      reason: reasonValue,
-    );
-    if (mounted) {
-      _snack(
-        context,
-        ok
-            ? 'Stock ajusté dans le Core API'
-            : controller.error ?? 'Ajustement refusé',
-      );
-    }
+    await changeIngredientStock(context, widget.api, ingredient);
+    if (mounted && controller.isCurrentContext) await controller.load();
   }
 
   Future<void> _ingredientDialog({AdminIngredientRecord? ingredient}) async {
-    final name = TextEditingController(text: ingredient?.name);
-    final threshold = TextEditingController(
-      text: ingredient == null ? '' : '${ingredient.threshold}',
-    );
-    final cost = TextEditingController(
-      text: ingredient == null ? '' : '${ingredient.costMinor}',
-    );
-    var unit = ingredient?.unit ?? 'piece';
-    final saved = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(
-            ingredient == null
-                ? 'Nouvel ingrédient réel'
-                : 'Modifier l’ingrédient',
-          ),
-          content: SizedBox(
-            width: 440,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TextField(
-                  controller: name,
-                  decoration: const InputDecoration(labelText: 'Nom'),
-                ),
-                const SizedBox(height: 10),
-                DropdownButtonFormField<String>(
-                  initialValue: unit,
-                  decoration: const InputDecoration(labelText: 'Unité'),
-                  items: const [
-                    DropdownMenuItem(value: 'g', child: Text('g')),
-                    DropdownMenuItem(value: 'ml', child: Text('ml')),
-                    DropdownMenuItem(value: 'piece', child: Text('pièce')),
-                  ],
-                  onChanged: ingredient == null
-                      ? (value) => setDialogState(() => unit = value ?? unit)
-                      : null,
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: threshold,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Seuil minimum'),
-                ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: cost,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(
-                    labelText: 'Coût unitaire XOF',
-                  ),
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Annuler'),
-            ),
-            FilledButton(
-              onPressed: () {
-                if (name.text.trim().isEmpty ||
-                    (int.tryParse(threshold.text.trim()) ?? -1) < 0 ||
-                    (int.tryParse(cost.text.trim()) ?? -1) < 0) {
-                  return;
-                }
-                Navigator.pop(dialogContext, true);
-              },
-              child: const Text('Enregistrer'),
-            ),
-          ],
-        ),
-      ),
-    );
-    final nameValue = name.text.trim();
-    final thresholdValue = int.tryParse(threshold.text.trim()) ?? -1;
-    final costValue = int.tryParse(cost.text.trim()) ?? -1;
-    name.dispose();
-    threshold.dispose();
-    cost.dispose();
-    if (saved != true ||
-        widget.kitchenId == null ||
-        nameValue.isEmpty ||
-        thresholdValue < 0 ||
-        costValue < 0) {
-      if (saved == true && widget.kitchenId == null && mounted) {
-        _snack(context, 'Aucune cuisine autorisée pour cet ingrédient');
-      }
+    if (widget.kitchenId == null || !widget.api.allows('inventory.write')) {
       return;
     }
-    final draft =
-        ingredient ??
-        AdminIngredientRecord(
-          id: '',
-          kitchenId: widget.kitchenId!,
-          name: nameValue,
-          unit: unit,
-          quantity: 0,
-          reserved: 0,
-          availableQuantity: 0,
-          threshold: thresholdValue,
-          costMinor: costValue,
-          allergens: const [],
-          lowStock: false,
-        );
-    final payload = draft.toPayload(
-      kitchenId: ingredient?.kitchenId ?? widget.kitchenId!,
-    );
-    payload['name'] = nameValue;
-    payload['threshold'] = thresholdValue;
-    payload['costMinor'] = costValue;
-    final ok = await controller.save(id: ingredient?.id, body: payload);
-    if (mounted) {
-      _snack(
-        context,
-        ok
-            ? 'Ingrédient enregistré dans le Core API'
-            : controller.error ?? 'Ingrédient non enregistré',
-      );
-    }
+    await editIngredient(context, widget.api, widget.kitchenId!, ingredient);
+    if (mounted && controller.isCurrentContext) await controller.load();
   }
 
   Future<void> _recipeDialog({AdminRecipeRecord? recipe}) async {
@@ -6769,206 +6525,22 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
       _snack(context, 'Crée un produit et un ingrédient avant la recette.');
       return;
     }
-    final name = TextEditingController(text: recipe?.name);
-    final instructions = TextEditingController(text: recipe?.instructions);
-    var productId =
-        recipe?.productId ??
-        (controller.products.isEmpty ? null : controller.products.first.id);
-    final lines =
-        recipe?.ingredients.map((json) {
-          final ingredientId = json['ingredientId'];
-          return _RecipeLineDraft(
-            ingredientId: ingredientId is String ? ingredientId : null,
-            quantity: json['quantity']?.toString() ?? '1',
-          );
-        }).toList() ??
-        <_RecipeLineDraft>[];
-    if (lines.isEmpty) lines.add(_RecipeLineDraft());
-
     final saved = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(
-            recipe == null ? 'Nouvelle recette réelle' : 'Modifier la recette',
-          ),
-          content: SizedBox(
-            width: 620,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DropdownButtonFormField<String>(
-                    initialValue: productId,
-                    decoration: const InputDecoration(
-                      labelText: 'Produit fabriqué',
-                    ),
-                    items: [
-                      for (final product in controller.products)
-                        DropdownMenuItem<String>(
-                          value: product.id,
-                          child: Text(product.name),
-                        ),
-                    ],
-                    onChanged: (value) =>
-                        setDialogState(() => productId = value),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: name,
-                    decoration: const InputDecoration(
-                      labelText: 'Nom de la recette',
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: instructions,
-                    minLines: 3,
-                    maxLines: 5,
-                    decoration: const InputDecoration(
-                      labelText: 'Instructions de production',
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Ingrédients',
-                    style: TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  const SizedBox(height: 6),
-                  for (var index = 0; index < lines.length; index++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: DropdownButtonFormField<String>(
-                              initialValue: lines[index].ingredientId,
-                              decoration: const InputDecoration(
-                                labelText: 'Ingrédient',
-                              ),
-                              items: [
-                                for (final item in controller.recipeIngredients)
-                                  DropdownMenuItem<String>(
-                                    value: item.id,
-                                    child: Text(item.name),
-                                  ),
-                              ],
-                              onChanged: (value) => setDialogState(
-                                () => lines[index].ingredientId = value,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          SizedBox(
-                            width: 120,
-                            child: TextField(
-                              controller: lines[index].quantity,
-                              keyboardType: TextInputType.number,
-                              decoration: const InputDecoration(
-                                labelText: 'Quantité',
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: 'Retirer',
-                            onPressed: lines.length <= 1
-                                ? null
-                                : () => setDialogState(() {
-                                    lines[index].dispose();
-                                    lines.removeAt(index);
-                                  }),
-                            icon: const Icon(Icons.remove_circle_outline),
-                          ),
-                        ],
-                      ),
-                    ),
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        setDialogState(() => lines.add(_RecipeLineDraft())),
-                    icon: const Icon(Icons.add, size: 18),
-                    label: const Text('Ajouter un ingrédient'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Annuler'),
-            ),
-            FilledButton(
-              onPressed: () {
-                final validLines = lines.every(
-                  (line) =>
-                      line.ingredientId != null &&
-                      (int.tryParse(line.quantity.text.trim()) ?? 0) >= 1,
-                );
-                if (productId == null ||
-                    name.text.trim().isEmpty ||
-                    instructions.text.trim().isEmpty ||
-                    !validLines) {
-                  return;
-                }
-                Navigator.pop(dialogContext, true);
-              },
-              child: const Text('Enregistrer'),
-            ),
-          ],
-        ),
+      barrierDismissible: false,
+      builder: (_) => CatalogEditorDialog(
+        api: widget.api,
+        kind: CatalogEditorKind.recipe,
+        kitchenId: widget.kitchenId,
+        recipe: recipe,
+        products: controller.products,
+        ingredients: controller.recipeIngredients,
       ),
     );
-
-    final nameValue = name.text.trim();
-    final instructionsValue = instructions.text.trim();
-    final productValue = productId;
-    final ingredientsValue = [
-      for (final line in lines)
-        {
-          'ingredientId': line.ingredientId,
-          'quantity': int.tryParse(line.quantity.text.trim()) ?? 0,
-        },
-    ];
-    name.dispose();
-    instructions.dispose();
-    for (final line in lines) {
-      line.dispose();
-    }
-
-    if (saved != true ||
-        widget.kitchenId == null ||
-        productValue == null ||
-        nameValue.isEmpty ||
-        instructionsValue.isEmpty ||
-        ingredientsValue.any(
-          (item) =>
-              item['ingredientId'] == null || (item['quantity'] as int) < 1,
-        )) {
-      if (saved == true && widget.kitchenId == null && mounted) {
-        _snack(context, 'Aucune cuisine autorisée pour cette recette');
-      }
-      return;
-    }
-
-    final ok = await controller.saveRecipe(
-      id: recipe?.id,
-      body: {
-        'kitchenId': recipe?.kitchenId ?? widget.kitchenId!,
-        'productId': productValue,
-        'name': nameValue,
-        'instructions': instructionsValue,
-        'ingredients': ingredientsValue,
-      },
-    );
-    if (mounted) {
-      _snack(
-        context,
-        ok
-            ? 'Recette enregistrée dans le Core API'
-            : controller.error ?? 'Recette non enregistrée',
-      );
+    if (!mounted || !controller.isCurrentContext) return;
+    await controller.load();
+    if (mounted && saved == true) {
+      _snack(context, 'Recette enregistrée dans le Core API');
     }
   }
 
@@ -7863,6 +7435,8 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                   _paymentsCard(),
                   const SizedBox(height: 18),
                   _refundsCard(),
+                  const SizedBox(height: 18),
+                  PayoutsPanel(api: widget.api),
                   if (controller.error != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 10),

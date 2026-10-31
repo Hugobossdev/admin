@@ -1,8 +1,8 @@
-import '../../admin/test/support/mutation_backend.dart';
-import '../../admin/test/support/report_fixture.dart';
+import '../../test/support/mutation_backend.dart';
+import '../../test/support/report_fixture.dart';
 
 // Historical audit probes now assert corrected L01/L04/L05 behavior.
-// Run from admin: flutter test --no-pub ../docs/testing/admin_audit_probes_test.dart
+// Run from admin: flutter test --no-pub docs/testing/admin_audit_probes_test.dart
 // Remove/update these probes when correcting the corresponding audit findings.
 import 'dart:convert';
 
@@ -78,8 +78,9 @@ void main() {
         baseUrl: 'https://api.example.test/api/v1',
         client: MockClient((request) async {
           requests.add(request.url);
-          if (request.url.path.endsWith('/finance'))
+          if (request.url.path.endsWith('/finance')) {
             return ok(reportFixture(request.url));
+          }
           return ok({'items': [], 'total': 0});
         }),
       );

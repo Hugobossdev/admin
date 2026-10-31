@@ -58,7 +58,7 @@ class PreparationDetails extends StatelessWidget {
               : 'Allergènes déclarés : ${items[index].allergens.join(', ')}',
           style: TextStyle(
             color: items[index].allergens.isNotEmpty
-                ? const Color(0xFFD94A55)
+                ? const Color(0xFFB42318)
                 : const Color(0xFF667085),
           ),
         ),

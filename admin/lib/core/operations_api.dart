@@ -12,11 +12,13 @@ class AdminResource {
     this.scoped = false,
     this.detail = false,
     this.note,
+    this.filters = const {},
   });
   final String title, path, permission;
   final Map<String, String> columns;
   final bool offset, search, scoped, detail;
   final String? note;
+  final Map<String, String> filters;
 }
 
 const operationResources = <int, List<AdminResource>>{
@@ -30,11 +32,15 @@ const operationResources = <int, List<AdminResource>>{
       'email': 'Email',
       'active': 'Actif',
     }),
-    AdminResource('Achats', '/admin/purchase-orders', 'purchases.read', {
-      'id': 'Référence',
-      'status': 'Statut',
-      'createdAt': 'Création',
-    }, scoped: true),
+    AdminResource(
+      'Achats',
+      '/admin/purchase-orders',
+      'purchases.read',
+      {'id': 'Référence', 'status': 'Statut', 'createdAt': 'Création'},
+      scoped: true,
+      detail: true,
+      search: false,
+    ),
   ],
   7: [
     AdminResource(
@@ -51,6 +57,17 @@ const operationResources = <int, List<AdminResource>>{
       search: false,
       scoped: true,
       detail: true,
+    ),
+    AdminResource(
+      'Historique des missions',
+      '/admin/dispatch/jobs',
+      'dispatch.read',
+      {'orderId': 'Commande', 'status': 'Livraison', 'driverId': 'Livreur'},
+      offset: true,
+      search: false,
+      scoped: true,
+      detail: true,
+      filters: {'view': 'history'},
     ),
   ],
   8: [
@@ -141,6 +158,7 @@ extension AdminOperationsApi on AdminApiClient {
     String search = '',
   }) async {
     final query = <String, String>{
+      ...resource.filters,
       'limit': resource.offset ? '26' : '25',
       if (resource.offset) 'offset': '${(page - 1) * 25}' else 'page': '$page',
       if (resource.search && search.trim().isNotEmpty) 'search': search.trim(),
@@ -167,4 +185,62 @@ extension AdminOperationsApi on AdminApiClient {
       resource.offset ? rows.length > 25 : payload['hasMore'] as bool,
     );
   }
+}
+
+extension AdminDispatchApi on AdminApiClient {
+  Future<Map<String, dynamic>> dispatchDetail(
+    String id, {
+    int page = 1,
+  }) async => _dispatchMap(
+    await get(
+      '/admin/dispatch/jobs/$id?limit=13&offset=${(page - 1) * 12}',
+      authenticated: true,
+    ),
+  );
+  Future<List<Map<String, dynamic>>> dispatchOffers(
+    String id, {
+    int page = 1,
+  }) async {
+    final data = await get(
+      '/admin/dispatch/jobs/$id/offers?limit=13&offset=${(page - 1) * 12}',
+      authenticated: true,
+    );
+    if (data is! List || data.any((e) => e is! Map<String, dynamic>)) {
+      throw const FormatException('Offres invalides');
+    }
+    return data.cast<Map<String, dynamic>>();
+  }
+
+  Future<Map<String, dynamic>> driverDossier(
+    String id, {
+    int page = 1,
+  }) async => _dispatchMap(
+    await get(
+      '/admin/drivers/$id?limit=13&offset=${(page - 1) * 12}${kitchenScope.selectedId == null ? '' : '&kitchenId=${kitchenScope.selectedId}'}',
+      authenticated: true,
+    ),
+  );
+  Future<Map<String, dynamic>> pickupCode(String orderId) async {
+    final data = _dispatchMap(
+      await request(
+        'POST',
+        '/admin/dispatch/orders/$orderId/pickup-code',
+        body: {},
+        authenticated: true,
+      ),
+    );
+    if (data['code'] is! String ||
+        data['code'].isEmpty ||
+        DateTime.tryParse('${data['expiresAt']}') == null) {
+      throw const FormatException('Code invalide');
+    }
+    return data;
+  }
+}
+
+Map<String, dynamic> _dispatchMap(dynamic data) {
+  if (data is! Map<String, dynamic>) {
+    throw const FormatException('Réponse invalide');
+  }
+  return data;
 }

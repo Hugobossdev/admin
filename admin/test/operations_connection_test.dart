@@ -30,11 +30,12 @@ void main() {
           AdminApiClient(
               baseUrl: 'http://localhost/api/v1',
               client: MockClient((r) async {
-                if (r.url.path.endsWith('/auth/refresh'))
+                if (r.url.path.endsWith('/auth/refresh')) {
                   return ok({
                     'accessToken': 'fresh',
                     'refreshToken': 'rotated',
                   });
+                }
                 expect(r.url.path, '/api/v1/admin/suppliers');
                 payloads.add(r.body);
                 keys.add(r.headers['idempotency-key']);
@@ -168,7 +169,7 @@ void main() {
         const AdminDashboardKitchen(id: 'a', name: 'A'),
       ], role: 'ADMIN');
       final result = await api.fetchResource(
-        operationResources[7]!.single,
+        operationResources[7]!.first,
         page: 2,
       );
       expect(result.items, hasLength(25));

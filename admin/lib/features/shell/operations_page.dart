@@ -1,4 +1,10 @@
+import 'purchase_dialog.dart';
+import '../identity/staff_access_dialog.dart';
+
 import 'dart:async';
+
+import '../dispatch/dispatch_detail.dart';
+import '../dispatch/dispatch_labels.dart';
 
 import 'package:flutter/material.dart';
 
@@ -127,6 +133,30 @@ class _OperationsPageState extends State<OperationsPage> {
     OperationAction action, [
     Map<String, dynamic>? record,
   ]) async {
+    if (action.path == '/admin/purchase-orders' && record == null) {
+      await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => PurchaseForm(api: widget.api),
+      );
+      if (mounted) await load();
+      return;
+    }
+    if (action.path.startsWith('/admin/staff/') &&
+        action.path.endsWith('/security') &&
+        record != null) {
+      await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => StaffAccessDialog(
+          api: widget.api,
+          memberId: '${record['id']}',
+          name: '${record['displayName'] ?? record['email'] ?? 'Membre'}',
+        ),
+      );
+      if (mounted) await load();
+      return;
+    }
     final changed = await showDialog<bool>(
       context: context,
       barrierDismissible: false,
@@ -136,7 +166,18 @@ class _OperationsPageState extends State<OperationsPage> {
         record: record ?? const {},
       ),
     );
-    if (changed == true && mounted) await load();
+    if (changed == true && mounted) {
+      if (action.path == '/admin/staff' && action.method == 'POST') {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Membre créé. Utilise « Configurer l’accès » sur sa ligne pour lui remettre son code d’activation.',
+            ),
+          ),
+        );
+      }
+      await load();
+    }
   }
 
   List<OperationAction> actions([Map<String, dynamic>? row]) {
@@ -165,6 +206,27 @@ class _OperationsPageState extends State<OperationsPage> {
     final requestedTab = tab;
     final id = row['id'] ?? row['userId'];
     if (id is! String) return;
+    if (target.path == '/admin/purchase-orders') {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => PurchaseDetail(api: api, id: id),
+      );
+      if (mounted) await load();
+      return;
+    }
+    if (target.path == '/admin/dispatch/jobs' ||
+        target.path == '/admin/drivers') {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => DispatchDetail(
+          api: api,
+          id: id,
+          driver: target.path == '/admin/drivers',
+        ),
+      );
+      if (mounted) await load();
+      return;
+    }
     try {
       final data = await api.get('${target.path}/$id', authenticated: true);
       if (!mounted ||
@@ -336,7 +398,11 @@ class _OperationsPageState extends State<OperationsPage> {
                       Padding(
                         padding: const EdgeInsets.only(bottom: 5),
                         child: SelectableText(
-                          '${entry.value} : ${displayValue(row[entry.key])}',
+                          '${entry.value} : ${widget.page == 7 || widget.page == 8
+                              ? dispatchLabel(row[entry.key])
+                              : resource.path == '/admin/purchase-orders' && entry.key == 'status'
+                              ? purchaseStatus(row[entry.key])
+                              : displayValue(row[entry.key])}',
                         ),
                       ),
                     Wrap(
@@ -346,7 +412,11 @@ class _OperationsPageState extends State<OperationsPage> {
                         if (resource.detail)
                           TextButton(
                             onPressed: () => detail(row),
-                            child: const Text('Consulter le dossier'),
+                            child: Text(
+                              widget.page == 7
+                                  ? 'Ouvrir la mission'
+                                  : 'Consulter le dossier',
+                            ),
                           ),
                         for (final action in actions(row))
                           OutlinedButton(

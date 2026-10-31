@@ -135,6 +135,7 @@ class AdminDashboardSnapshot {
 
 class AdminProductRecord {
   const AdminProductRecord({
+    this.imageUrl,
     required this.id,
     required this.kitchenId,
     required this.name,
@@ -156,6 +157,7 @@ class AdminProductRecord {
     required this.version,
   });
 
+  final String? imageUrl;
   final String id;
   final String kitchenId;
   final String name;
@@ -179,6 +181,7 @@ class AdminProductRecord {
   factory AdminProductRecord.fromJson(Map<String, dynamic> json) {
     final category = json['category'];
     return AdminProductRecord(
+      imageUrl: _nullableString(json['imageUrl']),
       id: _string(json['id']),
       kitchenId: _string(json['kitchenId']),
       name: _string(json['name'], fallback: 'Article'),
@@ -199,11 +202,15 @@ class AdminProductRecord {
       modifierGroups: _maps(json['modifierGroups']),
       stockQuantity: _int(json['stockQuantity']),
       reservedQuantity: _int(json['reservedQuantity']),
-      version: _int(json['version'], fallback: 1),
+      version: json['version'] is int && (json['version'] as int) > 0
+          ? json['version'] as int
+          : 0,
     );
   }
 
   Map<String, dynamic> toPayload({required String kitchenId}) => {
+    'imageUrl': imageUrl,
+    'expectedVersion': id.isEmpty ? 0 : version,
     'kitchenId': kitchenId,
     'name': name,
     'slug': slug,
@@ -215,9 +222,23 @@ class AdminProductRecord {
     'configurable': configurable,
     'allergens': allergens,
     'tags': tags,
-    'variants': variants,
+    'variants': [
+      for (final variant in variants)
+        {
+          for (final key in [
+            'id',
+            'name',
+            'sku',
+            'priceMinor',
+            'isDefault',
+            'available',
+          ])
+            if (variant.containsKey(key)) key: variant[key],
+        },
+    ],
     'modifierGroups': modifierGroups,
-  }..addAll({if (categoryId != null) 'categoryId': categoryId});
+    'categoryId': categoryId,
+  };
 }
 
 class AdminProductsPage {
@@ -235,6 +256,7 @@ class AdminProductsPage {
 
 class AdminIngredientRecord {
   const AdminIngredientRecord({
+    this.updatedAt,
     required this.id,
     required this.kitchenId,
     required this.name,
@@ -248,6 +270,7 @@ class AdminIngredientRecord {
     required this.lowStock,
   });
 
+  final String? updatedAt;
   final String id;
   final String kitchenId;
   final String name;
@@ -262,6 +285,7 @@ class AdminIngredientRecord {
 
   factory AdminIngredientRecord.fromJson(Map<String, dynamic> json) =>
       AdminIngredientRecord(
+        updatedAt: _nullableString(json['updatedAt']),
         id: _string(json['id']),
         kitchenId: _string(json['kitchenId']),
         name: _string(json['name'], fallback: 'Ingrédient'),
@@ -279,6 +303,7 @@ class AdminIngredientRecord {
       );
 
   Map<String, dynamic> toPayload({required String kitchenId}) => {
+    if (updatedAt != null) 'expectedUpdatedAt': updatedAt,
     'kitchenId': kitchenId,
     'name': name,
     'unit': unit,
@@ -303,12 +328,14 @@ class AdminIngredientsPage {
 
 class AdminStockMovementRecord {
   const AdminStockMovementRecord({
+    this.kind = 'LEGACY',
     required this.ingredientId,
     required this.quantity,
     required this.reason,
     required this.createdAt,
   });
 
+  final String kind;
   final String ingredientId;
   final int quantity;
   final String reason;
@@ -316,6 +343,7 @@ class AdminStockMovementRecord {
 
   factory AdminStockMovementRecord.fromJson(Map<String, dynamic> json) =>
       AdminStockMovementRecord(
+        kind: _string(json['kind'], fallback: 'LEGACY'),
         ingredientId: _string(json['ingredientId']),
         quantity: _int(json['quantity']),
         reason: _string(json['reason'], fallback: 'Mouvement stock'),
@@ -397,6 +425,7 @@ class AdminOrderDetail {
   const AdminOrderDetail({
     required this.order,
     required this.customerPhone,
+    this.deliveryId,
     required this.paymentMethod,
     required this.deliveryStatus,
     required this.subtotal,
@@ -411,6 +440,7 @@ class AdminOrderDetail {
 
   final AdminOrderRecord order;
   final String customerPhone;
+  final String? deliveryId;
   final String paymentMethod;
   final String deliveryStatus;
   final int subtotal;
@@ -426,6 +456,7 @@ class AdminOrderDetail {
     final customer = json['customer'];
     return AdminOrderDetail(
       order: AdminOrderRecord.fromJson(json),
+      deliveryId: _nullableString(json['deliveryId']),
       customerPhone: customer is Map<String, dynamic>
           ? _string(customer['phone'])
           : '',
@@ -622,12 +653,14 @@ class AdminCategoryRecord {
     required this.name,
     required this.slug,
     required this.sortOrder,
+    this.updatedAt,
   });
 
   final String id;
   final String name;
   final String slug;
   final int sortOrder;
+  final DateTime? updatedAt;
 
   factory AdminCategoryRecord.fromJson(Map<String, dynamic> json) =>
       AdminCategoryRecord(
@@ -635,6 +668,7 @@ class AdminCategoryRecord {
         name: _string(json['name'], fallback: 'Catégorie'),
         slug: _string(json['slug']),
         sortOrder: _int(json['sortOrder']),
+        updatedAt: DateTime.tryParse(_string(json['updatedAt'])),
       );
 }
 
@@ -653,6 +687,8 @@ class AdminCategoriesPage {
 
 class AdminRecipeRecord {
   const AdminRecipeRecord({
+    this.selectionMode = 'BASE_ONLY',
+    this.selectionRules = const [],
     required this.id,
     required this.kitchenId,
     required this.productId,
@@ -662,6 +698,8 @@ class AdminRecipeRecord {
     required this.version,
   });
 
+  final String selectionMode;
+  final List<Map<String, dynamic>> selectionRules;
   final String id;
   final String kitchenId;
   final String productId;
@@ -672,13 +710,17 @@ class AdminRecipeRecord {
 
   factory AdminRecipeRecord.fromJson(Map<String, dynamic> json) =>
       AdminRecipeRecord(
+        selectionMode: _string(json['selectionMode'], fallback: 'BASE_ONLY'),
+        selectionRules: _maps(json['selectionRules']),
         id: _string(json['id']),
         kitchenId: _string(json['kitchenId']),
         productId: _string(json['productId']),
         name: _string(json['name'], fallback: 'Recette'),
         instructions: _string(json['instructions']),
         ingredients: _maps(json['ingredients']),
-        version: _int(json['version'], fallback: 1),
+        version: json['version'] is int && (json['version'] as int) > 0
+            ? json['version'] as int
+            : 0,
       );
 }
 
@@ -730,7 +772,31 @@ class AdminKdsTicket {
     required this.instructions,
     required this.productionStatus,
     this.orderedItems = const [],
+    this.version = 1,
+    this.priority = 0,
+    this.estimatedReadyAt,
+    this.preparation,
+    this.preparationIssue,
   });
+
+  final int version;
+  final int priority;
+  final DateTime? estimatedReadyAt;
+  final Map<String, dynamic>? preparation;
+  final String? preparationIssue;
+  List<Map<String, dynamic>> get lines => (preparation?['lines'] as List? ?? [])
+      .whereType<Map>()
+      .map((e) => Map<String, dynamic>.from(e))
+      .toList();
+  bool get linesComplete =>
+      lines.isNotEmpty &&
+      lines.every(
+        (e) =>
+            e['state'] == 'DONE' &&
+            (e['station'] as String? ?? '').trim().isNotEmpty,
+      );
+  bool get checked =>
+      preparation?['quality'] != null && preparation?['packaging'] != null;
 
   final String id;
   final String orderId;
@@ -747,6 +813,13 @@ class AdminKdsTicket {
     return AdminKdsTicket(
       id: _string(json['id'], fallback: 'Ticket'),
       orderId: _string(json['orderId'], fallback: 'Commande'),
+      version: (json['version'] as num?)?.toInt() ?? 1,
+      priority: (json['priority'] as num?)?.toInt() ?? 0,
+      estimatedReadyAt: DateTime.tryParse(_string(json['estimatedReadyAt'])),
+      preparation: json['preparation'] is Map
+          ? Map<String, dynamic>.from(json['preparation'])
+          : null,
+      preparationIssue: json['preparationIssue'] as String?,
       status: _string(json['status'], fallback: 'QUEUED'),
       createdAt: DateTime.tryParse(_string(json['createdAt'])),
       items: _formatItems(orderJson['items']),
@@ -784,6 +857,19 @@ class AdminKdsPage {
   );
 }
 
+/// An unresolved catalogue write stays in this authenticated session even when
+/// its dialog is closed. Only an explicit replay may reuse its frozen request.
+class AdminCatalogWrite {
+  AdminCatalogWrite(this.method, this.path, Map<String, dynamic> body, this.key)
+    : _body = jsonEncode(body),
+      createdAt = DateTime.now();
+  final String method, path, key, _body;
+  final DateTime createdAt;
+  bool busy = false;
+  bool uncertain = false;
+  Map<String, dynamic> get body => jsonDecode(_body) as Map<String, dynamic>;
+}
+
 class AdminApiClient {
   AdminApiClient({
     required String baseUrl,
@@ -793,6 +879,7 @@ class AdminApiClient {
        _client = client ?? http.Client();
 
   final Uri _baseUri;
+  String get realtimeOrigin => _baseUri.origin;
   final http.Client _client;
   final Duration requestTimeout;
   final sessionVersion = ValueNotifier<int>(0);
@@ -822,7 +909,103 @@ class AdminApiClient {
   AdminMutationStore get mutations => _mutations ??= AdminMutationStore(this);
   String newMutationKey() => _idempotencyKey();
 
+  final _catalogWrites = <String, AdminCatalogWrite>{};
+  String _catalogWriteSlot(String path) =>
+      (path.startsWith('/admin/catalog/categories') ||
+          path.startsWith('/admin/payouts') ||
+          path.startsWith('/admin/suppliers'))
+      ? path
+      : '$path|${kitchenScope.selectedId}';
+  AdminCatalogWrite? pendingCatalogWrite(String path) =>
+      _catalogWrites[_catalogWriteSlot(path)];
+
+  Future<Map<String, dynamic>> saveRecoverable(
+    String method,
+    String path,
+    Map<String, dynamic> body, {
+    bool resume = false,
+  }) => _saveCatalog(method, path, body, (data) => data, resume: resume);
+
+  Future<T> _saveCatalog<T>(
+    String method,
+    String path,
+    Map<String, dynamic> body,
+    T Function(Map<String, dynamic>) decode, {
+    bool resume = false,
+  }) async {
+    final slot = _catalogWriteSlot(path);
+    final previous = _catalogWrites[slot];
+    if (resume && previous == null) {
+      throw const AdminApiException(
+        409,
+        'CATALOG_REPLAY_MISSING',
+        'Cette demande ne peut plus être reprise. Relis les données.',
+      );
+    }
+    if (previous != null && (!resume || previous.busy)) {
+      throw const AdminApiException(
+        409,
+        'CATALOG_WRITE_PENDING',
+        'Un enregistrement reste à vérifier. Reprends uniquement l’envoi initial.',
+      );
+    }
+    if (previous != null &&
+        DateTime.now().difference(previous.createdAt) >=
+            const Duration(days: 1)) {
+      throw const AdminApiException(
+        409,
+        'CATALOG_REPLAY_EXPIRED',
+        'La vérification automatique a expiré. Fais vérifier les données avant une nouvelle opération.',
+      );
+    }
+    final attempt =
+        previous ?? AdminCatalogWrite(method, path, body, newMutationKey());
+    _catalogWrites[slot] = attempt;
+    attempt.busy = true;
+    try {
+      final payload = await request(
+        attempt.method,
+        attempt.path,
+        body: attempt.body,
+        authenticated: true,
+        idempotencyKey: attempt.key,
+      );
+      if (payload is! Map<String, dynamic> ||
+          payload['id'] is! String ||
+          (payload['id'] as String).isEmpty) {
+        throw const AdminApiException(
+          502,
+          'INVALID_RESPONSE',
+          'Enregistrement non confirmé par le serveur.',
+        );
+      }
+      final result = decode(payload);
+      if (identical(_catalogWrites[slot], attempt)) _catalogWrites.remove(slot);
+      return result;
+    } catch (error) {
+      // A malformed success or a context change can follow a committed write.
+      final uncertain =
+          error is! AdminApiException ||
+          error.statusCode == 0 ||
+          error.statusCode >= 500 ||
+          error.statusCode == 408 ||
+          [
+            'INVALID_RESPONSE',
+            'KITCHEN_CONTEXT_CHANGED',
+            'UNAUTHENTICATED',
+          ].contains(error.code);
+      attempt.uncertain = uncertain;
+      if (!uncertain && identical(_catalogWrites[slot], attempt)) {
+        _catalogWrites.remove(slot);
+      }
+      rethrow;
+    } finally {
+      attempt.busy = false;
+    }
+  }
+
   void _endSession({String? message}) {
+    _catalogWrites.clear();
     _sessionEpoch++;
     _refreshing = null;
     accessToken = null;
@@ -1345,27 +1528,14 @@ class AdminApiClient {
   Future<AdminCategoryRecord> saveCategory({
     String? id,
     required Map<String, dynamic> body,
-  }) async {
-    final payload = id == null
-        ? await post(
-            '/admin/catalog/categories',
-            body: body,
-            authenticated: true,
-          )
-        : await put(
-            '/admin/catalog/categories/$id',
-            body: body,
-            authenticated: true,
-          );
-    if (payload is! Map<String, dynamic>) {
-      throw const AdminApiException(
-        502,
-        'INVALID_RESPONSE',
-        'Réponse catégorie invalide.',
-      );
-    }
-    return AdminCategoryRecord.fromJson(payload);
-  }
+    bool resume = false,
+  }) => _saveCatalog(
+    id == null ? 'POST' : 'PUT',
+    '/admin/catalog/categories${id == null ? '' : '/$id'}',
+    body,
+    AdminCategoryRecord.fromJson,
+    resume: resume,
+  );
 
   Future<void> deleteCategory(String id, String reason) async {
     await delete(
@@ -1378,23 +1548,14 @@ class AdminApiClient {
   Future<AdminProductRecord> saveProduct({
     String? id,
     required Map<String, dynamic> body,
-  }) async {
-    final payload = id == null
-        ? await post('/admin/catalog/products', body: body, authenticated: true)
-        : await put(
-            '/admin/catalog/products/$id',
-            body: body,
-            authenticated: true,
-          );
-    if (payload is! Map<String, dynamic>) {
-      throw const AdminApiException(
-        502,
-        'INVALID_RESPONSE',
-        'Réponse article invalide.',
-      );
-    }
-    return AdminProductRecord.fromJson(payload);
-  }
+    bool resume = false,
+  }) => _saveCatalog(
+    id == null ? 'POST' : 'PUT',
+    '/admin/catalog/products${id == null ? '' : '/$id'}',
+    body,
+    AdminProductRecord.fromJson,
+    resume: resume,
+  );
 
   Future<AdminProductRecord> setProductAvailability(
     String id,
@@ -1464,19 +1625,14 @@ class AdminApiClient {
   Future<AdminIngredientRecord> saveIngredient({
     String? id,
     required Map<String, dynamic> body,
-  }) async {
-    final payload = id == null
-        ? await post('/admin/ingredients', body: body, authenticated: true)
-        : await put('/admin/ingredients/$id', body: body, authenticated: true);
-    if (payload is! Map<String, dynamic>) {
-      throw const AdminApiException(
-        502,
-        'INVALID_RESPONSE',
-        'Réponse ingrédient invalide.',
-      );
-    }
-    return AdminIngredientRecord.fromJson(payload);
-  }
+    bool resume = false,
+  }) => _saveCatalog(
+    id == null ? 'POST' : 'PUT',
+    '/admin/ingredients${id == null ? '' : '/$id'}',
+    body,
+    AdminIngredientRecord.fromJson,
+    resume: resume,
+  );
 
   Future<AdminIngredientRecord> adjustIngredient(
     String id, {
@@ -1568,19 +1724,14 @@ class AdminApiClient {
   Future<AdminRecipeRecord> saveRecipe({
     String? id,
     required Map<String, dynamic> body,
-  }) async {
-    final payload = id == null
-        ? await post('/admin/recipes', body: body, authenticated: true)
-        : await put('/admin/recipes/$id', body: body, authenticated: true);
-    if (payload is! Map<String, dynamic>) {
-      throw const AdminApiException(
-        502,
-        'INVALID_RESPONSE',
-        'Réponse recette invalide.',
-      );
-    }
-    return AdminRecipeRecord.fromJson(payload);
-  }
+    bool resume = false,
+  }) => _saveCatalog(
+    id == null ? 'POST' : 'PUT',
+    '/admin/recipes${id == null ? '' : '/$id'}',
+    body,
+    AdminRecipeRecord.fromJson,
+    resume: resume,
+  );
 
   Future<void> deleteRecipe(String id, String reason) async {
     await delete(
@@ -1590,22 +1741,50 @@ class AdminApiClient {
     );
   }
 
-  Future<dynamic> startKdsTicket(String id, {String? idempotencyKey}) =>
-      idempotencyKey != null
-      ? post(
-          '/admin/kds/tickets/$id/start',
-          authenticated: true,
-          idempotencyKey: idempotencyKey,
-        )
-      : mutations.run('kds.start', id, {});
-  Future<dynamic> completeKdsTicket(String id, {String? idempotencyKey}) =>
-      idempotencyKey != null
-      ? post(
-          '/admin/kds/tickets/$id/complete',
-          authenticated: true,
-          idempotencyKey: idempotencyKey,
-        )
-      : mutations.run('kds.complete', id, {});
+  Future<AdminKdsTicket> fetchKdsTicket(String id) async =>
+      AdminKdsTicket.fromJson(
+        Map<String, dynamic>.from(
+          await get('/admin/kds/tickets/$id', authenticated: true) as Map,
+        ),
+      );
+  Future<dynamic> updateKdsTicket(String id, Map<String, dynamic> body) =>
+      mutations.run('kds.update', id, body);
+  Future<dynamic> startKdsTicket(
+    String id, {
+    String? idempotencyKey,
+    int? expectedVersion,
+  }) {
+    final body = {
+      if (expectedVersion != null) 'expectedVersion': expectedVersion,
+    };
+    return idempotencyKey != null
+        ? post(
+            '/admin/kds/tickets/$id/start',
+            authenticated: true,
+            idempotencyKey: idempotencyKey,
+            body: body,
+          )
+        : mutations.run('kds.start', id, body);
+  }
+
+  Future<dynamic> completeKdsTicket(
+    String id, {
+    String? idempotencyKey,
+    int? expectedVersion,
+  }) {
+    final body = {
+      if (expectedVersion != null) 'expectedVersion': expectedVersion,
+    };
+    return idempotencyKey != null
+        ? post(
+            '/admin/kds/tickets/$id/complete',
+            authenticated: true,
+            idempotencyKey: idempotencyKey,
+            body: body,
+          )
+        : mutations.run('kds.complete', id, body);
+  }
+
   Future<dynamic> receivePurchaseOrder(String id, String reason) =>
       mutations.run('purchase.receive', id, {'reason': reason.trim()});
   Future<dynamic> adjustProductStock(String id, int quantity, String reason) =>
@@ -1680,14 +1859,22 @@ class AdminApiClient {
     bool retryAfterRefresh = true,
     String? idempotencyKey,
   }) async {
+    method = method.toUpperCase();
     final frozenBody = body == null ? null : jsonDecode(jsonEncode(body));
     var uri = _baseUri.resolve(path.startsWith('/') ? path.substring(1) : path);
     final revision = kitchenScope.revision;
     final sessionEpoch = _sessionEpoch;
     final sentAccess = accessToken;
     final scoped = _isKitchenScopedPath(uri.path);
+    final preview =
+        method == 'POST' &&
+        RegExp(r'/admin/catalog/products/[^/]+/preview$').hasMatch(uri.path);
+    final accountReview =
+        method == 'POST' &&
+        RegExp(r'/admin/support/tickets/[^/]+/account-review$')
+            .hasMatch(uri.path);
     if (scoped && kitchenScope.configured) {
-      if (!kitchenScope.hasAccess) {
+      if (!kitchenScope.hasAccess && !accountReview) {
         throw const AdminApiException(
           403,
           'NO_KITCHEN',
@@ -1713,7 +1900,10 @@ class AdminApiClient {
           queryParameters: {...uri.queryParameters, 'kitchenId': selected},
         );
       }
-      if (method != 'GET' && !kitchenScope.canMutate) {
+      if (!['GET', 'HEAD'].contains(method) &&
+          !preview &&
+          !accountReview &&
+          !kitchenScope.canMutate) {
         throw const AdminApiException(
           409,
           'SELECT_KITCHEN',
@@ -2327,6 +2517,10 @@ class AdminKdsController extends AdminKitchenController {
       total = page.total;
     } catch (exception) {
       if (!isCurrentLoad(loadId)) return;
+      if (exception is AdminApiException &&
+          [401, 403].contains(exception.statusCode)) {
+        items = const [];
+      }
       error = exception is AdminApiException
           ? exception.message
           : 'Chargement du KDS impossible.';
@@ -2338,11 +2532,13 @@ class AdminKdsController extends AdminKitchenController {
     }
   }
 
-  Future<bool> start(AdminKdsTicket ticket) =>
-      _mutate(() => api.startKdsTicket(ticket.id));
+  Future<bool> start(AdminKdsTicket ticket) => _mutate(
+    () => api.startKdsTicket(ticket.id, expectedVersion: ticket.version),
+  );
 
-  Future<bool> complete(AdminKdsTicket ticket) =>
-      _mutate(() => api.completeKdsTicket(ticket.id));
+  Future<bool> complete(AdminKdsTicket ticket) => _mutate(
+    () => api.completeKdsTicket(ticket.id, expectedVersion: ticket.version),
+  );
 
   Future<bool> _mutate(Future<dynamic> Function() operation) =>
       performMutation(operation, load, (exception) {

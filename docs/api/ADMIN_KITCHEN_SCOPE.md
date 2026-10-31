@@ -102,3 +102,7 @@ et refus de filtre dispatch étranger.
 
 Ces tests utilisent des doubles HTTP/Prisma. Aucun nouveau test PostgreSQL réel,
 parcours navigateur avec compte réel ni déploiement n’est effectué dans ce lot.
+
+## Exceptions explicites L01 — 31 octobre 2026
+
+La règle de sélection d’une cuisine concerne les mutations liées à une cuisine. Deux POST sont distingués : prévisualisation de prix catalogue (lecture `catalog.read`) et revue administrative d’une demande de compte (action globale, `support.write` et ADMIN exigés au serveur). La revue ne supprime aucun compte et ne dépend pas d’une cuisine active. Aucun autre POST de ce périmètre n’obtient cette exception ; écritures catalogue/stock/recettes restent bloquées en vue globale. Contrôles des cuisines explicitement demandées et rejet des réponses d’ancien contexte/session conservés.

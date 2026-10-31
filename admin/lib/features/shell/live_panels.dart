@@ -1,3 +1,5 @@
+import '../identity/security_settings.dart';
+
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
@@ -318,6 +320,7 @@ class LivePreferences extends StatelessWidget {
             const Text(
               'Préférence conservée en mémoire pour cette session. Aucune simulation de connexion.',
             ),
+            AdminSecuritySettings(api: sync.api),
           ],
         ),
       ),

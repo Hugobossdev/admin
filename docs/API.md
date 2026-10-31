@@ -442,3 +442,8 @@ Group invite codes match `MIA-` followed by 24 uppercase hexadecimal characters;
 - Before treating the whole platform as production-ready, complete the real payment/payout provider, staff MFA provisioning, production OTP delivery, and frontend HTTP/auth/error/retry wiring. Mock callbacks and demo UI actions do not establish those integrations.
 
 Source map: `backend/src/modules/{identity,catalog,customers,commerce,admin,drivers,engagement,storage,health}`; response/error behavior in `backend/src/common/http`; shared transaction/idempotency behavior in `backend/src/common/business.ts`. Keep this contract aligned with the controller and service implementations when changing routes.
+
+
+## Règlements livreurs — L06
+
+Voir [ADMIN_PAYOUTS](api/ADMIN_PAYOUTS.md) pour les décisions Finance, soldes et historiques Dely, traitement et registre. GeniusPay Payout reste désactivé, en attente d’accès et de recette externe.

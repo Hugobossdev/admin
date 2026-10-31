@@ -54,6 +54,7 @@ class MutationBackend {
         'ingredient.adjust' => 'ingredients/$id/adjustments',
         'kds.start' => 'kds/tickets/$id/start',
         'kds.complete' => 'kds/tickets/$id/complete',
+        'kds.update' => 'kds/tickets/$id/update',
         _ => throw StateError('Unsupported explicit mutation double: $op'),
       };
       final forwarded =
