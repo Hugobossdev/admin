@@ -11,6 +11,7 @@ import 'package:miadounou_admin/main.dart' as app;
 
 import 'catalog_editor_test.dart' as f;
 import 'kitchens_l07_test.dart' as h;
+import 'support/flutter_fonts.dart';
 
 Future<void> captureReview(
   WidgetTester tester,
@@ -46,7 +47,7 @@ void main() {
       final icons = FontLoader('MaterialIcons')
         ..addFont(
           File(
-            '/home/hugo/development/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+            materialIconsPath(),
           ).readAsBytes().then(ByteData.sublistView),
         );
       await icons.load();

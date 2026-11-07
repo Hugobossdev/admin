@@ -11,6 +11,7 @@ import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/main.dart' as app;
 import 'package:miadounou_admin/features/orders/catalog_preparation.dart';
+import 'support/flutter_fonts.dart';
 
 final row = <String, dynamic>{
   'id': 'dish',
@@ -148,7 +149,7 @@ void main() {
     if (const bool.fromEnvironment('CAPTURE_PREPARATION')) {
       for (final entry in {
         'Arial': '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-        'MaterialIcons': '/home/hugo/development/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+        'MaterialIcons': materialIconsPath(),
       }.entries) {
         final loader = FontLoader(entry.key)
           ..addFont(

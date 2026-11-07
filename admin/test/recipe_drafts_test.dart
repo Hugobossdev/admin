@@ -11,6 +11,7 @@ import 'package:miadounou_admin/features/orders/catalog_editor.dart';
 import 'package:miadounou_admin/main.dart' as app;
 
 import 'catalog_editor_test.dart' as f;
+import 'support/flutter_fonts.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +19,7 @@ void main() {
     if (const bool.fromEnvironment('CAPTURE_CORRECTIONS')) {
       for (final entry in {
         'Manrope': '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-        'MaterialIcons': '/home/hugo/development/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+        'MaterialIcons': materialIconsPath(),
       }.entries) {
         final loader = FontLoader(entry.key)
           ..addFont(

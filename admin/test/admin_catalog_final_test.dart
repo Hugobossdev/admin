@@ -16,6 +16,7 @@ import 'package:miadounou_admin/features/orders/catalog_advanced.dart';
 import 'package:miadounou_admin/features/orders/cake_quotes_panel.dart';
 import 'package:miadounou_admin/features/shell/inventory_forms.dart';
 import 'package:miadounou_admin/main.dart' show adminTheme;
+import 'support/flutter_fonts.dart';
 
 const evidence =
     '/home/hugo/Bureau/miadounou/docs/testing/evidence/admin-catalog-final-20261103';
@@ -158,7 +159,7 @@ void main() {
     final icons = FontLoader('MaterialIcons')
       ..addFont(
         File(
-          '/home/hugo/development/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+          materialIconsPath(),
         ).readAsBytes().then(ByteData.sublistView),
       );
     await icons.load();

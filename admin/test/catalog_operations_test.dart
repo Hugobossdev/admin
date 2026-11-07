@@ -13,6 +13,7 @@ import 'package:miadounou_admin/features/orders/preparation_details.dart';
 import 'package:miadounou_admin/main.dart' as app;
 
 import 'catalog_editor_test.dart' as f;
+import 'support/flutter_fonts.dart';
 
 Future<void> capture(GlobalKey key, String name) async {
   if (!const bool.fromEnvironment('CAPTURE_CATALOG_OPERATIONS')) return;
@@ -40,7 +41,7 @@ void main() {
     final icons = FontLoader('MaterialIcons')
       ..addFont(
         File(
-          '/home/hugo/development/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+          materialIconsPath(),
         ).readAsBytes().then(ByteData.sublistView),
       );
     await icons.load();
