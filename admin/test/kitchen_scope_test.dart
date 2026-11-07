@@ -381,7 +381,11 @@ void main() {
       expect(find.text('Cuisine Sud'), findsWidgets);
       api.kitchenScope.configure([], role: 'STAFF', staffKitchenId: b);
       await tester.pumpAndSettle();
-      expect(find.text('Aucune cuisine active autorisée'), findsOneWidget);
+      expect(find.text('Aucune cuisine autorisée'), findsWidgets);
+      expect(
+        find.text('Demande une affectation à une cuisine à un administrateur.'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     },

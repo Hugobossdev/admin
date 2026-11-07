@@ -65,6 +65,9 @@ class RecipeSelectionEditor extends StatelessWidget {
         'Un écart positif ajoute un ingrédient ; un écart négatif en retire. Saisir les quantités validées par la cuisine, dans l’unité affichée.',
       ),
       if (mode == 'BY_SELECTION') ...[
+        Text(
+          '${choices.where((c) => !rules.any((r) => r['kind'] == c['kind'] && r['selectionId'] == c['selectionId'])).length} règle(s) à définir avant activation.',
+        ),
         for (final choice in choices) _rule(context, choice),
         for (final rule in rules.where(
           (r) => !choices.any(
@@ -140,14 +143,27 @@ class RecipeSelectionEditor extends StatelessWidget {
                         labelText: 'Ingrédient et unité',
                       ),
                       items: [
+                        if (line['ingredientId'] != null &&
+                            !ingredients.any(
+                              (i) => i.id == line['ingredientId'],
+                            ))
+                          DropdownMenuItem(
+                            value: line['ingredientId'] as String,
+                            child: const Text(
+                              'Ingrédient absent ou hors cuisine',
+                            ),
+                          ),
                         for (final i in ingredients)
                           DropdownMenuItem(
                             value: i.id,
                             child: Text('${i.name} · ${i.unit}'),
                           ),
                       ],
-                      validator: (v) =>
-                          v == null ? 'Choisis un ingrédient.' : null,
+                      validator: (v) => v == null
+                          ? 'Choisis un ingrédient.'
+                          : !ingredients.any((i) => i.id == v)
+                          ? 'Ingrédient absent ou hors cuisine.'
+                          : null,
                       onChanged: locked
                           ? null
                           : (v) {

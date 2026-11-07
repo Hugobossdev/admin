@@ -99,3 +99,17 @@ Cette section décrit les éditeurs Flutter actuels ; les mentions Next/BFF et l
 - `POST /admin/catalog/products/:id/preview` exige `catalog.read`, y compris lorsque le guard reçoit le template Nest `:id`. La vue globale peut prévisualiser sans autoriser une écriture. Les réponses tardives restent rejetées après changement de cuisine/session ; les droits et le périmètre STAFF restent imposés au serveur.
 
 Les preuves et limites L01 sont dans `docs/testing/ADMIN_L01_VALIDATION.md` à la racine du workspace. Une compilation ou un test avec double ne vaut pas validation PostgreSQL concurrente.
+
+## Finalisation Flutter Web — 3 novembre 2026
+
+Le bilan `Préparer la mise en vente` sépare publication, disponibilité, stock libre et validation métier. Les points portent `kind` (`TECHNICAL`/`BUSINESS`) et `target` ; les formulaires existants sont ouverts après lecture de la version courante, puis `GET /admin/catalog/products/:id/preparation` relit le bilan. Lecture : `catalog.read`, périmètre cuisine serveur conservé.
+
+`CatalogAdvancedDto.compositionStatus?` accepte `PROPOSED | CONFIRMED` : attestation explicite de composition, distincte du prix et des allergènes. Les prix CONFIRMED ne sont pas remis en attente à cause d’un ancien `reviewRequired` ni d’un simple changement d’ordre/étape. Une modification effective de composition invalide les validations concernées. Les métadonnées historiques non objet sont protégées par un refus 409 sans effacement.
+
+Le configurateur réutilise désormais le registre `saveRecoverable` de session ; fermeture/réouverture conserve l’envoi incertain, sa clé et son contenu. Les bornes/défauts sont contrôlés localement et la faisabilité des choix obligatoires est contrôlée côté serveur avec recherche bornée. Les recettes/consommations et menus restent les modèles existants. Archives : PUT et activation refusés. Rapport : `docs/maintenance/ADMIN_CATALOGUE_FINALISATION_20261103.md` dans l’espace racine.
+## Saisie des données cuisine sans fournisseur — 4 novembre 2026
+
+Le fournisseur n’est pas un prérequis de la fiche ingrédient, de son coût, du comptage, de l’ajustement de stock ou d’une recette. L’action « Entrée manuelle sans fournisseur » du stock ingrédient impose une quantité positive et réutilise `ingredient.adjust` via le registre d’intentions existant. Le motif peut contenir la référence du ticket d’achat ou du relevé cuisine ; aucune commande d’achat, facture ou mise à jour automatique du coût n’est créée. Le comptage physique reste une action distincte.
+
+Les coûts unitaires se saisissent dans la fiche ingrédient. Les allergènes se contrôlent avec la composition, les emballages et les étiquettes en cuisine ; une donnée incertaine reste non vérifiée. Aucun contrat API, permission ou statut de validation n’est ajouté.
+

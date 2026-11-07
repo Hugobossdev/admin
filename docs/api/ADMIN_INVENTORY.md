@@ -43,6 +43,14 @@ Les opérations durables `ingredient.count`, `ingredient.loss`, `purchase.approv
 
 ## Migration et retour arrière
 
+### Recettes en brouillon — 3 novembre 2026
+
+Migration additive `202611030001_recipe_drafts` : `Recipe.status` vaut `DRAFT` ou `ACTIVE`, défaut historique `ACTIVE`. Les routes existantes acceptent `status` optionnel : absent en création → ACTIVE ; absent en édition → état conservé. Une DRAFT peut avoir une base vide et des règles encore incomplètes ; ses lignes renseignées restent validées. L’activation exige une base quantifiée et, en mode BY_SELECTION, toutes les règles connues. Les DRAFT ne participent ni aux réservations d’ingrédients ni aux versions/couverture matière du checkout. Les snapshots de commandes existants restent figés.
+
+L’Admin affiche les brouillons et conserve leur statut à la sauvegarde. L’activation est un changement explicite dans le formulaire. Les données locales `[TEST]` du 03/11/2026 sont synthétiques : 56 ingrédients/coûts/stocks, 18 recettes DRAFT, 50 règles, 3 fournisseurs fictifs désactivés et 56 ajustements de test. Contacts `.invalid`/`+999`, aucune réception d’achat réelle. Ne pas utiliser ces valeurs comme des comptages ou fiches production validés.
+
+Ne pas revenir à un serveur ignorant DRAFT tant que ces lignes sont présentes ; l’ancien code les traiterait comme des recettes de production. Préférer une correction en avant et un remplacement explicite des propositions par les données vérifiées. L’import ciblé `scripts/prepare-catalogue-test-data.cjs` ne réinitialise pas les modifications Admin lors d’une réexécution.
+
 Migration additive `202610310004_inventory_purchases` : modes/règles recette, version fournisseur/achat, réceptions et référence de facture JSON, type des mouvements. Aucune donnée réelle migrée pendant le développement. Tester les sauvegardes et appliquer la migration avant le nouveau serveur.
 
 Un retour au code antérieur seul est dangereux après usage de `BY_SELECTION` ou des réceptions partielles : ce code ne connaît pas ces invariants. Préférer une correction en avant ; sinon suspendre les nouvelles commandes et restaurer code et base cohérents à partir d’une sauvegarde vérifiée. Le patch inverse de développement sert à revoir les changements, pas à autoriser une suppression des mouvements réels.

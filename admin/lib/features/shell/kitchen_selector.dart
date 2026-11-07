@@ -41,7 +41,10 @@ class KitchenSelector extends StatelessWidget {
               for (final kitchen in scope.kitchens)
                 DropdownMenuItem(
                   value: kitchen.id,
-                  child: Text(kitchen.name, overflow: TextOverflow.ellipsis),
+                  child: Text(
+                    '${kitchen.name}${kitchen.active ? '' : ' · fermée'}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
             ],
             onChanged: (value) {

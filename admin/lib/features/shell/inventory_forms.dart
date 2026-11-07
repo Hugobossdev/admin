@@ -36,6 +36,13 @@ Future<bool?> editIngredient(
           'costMinor',
           'Coût en XOF / ${ingredient?.unit ?? 'unité choisie'}',
           type: 'int',
+          helperText: 'Saisie directe sans fournisseur, à partir d’un ticket d’achat ou d’un relevé cuisine. Coût unitaire entier ; 0 signifie coût non renseigné.',
+        ),
+        const OperationInput(
+          'allergens',
+          'Allergènes déclarés (virgules)',
+          type: 'csv',
+          helperText: 'Contrôler la composition, les emballages et les étiquettes en cuisine. Une liste vide ne prouve pas une absence d’allergènes.',
         ),
         reasonInput,
       ],
@@ -76,6 +83,10 @@ Future<bool?> changeIngredientStock(
             child: const Text('Enregistrer un comptage physique'),
           ),
         SimpleDialogOption(
+          onPressed: () => Navigator.pop(context, 'entry'),
+          child: const Text('Entrée manuelle sans fournisseur'),
+        ),
+        SimpleDialogOption(
           onPressed: () => Navigator.pop(context, 'loss'),
           child: const Text('Déclarer une perte'),
         ),
@@ -91,7 +102,9 @@ Future<bool?> changeIngredientStock(
     ),
   );
   if (choice == null || !context.mounted) return false;
-  final count = choice == 'count', loss = choice == 'loss';
+  final count = choice == 'count',
+      loss = choice == 'loss',
+      entry = choice == 'entry';
   return showDialog<bool>(
     context: context,
     barrierDismissible: false,
@@ -103,6 +116,8 @@ Future<bool?> changeIngredientStock(
             ? 'Comptage · ${ingredient.name}'
             : loss
             ? 'Perte · ${ingredient.name}'
+            : entry
+            ? 'Entrée manuelle · ${ingredient.name}'
             : 'Ajuster ${ingredient.name}',
         '/admin/ingredients/${ingredient.id}/${count
             ? 'counts'
@@ -117,13 +132,18 @@ Future<bool?> changeIngredientStock(
                 ? 'Quantité physique comptée · ${ingredient.unit}'
                 : loss
                 ? 'Quantité perdue (positive) · ${ingredient.unit}'
+                : entry
+                ? 'Quantité ajoutée · ${ingredient.unit}'
                 : 'Variation signée · ${ingredient.unit}',
             type: 'int',
             minimum: count
-                ? 0
-                : loss
+                ? ingredient.reserved
+                : loss || entry
                 ? 1
                 : -100000000,
+            helperText: entry
+                ? 'Ajouter uniquement la quantité reçue. Pour renseigner le total présent, utiliser le comptage physique. Le coût se modifie dans la fiche ingrédient.'
+                : null,
           ),
           if (loss)
             const OperationInput(
@@ -137,9 +157,16 @@ Future<bool?> changeIngredientStock(
                 'OTHER': 'Autre',
               },
             ),
-          reasonInput,
+          if (entry)
+            const OperationInput(
+              'reason',
+              'Motif (3 à 500 caractères)',
+              helperText: 'Préciser la provenance et la référence du ticket ou du relevé cuisine. Aucun fournisseur à créer.',
+            )
+          else
+            reasonInput,
         ],
-        operation: 'ingredient.$choice',
+        operation: 'ingredient.${entry ? 'adjust' : choice}',
         defaults: {
           if (count) ...{
             'expectedQuantity': ingredient.quantity,

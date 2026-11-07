@@ -1,3 +1,13 @@
+import 'features/inventory/inventory_page.dart';
+import 'features/shell/text_prompt_dialog.dart';
+import 'features/settings/business_settings_page.dart';
+import 'features/system/system_page.dart';
+import 'features/orders/cake_quotes_panel.dart';
+import 'core/admin_navigation.dart';
+import 'features/shell/linked_record.dart';
+import 'features/orders/catalog_advanced.dart';
+import 'features/orders/record_history.dart';
+import 'features/reports/reports_page.dart';
 import 'features/shell/inventory_forms.dart';
 import 'features/finance/payouts_panel.dart';
 import 'features/dispatch/dispatch_detail.dart';
@@ -50,54 +60,70 @@ String _initials(String name) {
       .toUpperCase();
 }
 
-class MiadounouAdminApp extends StatelessWidget {
+ThemeData adminTheme() => ThemeData(
+  useMaterial3: true,
+  scaffoldBackgroundColor: const Color(0xFFF7F8FA),
+  colorScheme: ColorScheme.fromSeed(
+    seedColor: const Color(0xFFF45D3B),
+    brightness: Brightness.light,
+  ),
+  fontFamily: 'Manrope',
+  cardTheme: CardThemeData(
+    elevation: 0,
+    margin: EdgeInsets.zero,
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: Colors.white,
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide.none,
+    ),
+  ),
+);
+
+class MiadounouAdminApp extends StatefulWidget {
   const MiadounouAdminApp({super.key, this.demo = false});
 
   final bool demo;
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'MIADOUNOU Admin',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF7F8FA),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFFF45D3B),
-          brightness: Brightness.light,
-        ),
-        fontFamily: 'Arial',
-        cardTheme: CardThemeData(
-          elevation: 0,
-          margin: EdgeInsets.zero,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: Colors.white,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide.none,
-          ),
-        ),
-      ),
-      home: demo
-          ? AdminShell(store: AdminStore(), demoMode: true)
-          : AppEnvironment.apiConfigured
-          ? const AdminAuthGate()
-          : const Scaffold(
-              body: Center(
-                child: Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Text(
-                    'Configuration de connexion manquante. Renseigne API_BASE_URL dans .env et relance avec --dart-define-from-file=.env.',
-                  ),
+  State<MiadounouAdminApp> createState() => _MiadounouAdminAppState();
+}
+
+class _MiadounouAdminAppState extends State<MiadounouAdminApp> {
+  final store = AdminStore();
+  late final navigation = AdminNavigation(
+    builder: (_) => widget.demo
+        ? AdminShell(store: store, demoMode: true)
+        : AppEnvironment.apiConfigured
+        ? const AdminAuthGate()
+        : const Scaffold(
+            body: Center(
+              child: Padding(
+                padding: EdgeInsets.all(24),
+                child: Text(
+                  'Configuration de connexion manquante. Renseigne API_BASE_URL dans .env et relance avec --dart-define-from-file=.env.',
                 ),
               ),
             ),
+          ),
+  );
+  @override
+  void dispose() {
+    navigation.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp.router(
+      routerDelegate: navigation,
+      routeInformationParser: const AdminRouteParser(),
+      title: 'MIADOUNOU Admin',
+      debugShowCheckedModeBanner: false,
+      theme: adminTheme(),
     );
   }
 }
@@ -112,6 +138,7 @@ class AdminAuthGate extends StatefulWidget {
 }
 
 class _AdminAuthGateState extends State<AdminAuthGate> {
+  final store = AdminStore();
   late final AdminSessionController session;
 
   @override
@@ -134,7 +161,7 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
     builder: (context, _) {
       if (session.state == AdminSessionState.authenticated) {
         return AdminShell(
-          store: AdminStore(),
+          store: store,
           dashboard: session.dashboard,
           user: session.user,
           api: session.api,
@@ -248,10 +275,12 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                       ),
                     ),
                     const SizedBox(height: 6),
-                    const Text(
+                    Text(
                       'Connexion sécurisée au Core API',
                       textAlign: TextAlign.center,
-                      style: TextStyle(color: Color(0xFF667085)),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     if (validationError != null || widget.error != null) ...[
@@ -1598,6 +1627,89 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   int _dashboardRequestId = 0;
   AdminKitchenScope? get _scope => widget.api?.kitchenScope;
 
+  AdminNavigation? _navigation;
+  String? _routeError;
+  bool _applyingRoute = false;
+  int _routeGeneration = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final navigation = AdminNavigationScope.read(context);
+    if (_navigation != navigation) {
+      _navigation?.removeListener(_routeChanged);
+      _navigation = navigation;
+      navigation?.addListener(_routeChanged);
+      _routeChanged();
+    }
+  }
+
+  void _routeChanged() {
+    final generation = ++_routeGeneration;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted || generation != _routeGeneration || _navigation == null) {
+        return;
+      }
+      final location = _navigation!.location;
+      if (location.landing && !_pageAllowed(location.page)) {
+        _navigation!.go(
+          AdminLocation(page: selectedPage, kitchen: _scope?.selectedId),
+        );
+        return;
+      }
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      String? error;
+      if (!location.valid) {
+        error = 'Lien invalide ou module inconnu.';
+      } else if (!_pageAllowed(location.page)) {
+        error = 'Ton profil métier ne permet pas de consulter ce module.';
+      } else if (location.kitchen != null && _scope != null) {
+        final requested = location.kitchen == 'all' ? null : location.kitchen;
+        if (!_scope!.hasAccess ||
+            (requested == null && !_scope!.globalAllowed) ||
+            (requested != null &&
+                !_scope!.kitchens.any((k) => k.id == requested))) {
+          error = 'La cuisine de ce lien ne fait pas partie de ton périmètre.';
+        } else {
+          _applyingRoute = true;
+          try {
+            _scope!.select(requested);
+          } finally {
+            _applyingRoute = false;
+          }
+        }
+      }
+      setState(() {
+        _routeError = error;
+        if (error == null) selectedPage = location.page;
+        _orderSearch = null;
+      });
+      if (error != null ||
+          location.id == null ||
+          widget.demoMode ||
+          widget.api == null) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (_) => LinkedRecord(
+          api: widget.api!,
+          page: location.page,
+          id: location.id!,
+          isAdmin: widget.user?.role == 'ADMIN',
+        ),
+      );
+      if (!mounted || generation != _routeGeneration) return;
+      // Closing a dossier replaces its URL; browser Back still returns to the prior module.
+      Router.neglect(
+        context,
+        () => _navigation!.go(
+          AdminLocation(page: location.page, kitchen: location.kitchen),
+        ),
+      );
+    });
+  }
+
   String _pagePermission(int page) =>
       const {
         0: 'dashboard.read',
@@ -1612,9 +1724,12 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         10: 'customers.read',
         11: 'marketing.read',
         12: 'iam.manage',
-        13: 'audit.read',
+        13: 'reports.read',
         14: 'audit.read',
         17: 'support.read',
+        18: 'cake.read',
+        19: 'system.read',
+        20: 'inventory.read',
       }[page] ??
       '';
 
@@ -1628,7 +1743,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     super.initState();
     _dashboard = widget.dashboard;
     if (!_pageAllowed(selectedPage)) {
-      selectedPage = [for (var page = 0; page <= 17; page++) page]
+      selectedPage = [for (var page = 0; page <= 20; page++) page]
           .firstWhere(_pageAllowed, orElse: () => 16);
     }
     if (widget.dashboard?.period != null) {
@@ -1709,6 +1824,14 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         );
         return;
       }
+      if (AdminNavigationScope.open(
+        context,
+        1,
+        id: id,
+        kitchen: _scope == null ? null : (_scope!.selectedId ?? 'all'),
+      )) {
+        return;
+      }
       Navigator.of(context).popUntil((route) => route.isFirst);
       setState(() {
         selectedPage = 1;
@@ -1725,6 +1848,13 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
 
   void _onKitchenChanged() {
     if (!mounted) return;
+    if (!_applyingRoute && _navigation != null) {
+      AdminNavigationScope.open(
+        context,
+        selectedPage,
+        kitchen: _scope?.selectedId ?? 'all',
+      );
+    }
     // Close overlays belonging to the old context before recreating its pages.
     Navigator.of(context).popUntil((route) => route.isFirst);
     setState(() {
@@ -1786,6 +1916,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     NavEntry('Catalogue', Icons.restaurant_menu_outlined, 3),
     NavEntry('Food Builder', Icons.tune_outlined, 4),
     NavEntry('Stocks & recettes', Icons.inventory_2_outlined, 5),
+    NavEntry('Inventaire', Icons.fact_check_outlined, 20),
     NavEntry('Cuisines & réseau', Icons.storefront_outlined, 6),
     NavEntry('Dispatch', Icons.route_outlined, 7),
     NavEntry('Livreurs', Icons.delivery_dining_outlined, 8),
@@ -1798,6 +1929,8 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     NavEntry('Assistant IA', Icons.auto_awesome_outlined, 15),
     NavEntry('Paramètres', Icons.settings_outlined, 16),
     NavEntry('Assistance', Icons.support_agent_outlined, 17),
+    NavEntry('Devis Cake', Icons.cake_outlined, 18),
+    NavEntry('Supervision API', Icons.monitor_heart_outlined, 19),
   ];
 
   @override
@@ -1807,12 +1940,26 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     _live?.dispose();
     _scope?.removeListener(_onKitchenChanged);
     widget.api?.recoveryVersion.removeListener(_onMutationRecovered);
+    _routeGeneration++;
+    _navigation?.removeListener(_routeChanged);
     searchController.dispose();
     super.dispose();
   }
 
   void goTo(int page) {
-    setState(() => selectedPage = page);
+    if (!_pageAllowed(page)) return;
+    if (AdminNavigationScope.open(
+      context,
+      page,
+      kitchen: _scope == null ? null : (_scope!.selectedId ?? 'all'),
+    )) {
+      return;
+    }
+    setState(() {
+      selectedPage = page;
+      _orderSearch = null;
+      _routeError = null;
+    });
     if (page == 0 && widget.api != null) _refreshDashboard();
     if (Navigator.of(context).canPop() &&
         MediaQuery.sizeOf(context).width < 980) {
@@ -1840,16 +1987,26 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
             Expanded(
               child: Column(
                 children: [
-                  _buildTopbar(isCompact),
+                  Builder(
+                    builder: (scaffoldContext) =>
+                        _buildTopbar(isCompact, scaffoldContext),
+                  ),
                   if (_live != null) LiveSyncBar(sync: _live!),
                   if (widget.api != null)
                     MutationRecoveryBanner(api: widget.api!),
                   Expanded(
                     child: KeyedSubtree(
                       key: ValueKey(
-                        '$selectedPage:${_scope?.revision ?? 0}:${_orderSearch ?? ''}',
+                        '$selectedPage:${_scope?.revision ?? 0}:${_orderSearch ?? ''}:${_navigation?.location.id ?? ''}',
                       ),
-                      child: _scopedPage(selectedPage),
+                      child: _routeError != null
+                          ? PermissionState(
+                              title: 'Lien indisponible',
+                              detail: _routeError!,
+                            )
+                          : FocusTraversalGroup(
+                              child: _scopedPage(selectedPage),
+                            ),
                     ),
                   ),
                 ],
@@ -1899,6 +2056,9 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                   ],
                   if (!compact)
                     IconButton(
+                      tooltip: sidebarExpanded
+                          ? 'Réduire la navigation'
+                          : 'Développer la navigation',
                       onPressed: () =>
                           setState(() => sidebarExpanded = !sidebarExpanded),
                       icon: Icon(
@@ -1910,19 +2070,6 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                 ],
               ),
             ),
-            if (compact || sidebarExpanded)
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 20),
-                child: Text(
-                  'CENTRE DE CONTRÔLE',
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFF98A2B3),
-                    letterSpacing: 1.1,
-                  ),
-                ),
-              ),
             const SizedBox(height: 10),
             Expanded(
               child: ListView(
@@ -1980,6 +2127,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                           ),
                         ),
                         IconButton(
+                          tooltip: 'Paramètres du compte',
                           onPressed: () => goTo(16),
                           icon: const Icon(Icons.more_horiz, size: 20),
                         ),
@@ -1998,47 +2146,53 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     final selected = selectedPage == item.page;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
-      child: Tooltip(
-        message: showLabel ? '' : item.label,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: () => goTo(item.page),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 160),
-            padding: EdgeInsets.symmetric(
-              horizontal: showLabel ? 12 : 17,
-              vertical: 12,
-            ),
-            decoration: BoxDecoration(
-              color: selected ? const Color(0xFFFFE9E3) : Colors.transparent,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Row(
-              children: [
-                Icon(
-                  item.icon,
-                  size: 21,
-                  color: selected
-                      ? const Color(0xFFF45D3B)
-                      : const Color(0xFF667085),
-                ),
-                if (showLabel) ...[
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      item.label,
-                      style: TextStyle(
-                        fontWeight: selected
-                            ? FontWeight.w800
-                            : FontWeight.w600,
-                        color: selected
-                            ? const Color(0xFFF45D3B)
-                            : const Color(0xFF475467),
+      child: Semantics(
+        button: true,
+        selected: selected,
+        label: showLabel ? null : item.label,
+        child: Tooltip(
+          message: showLabel ? '' : item.label,
+          excludeFromSemantics: true,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => goTo(item.page),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              padding: EdgeInsets.symmetric(
+                horizontal: showLabel ? 12 : 17,
+                vertical: 12,
+              ),
+              decoration: BoxDecoration(
+                color: selected ? const Color(0xFFFFE9E3) : Colors.transparent,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    item.icon,
+                    size: 21,
+                    color: selected
+                        ? const Color(0xFFAD351E)
+                        : const Color(0xFF667085),
+                  ),
+                  if (showLabel) ...[
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        item.label,
+                        style: TextStyle(
+                          fontWeight: selected
+                              ? FontWeight.w800
+                              : FontWeight.w600,
+                          color: selected
+                              ? const Color(0xFFAD351E)
+                              : const Color(0xFF475467),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -2046,7 +2200,9 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildTopbar(bool compact) {
+  Widget _buildTopbar(bool compact, BuildContext scaffoldContext) {
+    // Sur téléphone, le menu, la cuisine et la déconnexion doivent rester visibles.
+    final phone = MediaQuery.sizeOf(context).width < 480;
     return Container(
       height: 76,
       padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 30),
@@ -2056,11 +2212,20 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       ),
       child: Row(
         children: [
+          if (!phone) const CopyAdminLink(),
           if (compact)
             IconButton(
-              onPressed: () => Scaffold.of(context).openDrawer(),
+              onPressed: () => Scaffold.of(scaffoldContext).openDrawer(),
+              tooltip: 'Ouvrir la navigation',
               icon: const Icon(Icons.menu_rounded),
             ),
+          if (phone)
+            IconButton(
+              tooltip: 'Rechercher une commande',
+              onPressed: _askSearch,
+              icon: const Icon(Icons.search),
+            )
+          else
           Expanded(
             child: SizedBox(
               height: 42,
@@ -2077,7 +2242,16 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
               ),
             ),
           ),
-          if (widget.api != null) ...[
+          if (widget.api != null && phone)
+            Expanded(
+              child: KitchenSelector(
+                scope: widget.api!.kitchenScope,
+                compact: compact,
+              ),
+            )
+          else if (phone)
+            const Spacer()
+          else if (widget.api != null) ...[
             const SizedBox(width: 12),
             KitchenSelector(scope: widget.api!.kitchenScope, compact: compact),
           ],
@@ -2096,8 +2270,8 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                   child: DropdownButton<String>(
                     value: selectedKitchen,
                     icon: const Icon(Icons.expand_more, size: 18),
-                    style: const TextStyle(
-                      color: Color(0xFF344054),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: const Color(0xFF344054),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -2142,7 +2316,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
               ),
             ),
           ],
-          const SizedBox(width: 14),
+          if (!phone) const SizedBox(width: 14),
           IconButton(
             onPressed: () => _showNotifications(),
             icon: Badge(
@@ -2157,6 +2331,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
               onPressed: () => widget.onSignOut!(),
               icon: const Icon(Icons.logout_outlined),
             ),
+          if (!phone) ...[
           const SizedBox(width: 8),
           CircleAvatar(
             radius: 18,
@@ -2173,6 +2348,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
               ),
             ),
           ),
+          ],
           if (!compact) ...[
             const SizedBox(width: 9),
             Text(
@@ -2240,7 +2416,21 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     12 => PersonnelPage(store: widget.store),
     13 => ReportsPage(store: widget.store),
     14 => AuditPage(store: widget.store),
+    18 => const PageFrame(
+      title: 'Devis Cake',
+      subtitle: 'Connexion requise',
+      child: Text(
+        'Connecte-toi au Core API pour consulter les demandes de devis Cake.',
+      ),
+    ),
     15 => const AiPage(),
+    19 || 20 => const PageFrame(
+      title: 'Module non raccordé',
+      subtitle: 'Connexion requise',
+      child: Text(
+        'Ce module lit uniquement les données du Core API : il n’a pas de version de démonstration.',
+      ),
+    ),
     _ => SettingsPage(store: widget.store),
   };
 
@@ -2250,6 +2440,12 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         title: 'Permission insuffisante',
         detail: 'Ton profil métier ne permet pas de consulter ce module.',
       );
+    }
+    if (!widget.demoMode && page == 18 && widget.api != null) {
+      return CakeQuotesPanel(api: widget.api!);
+    }
+    if (!widget.demoMode && page == 13 && widget.api != null) {
+      return ReportsPanel(api: widget.api!);
     }
     if (!widget.demoMode &&
         widget.api != null &&
@@ -2263,8 +2459,42 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     if (!widget.demoMode && page == 4 && widget.api != null) {
       return CatalogConfigurationPage(api: widget.api!);
     }
+    if (!widget.demoMode && page == 20 && widget.api != null) {
+      return StockTakePage(
+        key: ValueKey('inventory-$_defaultKitchenId'),
+        api: widget.api!,
+        kitchenId: _defaultKitchenId,
+      );
+    }
+    if (!widget.demoMode && page == 19 && widget.api != null) {
+      return SystemPage(api: widget.api!);
+    }
     if (!widget.demoMode && page == 16 && _live != null) {
-      return LivePreferences(sync: _live!);
+      if (widget.api?.allows('settings.read') != true) {
+        return LivePreferences(sync: _live!);
+      }
+      return DefaultTabController(
+        length: 2,
+        child: Column(
+          children: [
+            const TabBar(
+              isScrollable: true,
+              tabs: [Tab(text: 'Établissement'), Tab(text: 'Ma session')],
+            ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  BusinessSettingsPanel(
+                    api: widget.api!,
+                    onOpenKitchens: () => goTo(6),
+                  ),
+                  LivePreferences(sync: _live!),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
     }
     if (!widget.demoMode &&
         (widget.api == null || ![0, 1, 2, 3, 5, 9].contains(page))) {
@@ -2293,8 +2523,8 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     if (widget.api != null && [0, 1, 2, 3, 5, 9].contains(page)) {
       if (_scope?.hasAccess != true) {
         return const PermissionState(
-          title: 'Aucune cuisine active autorisée',
-          detail: 'Demande une affectation ou la réactivation de ta cuisine à un administrateur.',
+          title: 'Aucune cuisine autorisée',
+          detail: 'Demande une affectation à une cuisine à un administrateur.',
         );
       }
       if (page == 0) {
@@ -2355,6 +2585,20 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       ),
     ),
   );
+
+  Future<void> _askSearch() async {
+    final query = await showDialog<String>(
+      context: context,
+      builder: (_) => const TextPromptDialog(
+        title: 'Rechercher une commande',
+        label: 'Client, téléphone ou quartier',
+        action: 'Rechercher',
+        minLength: 1,
+        multiline: false,
+      ),
+    );
+    if (mounted && query != null) _showSearch(query);
+  }
 
   void _showSearch(String query) {
     if (!widget.demoMode) {
@@ -2423,15 +2667,6 @@ class PageFrame extends StatelessWidget {
     final titleBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Miadounou Admin / $title',
-          style: const TextStyle(
-            color: Color(0xFF98A2B3),
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 7),
         Text(
           title,
           style: Theme.of(context).textTheme.headlineSmall
@@ -2584,8 +2819,8 @@ class DashboardPage extends StatelessWidget {
     final remote = dashboard;
     return PageFrame(
       title: demoMode
-          ? 'Bonjour Jean 👋'
-          : 'Bonjour ${remote == null ? 'Administrateur' : 'équipe'} 👋',
+          ? 'Bonjour Jean'
+          : 'Bonjour ${remote == null ? 'Administrateur' : 'équipe'}',
       subtitle: remote == null
           ? 'Les données du Core API ne sont pas disponibles.'
           : remote.period?.label ?? 'Période non fournie par le Core API',
@@ -2857,6 +3092,54 @@ class DashboardPage extends StatelessWidget {
                 : '${dashboard!.pendingProduction} ticket(s) en cours',
             const Color(0xFF6D5CE7),
           ),
+          if (dashboard?.catalog != null) ...[
+            for (final alert in dashboard!.catalog!.alerts)
+              _incident(
+                alert.severity == 'warning'
+                    ? Icons.warning_amber_outlined
+                    : Icons.info_outline,
+                'Catalogue',
+                alert.label,
+                alert.severity == 'warning'
+                    ? const Color(0xFFF59E0B)
+                    : const Color(0xFF6D5CE7),
+              ),
+            _incident(
+              Icons.receipt_long_outlined,
+              'Commandes de la période',
+              '${dashboard!.ordersByStatus['CREATED'] ?? 0} en attente · ${dashboard!.ordersByStatus['CONFIRMED'] ?? 0} confirmées · ${dashboard!.ordersByProduction['READY'] ?? 0} préparées · ${dashboard!.ordersByDelivery['DELIVERED'] ?? 0} livrées',
+              const Color(0xFF2583D8),
+            ),
+            _incident(
+              Icons.sync_outlined,
+              'Dernière synchronisation',
+              dashboard!.lastSyncAt == null
+                  ? 'Aucun événement publié'
+                  : _dashboardDate(dashboard!.lastSyncAt!),
+              const Color(0xFF16865D),
+            ),
+            _incident(
+              Icons.restaurant_menu_outlined,
+              'Catalogue',
+              '${dashboard!.catalog!.total} produits · ${dashboard!.catalog!.categories} catégories · ${dashboard!.catalog!.active} actifs · ${dashboard!.catalog!.availableNow} disponibles · ${dashboard!.catalog!.configurable} configurables · ${dashboard!.catalog!.draft} brouillons · ${dashboard!.catalog!.archived} archivés · ${dashboard!.catalog!.categories} catégories',
+              const Color(0xFF16865D),
+            ),
+            if (dashboard!.catalog!.stockStates.isNotEmpty)
+              _incident(
+                Icons.inventory_outlined,
+                'Stock produits',
+                dashboard!.catalog!.stockStates.entries
+                    .map((e) => '${e.value} ${stockStateLabel(e.key).toLowerCase()}')
+                    .join(' · '),
+                const Color(0xFF16865D),
+              ),
+            _incident(
+              Icons.health_and_safety_outlined,
+              'Allergènes',
+              '${dashboard!.catalog!.allergensVerified} vérifiés · ${dashboard!.catalog!.allergensUnverified} non vérifiés (produits actifs)',
+              const Color(0xFF16865D),
+            ),
+          ],
           if (dashboard == null)
             _incident(
               Icons.cloud_off_outlined,
@@ -3781,55 +4064,19 @@ class _RemoteOrdersPageState extends State<RemoteOrdersPage> {
                         bold: true,
                       ),
                       const SizedBox(height: 14),
-                      const Text(
-                        'Paiements',
-                        style: TextStyle(fontWeight: FontWeight.w800),
+                      TextButton.icon(
+                        onPressed: busy || !controller.isCurrentContext
+                            ? null
+                            : () => showDialog<void>(
+                                context: context,
+                                builder: (_) => RecordHistory(
+                                  api: widget.api,
+                                  id: current.order.id,
+                                ),
+                              ),
+                        icon: const Icon(Icons.history),
+                        label: const Text('Chronologie et dossiers associés'),
                       ),
-                      if (current.payments.isEmpty)
-                        const Text(
-                          'Aucun paiement enregistré.',
-                          style: TextStyle(color: Color(0xFF667085)),
-                        ),
-                      for (final payment in current.payments)
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            '${payment['provider'] ?? '—'} · ${payment['status'] ?? '—'}',
-                          ),
-                          subtitle: Text(
-                            '${formatXof(_intValue(payment['amount']))} · ${payment['id'] ?? '—'}',
-                          ),
-                        ),
-                      const SizedBox(height: 8),
-                      const Text(
-                        'Remboursements',
-                        style: TextStyle(fontWeight: FontWeight.w800),
-                      ),
-                      if (current.refunds.isEmpty)
-                        const Text(
-                          'Aucun remboursement enregistré.',
-                          style: TextStyle(color: Color(0xFF667085)),
-                        ),
-                      for (final refund in current.refunds)
-                        ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(
-                            '${formatXof(_intValue(refund['amount']))} · ${refund['status'] ?? '—'}',
-                          ),
-                          subtitle: Text(
-                            '${refund['reason'] ?? '—'} · ${refund['id'] ?? '—'}',
-                          ),
-                        ),
-                      if (current.events.isNotEmpty)
-                        Text(
-                          '${current.events.length} événements d’audit associés.',
-                          style: const TextStyle(
-                            color: Color(0xFF667085),
-                            fontSize: 12,
-                          ),
-                        ),
                       if (error != null) ...[
                         const SizedBox(height: 8),
                         Text(
@@ -3936,6 +4183,7 @@ class _RemoteOrdersPageState extends State<RemoteOrdersPage> {
       : false;
 
   int _refundableAmount(AdminOrderDetail detail) {
+    if (detail.refundableAmount != null) return detail.refundableAmount!;
     final paid = detail.payments
         .where((payment) => payment['status'] == 'SUCCEEDED')
         .fold<int>(0, (sum, payment) => sum + _intValue(payment['amount']));
@@ -5034,6 +5282,99 @@ class RemoteCatalogPage extends StatefulWidget {
   State<RemoteCatalogPage> createState() => _RemoteCatalogPageState();
 }
 
+const Object _keep = Object();
+
+class _MoveProductDialog extends StatefulWidget {
+  const _MoveProductDialog({required this.product, required this.categories});
+  final AdminProductRecord product;
+  final List<AdminCategoryRecord> categories;
+  @override
+  State<_MoveProductDialog> createState() => _MoveProductDialogState();
+}
+
+class _MoveProductDialogState extends State<_MoveProductDialog> {
+  final reason = TextEditingController();
+  late String? target = widget.product.categoryId;
+
+  @override
+  void dispose() {
+    reason.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text('Déplacer ${widget.product.name}'),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        DropdownButtonFormField<String?>(
+          initialValue: target,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Catégorie'),
+          items: [
+            const DropdownMenuItem<String?>(
+              value: null,
+              child: Text('Sans catégorie'),
+            ),
+            for (final c in widget.categories)
+              DropdownMenuItem<String?>(value: c.id, child: Text(c.name)),
+          ],
+          onChanged: (v) => setState(() => target = v),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: reason,
+          decoration: const InputDecoration(labelText: 'Motif obligatoire'),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: const Text('Annuler'),
+      ),
+      FilledButton(
+        onPressed: () {
+          final text = reason.text.trim();
+          if (text.length >= 3) Navigator.pop(context, (target, text));
+        },
+        child: const Text('Déplacer'),
+      ),
+    ],
+  );
+}
+
+String _productStatusLabel(String status) => switch (status) {
+  'ACTIVE' => 'Publié',
+  'DRAFT' => 'Brouillon',
+  'ARCHIVED' => 'Archivé',
+  _ => status,
+};
+
+Color _stockStateColor(String? state) => switch (state) {
+  'DISPONIBLE' => const Color(0xFF16865D),
+  'FAIBLE' => const Color(0xFFB7791F),
+  'RUPTURE' => const Color(0xFFD94A55),
+  _ => const Color(0xFF667085),
+};
+
+String _stockAction(Object? action) => switch (action) {
+  'catalog.stock.counted' => 'Comptage',
+  'catalog.stock.adjusted' => 'Ajustement',
+  'catalog.availability' => 'Disponibilité',
+  _ => '$action',
+};
+
+String _stockChange(Map row) {
+  final before = row['before'] is Map ? row['before'] as Map : const {};
+  final after = row['after'] is Map ? row['after'] as Map : const {};
+  if (after['stockQuantity'] != null) {
+    return '${before['stockQuantity'] ?? '?'} → ${after['stockQuantity']}';
+  }
+  return '${before['available'] == true ? 'disponible' : 'indisponible'} → ${after['available'] == true ? 'disponible' : 'indisponible'}';
+}
+
 class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
   late final AdminCatalogController controller;
   String category = '';
@@ -5109,9 +5450,11 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
               onChanged: controller.searchChanged,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
-                hintText: 'Rechercher un article par nom…',
+                hintText: 'Rechercher par nom, référence ou SKU…',
               ),
             ),
+            const SizedBox(height: 12),
+            _catalogFilters(),
             const SizedBox(height: 12),
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -5151,7 +5494,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                         padding: EdgeInsets.all(32),
                         child: EmptyState(
                           icon: Icons.restaurant_menu_outlined,
-                          message: 'Aucun article dans cette catégorie.',
+                          message: 'Aucun article pour ces critères.',
                         ),
                       )
                     : Column(
@@ -5181,6 +5524,197 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
       );
     },
   );
+
+  Widget _catalogFilter<T>(
+    String label,
+    T? value,
+    Map<T?, String> options,
+    ValueChanged<T?> onChanged,
+  ) => SizedBox(
+    width: MediaQuery.sizeOf(context).width < 480 ? 150 : 190,
+    child: DropdownButtonFormField<T?>(
+      key: ValueKey('filter-$label-$value'),
+      initialValue: value,
+      isExpanded: true,
+      isDense: true,
+      decoration: InputDecoration(labelText: label),
+      items: [
+        for (final option in options.entries)
+          DropdownMenuItem<T?>(value: option.key, child: Text(option.value)),
+      ],
+      onChanged: controller.busy ? null : onChanged,
+    ),
+  );
+
+  Widget _catalogFilters() {
+    final f = controller.filters;
+    void apply({
+      Object? status = _keep,
+      Object? available = _keep,
+      Object? stockState = _keep,
+      Object? stockStale = _keep,
+      Object? days = _keep,
+      String? sort,
+    }) => controller.filtersChanged(
+      AdminProductFilters(
+        status: identical(status, _keep) ? f.status : status as String?,
+        available: identical(available, _keep)
+            ? f.available
+            : available as bool?,
+        stockState: identical(stockState, _keep)
+            ? f.stockState
+            : stockState as String?,
+        stockStale: identical(stockStale, _keep)
+            ? f.stockStale
+            : stockStale as bool?,
+        updatedWithinDays: identical(days, _keep)
+            ? f.updatedWithinDays
+            : days as int?,
+        sort: sort ?? f.sort,
+      ),
+    );
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        _catalogFilter<String>('Statut', f.status, const {
+          null: 'Tous',
+          'ACTIVE': 'Publié',
+          'DRAFT': 'Brouillon',
+          'ARCHIVED': 'Archivé',
+        }, (v) => apply(status: v)),
+        _catalogFilter<bool>('Disponibilité', f.available, const {
+          null: 'Toutes',
+          true: 'Disponible',
+          false: 'Indisponible',
+        }, (v) => apply(available: v)),
+        _catalogFilter<String>('Stock', f.stockState, const {
+          null: 'Tous',
+          'DISPONIBLE': 'Disponible',
+          'FAIBLE': 'Stock faible',
+          'RUPTURE': 'Rupture',
+          'INDISPONIBLE': 'Indisponible',
+          'INCONNU': 'Inconnu',
+        }, (v) => apply(stockState: v)),
+        _catalogFilter<bool>('Comptage', f.stockStale, const {
+          null: 'Tous',
+          true: 'Obsolète',
+        }, (v) => apply(stockStale: v)),
+        _catalogFilter<int>('Modifié', f.updatedWithinDays, const {
+          null: 'Toute date',
+          1: 'Dernières 24 h',
+          7: '7 derniers jours',
+          30: '30 derniers jours',
+        }, (v) => apply(days: v)),
+        _catalogFilter<String>('Tri', f.sort, const {
+          'created': 'Création récente',
+          'updated': 'Modification récente',
+          'name': 'Nom',
+        }, (v) => apply(sort: v ?? 'created')),
+        if (f.active)
+          TextButton(
+            onPressed: controller.busy
+                ? null
+                : () => controller.filtersChanged(const AdminProductFilters()),
+            child: const Text('Effacer les filtres'),
+          ),
+      ],
+      ),
+    );
+  }
+
+  Future<void> _stockHistory(AdminProductRecord product) async {
+    // Le journal complet couvre aussi les commandes ; l'audit reste le repli sans droit d'inventaire.
+    if (widget.api.allows('inventory.read')) {
+      return showProductStockHistory(context, widget.api, product.id);
+    }
+    Object? data;
+    String? failure;
+    try {
+      data = await widget.api.get(
+        '/admin/catalog/products/${product.id}/stock-history?limit=50',
+        authenticated: true,
+      );
+    } on AdminApiException catch (e) {
+      failure = e.message;
+    }
+    if (!mounted) return;
+    final rows = data is Map && data['items'] is List
+        ? (data['items'] as List).whereType<Map>().toList()
+        : const <Map>[];
+    await showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text('Historique du stock · ${product.name}'),
+        content: SizedBox(
+          width: 520,
+          child: failure != null
+              ? Text(failure)
+              : rows.isEmpty
+              ? const Text('Aucun comptage ni ajustement enregistré.')
+              : ListView(
+                  shrinkWrap: true,
+                  children: [
+                    for (final row in rows)
+                      ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        title: Text(
+                          '${_stockAction(row['action'])} : ${_stockChange(row)}',
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
+                        subtitle: Text(
+                          '${row['actorName'] ?? 'Inconnu'} · ${row['reason'] ?? ''}\n${_dashboardDate(DateTime.parse('${row['createdAt']}'))}',
+                        ),
+                      ),
+                  ],
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialog),
+            child: const Text('Fermer'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _moveProduct(AdminProductRecord product) async {
+    final choice = await showDialog<(String?, String)>(
+      context: context,
+      builder: (_) => _MoveProductDialog(
+        product: product,
+        categories: controller.categories,
+      ),
+    );
+    if (choice == null) return;
+    final ok = await controller.moveProducts([product.id], choice.$1, choice.$2);
+    if (mounted) {
+      _snack(
+        context,
+        ok ? 'Article déplacé.' : controller.error ?? 'Déplacement impossible.',
+      );
+    }
+  }
+
+  Future<void> _moveCategory(AdminCategoryRecord category, int delta) async {
+    final ids = controller.categories.map((c) => c.id).toList();
+    final index = ids.indexOf(category.id);
+    final next = index + delta;
+    if (index < 0 || next < 0 || next >= ids.length) return;
+    ids[index] = ids[next];
+    ids[next] = category.id;
+    final ok = await controller.reorderCategories(
+      ids,
+      'Réorganisation de l’ordre des catégories',
+    );
+    if (mounted && !ok) {
+      _snack(context, controller.error ?? 'Ordre non enregistré.');
+    }
+  }
 
   Widget _productRow(
     BuildContext context,
@@ -5223,8 +5757,24 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
               ),
               const SizedBox(height: 4),
               Text(
-                '${product.categoryName} · ${product.status}',
-                style: const TextStyle(fontSize: 11, color: Color(0xFF98A2B3)),
+                '${product.categoryName} · ${_productStatusLabel(product.status)}${product.slug.isEmpty ? '' : ' · ${product.slug}'}',
+                style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 4,
+                children: [
+                  LabelPill(
+                    label: stockStateLabel(product.stockState),
+                    color: _stockStateColor(product.stockState),
+                  ),
+                  if (product.stockStale)
+                    const LabelPill(
+                      label: 'Comptage obsolète',
+                      color: Color(0xFFB7791F),
+                    ),
+                ],
               ),
             ],
           ),
@@ -5234,32 +5784,88 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         const SizedBox(width: 12),
-        Switch(
-          value: product.available,
-          onChanged: controller.busy || !widget.api.kitchenScope.canMutate
-              ? null
-              : (value) => _setAvailability(product, value),
-        ),
-        IconButton(
-          tooltip: 'Modifier',
-          onPressed: controller.busy || !widget.api.kitchenScope.canMutate
-              ? null
-              : () => _productDialog(product: product),
-          icon: const Icon(Icons.edit_outlined),
-        ),
-        IconButton(
-          tooltip: 'Archiver',
-          onPressed:
-              controller.busy ||
-                  !widget.api.kitchenScope.canMutate ||
-                  product.status == 'ARCHIVED'
-              ? null
-              : () => _archive(product),
-          icon: const Icon(Icons.archive_outlined),
+        PopupMenuButton<String>(
+          tooltip: 'Actions de l’article',
+          onSelected: (action) {
+            if (action == 'advanced') _advanced(product);
+            if (action == 'edit') _productDialog(product: product);
+            if (action == 'availability') {
+              _setAvailability(product, !product.available);
+            }
+            if (action == 'archive') _archive(product);
+            if (action == 'stockHistory') _stockHistory(product);
+            if (action == 'move') _moveProduct(product);
+          },
+          itemBuilder: (_) => [
+            const PopupMenuItem(
+              value: 'advanced',
+              child: Text('Réglages, publication et historique'),
+            ),
+            const PopupMenuItem(
+              value: 'stockHistory',
+              child: Text('Historique du stock'),
+            ),
+            if (product.status != 'ARCHIVED' &&
+                !controller.busy &&
+                widget.api.allows('catalog.write'))
+              const PopupMenuItem(
+                value: 'move',
+                child: Text('Déplacer vers une catégorie'),
+              ),
+            if (product.status != 'ARCHIVED' &&
+                !controller.busy &&
+                widget.api.kitchenScope.canMutate &&
+                widget.api.allows('catalog.write')) ...[
+              const PopupMenuItem(
+                value: 'edit',
+                child: Text('Modifier l’article'),
+              ),
+              PopupMenuItem(
+                value: 'availability',
+                child: Text(
+                  product.available
+                      ? 'Rendre indisponible'
+                      : 'Rendre disponible',
+                ),
+              ),
+              if (product.status != 'ARCHIVED')
+                const PopupMenuItem(value: 'archive', child: Text('Archiver')),
+            ],
+          ],
         ),
       ],
     ),
   );
+
+  Future<void> _advanced(AdminProductRecord product) async {
+    final revision = widget.api.kitchenScope.revision;
+    final session = widget.api.sessionVersion.value;
+    try {
+      final data = await widget.api.get(
+        '/admin/catalog/products/${product.id}',
+        authenticated: true,
+      );
+      if (!mounted ||
+          revision != widget.api.kitchenScope.revision ||
+          session != widget.api.sessionVersion.value) {
+        return;
+      }
+      if (data is! Map<String, dynamic>) throw const FormatException();
+      await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => CatalogAdvancedDialog(api: widget.api, product: data),
+      );
+      if (mounted) await controller.load();
+    } catch (e) {
+      if (mounted) {
+        _snack(
+          context,
+          e is AdminApiException ? e.message : 'Article indisponible.',
+        );
+      }
+    }
+  }
 
   Future<void> _setAvailability(
     AdminProductRecord product,
@@ -5330,10 +5936,41 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                           style: const TextStyle(fontWeight: FontWeight.w700),
                         ),
                         subtitle: Text(
-                          '${category.slug} · ordre ${category.sortOrder}',
+                          '${category.slug} · ordre ${category.sortOrder} · ${category.productCount} article(s)${category.imageUrl == null ? ' · sans image' : ''}',
                         ),
+                        leading: category.imageUrl == null
+                            ? const Icon(Icons.image_not_supported_outlined)
+                            : ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child: Image.network(
+                                  category.imageUrl!,
+                                  width: 40,
+                                  height: 40,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, _, _) =>
+                                      const Icon(Icons.broken_image_outlined),
+                                ),
+                              ),
                         trailing: Wrap(
                           children: [
+                            IconButton(
+                              tooltip: 'Monter',
+                              onPressed: widget.api.kitchenScope.canMutate &&
+                                      !controller.busy &&
+                                      controller.categories.first.id != category.id
+                                  ? () => _moveCategory(category, -1)
+                                  : null,
+                              icon: const Icon(Icons.arrow_upward),
+                            ),
+                            IconButton(
+                              tooltip: 'Descendre',
+                              onPressed: widget.api.kitchenScope.canMutate &&
+                                      !controller.busy &&
+                                      controller.categories.last.id != category.id
+                                  ? () => _moveCategory(category, 1)
+                                  : null,
+                              icon: const Icon(Icons.arrow_downward),
+                            ),
                             IconButton(
                               tooltip: 'Modifier',
                               onPressed: widget.api.kitchenScope.canMutate
@@ -5342,8 +5979,11 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                               icon: const Icon(Icons.edit_outlined),
                             ),
                             IconButton(
-                              tooltip: 'Supprimer',
-                              onPressed: widget.api.kitchenScope.canMutate
+                              tooltip: category.productCount > 0
+                                  ? 'Catégorie utilisée : déplacez d’abord ses articles'
+                                  : 'Supprimer',
+                              onPressed: widget.api.kitchenScope.canMutate &&
+                                      category.productCount == 0
                                   ? () => _deleteCategory(category)
                                   : null,
                               icon: const Icon(Icons.delete_outline),
@@ -6302,7 +6942,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
               children: [
                 const Expanded(
                   child: Text(
-                    'Recettes de production réelles',
+                    'Recettes et brouillons',
                     style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
                   ),
                 ),
@@ -6352,7 +6992,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
-                  '${productNames[recipe.productId] ?? recipe.productId} · ${recipe.ingredients.length} ingrédients · v${recipe.version}',
+                  '${recipe.status == 'DRAFT' ? 'Brouillon' : 'Active en production'} · ${productNames[recipe.productId] ?? recipe.productId} · ${recipe.ingredients.length} ingrédients · v${recipe.version}',
                 ),
                 trailing: Wrap(
                   children: [
@@ -7591,7 +8231,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
             color: Color(0xFF16865D),
           ),
           title: Text(
-            '${formatXof(payment.amount)} · ${payment.provider}',
+            '${formatXof(payment.amount)} · ${payment.providerLabel}',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           subtitle: Text(
@@ -8764,6 +9404,12 @@ class StatusText extends StatelessWidget {
       fontSize: 12,
     ),
   );
+}
+
+String _dashboardDate(DateTime value) {
+  final local = value.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(local.day)}/${two(local.month)}/${local.year} à ${two(local.hour)}:${two(local.minute)}';
 }
 
 void _snack(BuildContext context, String message) =>

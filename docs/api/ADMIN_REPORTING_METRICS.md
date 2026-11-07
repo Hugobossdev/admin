@@ -2,6 +2,10 @@
 
 Date : 16 octobre 2026. Core API NestJS unique ; interface Admin Flutter Web conservée comme prototype. Aucun état métier, paiement ou schéma de données modifié.
 
+## Évolution L10 — 31 octobre 2026
+
+Le document ci-dessous décrit la référence historique du 16 octobre. L10 ajoute les rapports comparatifs, droits dédiés et exports CSV/PDF réels ; l’interface concernée n’est plus un simple écran de démonstration. Les définitions financières sont réutilisées par les deux services. Voir [le contrat L10](ADMIN_L10_REPORTS_CATALOG.md) et la recette locale associée. Aucun déploiement n’est affirmé.
+
 ## Fuseau et contrat des périodes
 
 `BUSINESS_TIMEZONE` configure le fuseau IANA commun du reporting. Il est validé au démarrage ; une valeur vide ou inconnue est refusée. Sans configuration, `UTC` conserve le comportement historique. Le fuseau du marché de lancement doit être choisi et configuré lors du déploiement ; le fuseau du navigateur ou de l'opérateur ne le remplace pas. Aucune valeur de l'environnement actif n'a été changée par L04.

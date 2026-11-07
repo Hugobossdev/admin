@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../kitchens/kitchen_form.dart' show kitchenDays;
+import 'preparation_actions.dart';
 
 Map<String, dynamic> _map(dynamic v) =>
-    v is Map<String, dynamic> ? v : const {};
+    v is Map && v.keys.every((key) => key is String)
+    ? Map<String, dynamic>.from(v)
+    : const {};
 List<Map<String, dynamic>> _rows(dynamic v) =>
     v is List ? v.whereType<Map<String, dynamic>>().toList() : const [];
 String _text(dynamic v) => v == null ? 'À renseigner' : '$v';
@@ -106,7 +110,7 @@ class _CatalogPreparationPageState extends State<CatalogPreparationPage> {
             ),
             const SizedBox(height: 8),
             const Text(
-              'Les prix et portions proposés doivent être confirmés par la cuisine. Ce tableau ne met aucun plat en vente.',
+              'Publication, disponibilité, stock et validation métier sont distincts. Examinez les points restants avant toute ouverture de la vente.',
             ),
             const SizedBox(height: 12),
             Wrap(
@@ -249,74 +253,106 @@ class CatalogPreparationDetail extends StatefulWidget {
 }
 
 class _CatalogPreparationDetailState extends State<CatalogPreparationDetail> {
-  final quantity = TextEditingController(), reason = TextEditingController();
-  late final revision = widget.api.kitchenScope.revision;
-  bool busy = false, finished = false;
+  late Map<String, dynamic> row = widget.row;
+  late final revision = widget.api.kitchenScope.revision,
+      session = widget.api.sessionVersion.value;
+  bool busy = false;
+  String? error;
+  bool get current =>
+      mounted &&
+      revision == widget.api.kitchenScope.revision &&
+      session == widget.api.sessionVersion.value;
+  @override
+  void initState() {
+    super.initState();
+    widget.api.kitchenScope.addListener(changedScope);
+    widget.api.sessionVersion.addListener(changedScope);
+  }
+
   void changedScope() {
     if (mounted) setState(() {});
   }
 
   @override
-  void initState() {
-    super.initState();
-    widget.api.kitchenScope.addListener(changedScope);
-  }
-
-  String? message;
-  @override
   void dispose() {
     widget.api.kitchenScope.removeListener(changedScope);
-    quantity.dispose();
-    reason.dispose();
+    widget.api.sessionVersion.removeListener(changedScope);
     super.dispose();
   }
 
-  Future<void> saveStock() async {
-    final delta = int.tryParse(quantity.text.trim());
-    if (delta == null ||
-        delta <= 0 ||
-        delta > 100000000 ||
-        reason.text.trim().length < 3) {
-      setState(
-        () => message =
-            'Saisissez un nombre entier positif et un motif de comptage.',
-      );
-      return;
-    }
-    if (widget.api.kitchenScope.revision != revision) return;
+  Future<void> refresh() async {
+    if (!current) return;
     setState(() {
       busy = true;
-      message = null;
+      error = null;
     });
     try {
-      await widget.api.adjustProductStock(
-        widget.row['id'] as String,
-        delta,
-        reason.text.trim(),
+      final result = await widget.api.get(
+        '/admin/catalog/products/${row['id']}/preparation',
+        authenticated: true,
       );
-      if (mounted) {
-        setState(() {
-          finished = true;
-          message = 'Stock enregistré. Revenez au tableau pour relire les quantités. La disponibilité du plat reste inchangée.';
-        });
+      if (!current) return;
+      if (result is! Map<String, dynamic> || result['id'] != row['id']) {
+        throw const FormatException();
       }
+      setState(() => row = result);
     } catch (e) {
-      // A lost response must be reconciled through the existing mutation registry.
-      if (mounted) {
-        setState(() {
-          finished = true;
-          message =
-              '${e is AdminApiException ? e.message : 'Résultat à vérifier.'} Consultez les opérations à reprendre dans l’Admin avant un nouvel ajustement.';
-        });
+      if (current) {
+        setState(
+          () => error =
+              'Bilan non actualisé. ${e is AdminApiException ? e.message : 'Réessayez la lecture du serveur.'}',
+        );
       }
     } finally {
       if (mounted) setState(() => busy = false);
     }
   }
 
+  bool canCorrect(String target) =>
+      current &&
+      !busy &&
+      widget.api.kitchenScope.selectedId == row['kitchenId'] &&
+      _map(row['current'])['status'] != 'ARCHIVED' &&
+      widget.api.allows(
+        target == 'kitchen'
+            ? 'kitchens.read'
+            : ['stock', 'recipe', 'inventory'].contains(target)
+            ? 'inventory.write'
+            : 'catalog.write',
+      );
+  Future<void> correct(String target) async {
+    if (!canCorrect(target)) return;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await correctPreparation(context, widget.api, row, target);
+    } catch (e) {
+      if (current) {
+        setState(
+          () => error = e is AdminApiException
+              ? e.message
+              : 'Le formulaire est indisponible. Réessayez.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+    if (current && error == null) await refresh();
+  }
+
+  Widget title(String text) => Padding(
+    padding: const EdgeInsets.only(top: 24, bottom: 8),
+    child: Text(text, style: Theme.of(context).textTheme.titleLarge),
+  );
+  Widget action(String label, String target) => OutlinedButton(
+    onPressed: canCorrect(target) ? () => correct(target) : null,
+    child: Text(label),
+  );
   @override
   Widget build(BuildContext context) {
-    if (revision != widget.api.kitchenScope.revision) {
+    if (!current) {
       return Scaffold(
         appBar: AppBar(title: const Text('Contexte modifié')),
         body: const Center(
@@ -324,45 +360,128 @@ class _CatalogPreparationDetailState extends State<CatalogPreparationDetail> {
         ),
       );
     }
-    final row = widget.row,
-        current = _map(row['current']),
-        proposal = _map(row['proposal']);
-    final kitchen = _map(row['kitchen']);
+    final values = _map(row['current']),
+        proposal = _map(row['proposal']),
+        kitchen = _map(row['kitchen']);
+    final blockers = _rows(row['blockers']);
     return Scaffold(
       appBar: AppBar(title: Text(_text(row['name']))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text(
-            'État enregistré',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-          Text(
-            '${_text(current['basePriceMinor'])} FCFA · ${current['priceStatus'] == 'PROPOSED' ? 'prix proposé' : 'validation du prix à vérifier'}',
-          ),
-          Text(
-            'Stock physique : ${_text(current['stockQuantity'])} · réservé : ${_text(current['reservedQuantity'])}',
-          ),
-          const SizedBox(height: 12),
-          for (final item in _rows(row['blockers']))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Text('• ${item['label']}'),
+          if (busy) const LinearProgressIndicator(),
+          if (error != null)
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
             ),
-          const Divider(height: 32),
           Text(
-            'Fiche proposée à la cuisine',
+            'État enregistré · version ${row['version']}',
             style: Theme.of(context).textTheme.titleLarge,
+          ),
+          Text(
+            'Publication : ${values['status'] == 'ACTIVE'
+                ? 'publié'
+                : values['status'] == 'ARCHIVED'
+                ? 'archivé'
+                : 'brouillon'}',
+          ),
+          Text(
+            'Disponibilité : ${values['available'] == true ? 'activée' : 'désactivée'}',
+          ),
+          Text(
+            'Stock physique : ${_text(values['stockQuantity'])} · réservé : ${_text(values['reservedQuantity'])} · libre : ${(values['stockQuantity'] as int? ?? 0) - (values['reservedQuantity'] as int? ?? 0)}',
+          ),
+          Text(
+            'Validation métier : ${row['reviewComplete'] == true ? 'bilan renseigné ; checkout à revalider' : 'points restants à examiner'}',
           ),
           const SizedBox(height: 8),
+          Text(
+            '${_text(values['basePriceMinor'])} FCFA · ${values['priceStatus'] == 'CONFIRMED'
+                ? 'prix confirmé'
+                : values['priceStatus'] == 'PROPOSED'
+                ? 'prix proposé'
+                : 'validation du prix à vérifier'}',
+          ),
+          Text(
+            'Composition : ${values['compositionStatus'] == 'CONFIRMED' ? 'validée par la cuisine' : 'à valider'}',
+          ),
+          Text(
+            'Allergènes : ${values['allergensStatus'] == 'VERIFIED' ? 'vérification déclarée par la cuisine' : 'non vérifiés'}',
+          ),
+          Text('Portion : ${_text(values['portion'])}'),
+          Text('Préparation : ${_text(values['prepMinutes'])} min'),
+          Text(_text(values['description'])),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton.icon(
+                onPressed: busy ? null : refresh,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Actualiser ce bilan'),
+              ),
+              action('Modifier la fiche et la photo', 'product'),
+              action('Validations et publication', 'advanced'),
+              action('Configurer le menu et les options', 'configuration'),
+              action('Recette de production', 'recipe'),
+              action('Comptage ou variation de stock', 'stock'),
+            ],
+          ),
+          for (final kind in ['TECHNICAL', 'BUSINESS']) ...[
+            title(
+              kind == 'TECHNICAL'
+                  ? 'Blocages techniques et opérationnels'
+                  : 'Validations métier à compléter',
+            ),
+            if (!blockers.any((b) => (b['kind'] ?? 'BUSINESS') == kind))
+              const Text('Aucun point signalé dans cette catégorie.'),
+            for (final point in blockers.where(
+              (b) => (b['kind'] ?? 'BUSINESS') == kind,
+            ))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(_text(point['label'])),
+                    if (point['target'] is String)
+                      TextButton(
+                        onPressed: canCorrect(point['target'] as String)
+                            ? () => correct(point['target'] as String)
+                            : null,
+                        child: const Text('Ouvrir le formulaire de correction'),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+          title('Composition et prix serveur'),
+          if (row['preview'] == null)
+            const Text(
+              'Composition minimale indisponible. Corrigez les groupes et incompatibilités.',
+            )
+          else
+            Text(
+              'Composition minimale : ${_map(row['preview'])['unitPrice']} FCFA par article. Choisissez d’autres options dans le configurateur pour recalculer le prix serveur.',
+            ),
+          title('Recette de production'),
+          Text(
+            row['recipe'] == null
+                ? 'Aucune recette de production enregistrée.'
+                : '${_map(row['recipe'])['name']} · ${_map(row['recipe'])['status'] == 'ACTIVE' ? 'active en production' : 'brouillon à valider'}',
+          ),
+          title('Fiche proposée à la cuisine'),
           Text(_text(proposal['description'])),
           Text(_text(proposal['portion'])),
-          const SizedBox(height: 12),
           Text(_text(proposal['caveat'])),
-          const SizedBox(height: 12),
           for (final item in _rows(proposal['ingredients']))
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(top: 8),
               child: Text(
                 '${item['name']} — ${item['quantity'] == null ? 'quantité à préciser' : '${item['quantity']} ${item['unit']} proposés'}\n${item['basis']}',
               ),
@@ -370,89 +489,45 @@ class _CatalogPreparationDetailState extends State<CatalogPreparationDetail> {
           Text(
             'Allergènes à confirmer : ${(proposal['allergensToConfirm'] as List? ?? []).isEmpty ? 'informations insuffisantes ; vérifier chaque ingrédient' : (proposal['allergensToConfirm'] as List).join(', ')}',
           ),
-          const SizedBox(height: 16),
-          Text(
-            'Options et suppléments enregistrés',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          title('Options et suppléments enregistrés'),
           for (final option in _rows(proposal['options']))
             Padding(
-              padding: const EdgeInsets.only(top: 6),
+              padding: const EdgeInsets.only(bottom: 8),
               child: Text(
-                '${option['group']} · ${option['label']} : ${option['priceDelta']} FCFA\nAllergènes déclarés pour cette option : ${(option['allergens'] as List? ?? []).isEmpty ? 'à confirmer' : (option['allergens'] as List).join(', ')}',
+                '${option['group']} · ${option['label']} : ${option['priceDelta']} FCFA · ${option['available'] == true ? 'disponible' : 'indisponible'}',
               ),
             ),
-          const SizedBox(height: 16),
-          Text(
-            'Photo à fournir',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
+          title('Photo à fournir'),
           Text(_text(proposal['photoBrief'])),
-          const Divider(height: 32),
-          Text(
-            'Cuisine et livraison',
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          title('Cuisine et livraison'),
           Text(
             '${_text(kitchen['name'])} · ${kitchen['active'] == true ? 'active' : 'inactive'}',
           ),
           Text(
             'Adresse : ${kitchen['address'] == '' ? 'à renseigner' : _text(kitchen['address'])}',
           ),
-          Text(
-            'Capacité enregistrée : ${_text(kitchen['capacity'])} · à confirmer avant ouverture',
-          ),
-          Text(_text(row['notice'])),
+          Text('Capacité enregistrée : ${_text(kitchen['capacity'])}'),
+          if (_rows(kitchen['schedules']).isEmpty)
+            const Text('Horaires non renseignés.'),
+          for (final slot in _rows(kitchen['schedules']))
+            Text(
+              '${slot['dayOfWeek'] is int && (slot['dayOfWeek'] as int) >= 1 && (slot['dayOfWeek'] as int) <= 7 ? kitchenDays[(slot['dayOfWeek'] as int) - 1] : 'Jour à vérifier'} : ${slot['opensAt']}–${slot['closesAt']} · ${slot['timezone']}',
+            ),
           if (_rows(row['zones']).isEmpty)
             const Text('Aucune zone de livraison enregistrée.'),
           for (final zone in _rows(row['zones']))
             Text(
-              '${zone['name']} : ${zone['deliveryFee']} FCFA · ${zone['etaMinutes']} min',
+              '${zone['name']} : ${zone['served'] == true ? 'desservie' : 'non desservie'} · ${zone['deliveryFee']} FCFA · ${zone['etaMinutes']} min',
             ),
-          if (widget.api.allows('inventory.write') &&
-              widget.api.kitchenScope.selectedId == row['kitchenId']) ...[
-            const Divider(height: 32),
-            Text(
-              'Ajouter des portions réellement comptées',
-              style: Theme.of(context).textTheme.titleLarge,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: action(
+              'Gérer la cuisine, les horaires et les zones',
+              'kitchen',
             ),
-            const Text(
-              'Saisissez uniquement les portions supplémentaires disponibles. Cette saisie ne valide ni la recette ni la mise en vente.',
-            ),
-            const SizedBox(height: 20),
-            TextField(
-              controller: quantity,
-              enabled: !busy && !finished,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(
-                labelText: 'Nombre de portions à ajouter',
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: reason,
-              enabled: !busy && !finished,
-              maxLength: 500,
-              decoration: const InputDecoration(
-                labelText: 'Motif et référence du comptage',
-              ),
-            ),
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: FilledButton(
-                onPressed: busy || finished ? null : saveStock,
-                child: Text(
-                  busy ? 'Enregistrement…' : 'Enregistrer le stock compté',
-                ),
-              ),
-            ),
-            if (message != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 12),
-                child: Text(message!),
-              ),
-          ],
+          ),
+          const SizedBox(height: 16),
+          Text(_text(row['notice'])),
         ],
       ),
     );

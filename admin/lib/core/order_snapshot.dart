@@ -33,6 +33,10 @@ class AdminOrderedItem {
     required this.options,
     required this.allergens,
     required this.allergensKnown,
+    this.allergensVerified = false,
+    this.cakeMessage = '',
+    this.referenceImageUrl = '',
+    this.manualDescription = '',
     required this.productVersion,
   });
 
@@ -47,6 +51,8 @@ class AdminOrderedItem {
   final List<AdminOrderedOption> options;
   final List<String> allergens;
   final bool allergensKnown;
+  final bool allergensVerified;
+  final String cakeMessage, referenceImageUrl, manualDescription;
   final int? productVersion;
 
   factory AdminOrderedItem.fromJson(Map<String, dynamic> json) =>
@@ -82,6 +88,14 @@ class AdminOrderedItem {
             (json['allergens'] as List).every(
               (value) => value is String && value.trim().isNotEmpty,
             ),
+        cakeMessage: json['cake'] is Map ? _text(json['cake']['message']) : '',
+        referenceImageUrl: json['cake'] is Map
+            ? _text(json['cake']['referenceImageUrl'])
+            : '',
+        manualDescription: _text(json['manualDescription']),
+        allergensVerified:
+            json['provenance'] is Map &&
+            json['provenance']['allergensStatus'] == 'VERIFIED',
         productVersion: json['productVersion'] is int
             ? json['productVersion'] as int
             : null,

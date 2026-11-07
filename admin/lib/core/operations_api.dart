@@ -23,7 +23,7 @@ class AdminResource {
 
 const operationResources = <int, List<AdminResource>>{
   6: [
-    AdminResource('Cuisines', '/admin/kitchens', '', {
+    AdminResource('Cuisines', '/admin/kitchens', 'kitchens.read', {
       'name': 'Cuisine',
     }, search: false),
     AdminResource('Fournisseurs', '/admin/suppliers', 'purchases.read', {
@@ -88,12 +88,13 @@ const operationResources = <int, List<AdminResource>>{
   ],
   10: [
     AdminResource('Clients', '/admin/customers', 'customers.read', {
+      'id': 'Identifiant',
       'displayName': 'Nom',
       'email': 'Email',
       'phone': 'Téléphone',
       'completedOrders': 'Commandes terminées',
       'totalSpent': 'Total dépensé (XOF)',
-    }),
+    }, detail: true),
   ],
   11: [
     AdminResource('Coupons', '/admin/coupons', 'marketing.read', {
@@ -103,12 +104,21 @@ const operationResources = <int, List<AdminResource>>{
       'active': 'Actif',
       'expiresAt': 'Expiration',
     }),
-    AdminResource('Campagnes', '/admin/campaigns', 'marketing.read', {
-      'name': 'Nom',
-      'title': 'Titre',
-      'body': 'Message',
-      'status': 'Statut',
-    }, note: 'Brouillons uniquement : aucun envoi de campagne n’est simulé.'),
+    AdminResource(
+      'Campagnes',
+      '/admin/campaigns',
+      'marketing.read',
+      {
+        'name': 'Nom',
+        'title': 'Titre',
+        'body': 'Message',
+        'status': 'Statut',
+        'scheduledAt': 'Date prévue',
+        'archivedAt': 'Archivage',
+      },
+      detail: true,
+      note: 'Validez une audience consentante depuis le détail. Les résultats distinguent acceptation, échec et résultat inconnu.',
+    ),
   ],
   12: [
     AdminResource('Personnel', '/admin/staff', 'iam.manage', {
@@ -122,9 +132,12 @@ const operationResources = <int, List<AdminResource>>{
   14: [
     AdminResource('Audit', '/admin/audit-logs', 'audit.read', {
       'createdAt': 'Date',
+      'actorName': 'Responsable',
       'action': 'Action',
       'resourceId': 'Ressource',
       'reason': 'Motif',
+      'before': 'Avant',
+      'after': 'Après',
     }),
   ],
   17: [

@@ -134,7 +134,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(reviews, 1);
       expect(find.text('Confirmer'), findsNothing);
-      expect(find.textContaining('VERIFIED'), findsOneWidget);
+      expect(find.textContaining('Identité vérifiée'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

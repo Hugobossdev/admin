@@ -21,7 +21,7 @@ void main() {
     await tester.pumpWidget(const MiadounouAdminApp(demo: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('Bonjour Jean 👋'), findsOneWidget);
+    expect(find.text('Bonjour Jean'), findsOneWidget);
     expect(find.text('Commandes récentes'), findsOneWidget);
     expect(find.text('DÉMO LOCALE'), findsOneWidget);
 
@@ -39,7 +39,7 @@ void main() {
     await tester.pumpWidget(const MiadounouAdminApp(demo: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('Bonjour Jean 👋'), findsOneWidget);
+    expect(find.text('Bonjour Jean'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
     addTearDown(() {
@@ -197,6 +197,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.pendingFollowUps, beforeFollowUps + 1);
 
+      // Le menu est paresseux : il faut le faire défiler pour construire cette entrée.
+      await tester.drag(find.byType(ListView).first, const Offset(0, -120));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Marketing'));
       await tester.pumpAndSettle();
       expect(find.text('Campagnes actives'), findsOneWidget);
@@ -210,6 +213,8 @@ void main() {
 
       await tester.drag(find.byType(ListView).first, const Offset(0, -500));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Personnel'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Personnel'));
       await tester.pumpAndSettle();
       expect(find.text('Personnel & accès'), findsOneWidget);
@@ -217,6 +222,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.pendingStaffInvites, 0);
 
+      await tester.ensureVisible(find.text('Rapports'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Rapports'));
       await tester.pumpAndSettle();
       expect(find.text('Rapports & analyses'), findsOneWidget);

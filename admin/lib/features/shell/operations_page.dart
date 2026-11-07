@@ -1,3 +1,8 @@
+import '../../core/admin_navigation.dart';
+import '../marketing/campaign_detail.dart';
+import '../crm/customer_detail.dart';
+import '../crm/support_panel.dart';
+import '../kitchens/kitchens_panel.dart';
 import 'purchase_dialog.dart';
 import '../identity/staff_access_dialog.dart';
 
@@ -105,7 +110,11 @@ class _OperationsPageState extends State<OperationsPage> {
           return;
         }
         analytics = data;
-      } else if (resources.isNotEmpty) {
+      } else if (resources.isNotEmpty &&
+          ![
+            '/admin/kitchens',
+            '/admin/support/tickets',
+          ].contains(resource.path)) {
         final data = await widget.api.fetchResource(
           resource,
           page: page,
@@ -206,6 +215,38 @@ class _OperationsPageState extends State<OperationsPage> {
     final requestedTab = tab;
     final id = row['id'] ?? row['userId'];
     if (id is! String) return;
+    final routePage = <String, int>{
+      '/admin/campaigns': 11,
+      '/admin/customers': 10,
+      '/admin/dispatch/jobs': 7,
+      '/admin/drivers': 8,
+    }[target.path];
+    if (routePage != null &&
+        AdminNavigationScope.open(
+          context,
+          routePage,
+          id: id,
+          kitchen: api.kitchenScope.selectedId ?? 'all',
+        )) {
+      return;
+    }
+
+    if (target.path == '/admin/campaigns') {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => CampaignDetail(api: api, id: id),
+      );
+      if (mounted) await load();
+      return;
+    }
+    if (target.path == '/admin/customers') {
+      await showDialog<void>(
+        context: context,
+        builder: (_) => CustomerDetail(api: api, id: id),
+      );
+      if (mounted) await load();
+      return;
+    }
     if (target.path == '/admin/purchase-orders') {
       await showDialog<void>(
         context: context,
@@ -291,6 +332,38 @@ class _OperationsPageState extends State<OperationsPage> {
         child: Text('Permission insuffisante pour ce module.'),
       );
     }
+    if (widget.page != 13 && resource.path == '/admin/support/tickets') {
+      return SupportPanel(api: widget.api, isAdmin: widget.role == 'ADMIN');
+    }
+    if (widget.page != 13 && resource.path == '/admin/kitchens') {
+      return Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: Wrap(
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                for (var i = 0; i < resources.length; i++)
+                  ChoiceChip(
+                    label: Text(resources[i].title),
+                    selected: i == tab,
+                    onSelected: (_) {
+                      setState(() {
+                        tab = i;
+                        page = 1;
+                        search = '';
+                      });
+                      load();
+                    },
+                  ),
+              ],
+            ),
+          ),
+          Expanded(child: KitchensPanel(api: widget.api)),
+        ],
+      );
+    }
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -340,6 +413,12 @@ class _OperationsPageState extends State<OperationsPage> {
             'Statistiques calculées par le serveur. Période : 30 derniers jours par défaut.',
           ),
         if (widget.page != 13 && resource.note != null) Text(resource.note!),
+        if (widget.page != 13 &&
+            resource.path == '/admin/customers' &&
+            !widget.api.allows('customers.pii'))
+          const Text(
+            'Coordonnées masquées pour ce profil. Recherche par identifiant client complet.',
+          ),
         if (widget.page != 13 &&
             resource.scoped &&
             widget.api.kitchenScope.selectedId == null)
@@ -400,8 +479,12 @@ class _OperationsPageState extends State<OperationsPage> {
                         child: SelectableText(
                           '${entry.value} : ${widget.page == 7 || widget.page == 8
                               ? dispatchLabel(row[entry.key])
+                              : resource.path == '/admin/campaigns' && entry.key == 'status'
+                              ? campaignLabels[row[entry.key]] ?? displayValue(row[entry.key])
                               : resource.path == '/admin/purchase-orders' && entry.key == 'status'
                               ? purchaseStatus(row[entry.key])
+                              : resource.path == '/admin/customers' && ['displayName', 'email', 'phone'].contains(entry.key) && (row['piiAvailable'] == false || !widget.api.allows('customers.pii'))
+                              ? 'Masqué pour ce profil'
                               : displayValue(row[entry.key])}',
                         ),
                       ),

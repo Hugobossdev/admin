@@ -1,13 +1,19 @@
 import 'package:flutter/foundation.dart';
 
 class AdminDashboardKitchen {
-  const AdminDashboardKitchen({required this.id, required this.name});
+  const AdminDashboardKitchen({
+    required this.id,
+    required this.name,
+    this.active = true,
+  });
   final String id;
   final String name;
+  final bool active;
 
   factory AdminDashboardKitchen.fromJson(Map<String, dynamic> json) =>
       AdminDashboardKitchen(
         id: json['id'] is String ? json['id'] as String : '',
+        active: json['active'] != false,
         name: json['name'] is String ? json['name'] as String : 'Cuisine',
       );
 }
@@ -48,6 +54,25 @@ class AdminKitchenScope extends ChangeNotifier {
     );
     _selectedId = _kitchens.isEmpty ? null : _kitchens.first.id;
     configured = true;
+    _revision++;
+    notifyListeners();
+  }
+
+  void reconcile(List<AdminDashboardKitchen> available) {
+    // STAFF receives only its server-authorized assignment; ADMIN may discover new kitchens.
+    final allowed = _globalAllowed
+        ? available
+        : available
+              .where((k) => _kitchens.any((old) => old.id == k.id))
+              .toList();
+    _kitchens = List.unmodifiable(
+      {for (final kitchen in allowed) kitchen.id: kitchen}.values,
+    );
+    if (_selectedId != null && !_kitchens.any((k) => k.id == _selectedId)) {
+      _selectedId = _kitchens.isEmpty ? null : _kitchens.first.id;
+    } else if (_selectedId == null && !_globalAllowed && _kitchens.isNotEmpty) {
+      _selectedId = _kitchens.first.id;
+    }
     _revision++;
     notifyListeners();
   }

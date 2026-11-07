@@ -92,8 +92,16 @@ class AdminDashboardSnapshot {
     this.period,
     this.generatedAt,
     this.paidOrders,
+    this.catalog,
+    this.ordersByStatus = const {},
+    this.ordersByProduction = const {},
+    this.ordersByDelivery = const {},
+    this.lastSyncAt,
   });
 
+  final AdminDashboardCatalog? catalog;
+  final Map<String, int> ordersByStatus, ordersByProduction, ordersByDelivery;
+  final DateTime? lastSyncAt;
   final AdminReportPeriod? period;
   final DateTime? generatedAt;
   final int? paidOrders;
@@ -117,6 +125,15 @@ class AdminDashboardSnapshot {
       averageBasket: _int(json['averageBasket']),
       pendingProduction: _int(json['pendingProduction']),
       lowStock: _int(json['lowStock']),
+      catalog: json['catalog'] is Map<String, dynamic>
+          ? AdminDashboardCatalog.fromJson(json['catalog'] as Map<String, dynamic>)
+          : null,
+      ordersByStatus: _counters(json['ordersByStatus']),
+      ordersByProduction: _counters(json['ordersByProduction']),
+      ordersByDelivery: _counters(json['ordersByDelivery']),
+      lastSyncAt: json['sync'] is Map
+          ? DateTime.tryParse('${(json['sync'] as Map)['lastPublishedAt'] ?? ''}')
+          : null,
       recentOrders: ordersJson is List
           ? ordersJson
                 .whereType<Map<String, dynamic>>()
@@ -131,6 +148,101 @@ class AdminDashboardSnapshot {
           : const [],
     );
   }
+}
+
+class AdminDashboardCatalog {
+  const AdminDashboardCatalog({
+    required this.active,
+    required this.draft,
+    required this.archived,
+    required this.availableNow,
+    required this.unavailable,
+    required this.configurable,
+    required this.allergensVerified,
+    required this.allergensUnverified,
+    required this.incomplete,
+    required this.categories,
+    required this.alerts,
+    this.stockStates = const {},
+    this.total = 0,
+    this.stockStale = 0,
+  });
+
+  final int total, stockStale;
+  final int active,
+      draft,
+      archived,
+      availableNow,
+      unavailable,
+      configurable,
+      allergensVerified,
+      allergensUnverified,
+      incomplete,
+      categories;
+  final List<AdminDashboardAlert> alerts;
+  final Map<String, int> stockStates;
+
+  factory AdminDashboardCatalog.fromJson(Map<String, dynamic> json) =>
+      AdminDashboardCatalog(
+        total: _int(json['total']),
+        stockStale: _int(json['stockStale']),
+        active: _int(json['active']),
+        draft: _int(json['draft']),
+        archived: _int(json['archived']),
+        availableNow: _int(json['availableNow']),
+        unavailable: _int(json['unavailable']),
+        configurable: _int(json['configurable']),
+        allergensVerified: _int(json['allergensVerified']),
+        allergensUnverified: _int(json['allergensUnverified']),
+        incomplete: _int(json['incomplete']),
+        categories: _int(json['categories']),
+        stockStates: json['stockStates'] is Map
+            ? {
+                for (final e in (json['stockStates'] as Map).entries)
+                  '${e.key}': _int(e.value),
+              }
+            : const {},
+        alerts: json['alerts'] is List
+            ? (json['alerts'] as List)
+                  .whereType<Map<String, dynamic>>()
+                  .map(AdminDashboardAlert.fromJson)
+                  .toList(growable: false)
+            : const [],
+      );
+}
+
+class AdminDashboardAlert {
+  const AdminDashboardAlert({
+    required this.code,
+    required this.severity,
+    required this.count,
+  });
+  final String code, severity;
+  final int count;
+
+  factory AdminDashboardAlert.fromJson(Map<String, dynamic> json) =>
+      AdminDashboardAlert(
+        code: _string(json['code']),
+        severity: _string(json['severity']),
+        count: _int(json['count']),
+      );
+
+  String get label => switch (code) {
+    'PRODUCTS_INCOMPLETE' =>
+      '$count produit(s) actif(s) incomplet(s) (description, image, prix ou catégorie)',
+    'ALLERGENS_UNVERIFIED' =>
+      '$count produit(s) actif(s) aux allergènes non vérifiés',
+    'PRODUCTS_UNAVAILABLE' => '$count produit(s) actif(s) indisponible(s)',
+    'STOCK_OUT' => '$count produit(s) actif(s) en rupture',
+    'STOCK_LOW' => '$count produit(s) actif(s) à stock faible',
+    'STOCK_STALE' => '$count produit(s) au comptage obsolète : à recompter',
+    'INVENTORY_TO_VALIDATE' => '$count inventaire(s) à valider',
+    'STOCK_UNATTRIBUTED' => '$count mouvement(s) de stock sans origine déclarée : à examiner',
+    'OUTBOX_BACKLOG' => '$count événement(s) en attente de synchronisation',
+    'STOCK_UNKNOWN' =>
+      '$count produit(s) actif(s) au stock non compté (valeur de test ou absente) : faire un comptage réel',
+    _ => '$count alerte(s) $code',
+  };
 }
 
 class AdminProductRecord {
@@ -154,6 +266,9 @@ class AdminProductRecord {
     required this.modifierGroups,
     required this.stockQuantity,
     required this.reservedQuantity,
+    this.stockState,
+    this.stockStale = false,
+    this.updatedAt,
     required this.version,
   });
 
@@ -175,6 +290,9 @@ class AdminProductRecord {
   final List<Map<String, dynamic>> variants;
   final List<Map<String, dynamic>> modifierGroups;
   final int stockQuantity;
+  final String? stockState;
+  final bool stockStale;
+  final DateTime? updatedAt;
   final int reservedQuantity;
   final int version;
 
@@ -200,6 +318,9 @@ class AdminProductRecord {
       tags: _strings(json['tags']),
       variants: _maps(json['variants']),
       modifierGroups: _maps(json['modifierGroups']),
+      stockState: json['stockState'] is String ? json['stockState'] as String : null,
+      stockStale: json['stockStale'] == true,
+      updatedAt: DateTime.tryParse(_string(json['updatedAt'])),
       stockQuantity: _int(json['stockQuantity']),
       reservedQuantity: _int(json['reservedQuantity']),
       version: json['version'] is int && (json['version'] as int) > 0
@@ -426,6 +547,7 @@ class AdminOrderDetail {
     required this.order,
     required this.customerPhone,
     this.deliveryId,
+    this.refundableAmount,
     required this.paymentMethod,
     required this.deliveryStatus,
     required this.subtotal,
@@ -441,6 +563,7 @@ class AdminOrderDetail {
   final AdminOrderRecord order;
   final String customerPhone;
   final String? deliveryId;
+  final int? refundableAmount;
   final String paymentMethod;
   final String deliveryStatus;
   final int subtotal;
@@ -457,6 +580,9 @@ class AdminOrderDetail {
     return AdminOrderDetail(
       order: AdminOrderRecord.fromJson(json),
       deliveryId: _nullableString(json['deliveryId']),
+      refundableAmount: json['refundableAmount'] is int
+          ? json['refundableAmount'] as int
+          : null,
       customerPhone: customer is Map<String, dynamic>
           ? _string(customer['phone'])
           : '',
@@ -486,6 +612,7 @@ class AdminPaymentRecord {
     required this.provider,
     required this.providerReference,
     required this.createdAt,
+    this.isSandbox = false,
   });
 
   final String id;
@@ -496,6 +623,9 @@ class AdminPaymentRecord {
   final String provider;
   final String providerReference;
   final DateTime? createdAt;
+  final bool isSandbox;
+  String get providerLabel =>
+      isSandbox ? '$provider — test (aucun débit réel)' : provider;
 
   factory AdminPaymentRecord.fromJson(Map<String, dynamic> json) =>
       AdminPaymentRecord(
@@ -507,6 +637,10 @@ class AdminPaymentRecord {
         provider: _string(json['provider'], fallback: '—'),
         providerReference: _string(json['providerReference']),
         createdAt: DateTime.tryParse(_string(json['createdAt'])),
+        isSandbox:
+            json['provider'] == 'paydunya' &&
+            json['providerPayload'] is Map &&
+            (json['providerPayload'] as Map)['mode'] == 'test',
       );
 }
 
@@ -654,12 +788,16 @@ class AdminCategoryRecord {
     required this.slug,
     required this.sortOrder,
     this.updatedAt,
+    this.imageUrl,
+    this.productCount = 0,
   });
 
   final String id;
   final String name;
   final String slug;
   final int sortOrder;
+  final String? imageUrl;
+  final int productCount;
   final DateTime? updatedAt;
 
   factory AdminCategoryRecord.fromJson(Map<String, dynamic> json) =>
@@ -669,6 +807,8 @@ class AdminCategoryRecord {
         slug: _string(json['slug']),
         sortOrder: _int(json['sortOrder']),
         updatedAt: DateTime.tryParse(_string(json['updatedAt'])),
+        imageUrl: json['imageUrl'] is String ? json['imageUrl'] as String : null,
+        productCount: _int(json['productCount']),
       );
 }
 
@@ -687,6 +827,7 @@ class AdminCategoriesPage {
 
 class AdminRecipeRecord {
   const AdminRecipeRecord({
+    this.status = 'ACTIVE',
     this.selectionMode = 'BASE_ONLY',
     this.selectionRules = const [],
     required this.id,
@@ -698,6 +839,7 @@ class AdminRecipeRecord {
     required this.version,
   });
 
+  final String status;
   final String selectionMode;
   final List<Map<String, dynamic>> selectionRules;
   final String id;
@@ -710,6 +852,7 @@ class AdminRecipeRecord {
 
   factory AdminRecipeRecord.fromJson(Map<String, dynamic> json) =>
       AdminRecipeRecord(
+        status: _string(json['status'], fallback: 'ACTIVE'),
         selectionMode: _string(json['selectionMode'], fallback: 'BASE_ONLY'),
         selectionRules: _maps(json['selectionRules']),
         id: _string(json['id']),
@@ -911,7 +1054,13 @@ class AdminApiClient {
 
   final _catalogWrites = <String, AdminCatalogWrite>{};
   String _catalogWriteSlot(String path) =>
-      (path.startsWith('/admin/catalog/categories') ||
+      (path.startsWith('/admin/kitchens') ||
+          path.startsWith('/admin/customers') ||
+          path.startsWith('/admin/campaigns') ||
+          path.startsWith('/admin/coupons') ||
+          path.startsWith('/support/tickets') ||
+          path.startsWith('/admin/support/tickets') ||
+          path.startsWith('/admin/catalog/categories') ||
           path.startsWith('/admin/payouts') ||
           path.startsWith('/admin/suppliers'))
       ? path
@@ -1015,6 +1164,7 @@ class AdminApiClient {
     kitchenScope.reset();
     dashboardPeriod.choosePreset('today');
     financePeriod.choosePreset('30d');
+    reportsPeriod.choosePreset('30d');
     _mutations?.reset();
     sessionVersion.value++;
   }
@@ -1022,6 +1172,7 @@ class AdminApiClient {
   final kitchenScope = AdminKitchenScope();
   final dashboardPeriod = AdminReportSelection('today');
   final financePeriod = AdminReportSelection('30d');
+  final reportsPeriod = AdminReportSelection('30d');
   String? accessToken;
   String? refreshToken;
   Future<void>? _refreshing;
@@ -1480,8 +1631,9 @@ class AdminApiClient {
     bool uncategorized = false,
     int? page,
     int limit = 25,
+    AdminProductFilters filters = const AdminProductFilters(),
   }) async {
-    final query = <String, String>{'page': '1', 'limit': '100'};
+    final query = <String, String>{'page': '1', 'limit': '100', ...filters.query};
     if (search != null && search.trim().isNotEmpty) {
       query['search'] = search.trim();
     }
@@ -1536,6 +1688,29 @@ class AdminApiClient {
     AdminCategoryRecord.fromJson,
     resume: resume,
   );
+
+  Future<dynamic> moveProducts({
+    required List<String> productIds,
+    required String? targetCategoryId,
+    required String reason,
+  }) => post(
+    '/admin/catalog/categories/move-products',
+    body: {
+      'productIds': productIds,
+      'targetCategoryId': targetCategoryId,
+      'reason': reason.trim(),
+    },
+    authenticated: true,
+    idempotencyKey: newMutationKey(),
+  );
+
+  Future<dynamic> reorderCategories(List<String> categoryIds, String reason) =>
+      post(
+        '/admin/catalog/categories/reorder',
+        body: {'categoryIds': categoryIds, 'reason': reason.trim()},
+        authenticated: true,
+        idempotencyKey: newMutationKey(),
+      );
 
   Future<void> deleteCategory(String id, String reason) async {
     await delete(
@@ -1817,7 +1992,14 @@ class AdminApiClient {
     String path, {
     Object? body,
     bool authenticated = false,
-  }) => request('PUT', path, body: body, authenticated: authenticated);
+    String? idempotencyKey,
+  }) => request(
+    'PUT',
+    path,
+    body: body,
+    authenticated: authenticated,
+    idempotencyKey: idempotencyKey,
+  );
 
   Future<dynamic> patch(
     String path, {
@@ -1865,20 +2047,30 @@ class AdminApiClient {
     final revision = kitchenScope.revision;
     final sessionEpoch = _sessionEpoch;
     final sentAccess = accessToken;
-    final scoped = _isKitchenScopedPath(uri.path);
+    final scoped =
+        _isKitchenScopedPath(uri.path) &&
+        !(uri.path.endsWith('/admin/support/tickets') &&
+            uri.queryParameters['kind'] == 'account');
+    // Global CRM/ticket access does not require a selected kitchen, but a
+    // changed UI context must still invalidate late responses and retries.
+    final contextBound =
+        scoped ||
+        RegExp(r'/(?:admin/)?support/tickets(?:/|$)').hasMatch(uri.path) ||
+        RegExp(r'/admin/(customers|campaigns|coupons)(?:/|$)')
+            .hasMatch(uri.path);
     final preview =
         method == 'POST' &&
         RegExp(r'/admin/catalog/products/[^/]+/preview$').hasMatch(uri.path);
     final accountReview =
-        method == 'POST' &&
-        RegExp(r'/admin/support/tickets/[^/]+/account-review$')
+        ['POST', 'PUT'].contains(method) &&
+        RegExp(r'/admin/support/tickets/[^/]+/(account-review|management)$')
             .hasMatch(uri.path);
     if (scoped && kitchenScope.configured) {
       if (!kitchenScope.hasAccess && !accountReview) {
         throw const AdminApiException(
           403,
           'NO_KITCHEN',
-          'Aucune cuisine active autorisée.',
+          'Aucune cuisine autorisée.',
         );
       }
       final selected = kitchenScope.selectedId;
@@ -1902,6 +2094,7 @@ class AdminApiClient {
       }
       if (!['GET', 'HEAD'].contains(method) &&
           !preview &&
+          !uri.path.endsWith('/admin/reports/export') &&
           !accountReview &&
           !kitchenScope.canMutate) {
         throw const AdminApiException(
@@ -1935,7 +2128,7 @@ class AdminApiClient {
           'La session a changé.',
         );
       }
-      if (scoped && revision != kitchenScope.revision) {
+      if (contextBound && revision != kitchenScope.revision) {
         throw const AdminApiException(
           409,
           'KITCHEN_CONTEXT_CHANGED',
@@ -1951,7 +2144,7 @@ class AdminApiClient {
           'La session a changé.',
         );
       }
-      if (scoped && revision != kitchenScope.revision) {
+      if (contextBound && revision != kitchenScope.revision) {
         throw const AdminApiException(
           409,
           'KITCHEN_CONTEXT_CHANGED',
@@ -1970,7 +2163,7 @@ class AdminApiClient {
             'Session expirée.',
           );
         }
-        if (scoped && revision != kitchenScope.revision) {
+        if (contextBound && revision != kitchenScope.revision) {
           throw const AdminApiException(
             409,
             'KITCHEN_CONTEXT_CHANGED',
@@ -2566,6 +2759,7 @@ class AdminCatalogController extends AdminKitchenController {
   String? error;
 
   final query = AdminListQuery();
+  AdminProductFilters filters = const AdminProductFilters();
   void searchChanged(String value) {
     query.reset(search: value);
     items = const [];
@@ -2573,6 +2767,13 @@ class AdminCatalogController extends AdminKitchenController {
     error = null;
     debounce(load);
     notifyListeners();
+  }
+
+  Future<void> filtersChanged(AdminProductFilters next) async {
+    filters = next;
+    query.reset();
+    items = const [];
+    await load();
   }
 
   Future<void> filterChanged(String categoryId) async {
@@ -2604,6 +2805,7 @@ class AdminCatalogController extends AdminKitchenController {
           uncategorized: query.filter == 'uncategorized',
           page: query.page,
           limit: query.limit,
+          filters: filters,
         ),
         api.fetchCategories(),
       ]);
@@ -2644,6 +2846,18 @@ class AdminCatalogController extends AdminKitchenController {
 
   Future<bool> deleteCategory(String id, String reason) =>
       _mutate(() => api.deleteCategory(id, reason));
+
+  Future<bool> moveProducts(List<String> ids, String? target, String reason) =>
+      _mutate(
+        () => api.moveProducts(
+          productIds: ids,
+          targetCategoryId: target,
+          reason: reason,
+        ),
+      );
+
+  Future<bool> reorderCategories(List<String> ids, String reason) =>
+      _mutate(() => api.reorderCategories(ids, reason));
 
   Future<bool> _mutate(Future<dynamic> Function() operation) =>
       performMutation(operation, load, (exception) {
@@ -2925,10 +3139,17 @@ bool _isKitchenScopedPath(String path) {
   final index = path.indexOf('/admin/');
   if (index < 0) return false;
   final resource = path.substring(index + '/admin/'.length);
+  // Ticket identity and STAFF scope are enforced server-side, including global account tickets.
+  if (RegExp(
+    r'^support/tickets/[^/]+(?:/(management|assignees|history|account-review|privacy-preparation))?$',
+  ).hasMatch(resource)) {
+    return false;
+  }
   return [
     'mutation-intents',
     'dashboard',
     'orders',
+    'cake-quotes',
     'kds',
     'catalog/products',
     'ingredients',
@@ -2941,6 +3162,7 @@ bool _isKitchenScopedPath(String path) {
     'purchase-orders',
     'support',
     'analytics',
+    'reports',
   ].any((prefix) => resource == prefix || resource.startsWith('$prefix/'));
 }
 
@@ -2951,6 +3173,7 @@ bool _acceptsKitchenFilter(String path) {
     'mutation-intents',
     'dashboard',
     'orders',
+    'cake-quotes',
     'kds/tickets',
     'catalog/products',
     'ingredients',
@@ -2964,6 +3187,7 @@ bool _acceptsKitchenFilter(String path) {
     'purchase-orders',
     'support/tickets',
     'analytics',
+    'reports',
   }.contains(path.substring(index + '/admin/'.length));
 }
 
@@ -3028,3 +3252,53 @@ String _formatItems(dynamic value) {
   }
   return labels.isEmpty ? 'Commande' : labels.join(' · ');
 }
+
+Map<String, int> _counters(Object? value) => value is Map
+    ? {for (final e in value.entries) '${e.key}': _int(e.value)}
+    : const {};
+
+/// Filtres serveur de la liste des produits. Valeur nulle : filtre inactif.
+class AdminProductFilters {
+  const AdminProductFilters({
+    this.status,
+    this.available,
+    this.stockState,
+    this.stockStale,
+    this.updatedWithinDays,
+    this.sort = 'created',
+  });
+  final String? status, stockState;
+  final bool? available, stockStale;
+  final int? updatedWithinDays;
+  final String sort;
+
+  bool get active =>
+      status != null ||
+      available != null ||
+      stockState != null ||
+      stockStale != null ||
+      updatedWithinDays != null;
+
+  Map<String, String> get query => {
+    if (status != null) 'status': status!,
+    if (available != null) 'available': '$available',
+    if (stockState != null) 'stockState': stockState!,
+    if (stockStale != null) 'stockStale': '$stockStale',
+    if (updatedWithinDays != null)
+      'updatedFrom': DateTime.now()
+          .toUtc()
+          .subtract(Duration(days: updatedWithinDays!))
+          .toIso8601String(),
+    if (sort != 'created') 'sort': sort,
+  };
+}
+
+/// Libellé français d'un état de stock produit renvoyé par le Core API.
+String stockStateLabel(String? state) => switch (state) {
+  'DISPONIBLE' => 'Disponible',
+  'FAIBLE' => 'Stock faible',
+  'RUPTURE' => 'Rupture',
+  'INDISPONIBLE' => 'Indisponible',
+  'INCONNU' => 'Stock inconnu (non compté)',
+  _ => 'État de stock non fourni',
+};

@@ -52,10 +52,12 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
   final variants = <Map<String, dynamic>>[];
   final selectionRules = <Map<String, dynamic>>[];
   String selectionMode = 'BASE_ONLY';
+  String recipeStatus = 'DRAFT';
   late final int revision, session;
   late final String path;
   String? categoryId, productId, error;
   bool busy = false, conflict = false;
+  String? previewImage;
 
   String? get id => switch (widget.kind) {
     CatalogEditorKind.product => widget.product?.id,
@@ -90,6 +92,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
           CatalogEditorKind.product => {
             'name': widget.product?.name ?? '',
             'basePriceMinor': widget.product?.basePriceMinor ?? '',
+            'prepMinutes': widget.product?.prepMinutes ?? '',
             'description': widget.product?.description ?? '',
             'categoryId': widget.product?.categoryId,
             'imageUrl': widget.product?.imageUrl,
@@ -102,8 +105,10 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
           CatalogEditorKind.category => {
             'name': widget.category?.name ?? '',
             'sortOrder': widget.category?.sortOrder ?? 0,
+            'imageUrl': widget.category?.imageUrl,
           },
           CatalogEditorKind.recipe => {
+            'status': widget.recipe?.status ?? 'DRAFT',
             'name': widget.recipe?.name ?? '',
             'instructions': widget.recipe?.instructions ?? '',
             'productId':
@@ -116,6 +121,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
     for (final key in [
       'name',
       'basePriceMinor',
+      'prepMinutes',
       'description',
       'sortOrder',
       'instructions',
@@ -133,6 +139,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
           .cast<Map<String, dynamic>>(),
     );
     selectionMode = initial['selectionMode'] as String? ?? 'BASE_ONLY';
+    recipeStatus = initial['status'] as String? ?? 'DRAFT';
     categoryId = initial['categoryId'] as String?;
     productId = initial['productId'] as String?;
     for (final line in (initial['ingredients'] as List? ?? [])) {
@@ -181,6 +188,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
           'name': value('name'),
           'slug': widget.category?.slug ?? slug(value('name')),
           'sortOrder': int.parse(value('sortOrder')),
+          'imageUrl': value('imageUrl').isEmpty ? null : value('imageUrl'),
           'reason': reason,
           if (id != null)
             'expectedUpdatedAt': widget.category!.updatedAt!
@@ -189,6 +197,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
         };
       case CatalogEditorKind.recipe:
         return {
+          'status': recipeStatus,
           'kitchenId': widget.recipe?.kitchenId ?? widget.kitchenId,
           'productId': productId,
           'name': value('name'),
@@ -214,9 +223,8 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
           else ...{
             'kitchenId': widget.kitchenId,
             'slug': slug(value('name')),
-            'status': 'ACTIVE',
-            'available': true,
-            'prepMinutes': 20,
+            'status': 'DRAFT',
+            'available': false,
             'configurable': false,
             'allergens': [],
             'tags': [],
@@ -227,6 +235,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
           'name': value('name'),
           'description': value('description'),
           'basePriceMinor': int.parse(value('basePriceMinor')),
+          'prepMinutes': int.parse(value('prepMinutes')),
           'categoryId': categoryId,
           'imageUrl': value('imageUrl').isEmpty ? null : value('imageUrl'),
           'variants': variants,
@@ -270,6 +279,31 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
         () => error = 'Chaque ingrédient doit apparaître une seule fois.',
       );
       return;
+    }
+    if (!resume &&
+        widget.kind == CatalogEditorKind.recipe &&
+        recipeStatus == 'ACTIVE' &&
+        selectionMode == 'BY_SELECTION') {
+      final product = widget.products
+          .where((p) => p.id == productId)
+          .firstOrNull;
+      final choices = [
+        for (final v in product?.variants ?? <Map<String, dynamic>>[])
+          'VARIANT:${v['id']}',
+        for (final g in product?.modifierGroups ?? <Map<String, dynamic>>[])
+          for (final o in g['options'] as List) 'OPTION:${o['id']}',
+      ];
+      final rules = selectionRules
+          .map((r) => '${r['kind']}:${r['selectionId']}')
+          .toList();
+      if (choices.any((c) => !rules.contains(c)) ||
+          rules.any((r) => !choices.contains(r)) ||
+          rules.toSet().length != rules.length) {
+        setState(
+          () => error = 'Avant activation, définissez une règle par variante et option. Retirez les règles obsolètes ou dupliquées. Une liste vide déclare explicitement une absence d’effet.',
+        );
+        return;
+      }
     }
     final body = resume ? pending!.body : payload();
     setState(() {
@@ -346,23 +380,38 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
         errorMaxLines: 3,
       ),
       items: [
-        if (line.id != null && !widget.ingredients.any((i) => i.id == line.id))
+        if (line.id != null &&
+            !widget.ingredients.any(
+              (i) =>
+                  i.id == line.id &&
+                  i.kitchenId == (widget.recipe?.kitchenId ?? widget.kitchenId),
+            ))
           DropdownMenuItem(
             value: line.id,
             child: const Text('Ingrédient de la recette'),
           ),
-        for (final i in widget.ingredients)
+        for (final i in widget.ingredients.where(
+          (i) => i.kitchenId == (widget.recipe?.kitchenId ?? widget.kitchenId),
+        ))
           DropdownMenuItem(value: i.id, child: Text('${i.name} · ${i.unit}')),
       ],
       onChanged: locked ? null : (v) => setState(() => line.id = v),
-      validator: (v) => v == null ? 'Choisis un ingrédient.' : null,
+      validator: (v) => v == null
+          ? 'Choisis un ingrédient.'
+          : !widget.ingredients.any(
+              (i) =>
+                  i.id == v &&
+                  i.kitchenId == (widget.recipe?.kitchenId ?? widget.kitchenId),
+            )
+          ? 'Ingrédient absent ou hors cuisine.'
+          : null,
     );
     final quantity = TextFormField(
       controller: line.quantity,
       enabled: !locked,
       keyboardType: TextInputType.number,
       decoration: InputDecoration(
-        labelText: 'Quantité',
+        label: const Text('Quantité par portion', maxLines: 2),
         helperText: widget.ingredients
             .where((i) => i.id == line.id)
             .firstOrNull
@@ -410,7 +459,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
                 children: [
                   Expanded(child: ingredient),
                   const SizedBox(width: 8),
-                  SizedBox(width: 110, child: quantity),
+                  SizedBox(width: 180, child: quantity),
                   remove,
                 ],
               ),
@@ -449,14 +498,25 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
             : (v) => setState(() => categoryId = v == '' ? null : v),
       ),
       const SizedBox(height: 12),
+      Text(
+        'Cuisine de rattachement : ${widget.api.kitchenScope.kitchens.where((k) => k.id == (widget.product?.kitchenId ?? widget.kitchenId)).firstOrNull?.name ?? widget.product?.kitchenId ?? widget.kitchenId ?? 'à sélectionner'}',
+      ),
+      const SizedBox(height: 12),
       textInput('basePriceMinor', 'Prix XOF', integerMax: 100000000),
+      textInput(
+        'prepMinutes',
+        'Préparation (minutes)',
+        integerMin: 1,
+        integerMax: 1440,
+      ),
       textInput('description', 'Description', min: 0, max: 4000, lines: 3),
       TextFormField(
         controller: inputs['imageUrl'],
         enabled: !locked,
         decoration: const InputDecoration(
-          labelText: 'Adresse HTTPS de l’image (facultative)',
-          helperText: 'Laisser vide pour retirer l’image.',
+          labelText: 'Photo · adresse HTTPS',
+          helperText: 'Facultatif. Laisser vide pour retirer l’image.',
+          helperMaxLines: 2,
         ),
         validator: (v) {
           if (v == null || v.trim().isEmpty) return null;
@@ -472,6 +532,23 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
               : null;
         },
       ),
+      TextButton.icon(
+        onPressed: locked
+            ? null
+            : () => setState(() => previewImage = value('imageUrl')),
+        icon: const Icon(Icons.image_outlined),
+        label: const Text('Afficher l’aperçu de la photo'),
+      ),
+      if (previewImage != null && previewImage!.isNotEmpty)
+        Image.network(
+          previewImage!,
+          height: 160,
+          width: double.infinity,
+          fit: BoxFit.contain,
+          errorBuilder: (_, _, _) => const Text(
+            'Photo inaccessible. Vérifiez l’adresse et les droits d’accès ; vos saisies sont conservées.',
+          ),
+        ),
       const SizedBox(height: 16),
       ProductVariantsEditor(
         variants: variants,
@@ -481,19 +558,72 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
     ],
     if (widget.kind == CatalogEditorKind.category)
       textInput('sortOrder', 'Ordre', integerMax: 10000),
+    if (widget.kind == CatalogEditorKind.category)
+      TextFormField(
+        controller: inputs['imageUrl'],
+        enabled: !locked,
+        decoration: const InputDecoration(
+          labelText: 'Image · adresse HTTPS',
+          helperText: 'Facultatif. Laisser vide pour retirer l’image.',
+        ),
+        validator: (v) {
+          if (v == null || v.trim().isEmpty) return null;
+          final uri = Uri.tryParse(v.trim());
+          return v.length > 2000 ||
+                  uri == null ||
+                  uri.host.isEmpty ||
+                  uri.userInfo.isNotEmpty ||
+                  (uri.scheme != 'https' &&
+                      !(uri.scheme == 'http' &&
+                          ['localhost', '127.0.0.1'].contains(uri.host)))
+              ? 'Adresse HTTPS valide requise.'
+              : null;
+        },
+      ),
     if (widget.kind == CatalogEditorKind.recipe) ...[
+      DropdownButtonFormField<String>(
+        initialValue: recipeStatus,
+        isExpanded: true,
+        decoration: const InputDecoration(labelText: 'État de la recette'),
+        items: const [
+          DropdownMenuItem(value: 'DRAFT', child: Text('Brouillon')),
+          DropdownMenuItem(
+            value: 'ACTIVE',
+            child: Text('Active en production'),
+          ),
+        ],
+        onChanged: locked ? null : (v) => setState(() => recipeStatus = v!),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(
+          recipeStatus == 'DRAFT'
+              ? 'Brouillon : aucune réservation d’ingrédient à la commande. Valider les grammages, allergènes et stocks réels avant activation.'
+              : 'Active : les commandes réservent les ingrédients de cette recette. Utiliser les quantités validées en cuisine.',
+        ),
+      ),
       DropdownButtonFormField<String>(
         initialValue: productId,
         isExpanded: true,
         decoration: const InputDecoration(labelText: 'Produit fabriqué'),
         items: [
           if (productId != null &&
-              !widget.products.any((p) => p.id == productId))
+              !widget.products.any(
+                (p) =>
+                    p.id == productId &&
+                    p.kitchenId ==
+                        (widget.recipe?.kitchenId ?? widget.kitchenId) &&
+                    p.status != 'ARCHIVED',
+              ))
             DropdownMenuItem(
               value: productId,
               child: const Text('Produit de la recette'),
             ),
-          for (final p in widget.products)
+          for (final p in widget.products.where(
+            (p) =>
+                p.kitchenId == (widget.recipe?.kitchenId ?? widget.kitchenId) &&
+                p.status != 'ARCHIVED',
+          ))
             DropdownMenuItem(value: p.id, child: Text(p.name)),
         ],
         onChanged: locked || id != null
@@ -502,6 +632,9 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
         validator: (v) => v == null ? 'Choisis le produit fabriqué.' : null,
       ),
       const SizedBox(height: 12),
+      const Text(
+        'Quantités en g, ml ou pièces par portion vendue. Décrivez le rendement et les pertes dans les instructions ; aucune conversion de lot n’est automatique. Les notes client restent des consignes : seules les règles par sélection changent les matières.',
+      ),
       textInput(
         'instructions',
         'Instructions de production',
@@ -519,7 +652,12 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
       ),
       RecipeSelectionEditor(
         product: widget.products.where((p) => p.id == productId).firstOrNull,
-        ingredients: widget.ingredients,
+        ingredients: widget.ingredients
+            .where(
+              (i) =>
+                  i.kitchenId == (widget.recipe?.kitchenId ?? widget.kitchenId),
+            )
+            .toList(),
         mode: selectionMode,
         rules: selectionRules,
         locked: locked,

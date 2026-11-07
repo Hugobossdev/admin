@@ -65,7 +65,7 @@ void main() {
       );
       await f.enter(
         tester,
-        'Adresse HTTPS de l’image (facultative)',
+        'Photo · adresse HTTPS',
         'https://example.test/meal.jpg',
       );
       await f.enter(tester, 'Prix de la variante · XOF', '2700');

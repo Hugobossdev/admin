@@ -91,9 +91,14 @@ Future<void> press(WidgetTester tester, String label) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> host(WidgetTester tester, Widget Function() dialog) async {
+Future<void> host(
+  WidgetTester tester,
+  Widget Function() dialog, {
+  ThemeData? theme,
+}) async {
   await tester.pumpWidget(
     MaterialApp(
+      theme: theme,
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
@@ -227,15 +232,19 @@ void main() {
       expect(
         tester
             .widget<DropdownButtonFormField<String>>(
-              find.byType(DropdownButtonFormField<String>).first,
+              find.widgetWithText(
+                DropdownButtonFormField<String>,
+                'Produit fabriqué',
+              ),
             )
             .onChanged,
         isNull,
       );
-      await enter(tester, 'Quantité', '40');
+      await enter(tester, 'Quantité par portion', '40');
       await enter(tester, 'Motif obligatoire', 'Grammage confirmé');
       await press(tester, 'Enregistrer');
       expect(sent.last['expectedVersion'], 5);
+      expect(sent.last['status'], 'ACTIVE');
       expect(sent.last['productId'], p);
       expect(sent.last['ingredients'], [
         {'ingredientId': b, 'quantity': 40},
@@ -327,6 +336,7 @@ void main() {
       await host(tester, dialog);
       await enter(tester, 'Nom de l’article', 'Repas de test');
       await enter(tester, 'Prix XOF', '2000');
+      await enter(tester, 'Préparation (minutes)', '25');
       await enter(tester, 'Motif obligatoire', 'Création contrôlée');
       await press(tester, 'Enregistrer');
       expect(find.textContaining('Résultat incertain'), findsOneWidget);

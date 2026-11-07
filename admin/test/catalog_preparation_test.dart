@@ -58,6 +58,23 @@ AdminApiClient api({bool writable = false}) {
           baseUrl: 'http://localhost/api/v1',
           client: MockClient((r) async {
             expect(r.method, 'GET');
+            if (r.url.path == '/api/v1/admin/catalog/products/dish') {
+              return http.Response(
+                jsonEncode({
+                  'data': {
+                    'id': 'dish',
+                    'kitchenId': 'k',
+                    'name': row['name'],
+                    'status': 'DRAFT',
+                    'stockQuantity': 0,
+                    'reservedQuantity': 0,
+                    'updatedAt': '2026-11-03T10:00:00.000Z',
+                  },
+                }),
+                200,
+                headers: {'content-type': 'application/json'},
+              );
+            }
             expect(r.url.path, '/api/v1/admin/catalog/preparation');
             return http.Response(
               jsonEncode({
@@ -101,10 +118,8 @@ Future<void> capture(WidgetTester tester, GlobalKey key, String name) async {
 
 Widget previewApp(Widget page) => Builder(
   builder: (context) {
-    final actualApp =
-        const app.MiadounouAdminApp().build(context) as MaterialApp;
     return MaterialApp(
-      theme: actualApp.theme,
+      theme: app.adminTheme(),
       home: Builder(
         builder: (context) => Scaffold(
           body: TextButton(
@@ -121,6 +136,15 @@ Widget previewApp(Widget page) => Builder(
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(() async {
+    for (final weight in [400, 500, 600, 700, 800]) {
+      final loader = FontLoader('Manrope')
+        ..addFont(
+          File('assets/fonts/Manrope-$weight.ttf')
+              .readAsBytes()
+              .then(ByteData.sublistView),
+        );
+      await loader.load();
+    }
     if (const bool.fromEnvironment('CAPTURE_PREPARATION')) {
       for (final entry in {
         'Arial': '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
@@ -136,7 +160,7 @@ void main() {
       }
     }
   });
-  for (final width in [360.0, 1280.0]) {
+  for (final width in [360.0, 768.0, 1280.0]) {
     testWidgets('preparation table is readable at $width and makes no writes', (
       tester,
     ) async {
@@ -194,38 +218,30 @@ void main() {
         await tester.tap(find.text('Ouvrir'));
         await tester.pumpAndSettle();
         await capture(tester, key, 'detail-${width.toInt()}');
-        final button = find.text('Enregistrer le stock compté');
-        await tester.scrollUntilVisible(
-          button,
-          300,
-          scrollable: find.byType(Scrollable).first,
-        );
+        final stock = find.text('Comptage ou variation de stock');
+        await tester.ensureVisible(stock);
         await tester.pumpAndSettle();
+        await tester.tap(stock);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Enregistrer un comptage physique'));
+        await tester.pumpAndSettle();
+        final button = find.text('Confirmer');
         await tester.ensureVisible(button);
-        await tester.pumpAndSettle();
         await tester.tap(button);
-        await tester.pump();
-        expect(
-          find.text(
-            'Saisissez un nombre entier positif et un motif de comptage.',
-          ),
-          findsOneWidget,
-        );
-        await tester.enterText(find.byType(TextField).first, '1.5');
-        await tester.ensureVisible(button);
         await tester.pumpAndSettle();
+        expect(find.text('Champ obligatoire.'), findsNWidgets(2));
+        await tester.enterText(find.byType(TextFormField).first, '1.5');
+        await tester.ensureVisible(button);
         await tester.tap(button);
         await tester.pumpAndSettle();
         expect(
-          find.text(
-            'Saisissez un nombre entier positif et un motif de comptage.',
-          ),
+          find.text('Entier entre 0 et 100000000 requis.'),
           findsOneWidget,
         );
-        await tester.drag(find.byType(Scrollable).first, const Offset(0, -250));
-        await tester.pumpAndSettle();
         await capture(tester, key, 'stock-error-${width.toInt()}');
         expect(tester.takeException(), isNull);
+        await tester.tap(find.text('Fermer'));
+        await tester.pumpAndSettle();
         client.kitchenScope.reset();
         await tester.pump();
         expect(

@@ -11,6 +11,7 @@ class OperationInput {
     this.reference,
     this.minimum = 0,
     this.maximum = 100000000,
+    this.helperText,
   });
   final String key, label, type;
   final bool optional;
@@ -18,6 +19,7 @@ class OperationInput {
   final Map<String, String> choiceLabels;
   final AdminResource? reference;
   final int minimum, maximum;
+  final String? helperText;
 }
 
 class OperationAction {
@@ -42,6 +44,9 @@ class OperationAction {
 const reasonInput = OperationInput('reason', 'Motif (3 à 500 caractères)');
 const profileNames = [
   'super_admin',
+  'administrateur',
+  'catalogue',
+  'commandes',
   'direction',
   'chef',
   'preparateur',
@@ -62,8 +67,36 @@ const supplierFields = [
 const campaignFields = [
   OperationInput('name', 'Nom'),
   OperationInput('title', 'Titre'),
-  OperationInput('body', 'Message', type: 'multiline'),
+  OperationInput(
+    'body',
+    'Message',
+    type: 'multiline',
+    helperText: '1 000 caractères maximum.',
+  ),
+  OperationInput(
+    'audienceTag',
+    'Étiquette CRM',
+    optional: true,
+    helperText: 'Sans étiquette : tous les clients consentants.',
+  ),
+  OperationInput(
+    'couponId',
+    'Coupon public',
+    optional: true,
+    helperText: 'Facultatif. La campagne peut être envoyée sans coupon.',
+    reference: AdminResource('Coupons', '/admin/coupons', 'marketing.read', {
+      'code': 'Code',
+    }),
+  ),
+  reasonInput,
 ];
+const campaignScheduleInput = OperationInput(
+  'scheduledAt',
+  'Date UTC',
+  type: 'date',
+  optional: true,
+  helperText: 'Vide : envoi dès validation. Pour planifier : 2026-11-15T10:00:00Z, dans les 90 jours.',
+);
 const couponFields = [
   OperationInput('code', 'Code'),
   OperationInput('label', 'Libellé'),
@@ -109,13 +142,16 @@ List<OperationAction> operationsFor(
     ];
   }
   if (path == '/admin/coupons') {
+    if (row?['ownerId'] != null) return [];
     return [
       OperationAction(
         row == null ? 'Nouveau coupon' : 'Modifier',
         row == null ? path : '$path/$id',
         'marketing.write',
-        couponFields,
+        [...couponFields, reasonInput],
         method: row == null ? 'POST' : 'PUT',
+        recoverable: true,
+        defaults: {'expectedVersion': row?['version'] ?? 0},
       ),
     ];
   }
@@ -128,11 +164,13 @@ List<OperationAction> operationsFor(
               'marketing.write',
               campaignFields,
               method: row == null ? 'POST' : 'PUT',
+              recoverable: true,
+              defaults: {
+                'expectedVersion': row?['version'] ?? 0,
+                'audienceTag': null,
+                'couponId': null,
+              },
             ),
-            if (row != null)
-              OperationAction('Archiver', '$path/$id', 'marketing.write', [
-                reasonInput,
-              ], method: 'DELETE'),
           ]
         : [];
   }

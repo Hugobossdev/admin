@@ -7,6 +7,55 @@ import '../../core/operations_api.dart';
 import 'operation_actions.dart';
 import '../dispatch/dispatch_labels.dart';
 
+/// French operator input, always interpreted in the explicitly displayed UTC zone.
+DateTime? parseFrenchOperationDate(String value) {
+  final match = RegExp(r'^(\d{2})/(\d{2})/(\d{4}) (\d{2}):(\d{2})$')
+      .firstMatch(value.trim());
+  if (match == null) return null;
+  final day = int.parse(match[1]!),
+      month = int.parse(match[2]!),
+      year = int.parse(match[3]!),
+      hour = int.parse(match[4]!),
+      minute = int.parse(match[5]!);
+  final date = DateTime.utc(year, month, day, hour, minute);
+  return date.year == year &&
+          date.month == month &&
+          date.day == day &&
+          date.hour == hour &&
+          date.minute == minute
+      ? date
+      : null;
+}
+
+String frenchOperationDate(dynamic value) {
+  final date = DateTime.tryParse('$value')?.toUtc();
+  if (date == null) return '';
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(date.day)}/${two(date.month)}/${date.year.toString().padLeft(4, '0')} ${two(date.hour)}:${two(date.minute)}';
+}
+
+// Dart normalizes dates such as 31 November. Reject those before serialization.
+bool validOperationDate(String value) {
+  final match = RegExp(
+    r'^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-](\d{2}):?(\d{2}))?)?$',
+  ).firstMatch(value);
+  if (match == null || DateTime.tryParse(value) == null) return false;
+  final year = int.parse(match[1]!),
+      month = int.parse(match[2]!),
+      day = int.parse(match[3]!);
+  final calendar = DateTime.utc(year, month, day);
+  if (calendar.year != year || calendar.month != month || calendar.day != day) {
+    return false;
+  }
+  for (final component in {4: 23, 5: 59, 6: 59, 7: 23, 8: 59}.entries) {
+    if (match[component.key] != null &&
+        int.parse(match[component.key]!) > component.value) {
+      return false;
+    }
+  }
+  return true;
+}
+
 class OperationDialog extends StatefulWidget {
   const OperationDialog({
     super.key,
@@ -29,6 +78,13 @@ class _OperationDialogState extends State<OperationDialog> {
   final choicePages = <String, int>{};
   final choiceMore = <String, bool>{};
   bool busy = false, loading = true, uncertain = false;
+  bool get marketingForm =>
+      widget.action.path.startsWith('/admin/campaigns') ||
+      widget.action.path.startsWith('/admin/coupons');
+  bool get cakeForm => widget.action.path.startsWith('/admin/cake-quotes/');
+  bool get stockForm =>
+      RegExp(r'/(stock-counts|stock-adjustments|counts|losses|adjustments)$')
+          .hasMatch(widget.action.path);
   String? error;
   late final int revision;
   late final int sessionRevision;
@@ -59,7 +115,13 @@ class _OperationDialogState extends State<OperationDialog> {
             : initial;
       } else {
         inputs[field.key] = TextEditingController(
-          text: initial == null ? '' : '$initial',
+          text: initial == null
+              ? ''
+              : field.type == 'csv' && initial is List
+              ? initial.join(', ')
+              : field.type == 'date-fr'
+              ? frenchOperationDate(initial)
+              : '$initial',
         );
       }
     }
@@ -153,10 +215,18 @@ class _OperationDialogState extends State<OperationDialog> {
         }
         continue;
       }
-      body[field.key] = field.type == 'int'
+      body[field.key] = field.type == 'csv'
+          ? '$value'
+                .split(',')
+                .map((s) => s.trim())
+                .where((s) => s.isNotEmpty)
+                .toList()
+          : field.type == 'int'
           ? int.parse('$value')
           : field.type == 'date'
           ? DateTime.parse('$value').toUtc().toIso8601String()
+          : field.type == 'date-fr'
+          ? parseFrenchOperationDate('$value')!.toIso8601String()
           : value;
     }
     if (body['role'] == 'STAFF' && body['kitchenId'] == null) {
@@ -221,175 +291,263 @@ class _OperationDialogState extends State<OperationDialog> {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text(widget.action.title),
-      content: SizedBox(
-        width: 480,
-        child: SingleChildScrollView(
-          child: Form(
-            key: form,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (loading) const LinearProgressIndicator(),
-                if (error != null)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(error!),
-                  ),
-                for (final field in widget.action.fields)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: field.type == 'bool'
-                        ? SwitchListTile(
-                            title: Text(field.label),
-                            value: values[field.key] == true,
-                            onChanged: busy || uncertain || !current
-                                ? null
-                                : (v) => setState(() => values[field.key] = v),
-                          )
-                        : field.reference != null || field.choices != null
-                        ? Column(
-                            children: [
-                              DropdownButtonFormField<String>(
-                                key: ValueKey(
-                                  '${field.key}:${choicePages[field.key] ?? 1}',
-                                ),
-                                isExpanded: true,
-                                itemHeight: null,
-                                initialValue:
-                                    (field.choices ??
-                                            (choices[field.key] ?? [])
-                                                .map(
-                                                  (r) =>
-                                                      '${r['id'] ?? r['userId']}',
-                                                )
-                                                .toList())
-                                        .contains(values[field.key])
-                                    ? values[field.key] as String?
-                                    : null,
-                                decoration: InputDecoration(
-                                  labelText: field.label,
-                                  filled: true,
-                                  fillColor: const Color(0xFFF7F8FA),
-                                  border: const OutlineInputBorder(),
-                                ),
-                                items: [
-                                  if (field.optional)
-                                    const DropdownMenuItem(
-                                      value: '',
-                                      child: Text('Aucune'),
-                                    ),
-                                  if (field.choices != null)
-                                    ...field.choices!.map(
-                                      (v) => DropdownMenuItem(
-                                        value: v,
-                                        child: Text(field.choiceLabels[v] ?? v),
-                                      ),
-                                    )
-                                  else
-                                    ...(choices[field.key] ?? []).map(
-                                      (r) => DropdownMenuItem(
-                                        value: '${r['id'] ?? r['userId']}',
-                                        enabled:
-                                            r['eligible'] != false &&
-                                            !(widget.action.operation ==
-                                                    'dispatch.offer' &&
-                                                r['pendingOffer'] == true),
-                                        child: Text(
-                                          '${r['name'] ?? r['fullName'] ?? r['displayName'] ?? r['id']}${candidateReason(r, offer: widget.action.operation == 'dispatch.offer')}',
-                                          overflow: TextOverflow.ellipsis,
-                                          maxLines: 3,
+      content: !current
+          ? const Text(
+              'Le contexte a changé. Fermez puis rouvrez ce formulaire.',
+            )
+          : SizedBox(
+              width: 480,
+              child: SingleChildScrollView(
+                child: Form(
+                  key: form,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (loading) const LinearProgressIndicator(),
+                      if (error != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Text(error!),
+                        ),
+                      for (final field in widget.action.fields)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: field.type == 'bool'
+                              ? SwitchListTile(
+                                  title: Text(field.label),
+                                  value: values[field.key] == true,
+                                  onChanged: busy || uncertain || !current
+                                      ? null
+                                      : (v) => setState(
+                                          () => values[field.key] = v,
                                         ),
-                                      ),
-                                    ),
-                                ],
-                                onChanged: busy || loading || uncertain
-                                    ? null
-                                    : (v) => values[field.key] = v,
-                                validator: (v) =>
-                                    !field.optional && (v == null || v.isEmpty)
-                                    ? 'Choix obligatoire.'
-                                    : null,
-                              ),
-                              if (choiceMore[field.key] == true ||
-                                  (choicePages[field.key] ?? 1) > 1)
-                                Wrap(
-                                  spacing: 8,
+                                )
+                              : field.reference != null || field.choices != null
+                              ? Column(
                                   children: [
-                                    TextButton(
-                                      onPressed:
-                                          busy ||
-                                              loading ||
-                                              (choicePages[field.key] ?? 1) <= 1
+                                    DropdownButtonFormField<String>(
+                                      key: ValueKey(
+                                        '${field.key}:${choicePages[field.key] ?? 1}',
+                                      ),
+                                      isExpanded: true,
+                                      itemHeight: null,
+                                      initialValue:
+                                          (field.choices ??
+                                                  (choices[field.key] ?? [])
+                                                      .map(
+                                                        (r) =>
+                                                            '${r['id'] ?? r['userId']}',
+                                                      )
+                                                      .toList())
+                                              .contains(values[field.key])
+                                          ? values[field.key] as String?
+                                          : null,
+                                      decoration: InputDecoration(
+                                        labelText: field.label,
+                                        helperText: field.helperText,
+                                        helperMaxLines: 5,
+                                        filled: true,
+                                        fillColor: const Color(0xFFF7F8FA),
+                                        border: const OutlineInputBorder(),
+                                      ),
+                                      items: [
+                                        if (field.optional)
+                                          const DropdownMenuItem(
+                                            value: '',
+                                            child: Text('Aucune'),
+                                          ),
+                                        if (field.choices != null)
+                                          ...field.choices!.map(
+                                            (v) => DropdownMenuItem(
+                                              value: v,
+                                              child: Text(
+                                                field.choiceLabels[v] ?? v,
+                                              ),
+                                            ),
+                                          )
+                                        else
+                                          ...(choices[field.key] ?? []).map(
+                                            (r) => DropdownMenuItem(
+                                              value:
+                                                  '${r['id'] ?? r['userId']}',
+                                              enabled:
+                                                  r['eligible'] != false &&
+                                                  !(field.key == 'couponId' &&
+                                                      r['ownerId'] != null) &&
+                                                  !(widget.action.operation ==
+                                                          'dispatch.offer' &&
+                                                      r['pendingOffer'] ==
+                                                          true),
+                                              child: Text(
+                                                '${r['name'] ?? r['code'] ?? r['fullName'] ?? r['displayName'] ?? r['id']}${candidateReason(r, offer: widget.action.operation == 'dispatch.offer')}',
+                                                overflow: TextOverflow.ellipsis,
+                                                maxLines: 3,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                      onChanged: busy || loading || uncertain
                                           ? null
-                                          : () => choicePage(field, -1),
-                                      child: const Text('Précédent'),
+                                          : (v) => values[field.key] = v,
+                                      validator: (v) =>
+                                          !field.optional &&
+                                              (v == null || v.isEmpty)
+                                          ? 'Choix obligatoire.'
+                                          : null,
                                     ),
-                                    Text('Page ${choicePages[field.key] ?? 1}'),
-                                    TextButton(
-                                      onPressed:
-                                          busy ||
-                                              loading ||
-                                              choiceMore[field.key] != true
-                                          ? null
-                                          : () => choicePage(field, 1),
-                                      child: const Text('Suivant'),
-                                    ),
+                                    if (choiceMore[field.key] == true ||
+                                        (choicePages[field.key] ?? 1) > 1)
+                                      Wrap(
+                                        spacing: 8,
+                                        children: [
+                                          TextButton(
+                                            onPressed:
+                                                busy ||
+                                                    loading ||
+                                                    (choicePages[field.key] ??
+                                                            1) <=
+                                                        1
+                                                ? null
+                                                : () => choicePage(field, -1),
+                                            child: const Text('Précédent'),
+                                          ),
+                                          Text(
+                                            'Page ${choicePages[field.key] ?? 1}',
+                                          ),
+                                          TextButton(
+                                            onPressed:
+                                                busy ||
+                                                    loading ||
+                                                    choiceMore[field.key] !=
+                                                        true
+                                                ? null
+                                                : () => choicePage(field, 1),
+                                            child: const Text('Suivant'),
+                                          ),
+                                        ],
+                                      ),
+                                    if (choices[field.key]?.isEmpty == true)
+                                      Text(
+                                        field.key == 'couponId'
+                                            ? 'Aucun coupon disponible. Vous pouvez continuer sans coupon.'
+                                            : field.reference?.path ==
+                                                  '/admin/drivers'
+                                            ? 'Aucun livreur dans cette page.'
+                                            : 'Aucun élément disponible dans cette page.',
+                                      ),
                                   ],
+                                )
+                              : TextFormField(
+                                  controller: inputs[field.key],
+                                  enabled: !busy && !uncertain && current,
+                                  obscureText: field.type == 'password',
+                                  maxLines: field.type == 'multiline' ? 4 : 1,
+                                  decoration: InputDecoration(
+                                    labelText: field.label,
+                                    helperText: field.helperText,
+                                    helperMaxLines: 5,
+                                    hintText: field.type == 'date-fr'
+                                        ? 'JJ/MM/AAAA HH:mm'
+                                        : null,
+                                    filled:
+                                        marketingForm || cakeForm || stockForm
+                                        ? true
+                                        : null,
+                                    fillColor:
+                                        marketingForm || cakeForm || stockForm
+                                        ? const Color(0xFFF7F8FA)
+                                        : null,
+                                    border:
+                                        marketingForm || cakeForm || stockForm
+                                        ? const OutlineInputBorder()
+                                        : null,
+                                    enabledBorder: cakeForm || stockForm
+                                        ? const OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                              color: Color(0xFF667085),
+                                            ),
+                                          )
+                                        : null,
+                                    focusedBorder: cakeForm || stockForm
+                                        ? const OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                              color: Color(0xFFAD351E),
+                                              width: 2,
+                                            ),
+                                          )
+                                        : null,
+                                    floatingLabelBehavior:
+                                        FloatingLabelBehavior.always,
+                                    errorMaxLines: 3,
+                                  ),
+                                  keyboardType: field.type == 'int'
+                                      ? TextInputType.number
+                                      : TextInputType.text,
+                                  validator: (v) {
+                                    final text = v?.trim() ?? '';
+                                    if (field.type == 'csv') {
+                                      final items = text
+                                          .split(',')
+                                          .map((s) => s.trim())
+                                          .where((s) => s.isNotEmpty)
+                                          .toList();
+                                      return items.length > 50 ||
+                                              items.toSet().length !=
+                                                  items.length ||
+                                              items.any((s) => s.length > 80)
+                                          ? '50 valeurs maximum, distinctes, de 80 caractères maximum.'
+                                          : null;
+                                    }
+                                    if (field.optional && text.isEmpty) {
+                                      return null;
+                                    }
+                                    if (text.isEmpty) {
+                                      return 'Champ obligatoire.';
+                                    }
+                                    if (field.key == 'scheduledAt' &&
+                                        !RegExp(r'(Z|[+-]\d{2}:\d{2})$')
+                                            .hasMatch(text)) {
+                                      return 'Ajoutez le fuseau, par exemple 2026-11-15T10:00:00Z.';
+                                    }
+                                    if (field.type == 'int' &&
+                                        (int.tryParse(text) == null ||
+                                            int.parse(text) < field.minimum ||
+                                            int.parse(text) > field.maximum)) {
+                                      return 'Entier entre ${field.minimum} et ${field.maximum} requis.';
+                                    }
+                                    if (field.key == 'expiresInSeconds' &&
+                                        (int.parse(text) < 15 ||
+                                            int.parse(text) > 300)) {
+                                      return 'Entre 15 et 300 secondes.';
+                                    }
+                                    if (field.type == 'date' &&
+                                        !validOperationDate(text)) {
+                                      return 'Date ISO 8601 invalide.';
+                                    }
+                                    if (field.type == 'date-fr' &&
+                                        parseFrenchOperationDate(text) ==
+                                            null) {
+                                      return 'Date et heure valides requises : JJ/MM/AAAA HH:mm (UTC).';
+                                    }
+                                    if (field.key == 'reason' &&
+                                        (text.length < 3 ||
+                                            text.length > 500)) {
+                                      return 'Entre 3 et 500 caractères.';
+                                    }
+                                    if (field.type == 'password' &&
+                                        (text.length < 12 ||
+                                            text.length > 128)) {
+                                      return 'Entre 12 et 128 caractères.';
+                                    }
+                                    return null;
+                                  },
                                 ),
-                              if (choices[field.key]?.isEmpty == true)
-                                const Text('Aucun livreur dans cette page.'),
-                            ],
-                          )
-                        : TextFormField(
-                            controller: inputs[field.key],
-                            enabled: !busy && !uncertain && current,
-                            obscureText: field.type == 'password',
-                            maxLines: field.type == 'multiline' ? 4 : 1,
-                            decoration: InputDecoration(
-                              labelText: field.label,
-                              floatingLabelBehavior:
-                                  FloatingLabelBehavior.always,
-                              errorMaxLines: 3,
-                            ),
-                            keyboardType: field.type == 'int'
-                                ? TextInputType.number
-                                : TextInputType.text,
-                            validator: (v) {
-                              final text = v?.trim() ?? '';
-                              if (field.optional && text.isEmpty) return null;
-                              if (text.isEmpty) return 'Champ obligatoire.';
-                              if (field.type == 'int' &&
-                                  (int.tryParse(text) == null ||
-                                      int.parse(text) < field.minimum ||
-                                      int.parse(text) > field.maximum)) {
-                                return 'Entier entre ${field.minimum} et ${field.maximum} requis.';
-                              }
-                              if (field.key == 'expiresInSeconds' &&
-                                  (int.parse(text) < 15 ||
-                                      int.parse(text) > 300)) {
-                                return 'Entre 15 et 300 secondes.';
-                              }
-                              if (field.type == 'date' &&
-                                  DateTime.tryParse(text) == null) {
-                                return 'Date ISO 8601 invalide.';
-                              }
-                              if (field.key == 'reason' &&
-                                  (text.length < 3 || text.length > 500)) {
-                                return 'Entre 3 et 500 caractères.';
-                              }
-                              if (field.type == 'password' &&
-                                  (text.length < 12 || text.length > 128)) {
-                                return 'Entre 12 et 128 caractères.';
-                              }
-                              return null;
-                            },
-                          ),
+                        ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
-          ),
-        ),
-      ),
       actions: [
         TextButton(
           onPressed: busy ? null : () => Navigator.pop(context, false),
@@ -404,6 +562,7 @@ class _OperationDialogState extends State<OperationDialog> {
           FilledButton(
             onPressed:
                 busy ||
+                    !current ||
                     loading ||
                     uncertain ||
                     error != null &&

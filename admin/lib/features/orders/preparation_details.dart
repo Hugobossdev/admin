@@ -41,6 +41,14 @@ class PreparationDetails extends StatelessWidget {
           ),
         if (items[index].options.isEmpty && items[index].details.isNotEmpty)
           Text('Composition enregistrée : ${items[index].details}'),
+        if (items[index].manualDescription.isNotEmpty)
+          Text('Proposition acceptée : ${items[index].manualDescription}'),
+        if (items[index].cakeMessage.isNotEmpty)
+          SelectableText('Message sur le gâteau : ${items[index].cakeMessage}'),
+        if (items[index].referenceImageUrl.isNotEmpty)
+          SelectableText(
+            'Référence du gâteau : ${items[index].referenceImageUrl}',
+          ),
         if (items[index].note.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),
@@ -50,6 +58,10 @@ class PreparationDetails extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 4),
+        if (!items[index].allergensVerified)
+          const Text(
+            'Vérification des allergènes : à confirmer avec la cuisine.',
+          ),
         Text(
           !items[index].allergensKnown
               ? 'Allergènes : informations non renseignées'

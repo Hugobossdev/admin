@@ -35,6 +35,7 @@ class AdminReportPeriod {
 class AdminReportSelection {
   AdminReportSelection(this.preset);
   String preset;
+  bool custom = false;
   String? from;
   String? to;
   AdminReportPeriod? resolved;
@@ -45,6 +46,7 @@ class AdminReportSelection {
       throw ArgumentError.value(value);
     }
     preset = value;
+    custom = false;
     from = null;
     to = null;
     resolved = null;
@@ -52,6 +54,7 @@ class AdminReportSelection {
   }
 
   void chooseBounds({String? from, String? to}) {
+    custom = true;
     this.from = from;
     this.to = to;
     resolved = null;

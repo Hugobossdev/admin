@@ -4,6 +4,15 @@
  */
 
 export interface paths {
+    // BEGIN catalogue preparation path
+    "/api/v1/admin/catalog/preparation": { get: operations["AdminController_catalogPreparation"] };
+    "/api/v1/admin/catalog/products/{id}/preparation": { get: operations["AdminController_productPreparation"] };
+    "/api/v1/admin/catalog/products/{id}/stock-counts": { post: operations["AdminController_countProductStock"] };
+    // END catalogue preparation path
+    /* PAYDUNYA PATH START */
+    "/api/v1/payments/webhooks/paydunya": { parameters: { query?: never; header?: never; path?: never; cookie?: never; }; post: operations["PaymentWebhookController_paydunya"]; };
+    "/api/v1/orders/{id}/payment/refresh": { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; post: operations["CommerceController_refreshPayment"]; };
+    /* PAYDUNYA PATH END */
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -423,6 +432,134 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cake-quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CakeQuotesController_list"];
+        put?: never;
+        post: operations["CakeQuotesController_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cake-quotes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CakeQuotesController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cake-quotes/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CakeQuotesController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cake-quotes/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CakeQuotesController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cake-quotes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCakeQuotesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cake-quotes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCakeQuotesController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cake-quotes/{id}/offer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCakeQuotesController_offer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cake-quotes/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCakeQuotesController_withdraw"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customizations/validate": {
         parameters: {
             query?: never;
@@ -567,6 +704,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checkout/payment-options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CommerceController_paymentOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payment-intents/{id}/simulate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CommerceController_simulate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orders/{id}/refunds": {
         parameters: {
             query?: never;
@@ -615,6 +784,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReportsController_read"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReportsController_export"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/kitchens/management": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KitchensController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/kitchens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KitchensController_detail"];
+        put: operations["KitchensController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/kitchens": {
         parameters: {
             query?: never;
@@ -623,6 +856,54 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AdminController_kitchens"];
+        put?: never;
+        post: operations["KitchensController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/kitchens/{id}/zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KitchensController_zones"];
+        put?: never;
+        post: operations["KitchensController_createZone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/kitchens/{id}/zones/{zoneId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["KitchensController_updateZone"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/kitchens/{id}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KitchensController_resources"];
         put?: never;
         post?: never;
         delete?: never;
@@ -655,6 +936,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AdminController_orders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_orderHistory"];
         put?: never;
         post?: never;
         delete?: never;
@@ -833,6 +1130,54 @@ export interface paths {
         get: operations["AdminController_products"];
         put?: never;
         post: operations["AdminController_createProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/products/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_catalogHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/products/{id}/advanced": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminController_advancedCatalog"];
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/products/{id}/publication": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_publishCatalog"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1250,38 +1595,6 @@ export interface paths {
         put: operations["AdminController_updateCoupon"];
         post?: never;
         delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/campaigns": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminController_campaigns"];
-        put?: never;
-        post: operations["AdminController_createCampaign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/campaigns/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["AdminController_updateCampaign"];
-        post?: never;
-        delete: operations["AdminController_archiveCampaign"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2183,6 +2496,262 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ReviewsController_own"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminReviewsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminReviewsController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reviews/{id}/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminReviewsController_moderate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support/tickets/{id}/privacy-preparation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PrivacyPreparationController_preview"];
+        put?: never;
+        post: operations["PrivacyPreparationController_prepare"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCrmController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/customers/{id}/resources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminCrmController_resources"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/customers/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCrmController_note"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/customers/{id}/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminCrmController_tags"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/customers/{id}/restriction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminCrmController_restriction"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/customers/{id}/loyalty-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminCrmController_adjust"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support/tickets/{id}/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SupportManagementController_assignees"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support/tickets/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SupportManagementController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/support/tickets/{id}/management": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["SupportManagementController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/delivery/zones": {
         parameters: {
             query?: never;
@@ -2967,6 +3536,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CampaignsController_list"];
+        put?: never;
+        post: operations["CampaignsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/campaigns/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CampaignsController_detail"];
+        put: operations["CampaignsController_update"];
+        post?: never;
+        delete: operations["CampaignsController_archive"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/campaigns/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CampaignsController_preview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/campaigns/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CampaignsController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/campaigns/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CampaignsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/client/maps/autocomplete": {
         parameters: {
             query?: never;
@@ -3067,6 +3716,35 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        // BEGIN catalogue preparation schemas
+        CatalogPreparationItemContract: { "id": string; "name": string; "version": number; "kitchenId": (string) | null; "current": {  [key: string]: unknown; }; "proposal": {  [key: string]: unknown; }; "kitchen": ({  [key: string]: unknown; }) | null; "zones": ({  [key: string]: unknown; })[]; "recipe": ({  [key: string]: unknown; }) | null; "preview": ({  [key: string]: unknown; }) | null; "blockers": ({ "code": string; "label": string; "kind"?: "TECHNICAL" | "BUSINESS"; "target"?: string; })[]; "reviewComplete": boolean; "notice": string; };
+        CatalogPreparationItemEnvelope: { "data": components["schemas"]["CatalogPreparationItemContract"]; };
+        CatalogPreparationPageContract: { "items": (components["schemas"]["CatalogPreparationItemContract"])[]; "total": number; "page": number; "limit": number; "hasMore": boolean; "generatedAt": string; };
+        CatalogPreparationPageEnvelope: { "data": components["schemas"]["CatalogPreparationPageContract"]; };
+        // END catalogue preparation schemas
+        PaymentRefreshDto: {
+            orderId: string;
+            paymentStatus: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+            environment?: "test" | "live";
+        };
+        /* TRACEABILITY SCHEMAS START */
+        PublicCategoryContract: { "id": string; "name": string; "slug": string; };
+        PublicProductContract: { "id": string; "kitchenId": (string) | null; "name": string; "slug": string; "imageUrl": (string) | null; "description": (string) | null; "currency": "XOF"; "basePriceMinor": number; "available": boolean; "configurable": boolean; "prepMinutes": number; "version": number; "allergens": (string)[]; "tags": (string)[]; "variants": (components["schemas"]["CatalogVariantContract"])[]; "modifierGroups": (((unknown)[]) | ({  [key: string]: unknown; }) | (string) | (number) | (boolean)) | null; "metadata": (({  [key: string]: unknown; }) | ((unknown)[]) | (string) | (number) | (boolean)) | null; "category": ((components["schemas"]["PublicCategoryContract"])) | null; "brand": ((components["schemas"]["PublicCategoryContract"])) | null; "createdAt": string; "updatedAt": string; };
+        PublicProductsEnvelope: { "data": (components["schemas"]["PublicProductContract"])[]; };
+        PublicProductEnvelope: { "data": components["schemas"]["PublicProductContract"]; };
+        PublicZoneContract: { "id": string; "kitchenId": string; "name": string; "city": string; "served": boolean; "deliveryFee": number; "etaMinutes": number; };
+        PublicZonesEnvelope: { "data": (components["schemas"]["PublicZoneContract"])[]; };
+        RecommendationsContract: { "items": (components["schemas"]["PublicProductContract"])[]; "method": "CATALOG_FILTER"; "budgetScope": "PRODUCT_BASE_PRICE"; "currency": "XOF"; };
+        RecommendationsEnvelope: { "data": components["schemas"]["RecommendationsContract"]; };
+        ProvenanceContract: { "stockStatus": (string) | null; "priceStatus": (string) | null; "allergensStatus": (string) | null; "reviewRequired": (boolean) | null; };
+        CustomerPreferencesContract: { "spiceLevel"?: "Sans piment" | "Doux" | "Normal" | "Épicé" | null; "tags": (string)[]; "instructions": string; };
+        CartLineInputContract: { "id"?: string; "productId": string; "variantId"?: (string) | null; "quantity": number; "modifiers"?: ({ "groupId": string; "optionId": string; })[]; "note"?: (string) | null; "preferences"?: (components["schemas"]["CustomerPreferencesContract"]); "cake"?: {  [key: string]: unknown; }; };
+        SaveCartContract: { "expectedUpdatedAt"?: (string) | null; "items": (components["schemas"]["CartLineInputContract"])[]; };
+        CheckoutQuoteInputContract: { "addressId": string; "items": (components["schemas"]["CartLineInputContract"])[]; "requestedTime"?: string; "couponCode"?: string; };
+        CartLineContract: { "id": string; "productId": string; "variantId"?: (string) | null; "quantity": number; "modifiers": ({ "groupId": string; "groupTitle": string; "optionId": string; "optionLabel": string; "priceDelta": number; })[]; "note"?: (string) | null; "preferences"?: (components["schemas"]["CustomerPreferencesContract"]); "cake"?: {  [key: string]: unknown; }; "productName": string; "imageAsset": string; "kitchenId": (string) | null; "provenance": components["schemas"]["ProvenanceContract"]; "variantLabel": (string) | null; "unitBasePrice": number; "unitPrice": number; "lineTotal": number; "allergens": (string)[]; "createdAt": string; "updatedAt": string; };
+        CartContract: { "items": (components["schemas"]["CartLineContract"])[]; "updatedAt": (string) | null; };
+        CartEnvelope: { "data": components["schemas"]["CartContract"]; };
+        /* TRACEABILITY SCHEMAS END */
         RequestOtpDto: {
             /**
              * @description Email OTP is available to CUSTOMER only. Provide exactly one matching destination.
@@ -3088,7 +3766,13 @@ export interface components {
         VerifyOtpDto: Record<string, never>;
         LoginDto: Record<string, never>;
         RefreshDto: Record<string, never>;
-        UpdateMeDto: Record<string, never>;
+        UpdateMeDto: {
+            /**
+             * @description Envoyer uniquement depuis le contrôle explicite des offres, avec notificationPreferences.promotions.
+             * @enum {string}
+             */
+            marketingConsentPolicy?: "offers-v1";
+        };
         PersonalSessionContract: {
             /** Format: uuid */
             id: string;
@@ -3108,7 +3792,7 @@ export interface components {
             role: "ADMIN" | "STAFF";
             /** @enum {string|null} */
             profile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | "legacy_staff" | null;
-            permissions: ("dashboard.read" | "orders.read" | "orders.cancel" | "production.read" | "production.write" | "catalog.read" | "catalog.write" | "inventory.read" | "inventory.write" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "support.read" | "support.write" | "audit.read" | "iam.manage")[];
+            permissions: ("kitchens.read" | "kitchens.write" | "dashboard.read" | "orders.read" | "orders.cancel" | "production.read" | "production.write" | "cake.read" | "cake.write" | "catalog.read" | "catalog.write" | "inventory.read" | "inventory.write" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "customers.pii" | "customers.write" | "customers.restrict" | "loyalty.read" | "loyalty.adjust" | "support.read" | "support.write" | "privacy.prepare" | "reports.read" | "reports.export" | "audit.read" | "iam.manage")[];
             profiles: ("super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur")[];
             kitchenId: string | null;
             globalScope: boolean;
@@ -3190,7 +3874,244 @@ export interface components {
             password: string;
             totp: string;
         };
+        Object: Record<string, never>;
+        CakeRequestDto: {
+            addressId: string;
+            item: {
+                [key: string]: unknown;
+            };
+            requestedTime: string;
+        };
+        CakeAcceptDto: {
+            version: number;
+            paymentMethod: "paydunya" | "cinetpay" | "mock";
+        };
+        CakeDecisionDto: {
+            version: number;
+            reason: string;
+        };
+        CakeOfferDto: {
+            version: number;
+            reason: string;
+            /** @description Prix unitaire du gâteau, en XOF ; livraison calculée séparément */
+            unitPriceMinor: number;
+            requestedTime: string;
+            /** @description Description précise de la réalisation acceptée par la cuisine */
+            description: string;
+        };
+        PaymentOptionsDto: {
+            provider: "mock" | "cinetpay" | "paydunya" | "unavailable";
+            mode: "simulation" | "redirect" | "unavailable";
+            environment?: "test" | "live";
+        };
+        SimulatePaymentDto: {
+            /**
+             * @description Simulation locale explicite, sans débit.
+             * @enum {string}
+             */
+            outcome: "SUCCEEDED" | "FAILED";
+        };
+        PeriodContract: {
+            from: string;
+            to: string;
+            timeZone: string;
+            range: string;
+            label: string;
+        };
+        MetricContract: {
+            key: string;
+            label: string;
+            value: number | null;
+            unit: string;
+            basis: string;
+        };
+        DistributionRowContract: {
+            label: string;
+            count: number;
+        };
+        DistributionContract: {
+            label: string;
+            items: components["schemas"]["DistributionRowContract"][];
+        };
+        ReportSectionContract: {
+            period: components["schemas"]["PeriodContract"];
+            metrics: components["schemas"]["MetricContract"][];
+            distributions: components["schemas"]["DistributionContract"][];
+        };
+        ReportContract: {
+            period: components["schemas"]["PeriodContract"];
+            metrics: components["schemas"]["MetricContract"][];
+            distributions: components["schemas"]["DistributionContract"][];
+            generatedAt: string;
+            kitchenId: string | null;
+            scopeLabel: string;
+            definitionVersion: string;
+            previous: components["schemas"]["ReportSectionContract"];
+            currentSnapshot: components["schemas"]["MetricContract"][];
+            limitations: string[];
+        };
+        ReportEnvelope: {
+            data: components["schemas"]["ReportContract"];
+        };
+        ReportExportDto: {
+            /** @default 1 */
+            page: number;
+            /** @default 25 */
+            limit: number;
+            /** Format: uuid */
+            kitchenId?: string;
+            search?: string;
+            /** Format: date-time */
+            from?: string;
+            /** Format: date-time */
+            to?: string;
+            /** @enum {string} */
+            range?: "today" | "7d" | "30d" | "90d";
+            /** @enum {string} */
+            dataset: "summary" | "orders" | "ledger";
+            /** @enum {string} */
+            format: "csv" | "pdf";
+            reason: string;
+        };
+        ReportExportContract: {
+            id: string;
+            filename: string;
+            mimeType: string;
+            /** @description Contenu binaire encodé en base64 */
+            contentBase64: string;
+            sha256: string;
+            rowCount: number;
+            generatedAt: string;
+            period: components["schemas"]["PeriodContract"];
+            scopeLabel: string;
+        };
+        ReportExportEnvelope: {
+            data: components["schemas"]["ReportExportContract"];
+        };
+        KitchenSlotDto: {
+            dayOfWeek: number;
+            /** @example 08:00 */
+            opensAt: string;
+            /** @example 22:00 */
+            closesAt: string;
+            /** @example Africa/Abidjan */
+            timezone: string;
+        };
+        ManagedKitchenContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            address: string;
+            active: boolean;
+            capacity: number;
+            version: number;
+            latitude: number | null;
+            longitude: number | null;
+            schedules: components["schemas"]["KitchenSlotDto"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Current counts, restricted by orders.read and dispatch.read. */
+            activity?: Record<string, never>;
+            resources?: string[];
+        };
+        ManagedKitchenPage: {
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+            items: components["schemas"]["ManagedKitchenContract"][];
+        };
+        ManagedKitchenPageEnvelope: {
+            data: components["schemas"]["ManagedKitchenPage"];
+        };
+        ManagedKitchenEnvelope: {
+            data: components["schemas"]["ManagedKitchenContract"];
+        };
+        KitchenCreateDto: {
+            reason: string;
+            name: string;
+            address: string;
+            capacity: number;
+            latitude: number | null;
+            longitude: number | null;
+            schedules: components["schemas"]["KitchenSlotDto"][];
+        };
+        KitchenUpdateDto: {
+            reason: string;
+            name: string;
+            address: string;
+            capacity: number;
+            latitude: number | null;
+            longitude: number | null;
+            schedules: components["schemas"]["KitchenSlotDto"][];
+            active: boolean;
+            expectedVersion: number;
+        };
+        KitchenZoneContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            kitchenId: string;
+            name: string;
+            city: string;
+            served: boolean;
+            deliveryFee: number;
+            etaMinutes: number;
+            version: number;
+            coverage: Record<string, never> | null;
+            effectiveCoverage?: Record<string, never>[];
+            /** @enum {string} */
+            coverageSource?: "CONFIGURATION" | "DATABASE";
+        };
+        KitchenZonePage: {
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+            items: components["schemas"]["KitchenZoneContract"][];
+        };
+        KitchenZonePageEnvelope: {
+            data: components["schemas"]["KitchenZonePage"];
+        };
+        KitchenZoneDto: {
+            reason: string;
+            name: string;
+            city: string;
+            served: boolean;
+            deliveryFee: number;
+            etaMinutes: number;
+            /** @description Explicit circle {lat,lng,radiusMeters} or {geometry:GeoJSON Polygon/MultiPolygon}. Omit on update to preserve coverage. */
+            coverage?: Record<string, never>;
+        };
+        KitchenZoneEnvelope: {
+            data: components["schemas"]["KitchenZoneContract"];
+        };
+        KitchenZoneUpdateDto: {
+            reason: string;
+            name: string;
+            city: string;
+            served: boolean;
+            deliveryFee: number;
+            etaMinutes: number;
+            /** @description Explicit circle {lat,lng,radiusMeters} or {geometry:GeoJSON Polygon/MultiPolygon}. Omit on update to preserve coverage. */
+            coverage?: Record<string, never>;
+            expectedVersion: number;
+        };
+        KitchenResourcePage: {
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+            /** @description Minimal authorized projection for the requested resource kind. */
+            items: Record<string, never>[];
+        };
+        KitchenResourceEnvelope: {
+            data: components["schemas"]["KitchenResourcePage"];
+        };
         KitchenContract: {
+            active: boolean;
             /** Format: uuid */
             id: string;
             name: string;
@@ -3204,13 +4125,6 @@ export interface components {
         };
         KitchenPageEnvelope: {
             data: components["schemas"]["KitchenPageContract"];
-        };
-        PeriodContract: {
-            from: string;
-            to: string;
-            timeZone: string;
-            range: string;
-            label: string;
         };
         DashboardContract: {
             period: components["schemas"]["PeriodContract"];
@@ -3254,6 +4168,73 @@ export interface components {
         };
         OrderPageEnvelope: {
             data: components["schemas"]["OrderPageContract"];
+        };
+        OrderHistoryItem: {
+            id: string;
+            createdAt: string;
+            label: string;
+            status: string | null;
+            amount: number | null;
+            detail: string | null;
+        };
+        OrderHistoryPage: {
+            items: components["schemas"]["OrderHistoryItem"][];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        OrderHistoryEnvelope: {
+            data: components["schemas"]["OrderHistoryPage"];
+        };
+        OrderDetailContract: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "CREATED" | "CONFIRMED" | "FULFILLING" | "COMPLETED" | "CANCELED";
+            /** @enum {string} */
+            paymentStatus: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "PARTIALLY_REFUNDED" | "REFUNDED";
+            /** @enum {string} */
+            productionStatus: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
+            /** @enum {string} */
+            deliveryStatus: "UNASSIGNED" | "OFFERED" | "ASSIGNED" | "TO_PICKUP" | "AT_PICKUP" | "PICKED_UP" | "TO_DROPOFF" | "ARRIVED" | "DELIVERED" | "FAILED" | "RETURN_REQUIRED";
+            total: number;
+            createdAt: string;
+            customer: components["schemas"]["OrderCustomerContract"] | null;
+            /** Format: uuid */
+            kitchenId: string;
+            version: number;
+            subtotal: number;
+            discount: number;
+            deliveryFee: number;
+            serviceFee: number;
+            /** @description Montant encore remboursable calculé sur toutes les lignes, y compris au-delà des aperçus de 100. */
+            refundableAmount: number;
+            paymentMethod: string;
+            deliveryId: string | null;
+            instructions: string | null;
+            address: {
+                [key: string]: unknown;
+            };
+            items: {
+                [key: string]: unknown;
+            }[];
+            /** @description Aperçu historique limité à 100 ; utiliser /history pour la liste complète. */
+            payments: {
+                [key: string]: unknown;
+            }[];
+            refunds: {
+                [key: string]: unknown;
+            }[];
+            events: {
+                [key: string]: unknown;
+            }[];
+            ticket: {
+                [key: string]: unknown;
+            } | null;
+        };
+        OrderDetailEnvelope: {
+            data: components["schemas"]["OrderDetailContract"];
         };
         ReasonDto: {
             reason: string;
@@ -3409,6 +4390,7 @@ export interface components {
             isDefault: boolean;
         };
         CatalogProductContract: {
+            updatedAt: string;
             /** Format: uuid */
             id: string;
             kitchenId: string | null;
@@ -3436,6 +4418,10 @@ export interface components {
             modifierGroups: (unknown[] | {
                 [key: string]: unknown;
             } | string | number | boolean) | null;
+            /** @description JSON historique ; cakeBuilder est lu lorsque les métadonnées sont un objet. */
+            metadata: ({
+                [key: string]: unknown;
+            } | unknown[] | string | number | boolean) | null;
         };
         CatalogPageContract: {
             items: components["schemas"]["CatalogProductContract"][];
@@ -3447,8 +4433,56 @@ export interface components {
         CatalogPageEnvelope: {
             data: components["schemas"]["CatalogPageContract"];
         };
+        CatalogRevisionContract: {
+            id: string;
+            version: number;
+            actorId: string | null;
+            operation: string;
+            reason: string;
+            createdAt: string;
+            snapshot: {
+                [key: string]: unknown;
+            };
+        };
+        CatalogRevisionPage: {
+            items: components["schemas"]["CatalogRevisionContract"][];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        CatalogRevisionEnvelope: {
+            data: components["schemas"]["CatalogRevisionPage"];
+        };
+        CakePolicyDto: {
+            minimumLeadHours: number;
+            maximumAdvanceDays: number;
+            messageMaxLength: number;
+            notesMaxLength: number;
+            messageOptionId: string;
+            decorationGroupId: string;
+            quoteDecorationCount: number;
+            quoteSizeOptionIds: string[];
+        };
+        CatalogAdvancedDto: {
+            compositionStatus?: "PROPOSED" | "CONFIRMED";
+            allergensStatus?: "UNVERIFIED" | "VERIFIED";
+            priceStatus?: "PROPOSED" | "CONFIRMED";
+            portion?: string | null;
+            reason: string;
+            expectedVersion: number;
+            tags: string[];
+            /** @description Absent : préserver ; null : retirer la configuration Cake. */
+            cake?: components["schemas"]["CakePolicyDto"] | null;
+        };
         CatalogProductEnvelope: {
             data: components["schemas"]["CatalogProductContract"];
+        };
+        CatalogPublicationDto: {
+            reason: string;
+            expectedVersion: number;
+            /** @enum {string} */
+            action: "publish" | "withdraw";
         };
         CatalogSelectionDto: {
             groupId: string;
@@ -3462,6 +4496,7 @@ export interface components {
             modifiers: components["schemas"]["CatalogSelectionDto"][];
         };
         CatalogPreviewContract: {
+            priceOnly: boolean;
             /** @description Price calculation only; does not validate stock or kitchen availability. */
             priceOnly: boolean;
             /** Format: uuid */
@@ -3481,6 +4516,7 @@ export interface components {
             data: components["schemas"]["CatalogPreviewContract"];
         };
         ModifierOptionDto: {
+            isDefault?: boolean;
             id: string;
             label: string;
             priceDelta: number;
@@ -3489,6 +4525,8 @@ export interface components {
             incompatibleWith: string[];
         };
         ModifierGroupDto: {
+            /** @default 1 */
+            step?: number;
             id: string;
             title: string;
             /** @enum {string} */
@@ -3646,6 +4684,8 @@ export interface components {
         };
         RecipeContract: {
             /** @enum {string} */
+            status: "DRAFT" | "ACTIVE";
+            /** @enum {string} */
             selectionMode: "BASE_ONLY" | "BY_SELECTION";
             selectionRules: components["schemas"]["RecipeSelectionDto"][];
             /** Format: uuid */
@@ -3672,6 +4712,8 @@ export interface components {
         };
         RecipeDetailContract: {
             /** @enum {string} */
+            status: "DRAFT" | "ACTIVE";
+            /** @enum {string} */
             selectionMode: "BASE_ONLY" | "BY_SELECTION";
             selectionRules: components["schemas"]["RecipeSelectionDto"][];
             /** Format: uuid */
@@ -3691,6 +4733,8 @@ export interface components {
             data: components["schemas"]["RecipeDetailContract"];
         };
         RecipeDto: {
+            /** @enum {string} */
+            status?: "DRAFT" | "ACTIVE";
             /** @enum {string} */
             selectionMode?: "BASE_ONLY" | "BY_SELECTION";
             selectionRules?: components["schemas"]["RecipeSelectionDto"][];
@@ -3897,8 +4941,53 @@ export interface components {
             /** @description Omitted: receive all remaining quantities (legacy contract). */
             items?: components["schemas"]["RecipeLineDto"][];
         };
-        CouponDto: Record<string, never>;
-        CampaignDto: Record<string, never>;
+        CouponContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ownerId: string | null;
+            code: string;
+            label: string;
+            discount: number;
+            minimumTotal: number;
+            maxUses: number;
+            usedCount: number;
+            version: number;
+            freeDelivery: boolean;
+            active: boolean;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        CouponPage: {
+            items: components["schemas"]["CouponContract"][];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        CouponPageEnvelope: {
+            data: components["schemas"]["CouponPage"];
+        };
+        CouponDto: {
+            reason: string;
+            expectedVersion: number;
+            code: string;
+            label: string;
+            discount: number;
+            freeDelivery: boolean;
+            minimumTotal: number;
+            maxUses: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            active: boolean;
+        };
+        CouponEnvelope: {
+            data: components["schemas"]["CouponContract"];
+        };
         StaffContract: {
             /** Format: uuid */
             id: string;
@@ -3987,7 +5076,6 @@ export interface components {
         VehicleDto: Record<string, never>;
         DocumentsDto: Record<string, never>;
         ConsentDto: Record<string, never>;
-        Object: Record<string, never>;
         ProofDto: Record<string, never>;
         IncidentDto: Record<string, never>;
         LocationDto: Record<string, never>;
@@ -4275,6 +5363,153 @@ export interface components {
             reason: string;
             expectedVersion: number;
         };
+        PublicReviewContract: {
+            id: string;
+            rating: number;
+            comment: string;
+            createdAt: string;
+            /** @example Client vérifié */
+            author: string;
+        };
+        PublicReviewPageContract: {
+            items: components["schemas"]["PublicReviewContract"][];
+            nextCursor: string | null;
+        };
+        PublicReviewPageEnvelope: {
+            data: components["schemas"]["PublicReviewPageContract"];
+        };
+        ReviewContract: {
+            id: string;
+            rating: number;
+            comment: string;
+            createdAt: string;
+            /** @example Client vérifié */
+            author: string;
+            orderId: string;
+            /** @enum {string} */
+            status: "PENDING" | "PUBLISHED" | "REJECTED" | "HIDDEN";
+            version: number;
+            updatedAt: string;
+        };
+        ReviewPageContract: {
+            items: components["schemas"]["ReviewContract"][];
+            nextCursor: string | null;
+        };
+        ReviewPageEnvelope: {
+            data: components["schemas"]["ReviewPageContract"];
+        };
+        ReviewCreateDto: {
+            rating: number;
+            comment: string;
+        };
+        ReviewEnvelope: {
+            data: components["schemas"]["ReviewContract"];
+        };
+        ReviewHistoryEntry: {
+            id: string;
+            action: string;
+            reason: string;
+            createdAt: string;
+        };
+        ReviewHistoryEnvelope: {
+            data: components["schemas"]["ReviewHistoryEntry"][];
+        };
+        ReviewModerationDto: {
+            version: number;
+            /** @enum {string} */
+            status: "PUBLISHED" | "REJECTED" | "HIDDEN";
+            reason: string;
+        };
+        PreparePrivacyDto: {
+            expectedFingerprint: string;
+            reason: string;
+        };
+        CustomerDetailContract: {
+            id: string;
+            active: boolean;
+            orderingBlocked: boolean;
+            customerVersion: number;
+            customerTags: string[];
+            displayName: string | null;
+            email: string | null;
+            phone: string | null;
+            piiAvailable: boolean;
+            createdAt: string;
+            resources: string[];
+            activity: Record<string, never>;
+            preferences?: Record<string, never>;
+            loyalty?: Record<string, never>;
+        };
+        CustomerDetailEnvelope: {
+            data: components["schemas"]["CustomerDetailContract"];
+        };
+        CrmPageContract: {
+            /** @description Projection minimale propre à la section et aux permissions. */
+            items: Record<string, never>[];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        CrmPageEnvelope: {
+            data: components["schemas"]["CrmPageContract"];
+        };
+        CustomerNoteDto: {
+            reason: string;
+            body: string;
+        };
+        CrmMutationContract: {
+            id: string;
+            customerVersion?: number;
+            balance?: number;
+            points?: number;
+        };
+        CrmMutationEnvelope: {
+            data: components["schemas"]["CrmMutationContract"];
+        };
+        CustomerTagsDto: {
+            reason: string;
+            expectedVersion: number;
+            tags: string[];
+        };
+        CustomerRestrictionDto: {
+            reason: string;
+            expectedVersion: number;
+            orderingBlocked: boolean;
+        };
+        LoyaltyAdjustmentDto: {
+            reason: string;
+            points: number;
+            expectedBalance: number;
+        };
+        SupportManagementDto: {
+            reason: string;
+            expectedVersion: number;
+            /** Format: uuid */
+            assigneeId: string | null;
+            /** @enum {string} */
+            priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+            escalated: boolean;
+        };
+        SupportTicketContract: {
+            version: number;
+            /** @enum {string} */
+            priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+            escalated: boolean;
+            assigneeId: string | null;
+            id: string;
+            userId: string;
+            orderId: string | null;
+            subject: string;
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+            createdAt: string;
+            updatedAt: string;
+            deletionRequested: boolean;
+        };
+        SupportTicketEnvelope: {
+            data: components["schemas"]["SupportTicketContract"];
+        };
         AddressCreateDto: Record<string, never>;
         AddressUpdateDto: Record<string, never>;
         FavoriteDto: Record<string, never>;
@@ -4302,17 +5537,6 @@ export interface components {
         };
         RedeemDto: Record<string, never>;
         DeletionRequestDto: Record<string, never>;
-        SupportTicketContract: {
-            id: string;
-            userId: string;
-            orderId: string | null;
-            subject: string;
-            /** @enum {string} */
-            status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
-            createdAt: string;
-            updatedAt: string;
-            deletionRequested: boolean;
-        };
         SupportPageContract: {
             items: components["schemas"]["SupportTicketContract"][];
             page: number;
@@ -4333,6 +5557,7 @@ export interface components {
             paymentStatus: string;
             productionStatus: string;
             deliveryStatus: string;
+            deliveryId?: string | null;
         };
         AccountReviewContract: {
             /** @enum {string} */
@@ -4342,6 +5567,7 @@ export interface components {
             reviewedAt: string | null;
         };
         SupportDetailContract: {
+            assignee: Record<string, never> | null;
             ticket: components["schemas"]["SupportTicketContract"];
             customer: components["schemas"]["SupportCustomerContract"] | null;
             order: components["schemas"]["SupportOrderContract"] | null;
@@ -4403,6 +5629,123 @@ export interface components {
         DeviceUnregisterDto: Record<string, never>;
         PushTokenDto: Record<string, never>;
         BroadcastNotificationDto: Record<string, never>;
+        CampaignContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            title: string;
+            body: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SCHEDULED" | "RUNNING" | "COMPLETED" | "CANCELED" | "ARCHIVED";
+            version: number;
+            audienceTag: string | null;
+            /** Format: uuid */
+            couponId: string | null;
+            couponVersion: number | null;
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            approvedAt: string | null;
+            /** Format: uuid */
+            approvedById: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CampaignPage: {
+            hasMore: boolean;
+            items: components["schemas"]["CampaignContract"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        CampaignPageEnvelope: {
+            data: components["schemas"]["CampaignPage"];
+        };
+        CampaignDetail: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            title: string;
+            body: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SCHEDULED" | "RUNNING" | "COMPLETED" | "CANCELED" | "ARCHIVED";
+            version: number;
+            audienceTag: string | null;
+            /** Format: uuid */
+            couponId: string | null;
+            couponVersion: number | null;
+            /** Format: date-time */
+            scheduledAt: string | null;
+            /** Format: date-time */
+            approvedAt: string | null;
+            /** Format: uuid */
+            approvedById: string | null;
+            /** Format: date-time */
+            completedAt: string | null;
+            /** Format: date-time */
+            archivedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description QUEUED, READY, SKIPPED_CONSENT, SKIPPED_INACTIVE, SKIPPED_NO_DEVICE, CANCELED */
+            recipients: {
+                [key: string]: number;
+            };
+            /** @description PENDING, PROCESSING, SENT (acceptation prestataire), FAILED, INVALID_TARGET, UNKNOWN, CANCELED */
+            deliveries: {
+                [key: string]: number;
+            };
+            readInApp: number;
+            /** @description Code, active, version et usedCount toutes sources ; aucune attribution de ventes. */
+            coupon: {
+                [key: string]: unknown;
+            } | null;
+        };
+        CampaignDetailEnvelope: {
+            data: components["schemas"]["CampaignDetail"];
+        };
+        CampaignPreview: {
+            version: number;
+            eligible: number;
+            withPushDevice: number;
+            audienceHash: string;
+            maximumAudience: number;
+            policy: string;
+        };
+        CampaignPreviewEnvelope: {
+            data: components["schemas"]["CampaignPreview"];
+        };
+        CampaignSaveDto: {
+            reason: string;
+            expectedVersion: number;
+            name: string;
+            title: string;
+            body: string;
+            audienceTag?: string | null;
+            /** Format: uuid */
+            couponId?: string | null;
+        };
+        CampaignEnvelope: {
+            data: components["schemas"]["CampaignContract"];
+        };
+        CampaignApproveDto: {
+            reason: string;
+            expectedVersion: number;
+            /** @description Empreinte de l’aperçu d’audience à confirmer. */
+            audienceHash: string;
+            /**
+             * Format: date-time
+             * @description Omettre pour démarrer immédiatement.
+             */
+            scheduledAt?: string;
+        };
+        CampaignVersionDto: {
+            reason: string;
+            expectedVersion: number;
+        };
         DispatchMapContract: {
             imageDataUrl: string;
             recordedAt: string;
@@ -4417,6 +5760,15 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    // BEGIN catalogue preparation operation
+    AdminController_catalogPreparation: { parameters: { query?: { "page"?: number; "limit"?: number; "kitchenId"?: string; "search"?: string; }; header?: never; path?: never; cookie?: never; }; requestBody?: never; responses: { "200": { headers: { [name: string]: unknown }; content: { "application/json": components["schemas"]["CatalogPreparationPageEnvelope"]; }; }; } };
+    AdminController_productPreparation: { parameters: { query?: never; header?: never; path: { "id": string; }; cookie?: never; }; requestBody?: never; responses: { "200": { headers: { [name: string]: unknown }; content: { "application/json": components["schemas"]["CatalogPreparationItemEnvelope"]; }; }; } };
+    AdminController_countProductStock: { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; requestBody: { content: { "application/json": components["schemas"]["StockCountDto"]; } }; responses: { "201": { headers: { [name: string]: unknown }; content: { "application/json": components["schemas"]["CatalogProductEnvelope"]; }; }; } };
+    // END catalogue preparation operation
+    /* PAYDUNYA OPERATION START */
+    PaymentWebhookController_paydunya: { parameters: { query?: never; header?: never; path?: never; cookie?: never; }; requestBody: { content: { "application/x-www-form-urlencoded": ({ "data": { "hash": string; "invoice": { "token": string; [key: string]: unknown; }; [key: string]: unknown; }; }) | ({ "data[hash]": string; "data[invoice][token]": string; [key: string]: unknown; }); "application/json": ({ "data": { "hash": string; "invoice": { "token": string; [key: string]: unknown; }; [key: string]: unknown; }; }) | ({ "data[hash]": string; "data[invoice][token]": string; [key: string]: unknown; }); } }; responses: { 200: { headers: { [name: string]: unknown; }; content?: never; }; }; };
+    CommerceController_refreshPayment: { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; requestBody?: never; responses: { 200: { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PaymentRefreshDto"]; }; }; }; };
+    /* PAYDUNYA OPERATION END */
     HealthController_live: {
         parameters: {
             query?: never;
@@ -4470,38 +5822,26 @@ export interface operations {
     };
     CatalogController_listProducts: {
         parameters: {
-            query?: never;
+            query?: { "customization"?: "cake"; "search"?: string; "categorySlug"?: string; "kitchenId"?: string; "cursor"?: string; "limit"?: number; };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PublicProductsEnvelope"]; }; };
         };
     };
     CatalogController_getProduct: {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id: string;
-            };
+            path: { "id": string; };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PublicProductEnvelope"]; }; };
         };
     };
     IdentityController_requestOtp: {
@@ -4956,9 +6296,13 @@ export interface operations {
             };
         };
     };
-    CommerceController_validate: {
+    CakeQuotesController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                kitchenId?: string;
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4971,6 +6315,200 @@ export interface operations {
                 };
                 content?: never;
             };
+        };
+    };
+    CakeQuotesController_request: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CakeRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CakeQuotesController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CakeQuotesController_accept: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CakeAcceptDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CakeQuotesController_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CakeDecisionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCakeQuotesController_list: {
+        parameters: {
+            query?: {
+                kitchenId?: string;
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCakeQuotesController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCakeQuotesController_offer: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CakeOfferDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCakeQuotesController_withdraw: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CakeDecisionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CommerceController_validate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: { content: { "application/json": components["schemas"]["CartLineInputContract"]; } };
+        responses: {
+            "200": { headers: { [name: string]: unknown; }; content?: never; };
         };
     };
     CommerceController_cart: {
@@ -4982,51 +6520,32 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["CartEnvelope"]; }; };
         };
     };
     CommerceController_saveCart: {
         parameters: {
             query?: never;
-            header: {
-                "idempotency-key": string;
-            };
+            header: { "idempotency-key": string; "Idempotency-Key": string; };
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: { content: { "application/json": components["schemas"]["SaveCartContract"]; } };
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["CartEnvelope"]; }; };
+            "409": { headers: { [name: string]: unknown; }; content?: never; };
         };
     };
     CommerceController_quote: {
         parameters: {
             query?: never;
-            header: {
-                "idempotency-key": string;
-            };
+            header: { "idempotency-key": string; };
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: { content: { "application/json": components["schemas"]["CheckoutQuoteInputContract"]; } };
         responses: {
-            /** @description RATE_LIMITED : quota de devis atteint. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+            "429": { headers: { [name: string]: unknown; }; content?: never; };
         };
     };
     CommerceController_list: {
@@ -5140,13 +6659,24 @@ export interface operations {
             query?: never;
             header: {
                 "idempotency-key": string;
+                "Idempotency-Key": string;
             };
             path: {
                 id: string;
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": {
+                    /**
+                     * Format: date-time
+                     * @description Version lue sur le panier ; null pour un panier absent. Optionnelle pour les anciens clients.
+                     */
+                    expectedUpdatedAt?: string | null;
+                };
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -5168,6 +6698,52 @@ export interface operations {
         requestBody?: never;
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CommerceController_paymentOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentOptionsDto"];
+                };
+            };
+        };
+    };
+    CommerceController_simulate: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulatePaymentDto"];
+            };
+        };
+        responses: {
+            /** @description Simulation enregistrée ou rejouée. Relire la commande pour connaître son état effectif. */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5235,6 +6811,130 @@ export interface operations {
             };
         };
     };
+    ReportsController_read: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+                from?: string;
+                to?: string;
+                range?: "today" | "7d" | "30d" | "90d";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportEnvelope"];
+                };
+            };
+        };
+    };
+    ReportsController_export: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportExportDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportExportEnvelope"];
+                };
+            };
+        };
+    };
+    KitchensController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+                state?: "all" | "active" | "inactive";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedKitchenPageEnvelope"];
+                };
+            };
+        };
+    };
+    KitchensController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedKitchenEnvelope"];
+                };
+            };
+        };
+    };
+    KitchensController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitchenUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedKitchenEnvelope"];
+                };
+            };
+        };
+    };
     AdminController_kitchens: {
         parameters: {
             query?: {
@@ -5255,6 +6955,142 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["KitchenPageEnvelope"];
+                };
+            };
+        };
+    };
+    KitchensController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitchenCreateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ManagedKitchenEnvelope"];
+                };
+            };
+        };
+    };
+    KitchensController_zones: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenZonePageEnvelope"];
+                };
+            };
+        };
+    };
+    KitchensController_createZone: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitchenZoneDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenZoneEnvelope"];
+                };
+            };
+        };
+    };
+    KitchensController_updateZone: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                zoneId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitchenZoneUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenZoneEnvelope"];
+                };
+            };
+        };
+    };
+    KitchensController_resources: {
+        parameters: {
+            query: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+                kind: "catalog" | "inventory" | "staff" | "orders" | "deliveries";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KitchenResourceEnvelope"];
                 };
             };
         };
@@ -5316,6 +7152,33 @@ export interface operations {
             };
         };
     };
+    AdminController_orderHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+                section?: "events" | "payments" | "refunds" | "support";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderHistoryEnvelope"];
+                };
+            };
+        };
+    };
     AdminController_order: {
         parameters: {
             query?: never;
@@ -5331,7 +7194,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OrderDetailEnvelope"];
+                };
             };
         };
     };
@@ -5596,6 +7461,88 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ProductDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
+            };
+        };
+    };
+    AdminController_catalogHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogRevisionEnvelope"];
+                };
+            };
+        };
+    };
+    AdminController_advancedCatalog: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogAdvancedDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
+            };
+        };
+    };
+    AdminController_publishCatalog: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogPublicationDto"];
             };
         };
         responses: {
@@ -6503,7 +8450,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CouponPageEnvelope"];
+                };
             };
         };
     };
@@ -6512,6 +8461,7 @@ export interface operations {
             query?: never;
             header: {
                 "idempotency-key": string;
+                "Idempotency-Key": string;
             };
             path?: never;
             cookie?: never;
@@ -6526,7 +8476,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CouponEnvelope"];
+                };
             };
         };
     };
@@ -6535,6 +8487,7 @@ export interface operations {
             query?: never;
             header: {
                 "idempotency-key": string;
+                "Idempotency-Key": string;
             };
             path: {
                 id: string;
@@ -6551,96 +8504,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
-            };
-        };
-    };
-    AdminController_campaigns: {
-        parameters: {
-            query?: {
-                page?: number;
-                limit?: number;
-                kitchenId?: string;
-                search?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
+                content: {
+                    "application/json": components["schemas"]["CouponEnvelope"];
                 };
-                content?: never;
-            };
-        };
-    };
-    AdminController_createCampaign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CampaignDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_updateCampaign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CampaignDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AdminController_archiveCampaign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ReasonDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };
@@ -8053,9 +9919,12 @@ export interface operations {
             };
         };
     };
-    CustomersController_zones: {
+    ReviewsController_list: {
         parameters: {
-            query?: never;
+            query?: {
+                limit?: components["schemas"]["Object"];
+                cursor?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -8066,8 +9935,429 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
+                content: {
+                    "application/json": components["schemas"]["PublicReviewPageEnvelope"];
+                };
+            };
+        };
+    };
+    ReviewsController_own: {
+        parameters: {
+            query?: {
+                limit?: components["schemas"]["Object"];
+                cursor?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPageEnvelope"];
+                };
+            };
+        };
+    };
+    ReviewsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewCreateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewEnvelope"];
+                };
+            };
+        };
+    };
+    AdminReviewsController_list: {
+        parameters: {
+            query?: {
+                limit?: components["schemas"]["Object"];
+                cursor?: string;
+                status?: "PENDING" | "PUBLISHED" | "REJECTED" | "HIDDEN";
+                kitchenId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewPageEnvelope"];
+                };
+            };
+        };
+    };
+    AdminReviewsController_history: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewHistoryEnvelope"];
+                };
+            };
+        };
+    };
+    AdminReviewsController_moderate: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewModerationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewEnvelope"];
+                };
+            };
+        };
+    };
+    PrivacyPreparationController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
                 content?: never;
             };
+        };
+    };
+    PrivacyPreparationController_prepare: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreparePrivacyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminCrmController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerDetailEnvelope"];
+                };
+            };
+        };
+    };
+    AdminCrmController_resources: {
+        parameters: {
+            query: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+                kind: "orders" | "notes" | "tickets" | "loyalty" | "rewards" | "history";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmPageEnvelope"];
+                };
+            };
+        };
+    };
+    AdminCrmController_note: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerNoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmMutationEnvelope"];
+                };
+            };
+        };
+    };
+    AdminCrmController_tags: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerTagsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmMutationEnvelope"];
+                };
+            };
+        };
+    };
+    AdminCrmController_restriction: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerRestrictionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmMutationEnvelope"];
+                };
+            };
+        };
+    };
+    AdminCrmController_adjust: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoyaltyAdjustmentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmMutationEnvelope"];
+                };
+            };
+        };
+    };
+    SupportManagementController_assignees: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmPageEnvelope"];
+                };
+            };
+        };
+    };
+    SupportManagementController_history: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrmPageEnvelope"];
+                };
+            };
+        };
+    };
+    SupportManagementController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupportManagementDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupportTicketEnvelope"];
+                };
+            };
+        };
+    };
+    CustomersController_zones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PublicZonesEnvelope"]; }; };
         };
     };
     CustomersController_addresses: {
@@ -8500,6 +10790,9 @@ export interface operations {
                 limit?: number;
                 kitchenId?: string;
                 search?: string;
+                priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+                assignment?: "mine" | "unassigned";
+                escalated?: "true" | "false";
                 status?: "OPEN" | "IN_PROGRESS" | "RESOLVED";
                 /** @description tickets: assistance liée aux commandes ; account: assistance globale sans commande, dont demandes de suppression identifiées par reçu. */
                 kind?: "tickets" | "account";
@@ -9052,12 +11345,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
+            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["RecommendationsEnvelope"]; }; };
         };
     };
     EngagementController_interpret: {
@@ -9313,6 +11601,210 @@ export interface operations {
             };
         };
     };
+    CampaignsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignPageEnvelope"];
+                };
+            };
+        };
+    };
+    CampaignsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignSaveDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignEnvelope"];
+                };
+            };
+        };
+    };
+    CampaignsController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignDetailEnvelope"];
+                };
+            };
+        };
+    };
+    CampaignsController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignSaveDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignEnvelope"];
+                };
+            };
+        };
+    };
+    CampaignsController_archive: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignVersionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignEnvelope"];
+                };
+            };
+        };
+    };
+    CampaignsController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignPreviewEnvelope"];
+                };
+            };
+        };
+    };
+    CampaignsController_approve: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignApproveDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignEnvelope"];
+                };
+            };
+        };
+    };
+    CampaignsController_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CampaignVersionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignEnvelope"];
+                };
+            };
+        };
+    };
     MapsController_autocomplete: {
         parameters: {
             query: {
@@ -9436,3 +11928,30 @@ export interface operations {
         };
     };
 }
+// control-center:start
+export interface AdminControlCenterRoutes {
+    "GET /api/v1/admin/inventory/unknown-stock": unknown;
+    "GET /api/v1/admin/inventory/movements": unknown;
+    "GET /api/v1/admin/inventory/products/{id}/history": unknown;
+    "GET /api/v1/admin/inventory/sessions": unknown;
+    "POST /api/v1/admin/inventory/sessions": unknown;
+    "GET /api/v1/admin/inventory/sessions/{id}": unknown;
+    "PUT /api/v1/admin/inventory/sessions/{id}/lines/{lineId}": unknown;
+    "POST /api/v1/admin/inventory/sessions/{id}/submit": unknown;
+    "POST /api/v1/admin/inventory/sessions/{id}/validate": unknown;
+    "POST /api/v1/admin/inventory/sessions/{id}/reject": unknown;
+    "POST /api/v1/admin/inventory/sessions/{id}/cancel": unknown;
+    "GET /api/v1/admin/settings": unknown;
+    "PUT /api/v1/admin/settings": unknown;
+    "GET /api/v1/admin/system/status": unknown;
+    "GET /api/v1/admin/system/endpoints": unknown;
+    "GET /api/v1/admin/system/consistency": unknown;
+    "GET /api/v1/admin/system/events": unknown;
+    "GET /api/v1/admin/system/failed-jobs": unknown;
+    "GET /api/v1/admin/system/sync-runs": unknown;
+    "POST /api/v1/admin/system/sync": unknown;
+    "GET /api/v1/admin/catalog/products/{id}/stock-history": unknown;
+    "POST /api/v1/admin/catalog/categories/move-products": unknown;
+    "POST /api/v1/admin/catalog/categories/reorder": unknown;
+}
+// control-center:end

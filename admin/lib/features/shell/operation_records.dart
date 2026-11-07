@@ -1,7 +1,20 @@
 import 'package:flutter/material.dart';
 
+final _isoDate = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}');
+
+/// Date serveur ISO affichée à l'heure locale ; toute autre chaîne reste inchangée.
+String _readableDate(String value) {
+  final parsed = _isoDate.hasMatch(value) ? DateTime.tryParse(value) : null;
+  if (parsed == null) return value;
+  final local = parsed.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(local.day)}/${two(local.month)}/${local.year} ${two(local.hour)}:${two(local.minute)}';
+}
+
 String displayValue(dynamic value) => value == null
     ? 'Non renseigné'
+    : value is String && _isoDate.hasMatch(value)
+    ? _readableDate(value)
     : value is bool
     ? (value ? 'Oui' : 'Non')
     : value is Map

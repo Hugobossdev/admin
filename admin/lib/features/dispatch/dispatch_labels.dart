@@ -1,5 +1,11 @@
 String dispatchLabel(Object? value) =>
     const {
+      'CONFIRMED': 'Confirmée',
+      'CREATED': 'Créée',
+      'FULFILLING': 'En cours',
+      'COMPLETED': 'Terminée',
+      'REFUNDED': 'Remboursée',
+      'PROCESSING': 'Traitement en cours',
       'UNASSIGNED': 'À attribuer',
       'OFFERED': 'Offres en cours',
       'ASSIGNED': 'Attribuée',

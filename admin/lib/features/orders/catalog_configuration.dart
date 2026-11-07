@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import '../shell/operation_records.dart';
+import 'configuration_validation.dart';
 
 /// Configuration uses the shared versioned catalogue endpoint and pricing engine.
 class CatalogConfigurationPage extends StatefulWidget {
@@ -137,15 +138,25 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
   final form = GlobalKey<FormState>();
   final reason = TextEditingController();
   late final Map<String, dynamic> draft;
-  late final int revision;
-  late final String mutationKey;
+  late final int revision, session;
+  bool conflict = false;
+  final groupErrors = <String, String>{};
+  String get path =>
+      '/admin/catalog/products/${widget.product.id}/configuration';
+  AdminCatalogWrite? get pending => widget.api.pendingCatalogWrite(path);
+  bool get current =>
+      revision == widget.api.kitchenScope.revision &&
+      session == widget.api.sessionVersion.value;
   final selected = <String>{};
   String? variant;
   bool busy = false, dirty = false, uncertain = false;
   String? error;
   dynamic preview;
   List<dynamic> get groups => draft['modifierGroups'] as List;
+  bool get editing => writable && !busy && !uncertain && !conflict;
   bool get writable =>
+      current &&
+      widget.product.status != 'ARCHIVED' &&
       widget.api.allows('catalog.write') &&
       widget.api.kitchenScope.selectedId != null;
   @override
@@ -153,27 +164,49 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
     super.initState();
     final p = widget.product;
     revision = widget.api.kitchenScope.revision;
-    mutationKey = widget.api.newMutationKey();
-    draft = {
-      'expectedVersion': p.version,
-      'name': p.name,
-      'basePriceMinor': p.basePriceMinor,
-      'available': p.available,
-      'prepMinutes': p.prepMinutes,
-      'configurable': p.configurable,
-      'allergens': [...p.allergens],
-      'modifierGroups': jsonDecode(jsonEncode(p.modifierGroups)),
-    };
+    session = widget.api.sessionVersion.value;
+    widget.api.kitchenScope.addListener(contextChanged);
+    widget.api.sessionVersion.addListener(contextChanged);
+    draft =
+        pending?.body ??
+        {
+          'expectedVersion': p.version,
+          'name': p.name,
+          'basePriceMinor': p.basePriceMinor,
+          'available': p.available,
+          'prepMinutes': p.prepMinutes,
+          'configurable': p.configurable,
+          'allergens': [...p.allergens],
+          'modifierGroups': jsonDecode(jsonEncode(p.modifierGroups)),
+        };
+    reason.text = pending?.body['reason'] as String? ?? '';
+    uncertain = pending != null;
+    variant =
+        p.variants
+                .where((v) => v['available'] == true && v['isDefault'] == true)
+                .firstOrNull?['id']
+            as String?;
+    variant ??=
+        p.variants.where((v) => v['available'] == true).firstOrNull?['id']
+            as String?;
     for (final g in groups) {
+      g['step'] ??= 1;
       for (final o in g['options'] as List) {
         o['allergens'] ??= <String>[];
         o['incompatibleWith'] ??= <String>[];
+        if (o['isDefault'] == true) selected.add(o['id'] as String);
       }
     }
   }
 
+  void contextChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    widget.api.kitchenScope.removeListener(contextChanged);
+    widget.api.sessionVersion.removeListener(contextChanged);
     reason.dispose();
     super.dispose();
   }
@@ -189,21 +222,60 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
     void Function(String) update, {
     bool integer = false,
     bool allowEmpty = false,
+    int minimum = 0,
+    int? maximum,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
     child: TextFormField(
       initialValue: '$initial',
-      enabled: writable && !busy && !uncertain,
-      decoration: InputDecoration(labelText: label),
+      enabled: editing,
+      decoration: InputDecoration(
+        label: Text(label, maxLines: 2),
+        errorMaxLines: 3,
+      ),
       keyboardType: integer ? TextInputType.number : TextInputType.text,
       validator: (v) => allowEmpty && (v?.trim().isEmpty ?? true)
           ? null
           : (v?.trim().isEmpty ?? true) ||
-                integer && (int.tryParse(v!) == null || int.parse(v) < 0)
+                integer &&
+                    (int.tryParse(v!) == null ||
+                        int.parse(v) < minimum ||
+                        (maximum != null && int.parse(v) > maximum))
           ? 'Valeur invalide.'
           : null,
       onChanged: (v) => change(() => update(v)),
     ),
+  );
+  Widget reorderControls(List rows, dynamic row, String noun) => Wrap(
+    children: [
+      IconButton(
+        tooltip: 'Monter $noun',
+        icon: const Icon(Icons.arrow_upward),
+        onPressed:
+            !writable || busy || uncertain || conflict || rows.indexOf(row) == 0
+            ? null
+            : () => change(() {
+                final index = rows.indexOf(row);
+                rows.removeAt(index);
+                rows.insert(index - 1, row);
+              }),
+      ),
+      IconButton(
+        tooltip: 'Descendre $noun',
+        icon: const Icon(Icons.arrow_downward),
+        onPressed:
+            !writable ||
+                busy ||
+                uncertain ||
+                rows.indexOf(row) == rows.length - 1
+            ? null
+            : () => change(() {
+                final index = rows.indexOf(row);
+                rows.removeAt(index);
+                rows.insert(index + 1, row);
+              }),
+      ),
+    ],
   );
   List<String> split(String value) => value
       .split(',')
@@ -212,17 +284,18 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
       .toSet()
       .toList();
   Future<void> run(bool save) async {
-    if (busy || revision != widget.api.kitchenScope.revision) return;
-    if (save &&
-        (!writable ||
-            uncertain ||
-            !form.currentState!.validate() ||
-            reason.text.trim().length < 3)) {
-      setState(
-        () => error =
-            'Vérifie les champs et indique un motif de 3 caractères minimum.',
-      );
-      return;
+    if (busy || !current) return;
+    if (save && pending == null) {
+      final valid = form.currentState!.validate();
+      groupErrors
+        ..clear()
+        ..addAll(configurationIssues(groups));
+      if (!writable || !valid || groupErrors.isNotEmpty) {
+        setState(
+          () => error = 'Corrigez les champs et les contraintes signalés près des groupes.',
+        );
+        return;
+      }
     }
     setState(() {
       busy = true;
@@ -231,14 +304,13 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
     });
     try {
       if (save) {
-        await widget.api.request(
+        await widget.api.saveRecoverable(
           'PATCH',
-          '/admin/catalog/products/${widget.product.id}/configuration',
-          authenticated: true,
-          idempotencyKey: mutationKey,
-          body: {...draft, 'reason': reason.text.trim()},
+          path,
+          pending?.body ?? {...draft, 'reason': reason.text.trim()},
+          resume: pending != null,
         );
-        if (mounted && revision == widget.api.kitchenScope.revision) {
+        if (mounted && current) {
           Navigator.pop(context);
         }
       } else {
@@ -257,19 +329,21 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
             ],
           },
         );
-        if (mounted && revision == widget.api.kitchenScope.revision) {
+        if (mounted && current) {
           setState(() => preview = result);
         }
       }
     } catch (e) {
       if (mounted) {
         setState(() {
-          uncertain =
+          uncertain = pending != null;
+          conflict =
               save &&
+              !uncertain &&
               e is AdminApiException &&
-              (e.statusCode == 0 || e.statusCode >= 500);
+              e.statusCode == 409;
           error = uncertain
-              ? 'Résultat incertain. Ferme et relis la version serveur avant toute nouvelle modification.'
+              ? 'Résultat incertain. Vérifiez uniquement l’envoi initial ; les valeurs et la clé sont conservées.'
               : e is AdminApiException
               ? e.message
               : 'Configuration indisponible.';
@@ -284,6 +358,9 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
   Widget build(BuildContext context) => PopScope(
     canPop: !busy,
     child: AlertDialog(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       title: Text('${widget.product.name} · version ${widget.product.version}'),
       content: SizedBox(
         width: 720,
@@ -293,7 +370,16 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (error != null) Text(error!),
+                if (!current)
+                  const Text(
+                    'La session ou la cuisine a changé. Fermez puis relisez les données.',
+                  ),
+                if (error != null)
+                  Semantics(liveRegion: true, child: Text(error!)),
+                if (conflict)
+                  const Text(
+                    'Fermez et rechargez la version serveur avant une nouvelle édition.',
+                  ),
                 if (!writable)
                   const Text(
                     'Consultation et prévisualisation uniquement dans ce périmètre.',
@@ -304,12 +390,15 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                   draft['basePriceMinor'],
                   (v) => draft['basePriceMinor'] = int.tryParse(v) ?? -1,
                   integer: true,
+                  maximum: 100000000,
                 ),
                 text(
                   'Préparation (minutes)',
                   draft['prepMinutes'],
                   (v) => draft['prepMinutes'] = int.tryParse(v) ?? -1,
                   integer: true,
+                  minimum: 1,
+                  maximum: 1440,
                 ),
                 for (final key in ['available', 'configurable'])
                   SwitchListTile(
@@ -317,19 +406,23 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                       key == 'available' ? 'Disponible' : 'Personnalisable',
                     ),
                     value: draft[key] == true,
-                    onChanged: writable && !busy && !uncertain
+                    onChanged: editing
                         ? (v) => change(() => draft[key] = v)
                         : null,
                   ),
                 text(
-                  'Allergènes vérifiés (séparés par une virgule)',
+                  'Allergènes déclarés (séparés par une virgule)',
                   (draft['allergens'] as List).join(', '),
                   (v) => draft['allergens'] = split(v),
                   allowEmpty: true,
                 ),
                 for (final g in groups)
-                  Card(
+                  Container(
                     key: ValueKey(g['id']),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xFFEAECF0)),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Column(
@@ -339,6 +432,19 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                             g['title'],
                             (v) => g['title'] = v,
                           ),
+                          if (groupErrors[g['id']] != null)
+                            Text(
+                              groupErrors[g['id']]!,
+                              style: TextStyle(
+                                color: Theme.of(context).colorScheme.error,
+                              ),
+                            ),
+                          Text(
+                            (g['min'] as int) > 0
+                                ? 'Choix obligatoire'
+                                : 'Choix facultatif',
+                          ),
+                          reorderControls(groups, g, 'le groupe'),
                           DropdownButtonFormField<String>(
                             initialValue: g['selection'] as String,
                             decoration: const InputDecoration(
@@ -354,9 +460,17 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                 child: Text('Plusieurs choix'),
                               ),
                             ],
-                            onChanged: writable && !busy && !uncertain
+                            onChanged: editing
                                 ? (v) => change(() => g['selection'] = v)
                                 : null,
+                          ),
+                          text(
+                            'Étape du configurateur (1 à 20)',
+                            g['step'] ?? 1,
+                            (v) => g['step'] = int.tryParse(v) ?? 0,
+                            integer: true,
+                            minimum: 1,
+                            maximum: 20,
                           ),
                           text(
                             'Minimum de choix',
@@ -371,12 +485,22 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                             integer: true,
                           ),
                           for (final o in g['options'] as List)
-                            Card(
+                            Container(
                               key: ValueKey(o['id']),
+                              decoration: const BoxDecoration(
+                                border: Border(
+                                  top: BorderSide(color: Color(0xFFEAECF0)),
+                                ),
+                              ),
                               child: Padding(
                                 padding: const EdgeInsets.all(10),
                                 child: Column(
                                   children: [
+                                    reorderControls(
+                                      g['options'] as List,
+                                      o,
+                                      'l’option',
+                                    ),
                                     text(
                                       'Nom de l’option',
                                       o['label'],
@@ -398,7 +522,7 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                     SwitchListTile(
                                       title: const Text('Option disponible'),
                                       value: o['available'] == true,
-                                      onChanged: writable && !busy && !uncertain
+                                      onChanged: editing
                                           ? (v) =>
                                                 change(() => o['available'] = v)
                                           : null,
@@ -418,6 +542,14 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                                   : selected.remove(o['id']);
                                               preview = null;
                                             }),
+                                    ),
+                                    SwitchListTile(
+                                      title: const Text('Choix par défaut'),
+                                      value: o['isDefault'] == true,
+                                      onChanged: editing
+                                          ? (v) =>
+                                                change(() => o['isDefault'] = v)
+                                          : null,
                                     ),
                                     if ((o['incompatibleWith'] as List)
                                         .isNotEmpty)
@@ -449,7 +581,9 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                                                 other['id'],
                                                               ),
                                                       onSelected:
-                                                          busy || uncertain
+                                                          busy ||
+                                                              uncertain ||
+                                                              conflict
                                                           ? null
                                                           : (v) => change(() {
                                                               final list =
@@ -470,7 +604,7 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                       ),
                                     if (writable)
                                       TextButton(
-                                        onPressed: busy || uncertain
+                                        onPressed: busy || uncertain || conflict
                                             ? null
                                             : () => change(() {
                                                 (g['options'] as List).remove(
@@ -499,7 +633,7 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                             Wrap(
                               children: [
                                 TextButton(
-                                  onPressed: busy || uncertain
+                                  onPressed: busy || uncertain || conflict
                                       ? null
                                       : () => change(
                                           () => (g['options'] as List).add({
@@ -515,7 +649,7 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                   child: const Text('Ajouter une option'),
                                 ),
                                 TextButton(
-                                  onPressed: busy || uncertain
+                                  onPressed: busy || uncertain || conflict
                                       ? null
                                       : () => change(() {
                                           final ids = (g['options'] as List)
@@ -542,13 +676,15 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                   ),
                 if (writable)
                   TextButton(
-                    onPressed: busy || uncertain || groups.length >= 20
+                    onPressed:
+                        busy || uncertain || conflict || groups.length >= 20
                         ? null
                         : () => change(
                             () => groups.add({
                               'id': 'g-${widget.api.newMutationKey()}',
                               'title': 'Nouveau groupe',
                               'selection': 'single',
+                              'step': 1,
                               'min': 0,
                               'max': 1,
                               'options': <dynamic>[],
@@ -582,13 +718,19 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                   ),
                 if (preview != null) RecordDetails(data: preview),
                 if (writable)
-                  TextField(
+                  TextFormField(
                     controller: reason,
                     enabled: !busy && !uncertain,
                     maxLength: 500,
                     decoration: const InputDecoration(
                       labelText: 'Motif de modification obligatoire',
+                      errorMaxLines: 3,
                     ),
+                    validator: (v) =>
+                        (v ?? '').trim().length < 3 ||
+                            (v ?? '').trim().length > 500
+                        ? 'Motif de 3 à 500 caractères requis.'
+                        : null,
                   ),
               ],
             ),
@@ -601,13 +743,17 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
           child: const Text('Fermer'),
         ),
         OutlinedButton(
-          onPressed: busy || dirty ? null : () => run(false),
+          onPressed: busy || dirty || !current || uncertain
+              ? null
+              : () => run(false),
           child: const Text('Vérifier le prix serveur'),
         ),
         if (writable)
           FilledButton(
-            onPressed: busy || uncertain ? null : () => run(true),
-            child: const Text('Enregistrer'),
+            onPressed: busy || conflict ? null : () => run(true),
+            child: Text(
+              pending != null ? 'Vérifier l’envoi initial' : 'Enregistrer',
+            ),
           ),
       ],
     ),
