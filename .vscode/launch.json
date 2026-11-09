@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Admin Web — configuration locale",
+      "type": "dart",
+      "request": "launch",
+      "program": "${workspaceFolder}/lib/main.dart",
+      "deviceId": "web-server",
+      "toolArgs": [
+        "--dart-define-from-file=${workspaceFolder}/.env",
+        "--web-hostname=localhost",
+        "--web-port=3001"
+      ]
+    }
+  ]
+}

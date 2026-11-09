@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+import 'package:miadounou_admin/core/kitchen_scope.dart';
+
+class KitchenSelector extends StatelessWidget {
+  const KitchenSelector({super.key, required this.scope, this.compact = false});
+  final AdminKitchenScope scope;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: scope,
+    builder: (context, _) {
+      if (!scope.hasAccess) {
+        return const SizedBox(
+          width: 160,
+          child: Text(
+            'Aucune cuisine autorisée',
+            style: TextStyle(fontSize: 12),
+          ),
+        );
+      }
+      return SizedBox(
+        width: compact ? 160 : 210,
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            key: const ValueKey('kitchen-selector'),
+            isExpanded: true,
+            value: scope.selectedId ?? '__all__',
+            hint: const Text('Choisir la cuisine'),
+            style: const TextStyle(
+              fontSize: 12,
+              color: Color(0xFF344054),
+              fontWeight: FontWeight.w700,
+            ),
+            items: [
+              if (scope.globalAllowed)
+                const DropdownMenuItem(
+                  value: '__all__',
+                  child: Text('Toutes les cuisines'),
+                ),
+              for (final kitchen in scope.kitchens)
+                DropdownMenuItem(
+                  value: kitchen.id,
+                  child: Text(
+                    '${kitchen.name}${kitchen.active ? '' : ' · fermée'}',
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: (value) {
+              if (value != null) {
+                scope.select(value == '__all__' ? null : value);
+              }
+            },
+          ),
+        ),
+      );
+    },
+  );
+}

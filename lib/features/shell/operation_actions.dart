@@ -1,0 +1,323 @@
+import '../../core/operations_api.dart';
+
+class OperationInput {
+  const OperationInput(
+    this.key,
+    this.label, {
+    this.type = 'text',
+    this.optional = false,
+    this.choices,
+    this.choiceLabels = const {},
+    this.reference,
+    this.minimum = 0,
+    this.maximum = 100000000,
+    this.helperText,
+  });
+  final String key, label, type;
+  final bool optional;
+  final List<String>? choices;
+  final Map<String, String> choiceLabels;
+  final AdminResource? reference;
+  final int minimum, maximum;
+  final String? helperText;
+}
+
+class OperationAction {
+  const OperationAction(
+    this.title,
+    this.path,
+    this.permission,
+    this.fields, {
+    this.method = 'POST',
+    this.scoped = false,
+    this.operation,
+    this.defaults = const {},
+    this.recoverable = false,
+  });
+  final String title, path, permission, method;
+  final List<OperationInput> fields;
+  final bool scoped, recoverable;
+  final String? operation;
+  final Map<String, dynamic> defaults;
+}
+
+const reasonInput = OperationInput('reason', 'Motif (3 à 500 caractères)');
+const profileNames = [
+  'super_admin',
+  'administrateur',
+  'catalogue',
+  'commandes',
+  'direction',
+  'chef',
+  'preparateur',
+  'stock',
+  'achats',
+  'dispatcher',
+  'finance',
+  'marketing',
+  'support',
+  'auditeur',
+];
+const supplierFields = [
+  OperationInput('name', 'Nom'),
+  OperationInput('phone', 'Téléphone international (+…)'),
+  OperationInput('email', 'Email', optional: true),
+  OperationInput('active', 'Actif', type: 'bool'),
+];
+const campaignFields = [
+  OperationInput('name', 'Nom'),
+  OperationInput('title', 'Titre'),
+  OperationInput(
+    'body',
+    'Message',
+    type: 'multiline',
+    helperText: '1 000 caractères maximum.',
+  ),
+  OperationInput(
+    'audienceTag',
+    'Étiquette CRM',
+    optional: true,
+    helperText: 'Sans étiquette : tous les clients consentants.',
+  ),
+  OperationInput(
+    'couponId',
+    'Coupon public',
+    optional: true,
+    helperText: 'Facultatif. La campagne peut être envoyée sans coupon.',
+    reference: AdminResource('Coupons', '/admin/coupons', 'marketing.read', {
+      'code': 'Code',
+    }),
+  ),
+  reasonInput,
+];
+const campaignScheduleInput = OperationInput(
+  'scheduledAt',
+  'Date UTC',
+  type: 'date',
+  optional: true,
+  helperText: 'Vide : envoi dès validation. Pour planifier : 2026-11-15T10:00:00Z, dans les 90 jours.',
+);
+const couponFields = [
+  OperationInput('code', 'Code'),
+  OperationInput('label', 'Libellé'),
+  OperationInput('discount', 'Remise en XOF', type: 'int'),
+  OperationInput('freeDelivery', 'Livraison offerte', type: 'bool'),
+  OperationInput('minimumTotal', 'Minimum en XOF', type: 'int'),
+  OperationInput('maxUses', 'Nombre maximal d’utilisations', type: 'int'),
+  OperationInput('startsAt', 'Début (date ISO 8601)', type: 'date'),
+  OperationInput('expiresAt', 'Fin (date ISO 8601)', type: 'date'),
+  OperationInput('active', 'Actif', type: 'bool'),
+];
+
+List<OperationAction> operationsFor(
+  String path,
+  Map<String, dynamic>? row,
+  String role,
+) {
+  final id = row?['id'] ?? row?['userId'];
+  if (path == '/admin/purchase-orders') {
+    return row == null
+        ? [
+            OperationAction(
+              'Nouvel achat',
+              path,
+              'purchases.write',
+              const [],
+              scoped: true,
+            ),
+          ]
+        : [];
+  }
+  if (path == '/admin/suppliers') {
+    return [
+      OperationAction(
+        row == null ? 'Nouveau fournisseur' : 'Modifier',
+        row == null ? path : '$path/$id',
+        'purchases.write',
+        [...supplierFields, reasonInput],
+        recoverable: true,
+        defaults: {'expectedVersion': row?['version'] ?? 0},
+        method: row == null ? 'POST' : 'PUT',
+      ),
+    ];
+  }
+  if (path == '/admin/coupons') {
+    if (row?['ownerId'] != null) return [];
+    return [
+      OperationAction(
+        row == null ? 'Nouveau coupon' : 'Modifier',
+        row == null ? path : '$path/$id',
+        'marketing.write',
+        [...couponFields, reasonInput],
+        method: row == null ? 'POST' : 'PUT',
+        recoverable: true,
+        defaults: {'expectedVersion': row?['version'] ?? 0},
+      ),
+    ];
+  }
+  if (path == '/admin/campaigns') {
+    return row == null || row['status'] == 'DRAFT'
+        ? [
+            OperationAction(
+              row == null ? 'Nouveau brouillon' : 'Modifier le brouillon',
+              row == null ? path : '$path/$id',
+              'marketing.write',
+              campaignFields,
+              method: row == null ? 'POST' : 'PUT',
+              recoverable: true,
+              defaults: {
+                'expectedVersion': row?['version'] ?? 0,
+                'audienceTag': null,
+                'couponId': null,
+              },
+            ),
+          ]
+        : [];
+  }
+  if (path == '/admin/staff') {
+    return [
+      if (row != null)
+        OperationAction(
+          'Configurer l’accès',
+          '$path/$id/security',
+          'iam.manage',
+          const [],
+          method: 'GET',
+        ),
+      OperationAction(
+        row == null ? 'Créer un membre' : 'Modifier le membre',
+        row == null ? path : '$path/$id',
+        'iam.manage',
+        [
+          const OperationInput('displayName', 'Nom'),
+          if (row == null) const OperationInput('email', 'Email'),
+          const OperationInput('role', 'Rôle', choices: ['ADMIN', 'STAFF']),
+          OperationInput(
+            'adminProfile',
+            row?['adminProfile'] == 'legacy_staff'
+                ? 'Profil métier (vide : conserver le profil historique)'
+                : 'Profil métier',
+            choices: profileNames,
+            optional: row?['adminProfile'] == 'legacy_staff',
+          ),
+          const OperationInput(
+            'kitchenId',
+            'Cuisine (obligatoire pour STAFF)',
+            optional: true,
+            reference: AdminResource('Cuisines', '/admin/kitchens', '', {
+              'name': 'Cuisine',
+            }),
+          ),
+
+          if (row != null) ...[
+            const OperationInput('active', 'Actif', type: 'bool'),
+            reasonInput,
+          ],
+        ],
+        method: row == null ? 'POST' : 'PATCH',
+      ),
+    ];
+  }
+  if (row == null) return [];
+  if (path == '/admin/purchase-orders' && row['status'] == 'ORDERED') {
+    return [
+      OperationAction(
+        'Réceptionner la totalité',
+        '$path/$id/receive',
+        'purchases.write',
+        [reasonInput],
+        scoped: true,
+        operation: 'purchase.receive',
+      ),
+    ];
+  }
+  if (path == '/admin/drivers') {
+    return [
+      if (row['status'] == 'APPROVED' || row['status'] == 'SUSPENDED')
+        OperationAction(
+          row['status'] == 'APPROVED'
+              ? 'Suspendre le livreur'
+              : 'Réactiver le livreur',
+          '$path/$id/${row['status'] == 'APPROVED' ? 'suspend' : 'reactivate'}',
+          'drivers.write',
+          [reasonInput],
+        ),
+      if (row['status'] == 'SUBMITTED') ...[
+        OperationAction(
+          'Approuver le dossier',
+          '$path/$id/approve',
+          'drivers.write',
+          [reasonInput],
+        ),
+        OperationAction(
+          'Rejeter le dossier',
+          '$path/$id/reject',
+          'drivers.write',
+          [reasonInput],
+        ),
+      ],
+    ];
+  }
+  if (path == '/admin/dispatch/jobs' &&
+      [
+        'UNASSIGNED',
+        'OFFERED',
+        'ASSIGNED',
+        'TO_PICKUP',
+        'AT_PICKUP',
+      ].contains(row['status'])) {
+    return [
+      for (final op
+          in (['UNASSIGNED', 'OFFERED'].contains(row['status'])
+              ? ['offer', 'assign']
+              : ['reassign']))
+        OperationAction(
+          {
+            'offer': 'Proposer à un livreur',
+            'assign': 'Attribuer',
+            'reassign': 'Transférer',
+          }[op]!,
+          '$path/$id/${op == 'offer' ? 'offers' : op}',
+          'dispatch.write',
+          [
+            OperationInput(
+              'driverId',
+              'Livreur',
+              reference: AdminResource(
+                'Livreurs',
+                '$path/$id/candidates',
+                'dispatch.write',
+                {'fullName': 'Nom'},
+                offset: true,
+                search: false,
+              ),
+            ),
+            if (op != 'offer') reasonInput,
+            if (op == 'offer')
+              const OperationInput(
+                'expiresInSeconds',
+                'Validité (15–300 s)',
+                type: 'int',
+              ),
+          ],
+          scoped: true,
+          operation: 'dispatch.$op',
+          defaults: op == 'offer' ? const {'expiresInSeconds': 60} : const {},
+        ),
+    ];
+  }
+  // EXPRESS last mile: a dispatcher closes a failed delivery after pickup.
+  if (path == '/admin/dispatch/jobs' &&
+      ['PICKED_UP', 'TO_DROPOFF', 'ARRIVED'].contains(row['status'])) {
+    return [
+      OperationAction(
+        'Déclarer l’échec de livraison',
+        '$path/$id/fail',
+        'dispatch.write',
+        const [reasonInput],
+        scoped: true,
+      ),
+    ];
+  }
+  return [];
+}
