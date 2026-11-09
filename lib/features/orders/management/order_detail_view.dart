@@ -7,6 +7,8 @@ import '../../dispatch/dispatch_detail.dart';
 import '../preparation_details.dart';
 import '../record_history.dart';
 import 'order_dialogs.dart';
+import 'order_eta_panel.dart';
+import 'order_incidents_panel.dart';
 import 'order_receipt.dart';
 import 'order_vocabulary.dart';
 
@@ -181,6 +183,40 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     });
   }
 
+  Future<void> _returnReceived(AdminOrderDetail d) async {
+    final redeliver = d.order.status != 'CANCELED';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Colis revenu en cuisine'),
+        content: Text(
+          redeliver
+              ? 'Confirmez que le colis est de retour. La commande redevient « prête » '
+                    'et pourra être confiée à un nouveau livreur.'
+              : 'Confirmez que le colis de cette commande annulée est de retour en cuisine.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('return-received-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Confirmer le retour'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _run(
+      redeliver
+          ? 'Retour enregistré : la commande peut être réaffectée.'
+          : 'Retour enregistré.',
+      () => widget.api.returnReceived(widget.orderId),
+    );
+  }
+
   void _print(AdminOrderDetail d) {
     final printed = printHtml(orderReceiptHtml(d));
     if (!printed) {
@@ -236,9 +272,22 @@ class _OrderDetailViewState extends State<OrderDetailView> {
           const SizedBox(height: 10),
           _message(loadError!, true),
         ],
+        if (d.delays.isNotEmpty &&
+            !['delivered', 'cancelled'].contains(d.order.operationalStatus)) ...[
+          const SizedBox(height: 10),
+          _delays(d),
+        ],
         const SizedBox(height: 12),
         _actionBar(d),
         const SizedBox(height: 16),
+        if (d.incidents.isNotEmpty || widget.api.allows('orders.incidents'))
+          OrderIncidentsPanel(
+            api: widget.api,
+            orderId: widget.orderId,
+            incidents: d.incidents,
+            busy: busy,
+            run: _run,
+          ),
         if (wide)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,6 +320,32 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         ),
         const SizedBox(width: 8),
         Expanded(child: Text(text)),
+      ],
+    ),
+  );
+
+  Widget _delays(AdminOrderDetail d) => Container(
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: const Color(0xFFEAA238).withValues(alpha: .12),
+      borderRadius: BorderRadius.circular(10),
+    ),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Icon(Icons.schedule, color: Color(0xFFB7791F), size: 18),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            d.delays
+                .map(
+                  (delay) =>
+                      '${delayLabels[_string(delay['type'])] ?? _string(delay['type'])}'
+                      ' (signalé à ${formatTime(DateTime.tryParse(_string(delay['at'])))})',
+                )
+                .join('\n'),
+          ),
+        ),
       ],
     ),
   );
@@ -425,6 +500,15 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         ),
       );
     }
+    add(
+      'return_received',
+      (on) => FilledButton.tonalIcon(
+        key: const Key('order-return-received'),
+        onPressed: on ? () => _returnReceived(d) : null,
+        icon: const Icon(Icons.assignment_return_outlined),
+        label: const Text('Colis revenu en cuisine'),
+      ),
+    );
     add(
       'refund',
       (on) => OutlinedButton.icon(
@@ -724,10 +808,17 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       ),
       if (driver != null && _string(driver['phone']).isNotEmpty)
         _field('Contact livreur', _string(driver['phone'])),
-      _field(
-        'Prête estimée',
-        readyAt == null ? 'Non estimée par la cuisine' : formatTime(readyAt),
-      ),
+      if (['CONFIRMED', 'FULFILLING'].contains(d.order.status))
+        OrderEtaPanel(
+          api: widget.api,
+          orderId: widget.orderId,
+          inDelivery: d.order.operationalStatus == 'in_delivery',
+        )
+      else
+        _field(
+          'Prête estimée',
+          readyAt == null ? 'Non estimée par la cuisine' : formatTime(readyAt),
+        ),
       _field(
         'Récupérée à',
         formatDateTime(DateTime.tryParse(_string(delivery?['pickedUpAt']))),

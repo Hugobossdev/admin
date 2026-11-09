@@ -165,12 +165,66 @@ const timelineLabels = {
   'payment.refund_pending': 'Remboursement demandé',
   'payment.refund_manual_confirmed': 'Remboursement confirmé manuellement',
   'payment.refunded': 'Remboursement effectué',
+  'delivery.return_required': 'Retour en cuisine demandé',
+  'delivery.returned': 'Colis revenu en cuisine',
+  'order.acceptance_late': 'Alerte : confirmation en retard',
+  'order.preparation_late': 'Alerte : préparation en retard',
+  'order.delivery_late': 'Alerte : livraison en retard',
+  'order.incident_opened': 'Incident ouvert',
+  'order.incident_taken': 'Incident pris en charge',
+  'order.incident_resolved': 'Incident résolu',
+  'order.incident_closed': 'Incident clôturé',
+  'order.incident_reopened': 'Incident rouvert',
+};
+
+/// Retards détectés par le serveur.
+const delayLabels = {
+  'order.acceptance_late': 'Confirmation en retard',
+  'order.preparation_late': 'Préparation en retard',
+  'order.delivery_late': 'Livraison en retard',
+};
+
+/// Types d'incident qu'un membre de l'équipe peut déclarer (les 9 du cahier des charges + Autre).
+const staffIncidentTypes = {
+  'PRODUCT_UNAVAILABLE': 'Produit indisponible',
+  'ORDER_ERROR': 'Erreur de commande',
+  'ADDRESS_INCORRECT': 'Adresse incorrecte',
+  'CUSTOMER_UNREACHABLE': 'Client injoignable',
+  'DRIVER_UNAVAILABLE': 'Livreur indisponible',
+  'DELIVERY_DELAY': 'Retard de livraison',
+  'PAYMENT_NOT_CONFIRMED': 'Paiement non confirmé',
+  'ORDER_NOT_PICKED_UP': 'Commande non récupérée',
+  'DELIVERY_FAILED': 'Échec de livraison',
+  'OTHER': 'Autre',
+};
+
+const incidentStatusLabels = {
+  'OPEN': 'Ouvert',
+  'IN_PROGRESS': 'En cours',
+  'RESOLVED': 'Résolu',
+  'CLOSED': 'Clôturé',
+};
+
+Color incidentStatusColor(String status) => switch (status) {
+  'OPEN' => _danger,
+  'IN_PROGRESS' => _warning,
+  'RESOLVED' => _success,
+  _ => _muted,
+};
+
+const incidentSourceLabels = {
+  'DRIVER': 'Livreur',
+  'STAFF': 'Équipe',
+  'SYSTEM': 'Automatique',
 };
 
 String timelineLabel(String type) => timelineLabels[type] ?? type;
 
 Color timelineColor(String type) {
   if (type.contains('failed') ||
+      type.contains('late') ||
+      type.contains('incident_opened') ||
+      type.contains('return_required') ||
       type.contains('canceled') ||
       type.contains('expired') ||
       type.contains('loss')) {

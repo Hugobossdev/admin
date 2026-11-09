@@ -394,4 +394,178 @@ void main() {
     });
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'lot 3: incidents are declared, taken, resolved with a corrective action; list shows markers',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final posts = <String, Map<String, dynamic>>{};
+      var status = 'NONE';
+      Map<String, dynamic> incident() => {
+        'id': 'incident-1',
+        'orderId': orderId,
+        'type': 'ORDER_ERROR',
+        'typeLabel': 'Erreur de commande',
+        'description': 'Boisson oubliée',
+        'status': status,
+        'source': 'STAFF',
+        'owner': status == 'OPEN' ? null : {'id': 'me', 'name': 'Opératrice'},
+        'reportedBy': {'id': 'me', 'name': 'Opératrice'},
+        'correctiveAction': status == 'RESOLVED' ? 'Boisson livrée' : null,
+        'createdAt': '2026-11-09T10:05:00.000Z',
+      };
+      final api = apiFor((request) async {
+        final path = request.url.path;
+        if (request.method == 'POST') {
+          expect(request.headers['idempotency-key'], isNotEmpty);
+          posts[path] = jsonDecode(request.body) as Map<String, dynamic>;
+          if (path.endsWith('/incidents')) status = 'OPEN';
+          if (path.endsWith('/transition')) {
+            status = switch (posts[path]!['action']) {
+              'take' => 'IN_PROGRESS',
+              'resolve' => 'RESOLVED',
+              _ => status,
+            };
+          }
+          return ok(incident());
+        }
+        if (path.endsWith('/admin/orders/drivers')) return ok({'items': []});
+        if (path.endsWith('/eta')) {
+          return ok({
+            'planned': {'readyAt': null, 'deliveryAt': null, 'zoneEtaMinutes': 25},
+            'live': {'state': 'NOT_IN_DELIVERY'},
+          });
+        }
+        if (path.endsWith('/admin/orders/$orderId')) {
+          return ok({
+            ...orderJson(operational: 'confirmed', actions: const []),
+            'productionStatus': 'QUEUED',
+            'incidents': status == 'NONE' ? [] : [incident()],
+            'delays': [
+              {'type': 'order.preparation_late', 'at': '2026-11-09T10:50:00.000Z', 'minutes': 12},
+            ],
+          });
+        }
+        return ok({
+          'items': [
+            {...orderJson(operational: 'confirmed'), 'openIncidents': 2, 'delays': ['order.preparation_late']},
+          ],
+          'total': 1,
+        });
+      });
+      api.permissions = {...api.permissions!, 'orders.incidents'};
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: adminTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(child: RemoteOrdersPage(api: api)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('2 incident(s) à traiter'), findsOneWidget);
+      expect(find.byTooltip('Préparation en retard'), findsOneWidget);
+
+      await tester.tap(find.text('Client Test'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Préparation en retard'), findsWidgets);
+      expect(find.text('Aucun incident sur cette commande.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('incident-declare')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('incident-submit')));
+      await tester.pump();
+      expect(find.text('Choisissez un type d’incident.'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('incident-type')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Erreur de commande').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('incident-description')), 'Boisson oubliée');
+      await tester.tap(find.byKey(const Key('incident-submit')));
+      await tester.pumpAndSettle();
+      expect(posts['/api/v1/admin/orders/$orderId/incidents'], {'type': 'ORDER_ERROR', 'description': 'Boisson oubliée'});
+      expect(find.text('Incident déclaré.'), findsOneWidget);
+      expect(find.text('Ouvert'), findsOneWidget);
+
+      await tester.tap(find.text('Prendre en charge'));
+      await tester.pumpAndSettle();
+      expect(find.text('En cours'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Résoudre'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('incident-resolve-submit')));
+      await tester.pump();
+      expect(find.textContaining('action corrective (3 caractères'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('incident-corrective-action')), 'Boisson livrée');
+      await tester.tap(find.byKey(const Key('incident-resolve-submit')));
+      await tester.pumpAndSettle();
+      expect(posts['/api/v1/admin/incidents/incident-1/transition'], {'action': 'resolve', 'correctiveAction': 'Boisson livrée'});
+      expect(find.text('Résolu'), findsOneWidget);
+      expect(find.text('Action corrective : Boisson livrée'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Clôturer'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('lot 3: a failed delivery offers "colis revenu en cuisine" only when the server allows it', (tester) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var returned = false;
+    final api = apiFor((request) async {
+      final path = request.url.path;
+      if (request.method == 'POST' && path.endsWith('/return-received')) {
+        returned = true;
+        return ok({'orderId': orderId, 'redeliver': true});
+      }
+      if (path.endsWith('/admin/orders/drivers')) return ok({'items': []});
+      if (path.endsWith('/admin/orders/$orderId')) {
+        return ok({
+          ...orderJson(
+            operational: returned ? 'ready' : 'delivery_failed',
+            actions: [
+              {'action': 'return_received', 'allowed': !returned},
+            ],
+          ),
+          'status': 'FULFILLING',
+          'deliveryStatus': returned ? 'UNASSIGNED' : 'RETURN_REQUIRED',
+        });
+      }
+      if (path.endsWith('/eta')) {
+        return ok({'planned': {}, 'live': {'state': 'NOT_IN_DELIVERY'}});
+      }
+      return ok({'items': [orderJson(operational: 'delivery_failed')], 'total': 1});
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: adminTheme(),
+        home: Scaffold(body: SingleChildScrollView(child: RemoteOrdersPage(api: api))),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Client Test'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('order-return-received')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('return-received-confirm')));
+    await tester.pumpAndSettle();
+    expect(returned, true);
+    expect(find.text('Retour enregistré : la commande peut être réaffectée.'), findsOneWidget);
+    expect(find.byKey(const Key('order-return-received')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('ETA parsing keeps planned times apart from the live estimate', () {
+    final eta = AdminOrderEta.fromJson({
+      'planned': {'readyAt': '2026-11-09T11:00:00.000Z', 'deliveryAt': '2026-11-09T11:25:00.000Z', 'zoneEtaMinutes': 25},
+      'live': {'state': 'POSITION_UNAVAILABLE', 'reason': 'STALE'},
+    });
+    expect(eta.zoneEtaMinutes, 25);
+    expect(eta.deliveryAt, DateTime.parse('2026-11-09T11:25:00.000Z'));
+    expect(eta.liveState, 'POSITION_UNAVAILABLE');
+    expect(eta.arrivalAt, isNull);
+  });
 }

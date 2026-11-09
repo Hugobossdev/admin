@@ -3,7 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
+import 'dart:async' show Timer;
+
 import '../../../core/admin_api.dart';
+import '../../../core/kitchen_realtime.dart';
 import '../../../core/money.dart';
 import '../../../core/report_download.dart';
 import '../../shell/pagination_bar.dart';
@@ -51,6 +54,8 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
   bool problems = false;
   bool exporting = false;
   String? exportNotice;
+  KitchenRealtime? realtime;
+  Timer? realtimeDebounce;
 
   @override
   void initState() {
@@ -59,6 +64,21 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
     controller = AdminOrdersController(widget.api)
       ..load(search: widget.initialSearch);
     _loadDrivers();
+    // Salle équipe : chaque changement de commande de la cuisine relance la liste
+    // (regroupé sur 1,5 s). Le polling de 60 s de l'administration reste le filet de sécurité.
+    realtime = KitchenRealtime(
+      widget.api,
+      subscribeEvent: 'subscribe.staff',
+      changeEvent: 'orders.changed',
+      permission: 'orders.read',
+      onChanged: () {
+        realtimeDebounce?.cancel();
+        realtimeDebounce = Timer(const Duration(milliseconds: 1500), () {
+          if (mounted && !controller.loading) controller.load();
+        });
+      },
+      onConnection: (_) {},
+    )..sync();
   }
 
   Future<void> _loadDrivers() async {
@@ -72,6 +92,8 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
 
   @override
   void dispose() {
+    realtimeDebounce?.cancel();
+    realtime?.dispose();
     controller.dispose();
     search.dispose();
     super.dispose();
@@ -511,6 +533,37 @@ class _OrderLine extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         Text(formatDateTime(order.createdAt), style: muted),
+        if (order.openIncidents > 0 || order.delays.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 3),
+            child: Wrap(
+              spacing: 6,
+              children: [
+                if (order.openIncidents > 0)
+                  Tooltip(
+                    message: '${order.openIncidents} incident(s) à traiter',
+                    child: Semantics(
+                      label: '${order.openIncidents} incident(s) à traiter',
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.report_problem_outlined, size: 14, color: Color(0xFFD94A55)),
+                          Text(' ${order.openIncidents}', style: const TextStyle(fontSize: 11, color: Color(0xFFD94A55), fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                  ),
+                if (order.delays.isNotEmpty)
+                  Tooltip(
+                    message: order.delays.map((d) => delayLabels[d] ?? d).join(', '),
+                    child: Semantics(
+                      label: order.delays.map((d) => delayLabels[d] ?? d).join(', '),
+                      child: const Icon(Icons.schedule, size: 14, color: Color(0xFFB7791F)),
+                    ),
+                  ),
+              ],
+            ),
+          ),
       ],
     );
     final client = Column(

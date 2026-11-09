@@ -3,12 +3,17 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'admin_api.dart';
 
 /// Invalidation only. REST remains the source of truth, including after reconnect.
+/// Par défaut : salle cuisine (KDS). Avec `subscribe.staff` / `orders.changed` /
+/// `orders.read` : salle équipe des commandes.
 class KitchenRealtime {
   KitchenRealtime(
     this.api, {
     required this.onChanged,
     required this.onConnection,
     this.socketFactory = io.io,
+    this.subscribeEvent = 'subscribe.kitchen',
+    this.changeEvent = 'kitchen.changed',
+    this.permission = 'production.read',
   }) {
     api.sessionVersion.addListener(sync);
     api.kitchenScope.addListener(sync);
@@ -17,13 +22,16 @@ class KitchenRealtime {
   final void Function() onChanged;
   final void Function(bool) onConnection;
   final io.Socket Function(String, Map<String, dynamic>) socketFactory;
+  final String subscribeEvent;
+  final String changeEvent;
+  final String permission;
   io.Socket? _socket;
   String? _identity;
   bool _paused = false, _disposed = false;
   void sync() {
     if (_disposed || _paused) return;
     final token = api.accessToken, kitchen = api.kitchenScope.selectedId;
-    if (token == null || kitchen == null || !api.allows('production.read')) {
+    if (token == null || kitchen == null || !api.allows(permission)) {
       _close();
       return;
     }
@@ -48,7 +56,7 @@ class KitchenRealtime {
     socket.onConnect((_) {
       if (!current()) return;
       socket.emitWithAck(
-        'subscribe.kitchen',
+        subscribeEvent,
         {'kitchenId': kitchen},
         ack: (value) {
           if (!current()) return;
@@ -58,7 +66,7 @@ class KitchenRealtime {
         },
       );
     });
-    socket.on('kitchen.changed', (value) {
+    socket.on(changeEvent, (value) {
       if (current() && value is Map && value['kitchenId'] == kitchen) {
         onChanged();
       }

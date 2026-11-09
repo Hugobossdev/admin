@@ -506,7 +506,15 @@ class AdminOrderRecord {
     this.estimatedReadyAt,
     this.version = 1,
     this.address = const {},
+    this.openIncidents = 0,
+    this.delays = const [],
   });
+
+  /// Incidents ouverts ou en cours sur la commande.
+  final int openIncidents;
+
+  /// Retards détectés par le serveur (`order.acceptance_late`, …), seulement tant que la commande est en cours.
+  final List<String> delays;
 
   /// Statut opérationnel dérivé côté serveur (10 valeurs, jamais stocké).
   final String operationalStatus;
@@ -548,6 +556,10 @@ class AdminOrderRecord {
       estimatedReadyAt: DateTime.tryParse(_string(json['estimatedReadyAt'])),
       version: _int(json['version'], fallback: 1),
       address: address is Map<String, dynamic> ? address : const {},
+      openIncidents: _int(json['openIncidents']),
+      delays: json['delays'] is List
+          ? (json['delays'] as List).whereType<String>().toList(growable: false)
+          : const [],
       id: _string(json['id'], fallback: 'Commande'),
       customer: customer,
       items: _formatItems(json['items']),
@@ -589,7 +601,14 @@ class AdminOrderDetail {
     this.delivery,
     this.customerOrders = 0,
     this.recentOrders = const [],
+    this.incidents = const [],
+    this.delays = const [],
   });
+
+  final List<AdminOrderIncident> incidents;
+
+  /// Retards détectés : `{type, at, minutes, expectedAt}`.
+  final List<Map<String, dynamic>> delays;
 
   /// Actions autorisées par le serveur pour l'utilisateur courant (jamais recalculées côté UI).
   final List<AdminOrderAction> actions;
@@ -661,6 +680,115 @@ class AdminOrderDetail {
       recentOrders: json['customerHistory'] is Map<String, dynamic>
           ? _maps((json['customerHistory'] as Map)['recent'])
           : const [],
+      incidents: _maps(
+        json['incidents'],
+      ).map(AdminOrderIncident.fromJson).toList(growable: false),
+      delays: _maps(json['delays']),
+    );
+  }
+}
+
+/// Incident de commande (cycle OPEN → IN_PROGRESS → RESOLVED → CLOSED).
+class AdminOrderIncident {
+  const AdminOrderIncident({
+    required this.id,
+    required this.orderId,
+    required this.type,
+    required this.typeLabel,
+    required this.description,
+    required this.status,
+    required this.source,
+    this.correctiveAction,
+    this.ownerName,
+    this.reportedByName,
+    this.driverName,
+    this.createdAt,
+    this.resolvedAt,
+    this.closedAt,
+  });
+  final String id;
+  final String orderId;
+  final String type;
+  final String typeLabel;
+  final String description;
+  final String status;
+  final String source;
+  final String? correctiveAction;
+  final String? ownerName;
+  final String? reportedByName;
+  final String? driverName;
+  final DateTime? createdAt;
+  final DateTime? resolvedAt;
+  final DateTime? closedAt;
+  bool get active => status == 'OPEN' || status == 'IN_PROGRESS';
+
+  static String? _name(Object? value) =>
+      value is Map<String, dynamic> ? _nullableString(value['name']) : null;
+
+  factory AdminOrderIncident.fromJson(Map<String, dynamic> json) =>
+      AdminOrderIncident(
+        id: _string(json['id']),
+        orderId: _string(json['orderId']),
+        type: _string(json['type']),
+        typeLabel: _string(json['typeLabel'], fallback: _string(json['type'])),
+        description: _string(json['description']),
+        status: _string(json['status'], fallback: 'OPEN'),
+        source: _string(json['source']),
+        correctiveAction: _nullableString(json['correctiveAction']),
+        ownerName: _name(json['owner']),
+        reportedByName: _name(json['reportedBy']),
+        driverName: _name(json['driver']),
+        createdAt: DateTime.tryParse(_string(json['createdAt'])),
+        resolvedAt: DateTime.tryParse(_string(json['resolvedAt'])),
+        closedAt: DateTime.tryParse(_string(json['closedAt'])),
+      );
+}
+
+/// Heures prévues et arrivée en direct d'une commande.
+class AdminOrderEta {
+  const AdminOrderEta({
+    this.readyAt,
+    this.deliveryAt,
+    this.zoneEtaMinutes,
+    required this.liveState,
+    this.arrivalAt,
+    this.durationSeconds,
+    this.distanceMeters,
+    this.recordedAt,
+  });
+  final DateTime? readyAt;
+  final DateTime? deliveryAt;
+  final int? zoneEtaMinutes;
+
+  /// AVAILABLE, POSITION_UNAVAILABLE, NOT_IN_DELIVERY, NOT_PERMITTED, NOT_REQUESTED, NO_ROUTE, DESTINATION_UNAVAILABLE.
+  final String liveState;
+  final DateTime? arrivalAt;
+  final int? durationSeconds;
+  final int? distanceMeters;
+  final DateTime? recordedAt;
+
+  factory AdminOrderEta.fromJson(Map<String, dynamic> json) {
+    final planned = json['planned'] is Map<String, dynamic>
+        ? json['planned'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    final live = json['live'] is Map<String, dynamic>
+        ? json['live'] as Map<String, dynamic>
+        : const <String, dynamic>{};
+    return AdminOrderEta(
+      readyAt: DateTime.tryParse(_string(planned['readyAt'])),
+      deliveryAt: DateTime.tryParse(_string(planned['deliveryAt'])),
+      zoneEtaMinutes: planned['zoneEtaMinutes'] is int
+          ? planned['zoneEtaMinutes'] as int
+          : null,
+      liveState: _string(live['state'], fallback: 'NOT_REQUESTED'),
+      arrivalAt: DateTime.tryParse(_string(live['arrivalAt'])),
+      durationSeconds: live['durationSeconds'] is int
+          ? live['durationSeconds'] as int
+          : null,
+      distanceMeters: live['distanceMeters'] is int
+          ? live['distanceMeters'] as int
+          : null,
+      recordedAt: DateTime.tryParse(_string(live['recordedAt'])),
     );
   }
 }
@@ -1634,6 +1762,53 @@ class AdminApiClient {
     'reasonCode': reasonCode,
     if (reason.trim().isNotEmpty) 'reason': reason.trim(),
   });
+
+  /// Déclare un incident sur une commande (droit `orders.incidents`).
+  Future<dynamic> createOrderIncident(
+    String orderId, {
+    required String type,
+    required String description,
+  }) => post(
+    '/admin/orders/$orderId/incidents',
+    body: {'type': type, 'description': description.trim()},
+    authenticated: true,
+    idempotencyKey: newMutationKey(),
+  );
+
+  /// take / resolve (action corrective obligatoire) / close / reopen.
+  Future<dynamic> transitionIncident(
+    String incidentId,
+    String action, {
+    String? correctiveAction,
+  }) => post(
+    '/admin/incidents/$incidentId/transition',
+    body: {
+      'action': action,
+      if (correctiveAction != null && correctiveAction.trim().isNotEmpty)
+        'correctiveAction': correctiveAction.trim(),
+    },
+    authenticated: true,
+    idempotencyKey: newMutationKey(),
+  );
+
+  /// Le colis d'une livraison échouée est revenu en cuisine.
+  Future<dynamic> returnReceived(String orderId, {String note = ''}) => post(
+    '/admin/orders/$orderId/return-received',
+    body: {if (note.trim().isNotEmpty) 'note': note.trim()},
+    authenticated: true,
+    idempotencyKey: newMutationKey(),
+  );
+
+  Future<AdminOrderEta> fetchOrderEta(String orderId, {bool live = false}) async {
+    final payload = await get(
+      '/admin/orders/$orderId/eta${live ? '?live=1' : ''}',
+      authenticated: true,
+    );
+    if (payload is! Map<String, dynamic>) {
+      throw const AdminApiException(502, 'INVALID_RESPONSE', 'Estimation invalide.');
+    }
+    return AdminOrderEta.fromJson(payload);
+  }
 
   Future<List<Map<String, dynamic>>> fetchOrderDrivers() async {
     final payload = await get('/admin/orders/drivers', authenticated: true);
