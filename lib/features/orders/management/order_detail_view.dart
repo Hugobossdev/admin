@@ -738,7 +738,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       if (refunded > 0) _amount('Remboursé', refunded),
       _amount('Solde restant', balance < 0 ? 0 : balance),
       const SizedBox(height: 8),
-      _field('Moyen', paymentMethodLabel(d.paymentMethod)),
+      _field('Moyen', paymentMethodLabel(d.paymentMethod, channel: d.order.paymentChannel)),
       Row(
         children: [
           const SizedBox(

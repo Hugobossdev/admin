@@ -793,6 +793,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/mock/wave/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Simulation locale de la page Wave (aucun débit) */
+        get: operations["PaymentSimulatorController_wave"];
+        put?: never;
+        post: operations["PaymentSimulatorController_waveDecision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/incidents": {
         parameters: {
             query?: never;
@@ -4808,6 +4825,24 @@ export interface components {
             requestedTime?: string;
             couponCode?: string;
         };
+        PaymentChannelDto: {
+            /** @enum {string} */
+            id: "orange-money-ci" | "mtn-ci" | "moov-ci" | "wave-ci" | "card";
+            /** @example Orange Money */
+            label: string;
+            /**
+             * @description otp : code saisi dans l’app ; push : validation sur le téléphone ; redirect : page externe.
+             * @enum {string}
+             */
+            flow: "otp" | "push" | "redirect";
+            /** @description Numéro Mobile Money ivoirien requis (payer.phone). */
+            requiresPhone: boolean;
+            /**
+             * @description Code USSD pour obtenir le code de paiement (Orange).
+             * @example #144*82#
+             */
+            ussd?: string;
+        };
         PaymentOptionsDto: {
             /** @enum {string} */
             provider: "mock" | "paydunya" | "unavailable";
@@ -4820,9 +4855,21 @@ export interface components {
             environment?: "test" | "live";
             /** @description Paiement à la livraison (espèces) autorisé par la configuration serveur. */
             cashOnDelivery?: boolean;
+            /** @description Canaux réellement servis, dans l’ordre d’affichage. En sandbox PayDunya : carte (page PayDunya) uniquement. */
+            channels?: components["schemas"]["PaymentChannelDto"][];
+        };
+        PaymentAttemptDto: {
+            id: string;
+            channel?: Record<string, never> | null;
+            status: string;
+            /** @description Message affichable quand la tentative a échoué ; la commande reste payable. */
+            failureMessage?: string;
         };
         PaymentRefreshDto: {
             orderId: string;
+            orderStatus?: string;
+            orderPaymentStatus?: string;
+            attempt?: components["schemas"]["PaymentAttemptDto"];
             /** @enum {string} */
             paymentStatus: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "REFUNDED" | "PARTIALLY_REFUNDED";
             /** @enum {string} */
@@ -5797,8 +5844,6 @@ export interface components {
             data: components["schemas"]["RecipeDetailContract"];
         };
         RecipeDto: {
-            /** @enum {string} */
-            status?: "DRAFT" | "ACTIVE";
             /**
              * @description Absent en création : ACTIVE ; absent en édition : état conservé.
              * @enum {string}
@@ -8021,6 +8066,50 @@ export interface operations {
                 });
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PaymentSimulatorController_wave: {
+        parameters: {
+            query: {
+                expires: string;
+                signature: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PaymentSimulatorController_waveDecision: {
+        parameters: {
+            query: {
+                expires: string;
+                signature: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {

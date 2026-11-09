@@ -518,7 +518,7 @@ class _OrderLine extends StatelessWidget {
   Widget build(BuildContext context) {
     const muted = TextStyle(color: Color(0xFF667085), fontSize: 12);
     final payment = Text(
-      '${paymentMethodLabel(order.paymentMethod)}\n'
+      '${paymentMethodLabel(order.paymentMethod, channel: order.paymentChannel)}\n'
       '${paymentStatusLabel(order.paymentStatus, method: order.paymentMethod)}',
       style: TextStyle(
         fontSize: 12,

@@ -71,7 +71,7 @@ ${line('Frais de livraison', detail.deliveryFee)}
 ${detail.serviceFee > 0 ? line('Frais de service', detail.serviceFee) : ''}
 ${line('Total', order.total, strong: true)}
 </tbody></table>
-<div class="box"><strong>Paiement :</strong> ${_escape(paymentMethodLabel(detail.paymentMethod))} — ${_escape(paymentStatusLabel(order.paymentStatus, method: detail.paymentMethod))}<br>
+<div class="box"><strong>Paiement :</strong> ${_escape(paymentMethodLabel(detail.paymentMethod, channel: order.paymentChannel))} — ${_escape(paymentStatusLabel(order.paymentStatus, method: detail.paymentMethod))}<br>
 <strong>Montant encaissé :</strong> ${_escape(formatXof(paid))}${references.isEmpty ? '' : '<br><strong>Référence(s) :</strong> ${_escape(references)}'}</div>
 <footer>Montants en francs CFA (XOF). Document imprimé le ${_escape(formatDateTime(printedAt ?? DateTime.now()))} — reçu de commande, ne vaut pas facture.</footer>
 </body></html>''';

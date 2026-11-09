@@ -105,8 +105,22 @@ const paymentMethodLabels = {
   'mock': 'Simulation (test)',
 };
 
-String paymentMethodLabel(String method) =>
-    paymentMethodLabels[method] ?? (method.isEmpty ? '—' : method);
+const paymentChannelLabels = {
+  'orange-money-ci': 'Orange Money',
+  'mtn-ci': 'MTN MoMo',
+  'moov-ci': 'Moov Money',
+  'wave-ci': 'Wave',
+  'card': 'Carte bancaire',
+};
+
+/// « Orange Money · PayDunya » quand le client a choisi un canal ; sinon le moyen seul.
+String paymentMethodLabel(String method, {String channel = ''}) {
+  final channelLabel = paymentChannelLabels[channel];
+  if (method == 'paydunya' && channelLabel != null) {
+    return '$channelLabel · PayDunya';
+  }
+  return paymentMethodLabels[method] ?? (method.isEmpty ? '—' : method);
+}
 
 const paymentStatusLabels = {
   'PENDING': 'En attente',

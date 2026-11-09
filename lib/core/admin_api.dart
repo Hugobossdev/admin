@@ -501,6 +501,7 @@ class AdminOrderRecord {
     this.deliveryStatus = 'UNASSIGNED',
     this.operationalStatus = '',
     this.paymentMethod = '',
+    this.paymentChannel = '',
     this.customerPhone = '',
     this.driverName,
     this.estimatedReadyAt,
@@ -519,6 +520,9 @@ class AdminOrderRecord {
   /// Statut opérationnel dérivé côté serveur (10 valeurs, jamais stocké).
   final String operationalStatus;
   final String paymentMethod;
+
+  /// Dernier canal tenté (orange-money-ci, mtn-ci, moov-ci, wave-ci, card), affichage.
+  final String paymentChannel;
   final String customerPhone;
   final String? driverName;
   final DateTime? estimatedReadyAt;
@@ -547,6 +551,7 @@ class AdminOrderRecord {
     return AdminOrderRecord(
       operationalStatus: _string(json['operationalStatus']),
       paymentMethod: _string(json['paymentMethod']),
+      paymentChannel: _string(json['paymentChannel']),
       customerPhone: customerJson is Map<String, dynamic>
           ? _string(customerJson['phone'])
           : '',

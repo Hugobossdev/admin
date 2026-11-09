@@ -568,4 +568,14 @@ void main() {
     expect(eta.liveState, 'POSITION_UNAVAILABLE');
     expect(eta.arrivalAt, isNull);
   });
+
+  test('payment label names the operator chosen in Express', () {
+    expect(paymentMethodLabel('paydunya', channel: 'orange-money-ci'), 'Orange Money · PayDunya');
+    expect(paymentMethodLabel('paydunya', channel: 'wave-ci'), 'Wave · PayDunya');
+    expect(paymentMethodLabel('paydunya'), 'Mobile Money · PayDunya');
+    expect(paymentMethodLabel('paydunya', channel: 'djamo'), 'Mobile Money · PayDunya');
+    expect(paymentMethodLabel('cash', channel: 'mtn-ci'), 'Paiement à la livraison');
+    final order = AdminOrderRecord.fromJson({'id': 'o', 'paymentMethod': 'paydunya', 'paymentChannel': 'mtn-ci'});
+    expect(order.paymentChannel, 'mtn-ci');
+  });
 }

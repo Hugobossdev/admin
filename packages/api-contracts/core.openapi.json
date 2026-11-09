@@ -1734,6 +1734,83 @@
         ]
       }
     },
+    "/api/v1/payments/mock/wave/{id}": {
+      "get": {
+        "operationId": "PaymentSimulatorController_wave",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expires",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Simulation locale de la page Wave (aucun débit)",
+        "tags": [
+          "PaymentSimulator"
+        ]
+      },
+      "post": {
+        "operationId": "PaymentSimulatorController_waveDecision",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expires",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "signature",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PaymentSimulator"
+        ]
+      }
+    },
     "/api/v1/admin/incidents": {
       "get": {
         "operationId": "OrderIncidentsController_list",
@@ -15040,6 +15117,49 @@
           "items"
         ]
       },
+      "PaymentChannelDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "orange-money-ci",
+              "mtn-ci",
+              "moov-ci",
+              "wave-ci",
+              "card"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "example": "Orange Money"
+          },
+          "flow": {
+            "type": "string",
+            "enum": [
+              "otp",
+              "push",
+              "redirect"
+            ],
+            "description": "otp : code saisi dans l’app ; push : validation sur le téléphone ; redirect : page externe."
+          },
+          "requiresPhone": {
+            "type": "boolean",
+            "description": "Numéro Mobile Money ivoirien requis (payer.phone)."
+          },
+          "ussd": {
+            "type": "string",
+            "example": "#144*82#",
+            "description": "Code USSD pour obtenir le code de paiement (Orange)."
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "flow",
+          "requiresPhone"
+        ]
+      },
       "PaymentOptionsDto": {
         "type": "object",
         "properties": {
@@ -15070,6 +15190,13 @@
           "cashOnDelivery": {
             "type": "boolean",
             "description": "Paiement à la livraison (espèces) autorisé par la configuration serveur."
+          },
+          "channels": {
+            "description": "Canaux réellement servis, dans l’ordre d’affichage. En sandbox PayDunya : carte (page PayDunya) uniquement.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentChannelDto"
+            }
           }
         },
         "required": [
@@ -15077,11 +15204,43 @@
           "mode"
         ]
       },
+      "PaymentAttemptDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channel": {
+            "type": "object",
+            "nullable": true
+          },
+          "status": {
+            "type": "string"
+          },
+          "failureMessage": {
+            "type": "string",
+            "description": "Message affichable quand la tentative a échoué ; la commande reste payable."
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ]
+      },
       "PaymentRefreshDto": {
         "type": "object",
         "properties": {
           "orderId": {
             "type": "string"
+          },
+          "orderStatus": {
+            "type": "string"
+          },
+          "orderPaymentStatus": {
+            "type": "string"
+          },
+          "attempt": {
+            "$ref": "#/components/schemas/PaymentAttemptDto"
           },
           "paymentStatus": {
             "type": "string",
