@@ -4,15 +4,6 @@
  */
 
 export interface paths {
-    // BEGIN catalogue preparation path
-    "/api/v1/admin/catalog/preparation": { get: operations["AdminController_catalogPreparation"] };
-    "/api/v1/admin/catalog/products/{id}/preparation": { get: operations["AdminController_productPreparation"] };
-    "/api/v1/admin/catalog/products/{id}/stock-counts": { post: operations["AdminController_countProductStock"] };
-    // END catalogue preparation path
-    /* PAYDUNYA PATH START */
-    "/api/v1/payments/webhooks/paydunya": { parameters: { query?: never; header?: never; path?: never; cookie?: never; }; post: operations["PaymentWebhookController_paydunya"]; };
-    "/api/v1/orders/{id}/payment/refresh": { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; post: operations["CommerceController_refreshPayment"]; };
-    /* PAYDUNYA PATH END */
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -720,6 +711,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{id}/payment/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm an owned PayDunya invoice server-side; never starts a payment */
+        post: operations["CommerceController_refreshPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payment-intents/{id}/simulate": {
         parameters: {
             query?: never;
@@ -768,7 +776,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/payments/webhooks/cinetpay": {
+    "/api/v1/payments/webhooks/paydunya": {
         parameters: {
             query?: never;
             header?: never;
@@ -777,8 +785,569 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["PaymentWebhookController_cinetpay"];
+        /** PayDunya IPN: authenticate account hash, confirm invoice server-side, settle idempotently */
+        post: operations["PaymentWebhookController_paydunya"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["OrderIncidentsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/incidents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrderIncidentsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/incidents/{id}/transition": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrderIncidentsController_transition"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/return-received": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrderIncidentsController_returnReceived"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpressAdminController_overview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpressAdminController_logs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/notification-templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpressAdminController_templates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/notifications/push/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExpressAdminController_retryPush"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/cash-positions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpressAdminController_cashPositions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/drivers/{id}/cash-remittances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExpressAdminController_remit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/cash-suspensions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ExpressAdminController_suspensions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/customers/{id}/cash-on-delivery/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExpressAdminController_reactivateCash"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/notifications/email/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExpressAdminController_retryEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/unknown-stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InventorySessionsController_unknown"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/movements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InventorySessionsController_movements"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/products/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InventorySessionsController_history"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InventorySessionsController_list"];
+        put?: never;
+        post: operations["InventorySessionsController_open"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/sessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["InventorySessionsController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/sessions/{id}/lines/{lineId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["InventorySessionsController_count"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/sessions/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InventorySessionsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/sessions/{id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InventorySessionsController_validate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/sessions/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InventorySessionsController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/inventory/sessions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["InventorySessionsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SystemController_readSettings"];
+        put: operations["SystemController_saveSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SystemController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/endpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SystemController_endpoints"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/consistency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SystemController_consistency"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SystemController_events"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/failed-jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SystemController_failedJobs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/sync-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SystemController_syncRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/system/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SystemController_sync"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/allergens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AllergensController_list"];
+        put?: never;
+        post: operations["AllergensController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/allergens/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AllergensController_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/products/{id}/allergen-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AllergensController_productChecks"];
+        put?: never;
+        post: operations["AllergensController_check"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/products/{id}/allergen-checks/{allergenId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["AllergensController_revoke"];
         options?: never;
         head?: never;
         patch?: never;
@@ -944,6 +1513,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_orderDrivers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{id}/history": {
         parameters: {
             query?: never;
@@ -976,6 +1561,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{id}/actions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_orderActions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/orders/{id}/cancel": {
         parameters: {
             query?: never;
@@ -986,6 +1587,38 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_accept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_reject"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1136,6 +1769,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/catalog/products/{id}/preparation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_productPreparation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/catalog/products/{id}/history": {
         parameters: {
             query?: never;
@@ -1248,6 +1897,22 @@ export interface paths {
         patch: operations["AdminController_availability"];
         trace?: never;
     };
+    "/api/v1/admin/catalog/products/{id}/stock-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_countProductStock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/catalog/products/{id}/stock-adjustments": {
         parameters: {
             query?: never;
@@ -1258,6 +1923,54 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminController_adjustProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/products/{id}/stock-history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_stockHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/categories/move-products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_moveProducts"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/categories/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_reorderCategories"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1680,6 +2393,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/refunds/{id}/confirm-manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_confirmManualRefund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/finance": {
         parameters: {
             query?: never;
@@ -2048,6 +2777,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/deliveries/{id}/start-dropoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DriversController_startDropoff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/deliveries/{id}/arrive-dropoff": {
         parameters: {
             query?: never;
@@ -2352,6 +3097,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dispatch/jobs/{id}/fail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DriverDispatchController_fail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/dispatch/jobs/{id}/expire-offers": {
         parameters: {
             query?: never;
@@ -2490,6 +3251,118 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminPayoutsController_reconcile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/documents/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StorageController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/documents/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["StorageController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/documents/{id}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["StorageController_download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/drivers/{driverId}/documents/{fileId}/download-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DriverReviewStorageController_download"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/images/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CatalogStorageController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/images/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CatalogStorageController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/catalog/images/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["PublicCatalogStorageController_image"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3040,118 +3913,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/driver/documents/upload-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["StorageController_upload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/driver/documents/{id}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["StorageController_complete"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/driver/documents/{id}/download-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["StorageController_download"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/drivers/{driverId}/documents/{fileId}/download-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["DriverReviewStorageController_download"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/catalog/images/upload-url": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CatalogStorageController_upload"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/admin/catalog/images/{id}/complete": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["CatalogStorageController_complete"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/public/catalog/images/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["PublicCatalogStorageController_image"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/group-orders": {
         parameters: {
             query?: never;
@@ -3440,6 +4201,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/notifications/channels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["NotificationsController_channels"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications/unread-count": {
         parameters: {
             query?: never;
@@ -3712,39 +4489,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/orders/{id}/eta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminOrderEtaController_eta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        // BEGIN catalogue preparation schemas
-        CatalogPreparationItemContract: { "id": string; "name": string; "version": number; "kitchenId": (string) | null; "current": {  [key: string]: unknown; }; "proposal": {  [key: string]: unknown; }; "kitchen": ({  [key: string]: unknown; }) | null; "zones": ({  [key: string]: unknown; })[]; "recipe": ({  [key: string]: unknown; }) | null; "preview": ({  [key: string]: unknown; }) | null; "blockers": ({ "code": string; "label": string; "kind"?: "TECHNICAL" | "BUSINESS"; "target"?: string; })[]; "reviewComplete": boolean; "notice": string; };
-        CatalogPreparationItemEnvelope: { "data": components["schemas"]["CatalogPreparationItemContract"]; };
-        CatalogPreparationPageContract: { "items": (components["schemas"]["CatalogPreparationItemContract"])[]; "total": number; "page": number; "limit": number; "hasMore": boolean; "generatedAt": string; };
-        CatalogPreparationPageEnvelope: { "data": components["schemas"]["CatalogPreparationPageContract"]; };
-        // END catalogue preparation schemas
-        PaymentRefreshDto: {
-            orderId: string;
-            paymentStatus: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "REFUNDED" | "PARTIALLY_REFUNDED";
-            environment?: "test" | "live";
+        CatalogVariantContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            sku: string;
+            priceMinor: number;
+            available: boolean;
+            isDefault: boolean;
         };
-        /* TRACEABILITY SCHEMAS START */
-        PublicCategoryContract: { "id": string; "name": string; "slug": string; };
-        PublicProductContract: { "id": string; "kitchenId": (string) | null; "name": string; "slug": string; "imageUrl": (string) | null; "description": (string) | null; "currency": "XOF"; "basePriceMinor": number; "available": boolean; "configurable": boolean; "prepMinutes": number; "version": number; "allergens": (string)[]; "tags": (string)[]; "variants": (components["schemas"]["CatalogVariantContract"])[]; "modifierGroups": (((unknown)[]) | ({  [key: string]: unknown; }) | (string) | (number) | (boolean)) | null; "metadata": (({  [key: string]: unknown; }) | ((unknown)[]) | (string) | (number) | (boolean)) | null; "category": ((components["schemas"]["PublicCategoryContract"])) | null; "brand": ((components["schemas"]["PublicCategoryContract"])) | null; "createdAt": string; "updatedAt": string; };
-        PublicProductsEnvelope: { "data": (components["schemas"]["PublicProductContract"])[]; };
-        PublicProductEnvelope: { "data": components["schemas"]["PublicProductContract"]; };
-        PublicZoneContract: { "id": string; "kitchenId": string; "name": string; "city": string; "served": boolean; "deliveryFee": number; "etaMinutes": number; };
-        PublicZonesEnvelope: { "data": (components["schemas"]["PublicZoneContract"])[]; };
-        RecommendationsContract: { "items": (components["schemas"]["PublicProductContract"])[]; "method": "CATALOG_FILTER"; "budgetScope": "PRODUCT_BASE_PRICE"; "currency": "XOF"; };
-        RecommendationsEnvelope: { "data": components["schemas"]["RecommendationsContract"]; };
-        ProvenanceContract: { "stockStatus": (string) | null; "priceStatus": (string) | null; "allergensStatus": (string) | null; "reviewRequired": (boolean) | null; };
-        CustomerPreferencesContract: { "spiceLevel"?: "Sans piment" | "Doux" | "Normal" | "Épicé" | null; "tags": (string)[]; "instructions": string; };
-        CartLineInputContract: { "id"?: string; "productId": string; "variantId"?: (string) | null; "quantity": number; "modifiers"?: ({ "groupId": string; "optionId": string; })[]; "note"?: (string) | null; "preferences"?: (components["schemas"]["CustomerPreferencesContract"]); "cake"?: {  [key: string]: unknown; }; };
-        SaveCartContract: { "expectedUpdatedAt"?: (string) | null; "items": (components["schemas"]["CartLineInputContract"])[]; };
-        CheckoutQuoteInputContract: { "addressId": string; "items": (components["schemas"]["CartLineInputContract"])[]; "requestedTime"?: string; "couponCode"?: string; };
-        CartLineContract: { "id": string; "productId": string; "variantId"?: (string) | null; "quantity": number; "modifiers": ({ "groupId": string; "groupTitle": string; "optionId": string; "optionLabel": string; "priceDelta": number; })[]; "note"?: (string) | null; "preferences"?: (components["schemas"]["CustomerPreferencesContract"]); "cake"?: {  [key: string]: unknown; }; "productName": string; "imageAsset": string; "kitchenId": (string) | null; "provenance": components["schemas"]["ProvenanceContract"]; "variantLabel": (string) | null; "unitBasePrice": number; "unitPrice": number; "lineTotal": number; "allergens": (string)[]; "createdAt": string; "updatedAt": string; };
-        CartContract: { "items": (components["schemas"]["CartLineContract"])[]; "updatedAt": (string) | null; };
-        CartEnvelope: { "data": components["schemas"]["CartContract"]; };
-        /* TRACEABILITY SCHEMAS END */
+        PublicCategoryContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            slug: string;
+        };
+        PublicProductContract: {
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            id: string;
+            kitchenId: string | null;
+            name: string;
+            slug: string;
+            imageUrl: string | null;
+            description: string | null;
+            /** @enum {string} */
+            currency: "XOF";
+            basePriceMinor: number;
+            available: boolean;
+            configurable: boolean;
+            prepMinutes: number;
+            /**
+             * @description Dérivé de la disponibilité, du stock libre et de la fiabilité du comptage (voir stock-state.ts).
+             * @enum {string}
+             */
+            stockState: "DISPONIBLE" | "FAIBLE" | "RUPTURE" | "INDISPONIBLE" | "INCONNU";
+            version: number;
+            allergens: string[];
+            tags: string[];
+            variants: components["schemas"]["CatalogVariantContract"][];
+            modifierGroups: (unknown[] | {
+                [key: string]: unknown;
+            } | string | number | boolean) | null;
+            /** @description JSON historique ; cakeBuilder est lu lorsque les métadonnées sont un objet. */
+            metadata: ({
+                [key: string]: unknown;
+            } | unknown[] | string | number | boolean) | null;
+            category: components["schemas"]["PublicCategoryContract"] | null;
+            brand: components["schemas"]["PublicCategoryContract"] | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        PublicProductsEnvelope: {
+            data: components["schemas"]["PublicProductContract"][];
+        };
+        PublicProductEnvelope: {
+            data: components["schemas"]["PublicProductContract"];
+        };
         RequestOtpDto: {
             /**
              * @description Email OTP is available to CUSTOMER only. Provide exactly one matching destination.
@@ -3791,9 +4613,9 @@ export interface components {
             /** @enum {string} */
             role: "ADMIN" | "STAFF";
             /** @enum {string|null} */
-            profile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | "legacy_staff" | null;
-            permissions: ("kitchens.read" | "kitchens.write" | "dashboard.read" | "orders.read" | "orders.cancel" | "production.read" | "production.write" | "cake.read" | "cake.write" | "catalog.read" | "catalog.write" | "inventory.read" | "inventory.write" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "customers.pii" | "customers.write" | "customers.restrict" | "loyalty.read" | "loyalty.adjust" | "support.read" | "support.write" | "privacy.prepare" | "reports.read" | "reports.export" | "audit.read" | "iam.manage")[];
-            profiles: ("super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur")[];
+            profile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | "administrateur" | "catalogue" | "commandes" | "legacy_staff" | null;
+            permissions: ("kitchens.read" | "kitchens.write" | "dashboard.read" | "orders.read" | "orders.cancel" | "orders.accept" | "orders.cancel_dispatched" | "orders.incidents" | "production.read" | "production.write" | "cake.read" | "cake.write" | "catalog.read" | "catalog.write" | "allergens.verify" | "inventory.read" | "inventory.write" | "inventory.validate" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "customers.pii" | "customers.write" | "customers.restrict" | "loyalty.read" | "loyalty.adjust" | "support.read" | "support.write" | "privacy.prepare" | "reports.read" | "reports.export" | "audit.read" | "iam.manage" | "settings.read" | "settings.write" | "system.read" | "system.write")[];
+            profiles: ("super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | "administrateur" | "catalogue" | "commandes")[];
             kitchenId: string | null;
             globalScope: boolean;
         };
@@ -3884,7 +4706,8 @@ export interface components {
         };
         CakeAcceptDto: {
             version: number;
-            paymentMethod: "paydunya" | "cinetpay" | "mock";
+            /** @enum {string} */
+            paymentMethod: "paydunya" | "mock";
         };
         CakeDecisionDto: {
             version: number;
@@ -3899,9 +4722,110 @@ export interface components {
             /** @description Description précise de la réalisation acceptée par la cuisine */
             description: string;
         };
+        CustomerPreferencesContract: {
+            /** @enum {string|null} */
+            spiceLevel?: "Sans piment" | "Doux" | "Normal" | "Épicé" | null;
+            /** @description Consignes choisies ; aucune option ni consommation matière implicite. */
+            tags: string[];
+            instructions: string;
+        };
+        CartLineInputContract: {
+            id?: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: uuid */
+            variantId?: string | null;
+            quantity: number;
+            modifiers?: {
+                groupId: string;
+                optionId: string;
+            }[];
+            note?: string | null;
+            /** @description Absent pour les anciennes lignes ; le serveur produit une note canonique si présent. */
+            preferences?: components["schemas"]["CustomerPreferencesContract"];
+            cake?: {
+                [key: string]: unknown;
+            };
+        };
+        ProvenanceContract: {
+            stockStatus: string | null;
+            priceStatus: string | null;
+            allergensStatus: string | null;
+            reviewRequired: boolean | null;
+        };
+        CartLineContract: {
+            id: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: uuid */
+            variantId?: string | null;
+            quantity: number;
+            modifiers: {
+                groupId: string;
+                groupTitle: string;
+                optionId: string;
+                optionLabel: string;
+                priceDelta: number;
+            }[];
+            note?: string | null;
+            /** @description Absent pour les anciennes lignes ; le serveur produit une note canonique si présent. */
+            preferences?: components["schemas"]["CustomerPreferencesContract"];
+            cake?: {
+                [key: string]: unknown;
+            };
+            productName: string;
+            imageAsset: string;
+            kitchenId: string | null;
+            provenance: components["schemas"]["ProvenanceContract"];
+            variantLabel: string | null;
+            unitBasePrice: number;
+            unitPrice: number;
+            lineTotal: number;
+            allergens: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CartContract: {
+            items: components["schemas"]["CartLineContract"][];
+            /** Format: date-time */
+            updatedAt: string | null;
+        };
+        CartEnvelope: {
+            data: components["schemas"]["CartContract"];
+        };
+        SaveCartContract: {
+            /** Format: date-time */
+            expectedUpdatedAt?: string | null;
+            items: components["schemas"]["CartLineInputContract"][];
+        };
+        CheckoutQuoteInputContract: {
+            /** Format: uuid */
+            addressId: string;
+            items: components["schemas"]["CartLineInputContract"][];
+            /** Format: date-time */
+            requestedTime?: string;
+            couponCode?: string;
+        };
         PaymentOptionsDto: {
-            provider: "mock" | "cinetpay" | "paydunya" | "unavailable";
+            /** @enum {string} */
+            provider: "mock" | "paydunya" | "unavailable";
+            /** @enum {string} */
             mode: "simulation" | "redirect" | "unavailable";
+            /**
+             * @description Provider environment, verified from server configuration.
+             * @enum {string}
+             */
+            environment?: "test" | "live";
+            /** @description Paiement à la livraison (espèces) autorisé par la configuration serveur. */
+            cashOnDelivery?: boolean;
+        };
+        PaymentRefreshDto: {
+            orderId: string;
+            /** @enum {string} */
+            paymentStatus: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+            /** @enum {string} */
             environment?: "test" | "live";
         };
         SimulatePaymentDto: {
@@ -3910,6 +4834,93 @@ export interface components {
              * @enum {string}
              */
             outcome: "SUCCEEDED" | "FAILED";
+        };
+        CreateIncidentDto: Record<string, never>;
+        IncidentTransitionDto: Record<string, never>;
+        ReturnReceivedDto: Record<string, never>;
+        RetryReasonDto: {
+            reason: string;
+        };
+        CashRemittanceDto: {
+            amount: number;
+            /** @description Numéro du reçu de caisse remis au livreur. */
+            receipt: string;
+            note: string;
+        };
+        InventoryOpenDto: {
+            /** Format: uuid */
+            kitchenId: string;
+            /**
+             * Format: uuid
+             * @description Limite le comptage à une catégorie.
+             */
+            categoryId?: string;
+            /**
+             * Format: uuid
+             * @description Limite le comptage à un produit.
+             */
+            productId?: string;
+            note?: string;
+        };
+        InventoryCountDto: {
+            /** @description Quantité physique réellement comptée. */
+            countedQuantity: number;
+            /** @description Version de la ligne lue : empêche un écrasement silencieux. */
+            expectedVersion: number;
+            note?: string;
+        };
+        InventoryTransitionDto: {
+            expectedVersion: number;
+        };
+        InventoryDecisionDto: {
+            expectedVersion: number;
+            reason: string;
+        };
+        BusinessSettingsDto: {
+            /** @description Version lue ; 0 pour le premier enregistrement. */
+            expectedVersion: number;
+            reason: string;
+            name?: string | null;
+            legalName?: string | null;
+            description?: string | null;
+            phone?: string | null;
+            email?: string | null;
+            address?: string | null;
+            city?: string | null;
+            country?: string | null;
+            website?: string | null;
+            lowStockThreshold: number;
+            stockStaleDays: number;
+            autoDisableOnStockOut: boolean;
+        };
+        SystemSyncDto: {
+            reason: string;
+        };
+        AllergenCreateDto: {
+            reason: string;
+            /** @example GLUTEN */
+            code: string;
+            name: string;
+        };
+        AllergenUpdateDto: {
+            reason: string;
+            name: string;
+            active: boolean;
+        };
+        AllergenCheckDto: {
+            reason: string;
+            expectedVersion: number;
+            /** Format: uuid */
+            allergenId: string;
+            /** @enum {string} */
+            result: "PRESENT" | "ABSENT";
+            /** @enum {string} */
+            evidenceType: "INGREDIENT_LABEL" | "SUPPLIER_SHEET" | "KITCHEN_RECIPE" | "LAB_ANALYSIS";
+            /** @description Référence vérifiable : étiquette, fiche fournisseur, recette, analyse. */
+            evidenceRef: string;
+        };
+        ReasonDto: {
+            reason: string;
         };
         PeriodContract: {
             from: string;
@@ -4236,8 +5247,24 @@ export interface components {
         OrderDetailEnvelope: {
             data: components["schemas"]["OrderDetailContract"];
         };
-        ReasonDto: {
-            reason: string;
+        CancelOrderDto: {
+            /**
+             * @description Motif normalisé. OTHER exige un texte.
+             * @enum {string}
+             */
+            reasonCode?: "CUSTOMER_REQUEST" | "PRODUCT_UNAVAILABLE" | "PAYMENT_NOT_CONFIRMED" | "ADDRESS_OUT_OF_ZONE" | "CUSTOMER_UNREACHABLE" | "DUPLICATE" | "FRAUD_SUSPECTED" | "KITCHEN_CLOSED" | "OTHER";
+            reason?: string;
+            /** @description Montant à rembourser (XOF). Par défaut : totalité du solde payé. Requiert finance.refund. */
+            refundAmount?: number;
+        };
+        AcceptOrderDto: {
+            expectedVersion?: number;
+            note?: string;
+        };
+        RejectOrderDto: {
+            /** @enum {string} */
+            reasonCode: "CUSTOMER_REQUEST" | "PRODUCT_UNAVAILABLE" | "PAYMENT_NOT_CONFIRMED" | "ADDRESS_OUT_OF_ZONE" | "CUSTOMER_UNREACHABLE" | "DUPLICATE" | "FRAUD_SUSPECTED" | "KITCHEN_CLOSED" | "OTHER";
+            reason?: string;
         };
         RefundDto: {
             reason: string;
@@ -4356,6 +5383,9 @@ export interface components {
             blockers: {
                 code: string;
                 label: string;
+                /** @enum {string} */
+                kind?: "TECHNICAL" | "BUSINESS";
+                target?: string;
             }[];
             /** @description Preparation checklist only; checkout still performs current business checks. */
             reviewComplete: boolean;
@@ -4378,18 +5408,13 @@ export interface components {
             name: string;
             slug: string;
             sortOrder: number;
+            imageUrl: string | null;
+            /** @description Tous statuts confondus, archivés compris. */
+            productCount: number;
             updatedAt: string;
         };
-        CatalogVariantContract: {
-            /** Format: uuid */
-            id: string;
-            name: string;
-            sku: string;
-            priceMinor: number;
-            available: boolean;
-            isDefault: boolean;
-        };
         CatalogProductContract: {
+            /** Format: date-time */
             updatedAt: string;
             /** Format: uuid */
             id: string;
@@ -4411,6 +5436,11 @@ export interface components {
             prepMinutes: number;
             stockQuantity: number;
             reservedQuantity: number;
+            /**
+             * @description Dérivé de la disponibilité, du stock libre et de la fiabilité du comptage (voir stock-state.ts).
+             * @enum {string}
+             */
+            stockState: "DISPONIBLE" | "FAIBLE" | "RUPTURE" | "INDISPONIBLE" | "INCONNU";
             version: number;
             allergens: string[];
             tags: string[];
@@ -4432,6 +5462,9 @@ export interface components {
         };
         CatalogPageEnvelope: {
             data: components["schemas"]["CatalogPageContract"];
+        };
+        CatalogPreparationItemEnvelope: {
+            data: components["schemas"]["CatalogPreparationItemContract"];
         };
         CatalogRevisionContract: {
             id: string;
@@ -4465,12 +5498,19 @@ export interface components {
             quoteSizeOptionIds: string[];
         };
         CatalogAdvancedDto: {
-            compositionStatus?: "PROPOSED" | "CONFIRMED";
-            allergensStatus?: "UNVERIFIED" | "VERIFIED";
-            priceStatus?: "PROPOSED" | "CONFIRMED";
-            portion?: string | null;
             reason: string;
             expectedVersion: number;
+            /**
+             * @description Validation explicite de la composition et des données de production par la cuisine.
+             * @enum {string}
+             */
+            compositionStatus?: "PROPOSED" | "CONFIRMED";
+            /** @description Portion réellement servie ; null retire le descriptif. */
+            portion?: string | null;
+            /** @enum {string} */
+            priceStatus?: "PROPOSED" | "CONFIRMED";
+            /** @enum {string} */
+            allergensStatus?: "UNVERIFIED" | "VERIFIED";
             tags: string[];
             /** @description Absent : préserver ; null : retirer la configuration Cake. */
             cake?: components["schemas"]["CakePolicyDto"] | null;
@@ -4496,7 +5536,6 @@ export interface components {
             modifiers: components["schemas"]["CatalogSelectionDto"][];
         };
         CatalogPreviewContract: {
-            priceOnly: boolean;
             /** @description Price calculation only; does not validate stock or kitchen availability. */
             priceOnly: boolean;
             /** Format: uuid */
@@ -4516,22 +5555,21 @@ export interface components {
             data: components["schemas"]["CatalogPreviewContract"];
         };
         ModifierOptionDto: {
-            isDefault?: boolean;
+            /** @default false */
+            isDefault: boolean;
             id: string;
             label: string;
             priceDelta: number;
             available: boolean;
             allergens: string[];
             incompatibleWith: string[];
-            /** @description Short customer-facing hint, shown when the option cannot be picked. */
             note?: string;
         };
         ModifierGroupDto: {
             /** @default 1 */
-            step?: number;
+            step: number;
             id: string;
             title: string;
-            /** @description Customer-facing explanation under the group title. */
             subtitle?: string;
             /** @enum {string} */
             selection: "single" | "multiple";
@@ -4588,9 +5626,30 @@ export interface components {
             reason: string;
             expectedVersion?: number;
         };
+        StockCountDto: {
+            reason: string;
+            countedQuantity: number;
+            expectedQuantity: number;
+            expectedReserved: number;
+            /** Format: date-time */
+            expectedUpdatedAt: string;
+        };
         AdjustmentDto: {
             reason: string;
             quantity: number;
+        };
+        CategoryMoveDto: {
+            reason: string;
+            productIds: string[];
+            /**
+             * Format: uuid
+             * @description null retire la catégorie.
+             */
+            targetCategoryId: string | null;
+        };
+        CategoryReorderDto: {
+            reason: string;
+            categoryIds: string[];
         };
         CatalogCategoryPageContract: {
             items: components["schemas"]["CatalogCategoryContract"][];
@@ -4609,6 +5668,7 @@ export interface components {
             name: string;
             slug: string;
             sortOrder: number;
+            imageUrl?: string | null;
         };
         IngredientContract: {
             /** Format: date-time */
@@ -4739,6 +5799,11 @@ export interface components {
         RecipeDto: {
             /** @enum {string} */
             status?: "DRAFT" | "ACTIVE";
+            /**
+             * @description Absent en création : ACTIVE ; absent en édition : état conservé.
+             * @enum {string}
+             */
+            status?: "DRAFT" | "ACTIVE";
             /** @enum {string} */
             selectionMode?: "BASE_ONLY" | "BY_SELECTION";
             selectionRules?: components["schemas"]["RecipeSelectionDto"][];
@@ -4750,18 +5815,11 @@ export interface components {
             productId: string;
             name: string;
             instructions: string;
+            /** @description Au moins une ligne pour une recette ACTIVE. */
             ingredients: components["schemas"]["RecipeLineDto"][];
         };
         RecipeEnvelope: {
             data: components["schemas"]["RecipeContract"];
-        };
-        StockCountDto: {
-            reason: string;
-            countedQuantity: number;
-            expectedQuantity: number;
-            expectedReserved: number;
-            /** Format: date-time */
-            expectedUpdatedAt: string;
         };
         StockLossDto: {
             reason: string;
@@ -5019,7 +6077,7 @@ export interface components {
         };
         StaffDto: {
             /** @enum {string} */
-            adminProfile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur";
+            adminProfile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | "administrateur" | "catalogue" | "commandes";
             displayName: string;
             /** Format: email */
             email: string;
@@ -5037,7 +6095,7 @@ export interface components {
         StaffUpdateDto: {
             reason: string;
             /** @enum {string} */
-            adminProfile?: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur";
+            adminProfile?: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | "administrateur" | "catalogue" | "commandes";
             displayName?: string;
             /** @enum {string} */
             role?: "ADMIN" | "STAFF";
@@ -5046,11 +6104,16 @@ export interface components {
             active?: boolean;
             password?: string;
         };
+        ManualRefundDto: {
+            /** @description Référence de l'opération externe (transfert PayDunya, Mobile Money). */
+            externalReference: string;
+            note: string;
+        };
         PrepareMutationDto: {
             /** Format: uuid */
             key: string;
             /** @enum {string} */
-            operation: "order.cancel" | "order.refund" | "kds.start" | "kds.complete" | "kds.update" | "ingredient.adjust" | "ingredient.count" | "ingredient.loss" | "product.adjust" | "product.archive" | "purchase.receive" | "purchase.approve" | "purchase.cancel" | "purchase.invoice" | "dispatch.offer" | "dispatch.assign" | "dispatch.reassign";
+            operation: "order.cancel" | "order.accept" | "order.reject" | "order.refund" | "kds.start" | "kds.complete" | "kds.update" | "ingredient.adjust" | "ingredient.count" | "ingredient.loss" | "product.adjust" | "product.archive" | "purchase.receive" | "purchase.approve" | "purchase.cancel" | "purchase.invoice" | "dispatch.offer" | "dispatch.assign" | "dispatch.reassign";
             /** Format: uuid */
             resourceId: string;
             /** Format: uuid */
@@ -5081,6 +6144,7 @@ export interface components {
         DocumentsDto: Record<string, never>;
         ConsentDto: Record<string, never>;
         ProofDto: Record<string, never>;
+        DropoffProofDto: Record<string, never>;
         IncidentDto: Record<string, never>;
         LocationDto: Record<string, never>;
         PayoutLedgerContract: {
@@ -5367,6 +6431,40 @@ export interface components {
             reason: string;
             expectedVersion: number;
         };
+        UploadDto: Record<string, never>;
+        DriverDownloadContract: {
+            url: string;
+            expiresIn: number;
+        };
+        CatalogUploadDto: {
+            /** Format: uuid */
+            kitchenId: string;
+            /** @enum {string} */
+            mimeType: "image/jpeg" | "image/png";
+            size: number;
+        };
+        CatalogUploadContract: {
+            /** Format: uuid */
+            fileId: string;
+            uploadUrl: string;
+            /** @enum {string} */
+            method: "PUT";
+            headers: {
+                [key: string]: string;
+            };
+            expiresIn: number;
+        };
+        CatalogUploadEnvelope: {
+            data: components["schemas"]["CatalogUploadContract"];
+        };
+        CatalogImageContract: {
+            /** Format: uuid */
+            fileId: string;
+            imageUrl: string;
+        };
+        CatalogImageEnvelope: {
+            data: components["schemas"]["CatalogImageContract"];
+        };
         PublicReviewContract: {
             id: string;
             rating: number;
@@ -5514,6 +6612,24 @@ export interface components {
         SupportTicketEnvelope: {
             data: components["schemas"]["SupportTicketContract"];
         };
+        PublicZoneContract: {
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: uuid
+             * @description Cuisine portant cette zone ; filtre du catalogue Express.
+             */
+            kitchenId: string;
+            name: string;
+            city: string;
+            served: boolean;
+            deliveryFee: number;
+            /** @description Estimation configurée, pas une mesure GPS. */
+            etaMinutes: number;
+        };
+        PublicZonesEnvelope: {
+            data: components["schemas"]["PublicZoneContract"][];
+        };
         AddressCreateDto: Record<string, never>;
         AddressUpdateDto: Record<string, never>;
         FavoriteDto: Record<string, never>;
@@ -5588,46 +6704,24 @@ export interface components {
         AccountReviewEnvelope: {
             data: components["schemas"]["AccountReviewContract"];
         };
-        UploadDto: Record<string, never>;
-        DriverDownloadContract: {
-            url: string;
-            expiresIn: number;
-        };
-        CatalogUploadDto: {
-            /** Format: uuid */
-            kitchenId: string;
-            /** @enum {string} */
-            mimeType: "image/jpeg" | "image/png";
-            size: number;
-        };
-        CatalogUploadContract: {
-            /** Format: uuid */
-            fileId: string;
-            uploadUrl: string;
-            /** @enum {string} */
-            method: "PUT";
-            headers: {
-                [key: string]: string;
-            };
-            expiresIn: number;
-        };
-        CatalogUploadEnvelope: {
-            data: components["schemas"]["CatalogUploadContract"];
-        };
-        CatalogImageContract: {
-            /** Format: uuid */
-            fileId: string;
-            imageUrl: string;
-        };
-        CatalogImageEnvelope: {
-            data: components["schemas"]["CatalogImageContract"];
-        };
         GroupCreateDto: Record<string, never>;
         GroupJoinDto: Record<string, never>;
         ScheduleCreateDto: Record<string, never>;
         ScheduleUpdateDto: Record<string, never>;
         EnabledDto: Record<string, never>;
         SubscriptionCreateDto: Record<string, never>;
+        RecommendationsContract: {
+            items: components["schemas"]["PublicProductContract"][];
+            /** @enum {string} */
+            method: "CATALOG_FILTER";
+            /** @enum {string} */
+            budgetScope: "PRODUCT_BASE_PRICE";
+            /** @enum {string} */
+            currency: "XOF";
+        };
+        RecommendationsEnvelope: {
+            data: components["schemas"]["RecommendationsContract"];
+        };
         InterpretDto: Record<string, never>;
         DeviceRegisterDto: Record<string, never>;
         DeviceUnregisterDto: Record<string, never>;
@@ -5764,15 +6858,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    // BEGIN catalogue preparation operation
-    AdminController_catalogPreparation: { parameters: { query?: { "page"?: number; "limit"?: number; "kitchenId"?: string; "search"?: string; }; header?: never; path?: never; cookie?: never; }; requestBody?: never; responses: { "200": { headers: { [name: string]: unknown }; content: { "application/json": components["schemas"]["CatalogPreparationPageEnvelope"]; }; }; } };
-    AdminController_productPreparation: { parameters: { query?: never; header?: never; path: { "id": string; }; cookie?: never; }; requestBody?: never; responses: { "200": { headers: { [name: string]: unknown }; content: { "application/json": components["schemas"]["CatalogPreparationItemEnvelope"]; }; }; } };
-    AdminController_countProductStock: { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; requestBody: { content: { "application/json": components["schemas"]["StockCountDto"]; } }; responses: { "201": { headers: { [name: string]: unknown }; content: { "application/json": components["schemas"]["CatalogProductEnvelope"]; }; }; } };
-    // END catalogue preparation operation
-    /* PAYDUNYA OPERATION START */
-    PaymentWebhookController_paydunya: { parameters: { query?: never; header?: never; path?: never; cookie?: never; }; requestBody: { content: { "application/x-www-form-urlencoded": ({ "data": { "hash": string; "invoice": { "token": string; [key: string]: unknown; }; [key: string]: unknown; }; }) | ({ "data[hash]": string; "data[invoice][token]": string; [key: string]: unknown; }); "application/json": ({ "data": { "hash": string; "invoice": { "token": string; [key: string]: unknown; }; [key: string]: unknown; }; }) | ({ "data[hash]": string; "data[invoice][token]": string; [key: string]: unknown; }); } }; responses: { 200: { headers: { [name: string]: unknown; }; content?: never; }; }; };
-    CommerceController_refreshPayment: { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; requestBody?: never; responses: { 200: { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PaymentRefreshDto"]; }; }; }; };
-    /* PAYDUNYA OPERATION END */
     HealthController_live: {
         parameters: {
             query?: never;
@@ -5826,26 +6911,49 @@ export interface operations {
     };
     CatalogController_listProducts: {
         parameters: {
-            query?: { "customization"?: "cake"; "search"?: string; "categorySlug"?: string; "kitchenId"?: string; "cursor"?: string; "limit"?: number; };
+            query?: {
+                customization?: "cake";
+                search?: string;
+                categorySlug?: string;
+                kitchenId?: string;
+                cursor?: string;
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PublicProductsEnvelope"]; }; };
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProductsEnvelope"];
+                };
+            };
         };
     };
     CatalogController_getProduct: {
         parameters: {
             query?: never;
             header?: never;
-            path: { "id": string; };
+            path: {
+                id: string;
+            };
             cookie?: never;
         };
         requestBody?: never;
         responses: {
-            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PublicProductEnvelope"]; }; };
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicProductEnvelope"];
+                };
+            };
         };
     };
     IdentityController_requestOtp: {
@@ -6510,9 +7618,18 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: { content: { "application/json": components["schemas"]["CartLineInputContract"]; } };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CartLineInputContract"];
+            };
+        };
         responses: {
-            "200": { headers: { [name: string]: unknown; }; content?: never; };
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     CommerceController_cart: {
@@ -6524,32 +7641,71 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["CartEnvelope"]; }; };
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartEnvelope"];
+                };
+            };
         };
     };
     CommerceController_saveCart: {
         parameters: {
             query?: never;
-            header: { "idempotency-key": string; "Idempotency-Key": string; };
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
             path?: never;
             cookie?: never;
         };
-        requestBody: { content: { "application/json": components["schemas"]["SaveCartContract"]; } };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCartContract"];
+            };
+        };
         responses: {
-            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["CartEnvelope"]; }; };
-            "409": { headers: { [name: string]: unknown; }; content?: never; };
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CartEnvelope"];
+                };
+            };
+            /** @description Le panier a changé ; rechargez la version avant toute nouvelle écriture. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     CommerceController_quote: {
         parameters: {
             query?: never;
-            header: { "idempotency-key": string; };
+            header: {
+                "idempotency-key": string;
+            };
             path?: never;
             cookie?: never;
         };
-        requestBody: { content: { "application/json": components["schemas"]["CheckoutQuoteInputContract"]; } };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutQuoteInputContract"];
+            };
+        };
         responses: {
-            "429": { headers: { [name: string]: unknown; }; content?: never; };
+            /** @description RATE_LIMITED : quota de devis atteint. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     CommerceController_list: {
@@ -6728,6 +7884,30 @@ export interface operations {
             };
         };
     };
+    CommerceController_refreshPayment: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentRefreshDto"];
+                };
+            };
+        };
+    };
     CommerceController_simulate: {
         parameters: {
             query?: never;
@@ -6796,16 +7976,916 @@ export interface operations {
             };
         };
     };
-    PaymentWebhookController_cinetpay: {
+    PaymentWebhookController_paydunya: {
         parameters: {
             query?: never;
-            header: {
-                "x-token": string;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/x-www-form-urlencoded": {
+                    data: {
+                        hash: string;
+                        invoice: {
+                            token: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } & {
+                        [key: string]: unknown;
+                    };
+                } | ({
+                    "data[hash]": string;
+                    "data[invoice][token]": string;
+                } & {
+                    [key: string]: unknown;
+                });
+                "application/json": {
+                    data: {
+                        hash: string;
+                        invoice: {
+                            token: string;
+                        } & {
+                            [key: string]: unknown;
+                        };
+                    } & {
+                        [key: string]: unknown;
+                    };
+                } | ({
+                    "data[hash]": string;
+                    "data[invoice][token]": string;
+                } & {
+                    [key: string]: unknown;
+                });
             };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderIncidentsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
             path?: never;
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderIncidentsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIncidentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderIncidentsController_transition: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IncidentTransitionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderIncidentsController_returnReceived: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnReceivedDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_overview: {
+        parameters: {
+            query?: {
+                kitchenId?: string;
+                range?: "today" | "7d" | "30d" | "90d";
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_logs: {
+        parameters: {
+            query?: {
+                channel?: "PUSH" | "EMAIL";
+                status?: "PENDING" | "PROCESSING" | "SENT" | "FAILED" | "INVALID_TARGET" | "UNKNOWN" | "CANCELED";
+                page?: components["schemas"]["Object"];
+                limit?: components["schemas"]["Object"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_templates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_retryPush: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetryReasonDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_cashPositions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_remit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashRemittanceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_suspensions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_reactivateCash: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetryReasonDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_retryEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RetryReasonDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_unknown: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                categoryId?: string;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_movements: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                productId?: string;
+                kind?: "BASELINE" | "CREATION" | "INVENTORY" | "COUNT" | "ADJUSTMENT" | "RESERVATION" | "RELEASE" | "CONSUMPTION" | "RESTOCK" | "NON_ATTRIBUE";
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_history: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                productId?: string;
+                kind?: "BASELINE" | "CREATION" | "INVENTORY" | "COUNT" | "ADJUSTMENT" | "RESERVATION" | "RELEASE" | "CONSUMPTION" | "RESTOCK" | "NON_ATTRIBUE";
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                status?: "OPEN" | "SUBMITTED" | "VALIDATED" | "CANCELED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_open: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryOpenDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_count: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryCountDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_submit: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryTransitionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_validate: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryDecisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_reject: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryDecisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    InventorySessionsController_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryDecisionDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_readSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_saveSettings: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusinessSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_status: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_endpoints: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_consistency: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_events: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_failedJobs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_syncRuns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SystemController_sync: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SystemSyncDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AllergensController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AllergensController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllergenCreateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AllergensController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllergenUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AllergensController_productChecks: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AllergensController_check: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AllergenCheckDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AllergensController_revoke: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                allergenId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -7135,10 +9215,16 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
-                view?: "new" | "preparing" | "ready" | "delivering" | "closed" | "problems";
+                view?: "new" | "awaiting_acceptance" | "preparing" | "ready" | "delivering" | "closed" | "problems";
+                /** @description Statut opérationnel dérivé des 4 axes (jamais stocké). */
+                operationalStatus?: "new" | "pending_confirmation" | "confirmed" | "preparing" | "ready" | "driver_assigned" | "in_delivery" | "delivered" | "cancelled" | "delivery_failed";
                 status?: "CREATED" | "CONFIRMED" | "FULFILLING" | "COMPLETED" | "CANCELED";
                 productionStatus?: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
                 paymentStatus?: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "PARTIALLY_REFUNDED" | "REFUNDED";
+                paymentMethod?: "mock" | "paydunya" | "cash";
+                /** @description Livreur affecté à la livraison. */
+                driverId?: string;
+                sort?: "created_desc" | "created_asc" | "total_desc" | "total_asc";
             };
             header?: never;
             path?: never;
@@ -7153,6 +9239,28 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OrderPageEnvelope"];
                 };
+            };
+        };
+    };
+    AdminController_orderDrivers: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -7204,11 +9312,31 @@ export interface operations {
             };
         };
     };
+    AdminController_orderActions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminController_cancel: {
         parameters: {
             query?: never;
             header: {
                 "idempotency-key": string;
+                "Idempotency-Key": string;
             };
             path: {
                 id: string;
@@ -7217,11 +9345,63 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonDto"];
+                "application/json": components["schemas"]["CancelOrderDto"];
             };
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_accept: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptOrderDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_reject: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectOrderDto"];
+            };
+        };
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7436,6 +9616,14 @@ export interface operations {
                 search?: string;
                 uncategorized?: boolean;
                 categoryId?: string;
+                status?: "DRAFT" | "ACTIVE" | "ARCHIVED";
+                available?: boolean;
+                stockState?: "DISPONIBLE" | "FAIBLE" | "RUPTURE" | "INDISPONIBLE" | "INCONNU";
+                /** @description Comptage trop ancien selon les paramètres. */
+                stockStale?: boolean;
+                updatedFrom?: string;
+                updatedTo?: string;
+                sort?: "created" | "updated" | "name";
             };
             header?: never;
             path?: never;
@@ -7474,6 +9662,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
+            };
+        };
+    };
+    AdminController_productPreparation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogPreparationItemEnvelope"];
                 };
             };
         };
@@ -7732,6 +9941,34 @@ export interface operations {
             };
         };
     };
+    AdminController_countProductStock: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockCountDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
+            };
+        };
+    };
     AdminController_adjustProduct: {
         parameters: {
             query?: never;
@@ -7746,6 +9983,78 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["AdjustmentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_stockHistory: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_moveProducts: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryMoveDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_reorderCategories: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CategoryReorderDto"];
             };
         };
         responses: {
@@ -8656,6 +10965,32 @@ export interface operations {
             };
         };
     };
+    AdminController_confirmManualRefund: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ManualRefundDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminController_finance: {
         parameters: {
             query?: {
@@ -8738,6 +11073,9 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
+                action?: string;
+                actorId?: string;
+                resourceId?: string;
             };
             header?: never;
             path?: never;
@@ -9203,6 +11541,27 @@ export interface operations {
             };
         };
     };
+    DriversController_startDropoff: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     DriversController_arriveDropoff: {
         parameters: {
             query?: never;
@@ -9237,7 +11596,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ProofDto"];
+                "application/json": components["schemas"]["DropoffProofDto"];
             };
         };
         responses: {
@@ -9707,6 +12066,31 @@ export interface operations {
             };
         };
     };
+    DriverDispatchController_fail: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     DriverDispatchController_expire: {
         parameters: {
             query?: never;
@@ -9919,6 +12303,160 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PayoutContract"];
+                };
+            };
+        };
+    };
+    StorageController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UploadDto"];
+            };
+        };
+        responses: {
+            /** @description STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorageController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorageController_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DriverReviewStorageController_download: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                driverId: string;
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverDownloadContract"];
+                };
+            };
+        };
+    };
+    CatalogStorageController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogUploadEnvelope"];
+                };
+            };
+            /** @description STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CatalogStorageController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogImageEnvelope"];
+                };
+            };
+        };
+    };
+    PublicCatalogStorageController_image: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string;
                 };
             };
         };
@@ -10361,7 +12899,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PublicZonesEnvelope"]; }; };
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicZonesEnvelope"];
+                };
+            };
         };
     };
     CustomersController_addresses: {
@@ -10866,160 +13411,6 @@ export interface operations {
             };
         };
     };
-    StorageController_upload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UploadDto"];
-            };
-        };
-        responses: {
-            /** @description STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    StorageController_complete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    StorageController_download: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    DriverReviewStorageController_download: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                driverId: string;
-                fileId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DriverDownloadContract"];
-                };
-            };
-        };
-    };
-    CatalogStorageController_upload: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CatalogUploadDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogUploadEnvelope"];
-                };
-            };
-            /** @description STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint. */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    CatalogStorageController_complete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogImageEnvelope"];
-                };
-            };
-        };
-    };
-    PublicCatalogStorageController_image: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": string;
-                };
-            };
-        };
-    };
     EngagementController_groups: {
         parameters: {
             query?: never;
@@ -11349,7 +13740,14 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            "200": { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["RecommendationsEnvelope"]; }; };
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecommendationsEnvelope"];
+                };
+            };
         };
     };
     EngagementController_interpret: {
@@ -11479,6 +13877,23 @@ export interface operations {
         };
     };
     NotificationsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    NotificationsController_channels: {
         parameters: {
             query?: never;
             header?: never;
@@ -11931,31 +14346,25 @@ export interface operations {
             };
         };
     };
+    AdminOrderEtaController_eta: {
+        parameters: {
+            query: {
+                live: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
 }
-// control-center:start
-export interface AdminControlCenterRoutes {
-    "GET /api/v1/admin/inventory/unknown-stock": unknown;
-    "GET /api/v1/admin/inventory/movements": unknown;
-    "GET /api/v1/admin/inventory/products/{id}/history": unknown;
-    "GET /api/v1/admin/inventory/sessions": unknown;
-    "POST /api/v1/admin/inventory/sessions": unknown;
-    "GET /api/v1/admin/inventory/sessions/{id}": unknown;
-    "PUT /api/v1/admin/inventory/sessions/{id}/lines/{lineId}": unknown;
-    "POST /api/v1/admin/inventory/sessions/{id}/submit": unknown;
-    "POST /api/v1/admin/inventory/sessions/{id}/validate": unknown;
-    "POST /api/v1/admin/inventory/sessions/{id}/reject": unknown;
-    "POST /api/v1/admin/inventory/sessions/{id}/cancel": unknown;
-    "GET /api/v1/admin/settings": unknown;
-    "PUT /api/v1/admin/settings": unknown;
-    "GET /api/v1/admin/system/status": unknown;
-    "GET /api/v1/admin/system/endpoints": unknown;
-    "GET /api/v1/admin/system/consistency": unknown;
-    "GET /api/v1/admin/system/events": unknown;
-    "GET /api/v1/admin/system/failed-jobs": unknown;
-    "GET /api/v1/admin/system/sync-runs": unknown;
-    "POST /api/v1/admin/system/sync": unknown;
-    "GET /api/v1/admin/catalog/products/{id}/stock-history": unknown;
-    "POST /api/v1/admin/catalog/categories/move-products": unknown;
-    "POST /api/v1/admin/catalog/categories/reorder": unknown;
-}
-// control-center:end

@@ -101,7 +101,6 @@ const cancelReasons = {
 
 const paymentMethodLabels = {
   'paydunya': 'Mobile Money · PayDunya',
-  'cinetpay': 'Mobile Money · CinetPay',
   'cash': 'Paiement à la livraison',
   'mock': 'Simulation (test)',
 };

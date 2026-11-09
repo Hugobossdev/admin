@@ -374,7 +374,7 @@ void main() {
               'paymentStatus': 'SUCCEEDED',
               'productionStatus': 'QUEUED',
               'deliveryStatus': 'UNASSIGNED',
-              'paymentMethod': 'cinetpay',
+              'paymentMethod': 'paydunya',
               'subtotal': 8000,
               'discount': 0,
               'deliveryFee': 500,
@@ -390,7 +390,7 @@ void main() {
                   'id': 'payment-1',
                   'amount': 8500,
                   'status': 'SUCCEEDED',
-                  'provider': 'cinetpay',
+                  'provider': 'paydunya',
                 },
               ],
               'refunds': [],
@@ -439,7 +439,7 @@ void main() {
 
       expect(detail.order.customer, 'Afi Kossi');
       expect(detail.customerPhone, '+22890000000');
-      expect(detail.payments.single['provider'], 'cinetpay');
+      expect(detail.payments.single['provider'], 'paydunya');
       expect(requestCount, 3);
     },
   );
@@ -481,7 +481,7 @@ void main() {
                 'amount': 10000,
                 'currency': 'XOF',
                 'status': 'SUCCEEDED',
-                'provider': 'cinetpay',
+                'provider': 'paydunya',
                 'createdAt': '2026-10-13T10:00:00.000Z',
               },
             ],
@@ -515,7 +515,7 @@ void main() {
                 'amount': 10000,
                 'currency': 'XOF',
                 'status': 'SUCCEEDED',
-                'provider': 'cinetpay',
+                'provider': 'paydunya',
               },
               'refunded': 1000,
               'issues': ['LEDGER_MISSING'],
@@ -539,7 +539,7 @@ void main() {
     );
 
     expect(summary.netCollected, 9000);
-    expect(payments.items.single.provider, 'cinetpay');
+    expect(payments.items.single.provider, 'paydunya');
     expect(refunds.items.single.amount, 1000);
     expect(reconciliation.items.single.issues, ['LEDGER_MISSING']);
     expect(requestCount, 4);

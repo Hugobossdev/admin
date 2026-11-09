@@ -1604,29 +1604,6 @@
         ]
       }
     },
-    "/api/v1/payments/webhooks/cinetpay": {
-      "post": {
-        "operationId": "PaymentWebhookController_cinetpay",
-        "parameters": [
-          {
-            "name": "x-token",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "PaymentWebhook"
-        ]
-      }
-    },
     "/api/v1/payments/webhooks/paydunya": {
       "post": {
         "operationId": "PaymentWebhookController_paydunya",
@@ -1754,6 +1731,471 @@
         "summary": "PayDunya IPN: authenticate account hash, confirm invoice server-side, settle idempotently",
         "tags": [
           "PaymentWebhook"
+        ]
+      }
+    },
+    "/api/v1/admin/incidents": {
+      "get": {
+        "operationId": "OrderIncidentsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OrderIncidents"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/incidents": {
+      "post": {
+        "operationId": "OrderIncidentsController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIncidentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OrderIncidents"
+        ]
+      }
+    },
+    "/api/v1/admin/incidents/{id}/transition": {
+      "post": {
+        "operationId": "OrderIncidentsController_transition",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IncidentTransitionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OrderIncidents"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/return-received": {
+      "post": {
+        "operationId": "OrderIncidentsController_returnReceived",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnReceivedDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OrderIncidents"
+        ]
+      }
+    },
+    "/api/v1/admin/express/overview": {
+      "get": {
+        "operationId": "ExpressAdminController_overview",
+        "parameters": [
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "range",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "today",
+                "7d",
+                "30d",
+                "90d"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/notifications": {
+      "get": {
+        "operationId": "ExpressAdminController_logs",
+        "parameters": [
+          {
+            "name": "channel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "PUSH",
+              "type": "string",
+              "enum": [
+                "PUSH",
+                "EMAIL"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "PROCESSING",
+                "SENT",
+                "FAILED",
+                "INVALID_TARGET",
+                "UNKNOWN",
+                "CANCELED"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/Object"
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/notification-templates": {
+      "get": {
+        "operationId": "ExpressAdminController_templates",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/notifications/push/{id}/retry": {
+      "post": {
+        "operationId": "ExpressAdminController_retryPush",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/cash-positions": {
+      "get": {
+        "operationId": "ExpressAdminController_cashPositions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/drivers/{id}/cash-remittances": {
+      "post": {
+        "operationId": "ExpressAdminController_remit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashRemittanceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/cash-suspensions": {
+      "get": {
+        "operationId": "ExpressAdminController_suspensions",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/customers/{id}/cash-on-delivery/reactivate": {
+      "post": {
+        "operationId": "ExpressAdminController_reactivateCash",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/notifications/email/{id}/retry": {
+      "post": {
+        "operationId": "ExpressAdminController_retryEmail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryReasonDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
         ]
       }
     },
@@ -3698,11 +4140,33 @@
               "type": "string",
               "enum": [
                 "new",
+                "awaiting_acceptance",
                 "preparing",
                 "ready",
                 "delivering",
                 "closed",
                 "problems"
+              ]
+            }
+          },
+          {
+            "name": "operationalStatus",
+            "required": false,
+            "in": "query",
+            "description": "Statut opérationnel dérivé des 4 axes (jamais stocké).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "new",
+                "pending_confirmation",
+                "confirmed",
+                "preparing",
+                "ready",
+                "driver_assigned",
+                "in_delivery",
+                "delivered",
+                "cancelled",
+                "delivery_failed"
               ]
             }
           },
@@ -3753,6 +4217,44 @@
                 "REFUNDED"
               ]
             }
+          },
+          {
+            "name": "paymentMethod",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mock",
+                "paydunya",
+                "cash"
+              ]
+            }
+          },
+          {
+            "name": "driverId",
+            "required": false,
+            "in": "query",
+            "description": "Livreur affecté à la livraison.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "created_desc",
+              "type": "string",
+              "enum": [
+                "created_desc",
+                "created_asc",
+                "total_desc",
+                "total_asc"
+              ]
+            }
           }
         ],
         "responses": {
@@ -3765,6 +4267,61 @@
                 }
               }
             }
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/drivers": {
+      "get": {
+        "operationId": "AdminController_orderDrivers",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
           }
         },
         "tags": [
@@ -3887,6 +4444,29 @@
         ]
       }
     },
+    "/api/v1/admin/orders/{id}/actions": {
+      "get": {
+        "operationId": "AdminController_orderActions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/orders/{id}/cancel": {
       "post": {
         "operationId": "AdminController_cancel",
@@ -3906,6 +4486,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -3913,13 +4501,111 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonDto"
+                "$ref": "#/components/schemas/CancelOrderDto"
               }
             }
           }
         },
         "responses": {
           "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/accept": {
+      "post": {
+        "operationId": "AdminController_accept",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/reject": {
+      "post": {
+        "operationId": "AdminController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectOrderDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
             "description": ""
           }
         },
@@ -7049,6 +7735,55 @@
         ]
       }
     },
+    "/api/v1/admin/refunds/{id}/confirm-manual": {
+      "post": {
+        "operationId": "AdminController_confirmManualRefund",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManualRefundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/finance": {
       "get": {
         "operationId": "AdminController_finance",
@@ -8076,6 +8811,37 @@
         ]
       }
     },
+    "/api/v1/driver/deliveries/{id}/start-dropoff": {
+      "post": {
+        "operationId": "DriversController_startDropoff",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Drivers"
+        ]
+      }
+    },
     "/api/v1/driver/deliveries/{id}/arrive-dropoff": {
       "post": {
         "operationId": "DriversController_arriveDropoff",
@@ -8133,7 +8899,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ProofDto"
+                "$ref": "#/components/schemas/DropoffProofDto"
               }
             }
           }
@@ -9085,6 +9851,47 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AssignDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "DriverDispatch"
+        ]
+      }
+    },
+    "/api/v1/admin/dispatch/jobs/{id}/fail": {
+      "post": {
+        "operationId": "DriverDispatchController_fail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonDto"
               }
             }
           }
@@ -12250,6 +13057,25 @@
         ]
       }
     },
+    "/api/v1/notifications/channels": {
+      "get": {
+        "operationId": "NotificationsController_channels",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "notifications"
+        ]
+      }
+    },
     "/api/v1/notifications/unread-count": {
       "get": {
         "operationId": "NotificationsController_unreadCount",
@@ -12995,6 +13821,37 @@
           "AdminDispatchMap"
         ]
       }
+    },
+    "/api/v1/admin/orders/{id}/eta": {
+      "get": {
+        "operationId": "AdminOrderEtaController_eta",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "live",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "AdminOrderEta"
+        ]
+      }
     }
   },
   "info": {
@@ -13397,6 +14254,9 @@
                 "dashboard.read",
                 "orders.read",
                 "orders.cancel",
+                "orders.accept",
+                "orders.cancel_dispatched",
+                "orders.incidents",
                 "production.read",
                 "production.write",
                 "cake.read",
@@ -13805,7 +14665,6 @@
             "type": "string",
             "enum": [
               "paydunya",
-              "cinetpay",
               "mock"
             ]
           }
@@ -14188,7 +15047,6 @@
             "type": "string",
             "enum": [
               "mock",
-              "cinetpay",
               "paydunya",
               "unavailable"
             ]
@@ -14208,6 +15066,10 @@
               "live"
             ],
             "description": "Provider environment, verified from server configuration."
+          },
+          "cashOnDelivery": {
+            "type": "boolean",
+            "description": "Paiement à la livraison (espèces) autorisé par la configuration serveur."
           }
         },
         "required": [
@@ -14260,6 +15122,54 @@
         },
         "required": [
           "outcome"
+        ]
+      },
+      "CreateIncidentDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "IncidentTransitionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ReturnReceivedDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "RetryReasonDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CashRemittanceDto": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "number",
+            "minimum": 1
+          },
+          "receipt": {
+            "type": "string",
+            "description": "Numéro du reçu de caisse remis au livreur."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "amount",
+          "receipt",
+          "note"
         ]
       },
       "InventoryOpenDto": {
@@ -15888,6 +16798,74 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "CancelOrderDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "CUSTOMER_REQUEST",
+              "PRODUCT_UNAVAILABLE",
+              "PAYMENT_NOT_CONFIRMED",
+              "ADDRESS_OUT_OF_ZONE",
+              "CUSTOMER_UNREACHABLE",
+              "DUPLICATE",
+              "FRAUD_SUSPECTED",
+              "KITCHEN_CLOSED",
+              "OTHER"
+            ],
+            "description": "Motif normalisé. OTHER exige un texte."
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "refundAmount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Montant à rembourser (XOF). Par défaut : totalité du solde payé. Requiert finance.refund."
+          }
+        }
+      },
+      "AcceptOrderDto": {
+        "type": "object",
+        "properties": {
+          "expectedVersion": {
+            "type": "number",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "RejectOrderDto": {
+        "type": "object",
+        "properties": {
+          "reasonCode": {
+            "type": "string",
+            "enum": [
+              "CUSTOMER_REQUEST",
+              "PRODUCT_UNAVAILABLE",
+              "PAYMENT_NOT_CONFIRMED",
+              "ADDRESS_OUT_OF_ZONE",
+              "CUSTOMER_UNREACHABLE",
+              "DUPLICATE",
+              "FRAUD_SUSPECTED",
+              "KITCHEN_CLOSED",
+              "OTHER"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reasonCode"
         ]
       },
       "RefundDto": {
@@ -19231,6 +20209,26 @@
           "reason"
         ]
       },
+      "ManualRefundDto": {
+        "type": "object",
+        "properties": {
+          "externalReference": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 120,
+            "description": "Référence de l'opération externe (transfert PayDunya, Mobile Money)."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "externalReference",
+          "note"
+        ]
+      },
       "PrepareMutationDto": {
         "type": "object",
         "properties": {
@@ -19242,6 +20240,8 @@
             "type": "string",
             "enum": [
               "order.cancel",
+              "order.accept",
+              "order.reject",
               "order.refund",
               "kds.start",
               "kds.complete",
@@ -19373,6 +20373,10 @@
         "properties": {}
       },
       "ProofDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "DropoffProofDto": {
         "type": "object",
         "properties": {}
       },
