@@ -5,6 +5,8 @@ import 'pagination_bar.dart';
 
 const mutationLabels = {
   'order.cancel': 'Annulation de commande',
+  'order.accept': 'Confirmation de commande',
+  'order.reject': 'Refus de commande',
   'order.refund': 'Demande de remboursement',
   'kds.start': 'Démarrage de préparation',
   'kds.complete': 'Commande prête',

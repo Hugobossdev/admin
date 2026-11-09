@@ -276,7 +276,11 @@ void main() {
         client: MockClient((request) async {
           expect(
             request.url.path,
-            anyOf('/api/v1/admin/orders', '/api/v1/admin/orders/order-1'),
+            anyOf(
+              '/api/v1/admin/orders',
+              '/api/v1/admin/orders/order-1',
+              '/api/v1/admin/orders/drivers',
+            ),
           );
           final order = {
             'id': 'order-1',
@@ -304,7 +308,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('order-1'));
+      // La liste affiche le numéro court de la commande.
+      await tester.tap(find.text('#order-1'));
       await tester.pumpAndSettle();
       expect(find.text('Sauces : Sauce à part'), findsOneWidget);
       expect(find.text('Exclusions : Sans oignon'), findsOneWidget);

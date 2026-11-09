@@ -499,8 +499,23 @@ class AdminOrderRecord {
     required this.zone,
     this.orderedItems = const [],
     this.deliveryStatus = 'UNASSIGNED',
+    this.operationalStatus = '',
+    this.paymentMethod = '',
+    this.customerPhone = '',
+    this.driverName,
+    this.estimatedReadyAt,
+    this.version = 1,
+    this.address = const {},
   });
 
+  /// Statut opérationnel dérivé côté serveur (10 valeurs, jamais stocké).
+  final String operationalStatus;
+  final String paymentMethod;
+  final String customerPhone;
+  final String? driverName;
+  final DateTime? estimatedReadyAt;
+  final int version;
+  final Map<String, dynamic> address;
   final String id;
   final String customer;
   final String items;
@@ -520,7 +535,19 @@ class AdminOrderRecord {
         ? _string(customerJson['displayName'], fallback: 'Client')
         : 'Client';
     final address = json['address'];
+    final driver = json['driver'];
     return AdminOrderRecord(
+      operationalStatus: _string(json['operationalStatus']),
+      paymentMethod: _string(json['paymentMethod']),
+      customerPhone: customerJson is Map<String, dynamic>
+          ? _string(customerJson['phone'])
+          : '',
+      driverName: driver is Map<String, dynamic>
+          ? _nullableString(driver['name'])
+          : null,
+      estimatedReadyAt: DateTime.tryParse(_string(json['estimatedReadyAt'])),
+      version: _int(json['version'], fallback: 1),
+      address: address is Map<String, dynamic> ? address : const {},
       id: _string(json['id'], fallback: 'Commande'),
       customer: customer,
       items: _formatItems(json['items']),
@@ -558,8 +585,29 @@ class AdminOrderDetail {
     required this.refunds,
     required this.events,
     required this.ticket,
+    this.actions = const [],
+    this.delivery,
+    this.customerOrders = 0,
+    this.recentOrders = const [],
   });
 
+  /// Actions autorisées par le serveur pour l'utilisateur courant (jamais recalculées côté UI).
+  final List<AdminOrderAction> actions;
+  final Map<String, dynamic>? delivery;
+  final int customerOrders;
+  final List<Map<String, dynamic>> recentOrders;
+  AdminOrderAction? action(String name) {
+    for (final candidate in actions) {
+      if (candidate.action == name) return candidate;
+    }
+    return null;
+  }
+
+  bool can(String name) => action(name)?.allowed ?? false;
+  Map<String, dynamic>? get driver =>
+      delivery?['driver'] is Map<String, dynamic>
+      ? delivery!['driver'] as Map<String, dynamic>
+      : null;
   final AdminOrderRecord order;
   final String customerPhone;
   final String? deliveryId;
@@ -598,8 +646,91 @@ class AdminOrderDetail {
       ticket: json['ticket'] is Map<String, dynamic>
           ? json['ticket'] as Map<String, dynamic>
           : null,
+      actions: json['actions'] is List
+          ? (json['actions'] as List)
+                .whereType<Map<String, dynamic>>()
+                .map(AdminOrderAction.fromJson)
+                .toList(growable: false)
+          : const [],
+      delivery: json['delivery'] is Map<String, dynamic>
+          ? json['delivery'] as Map<String, dynamic>
+          : null,
+      customerOrders: json['customerHistory'] is Map<String, dynamic>
+          ? _int((json['customerHistory'] as Map)['totalOrders'])
+          : 0,
+      recentOrders: json['customerHistory'] is Map<String, dynamic>
+          ? _maps((json['customerHistory'] as Map)['recent'])
+          : const [],
     );
   }
+}
+
+class AdminOrderAction {
+  const AdminOrderAction({
+    required this.action,
+    required this.allowed,
+    this.reason,
+    this.cancelTier,
+  });
+  final String action;
+  final bool allowed;
+  final String? reason;
+  final String? cancelTier;
+  factory AdminOrderAction.fromJson(Map<String, dynamic> json) =>
+      AdminOrderAction(
+        action: _string(json['action']),
+        allowed: json['allowed'] == true,
+        reason: _nullableString(json['reason']),
+        cancelTier: _nullableString(json['cancelTier']),
+      );
+}
+
+/// Filtres serveur de la liste des commandes (appliqués à la page et au total).
+class AdminOrderFilters {
+  const AdminOrderFilters({
+    this.operationalStatus = '',
+    this.paymentMethod = '',
+    this.driverId = '',
+    this.sort = 'created_desc',
+    this.from,
+    this.to,
+  });
+  final String operationalStatus;
+  final String paymentMethod;
+  final String driverId;
+  final String sort;
+  final DateTime? from;
+  final DateTime? to;
+  bool get active =>
+      operationalStatus.isNotEmpty ||
+      paymentMethod.isNotEmpty ||
+      driverId.isNotEmpty ||
+      from != null ||
+      to != null;
+  AdminOrderFilters copyWith({
+    String? operationalStatus,
+    String? paymentMethod,
+    String? driverId,
+    String? sort,
+    DateTime? from,
+    DateTime? to,
+    bool clearPeriod = false,
+  }) => AdminOrderFilters(
+    operationalStatus: operationalStatus ?? this.operationalStatus,
+    paymentMethod: paymentMethod ?? this.paymentMethod,
+    driverId: driverId ?? this.driverId,
+    sort: sort ?? this.sort,
+    from: clearPeriod ? null : from ?? this.from,
+    to: clearPeriod ? null : to ?? this.to,
+  );
+  Map<String, String> toQuery() => {
+    if (operationalStatus.isNotEmpty) 'operationalStatus': operationalStatus,
+    if (paymentMethod.isNotEmpty) 'paymentMethod': paymentMethod,
+    if (driverId.isNotEmpty) 'driverId': driverId,
+    if (sort != 'created_desc') 'sort': sort,
+    if (from != null) 'from': from!.toUtc().toIso8601String(),
+    if (to != null) 'to': to!.toUtc().toIso8601String(),
+  };
 }
 
 class AdminPaymentRecord {
@@ -1429,12 +1560,14 @@ class AdminApiClient {
     String? view,
     int? page,
     int limit = 25,
+    AdminOrderFilters filters = const AdminOrderFilters(),
   }) async {
     final query = <String, String>{'page': '1', 'limit': '100'};
     if (search != null && search.trim().isNotEmpty) {
       query['search'] = search.trim();
     }
     if (view != null && view.isNotEmpty) query['view'] = view;
+    query.addAll(filters.toQuery());
     final payload = await _collection(
       _withQuery('/admin/orders', query),
       authenticated: true,
@@ -1467,14 +1600,45 @@ class AdminApiClient {
     String id,
     String reason, {
     String? idempotencyKey,
-  }) => idempotencyKey != null
-      ? post(
-          '/admin/orders/$id/cancel',
-          body: {'reason': reason.trim()},
-          authenticated: true,
-          idempotencyKey: idempotencyKey,
-        )
-      : mutations.run('order.cancel', id, {'reason': reason.trim()});
+    String? reasonCode,
+    int? refundAmount,
+  }) {
+    final body = <String, dynamic>{
+      if (reason.trim().isNotEmpty) 'reason': reason.trim(),
+      'reasonCode': ?reasonCode,
+      'refundAmount': ?refundAmount,
+    };
+    return idempotencyKey != null
+        ? post(
+            '/admin/orders/$id/cancel',
+            body: body,
+            authenticated: true,
+            idempotencyKey: idempotencyKey,
+          )
+        : mutations.run('order.cancel', id, body);
+  }
+
+  /// Confirme une commande payée en attente : elle part au KDS.
+  Future<dynamic> acceptOrder(String id, {int? expectedVersion, String? note}) =>
+      mutations.run('order.accept', id, {
+        'expectedVersion': ?expectedVersion,
+        if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+      });
+
+  /// Refus = annulation motivée (remboursement automatique si payée).
+  Future<dynamic> rejectOrder(
+    String id, {
+    required String reasonCode,
+    String reason = '',
+  }) => mutations.run('order.reject', id, {
+    'reasonCode': reasonCode,
+    if (reason.trim().isNotEmpty) 'reason': reason.trim(),
+  });
+
+  Future<List<Map<String, dynamic>>> fetchOrderDrivers() async {
+    final payload = await get('/admin/orders/drivers', authenticated: true);
+    return payload is Map<String, dynamic> ? _maps(payload['items']) : const [];
+  }
 
   Future<dynamic> refundOrder(
     String id, {
@@ -2407,7 +2571,17 @@ class AdminOrdersController extends AdminKitchenController {
   String? error;
 
   final query = AdminListQuery();
+  AdminOrderFilters filters = const AdminOrderFilters();
   String? get retainedSearch => query.search;
+
+  /// Remplace les filtres serveur et revient à la première page.
+  Future<void> filtersChanged(AdminOrderFilters next) async {
+    filters = next;
+    query.reset();
+    items = const [];
+    await load();
+  }
+
   void searchChanged(String value) {
     query.reset(search: value);
     items = const [];
@@ -2447,6 +2621,7 @@ class AdminOrdersController extends AdminKitchenController {
         view: query.filter,
         page: query.page,
         limit: query.limit,
+        filters: filters,
       );
       if (!isCurrentLoad(loadId)) return;
       if (!query.acceptTotal(page.total)) {

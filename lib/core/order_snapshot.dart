@@ -38,7 +38,13 @@ class AdminOrderedItem {
     this.referenceImageUrl = '',
     this.manualDescription = '',
     required this.productVersion,
+    this.unitPrice,
+    this.lineTotal,
   });
+
+  /// Prix figés au moment de la commande (snapshot serveur, XOF entiers).
+  final int? unitPrice;
+  final int? lineTotal;
 
   final String id;
   final String productId;
@@ -99,6 +105,8 @@ class AdminOrderedItem {
         productVersion: json['productVersion'] is int
             ? json['productVersion'] as int
             : null,
+        unitPrice: json['unitPrice'] is int ? json['unitPrice'] as int : null,
+        lineTotal: json['lineTotal'] is int ? json['lineTotal'] as int : null,
       );
 }
 

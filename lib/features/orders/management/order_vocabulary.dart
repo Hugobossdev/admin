@@ -1,0 +1,243 @@
+import 'package:flutter/material.dart';
+
+/// Vocabulaire de la gestion des commandes : libellés et couleurs des statuts
+/// opérationnels calculés par le serveur (jamais recalculés ici), motifs
+/// d'annulation, moyens de paiement et événements de chronologie.
+
+const _ink = Color(0xFF1D2430);
+const _muted = Color(0xFF667085);
+const _coral = Color(0xFFF45D3B);
+const _success = Color(0xFF16865D);
+const _warning = Color(0xFFB7791F);
+const _danger = Color(0xFFD94A55);
+const _violet = Color(0xFF6D5CE7);
+const _blue = Color(0xFF2F6FDE);
+
+class OperationalStatusStyle {
+  const OperationalStatusStyle(this.label, this.color, this.icon);
+  final String label;
+  final Color color;
+  final IconData icon;
+}
+
+/// Ordre du cycle de vie : sert aux filtres et à la frise de progression.
+const operationalStatusOrder = [
+  'new',
+  'pending_confirmation',
+  'confirmed',
+  'preparing',
+  'ready',
+  'driver_assigned',
+  'in_delivery',
+  'delivered',
+  'cancelled',
+  'delivery_failed',
+];
+
+const operationalStatusStyles = {
+  'new': OperationalStatusStyle('Nouvelle', _blue, Icons.fiber_new_outlined),
+  'pending_confirmation': OperationalStatusStyle(
+    'À confirmer',
+    _warning,
+    Icons.hourglass_top_rounded,
+  ),
+  'confirmed': OperationalStatusStyle(
+    'Confirmée',
+    _coral,
+    Icons.check_circle_outline,
+  ),
+  'preparing': OperationalStatusStyle(
+    'En préparation',
+    _violet,
+    Icons.soup_kitchen_outlined,
+  ),
+  'ready': OperationalStatusStyle('Prête', _success, Icons.inventory_2_outlined),
+  'driver_assigned': OperationalStatusStyle(
+    'Livreur affecté',
+    _blue,
+    Icons.badge_outlined,
+  ),
+  'in_delivery': OperationalStatusStyle(
+    'En livraison',
+    _coral,
+    Icons.delivery_dining_outlined,
+  ),
+  'delivered': OperationalStatusStyle('Livrée', _success, Icons.task_alt),
+  'cancelled': OperationalStatusStyle('Annulée', _muted, Icons.block),
+  'delivery_failed': OperationalStatusStyle(
+    'Échec de livraison',
+    _danger,
+    Icons.report_gmailerrorred_outlined,
+  ),
+};
+
+OperationalStatusStyle operationalStyle(String status) =>
+    operationalStatusStyles[status] ??
+    const OperationalStatusStyle('Statut inconnu', _muted, Icons.help_outline);
+
+/// Étapes de la frise (le chemin nominal) ; annulée/échec s'affichent à part.
+const progressSteps = [
+  ('new', 'Reçue'),
+  ('pending_confirmation', 'À confirmer'),
+  ('confirmed', 'Confirmée'),
+  ('preparing', 'Préparation'),
+  ('ready', 'Prête'),
+  ('driver_assigned', 'Livreur'),
+  ('in_delivery', 'En livraison'),
+  ('delivered', 'Livrée'),
+];
+
+const cancelReasons = {
+  'CUSTOMER_REQUEST': 'Demande du client',
+  'PRODUCT_UNAVAILABLE': 'Produit indisponible',
+  'PAYMENT_NOT_CONFIRMED': 'Paiement non confirmé',
+  'ADDRESS_OUT_OF_ZONE': 'Adresse hors zone',
+  'CUSTOMER_UNREACHABLE': 'Client injoignable',
+  'DUPLICATE': 'Doublon',
+  'FRAUD_SUSPECTED': 'Suspicion de fraude',
+  'KITCHEN_CLOSED': 'Fermeture cuisine',
+  'OTHER': 'Autre (préciser)',
+};
+
+const paymentMethodLabels = {
+  'paydunya': 'Mobile Money · PayDunya',
+  'cinetpay': 'Mobile Money · CinetPay',
+  'cash': 'Paiement à la livraison',
+  'mock': 'Simulation (test)',
+};
+
+String paymentMethodLabel(String method) =>
+    paymentMethodLabels[method] ?? (method.isEmpty ? '—' : method);
+
+const paymentStatusLabels = {
+  'PENDING': 'En attente',
+  'PROCESSING': 'En cours',
+  'SUCCEEDED': 'Confirmé',
+  'FAILED': 'Échoué',
+  'CANCELED': 'Annulé',
+  'PARTIALLY_REFUNDED': 'Remboursé partiellement',
+  'REFUNDED': 'Remboursé',
+};
+
+String paymentStatusLabel(String status, {String method = ''}) {
+  if (status == 'PENDING' && method == 'cash') return 'À encaisser à la remise';
+  return paymentStatusLabels[status] ?? status;
+}
+
+Color paymentStatusColor(String status) => switch (status) {
+  'SUCCEEDED' => _success,
+  'FAILED' || 'CANCELED' => _danger,
+  'REFUNDED' || 'PARTIALLY_REFUNDED' => _violet,
+  _ => _warning,
+};
+
+const sortLabels = {
+  'created_desc': 'Plus récentes',
+  'created_asc': 'Plus anciennes',
+  'total_desc': 'Montant décroissant',
+  'total_asc': 'Montant croissant',
+};
+
+/// Libellés de la chronologie. Un type inconnu reste affiché tel quel :
+/// l'historique n'est jamais filtré silencieusement.
+const timelineLabels = {
+  'order.created': 'Commande reçue',
+  'payment.intent_created': 'Paiement initié',
+  'payment.succeeded': 'Paiement confirmé',
+  'payment.failed': 'Paiement échoué',
+  'order.confirmed': 'Commande enregistrée',
+  'order.accepted': 'Commande confirmée par l’équipe',
+  'order.preparing': 'Préparation commencée',
+  'kds.updated': 'Suivi de production mis à jour',
+  'order.ready': 'Commande prête',
+  'delivery.offered': 'Mission proposée',
+  'delivery.assigned': 'Livreur affecté',
+  'delivery.reassigned': 'Livreur réaffecté',
+  'delivery.at_pickup': 'Livreur en cuisine',
+  'delivery.picked_up': 'Commande récupérée',
+  'delivery.to_dropoff': 'En route vers le client',
+  'delivery.arrived': 'Livreur arrivé',
+  'delivery.delivered': 'Commande livrée',
+  'delivery.failed': 'Échec de livraison',
+  'order.canceled': 'Commande annulée',
+  'order.payment_expired': 'Annulée : délai de paiement dépassé',
+  'order.stock_loss': 'Stock consommé enregistré en perte',
+  'payment.refund_pending': 'Remboursement demandé',
+  'payment.refund_manual_confirmed': 'Remboursement confirmé manuellement',
+  'payment.refunded': 'Remboursement effectué',
+};
+
+String timelineLabel(String type) => timelineLabels[type] ?? type;
+
+Color timelineColor(String type) {
+  if (type.contains('failed') ||
+      type.contains('canceled') ||
+      type.contains('expired') ||
+      type.contains('loss')) {
+    return _danger;
+  }
+  if (type.contains('refund')) return _violet;
+  if (type.contains('succeeded') ||
+      type.contains('delivered') ||
+      type.contains('accepted') ||
+      type.contains('ready')) {
+    return _success;
+  }
+  return _ink;
+}
+
+/// Badge de statut opérationnel, identique dans la liste et la fiche.
+class OperationalStatusBadge extends StatelessWidget {
+  const OperationalStatusBadge({required this.status, super.key});
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = operationalStyle(status);
+    return Semantics(
+      label: 'Statut : ${style.label}',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(
+          color: style.color.withValues(alpha: .11),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(style.icon, size: 13, color: style.color),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                style.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: style.color,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 11,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String shortOrderId(String id) =>
+    id.length > 8 ? '#${id.substring(0, 8).toUpperCase()}' : '#$id';
+
+String formatDateTime(DateTime? value) {
+  if (value == null) return '—';
+  final local = value.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${two(local.day)}/${two(local.month)}/${local.year} ${two(local.hour)}:${two(local.minute)}';
+}
+
+String formatTime(DateTime? value) {
+  if (value == null) return '—';
+  final local = value.toLocal();
+  return '${local.hour.toString().padLeft(2, '0')}:${local.minute.toString().padLeft(2, '0')}';
+}

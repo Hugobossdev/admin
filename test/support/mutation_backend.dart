@@ -51,6 +51,8 @@ class MutationBackend {
       final endpoint = switch (op) {
         'order.refund' => 'orders/$id/refund',
         'order.cancel' => 'orders/$id/cancel',
+        'order.accept' => 'orders/$id/accept',
+        'order.reject' => 'orders/$id/reject',
         'ingredient.adjust' => 'ingredients/$id/adjustments',
         'kds.start' => 'kds/tickets/$id/start',
         'kds.complete' => 'kds/tickets/$id/complete',
