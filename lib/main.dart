@@ -2306,6 +2306,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       store: widget.store,
       api: widget.api,
       kitchenId: _defaultKitchenId,
+      isAdmin: widget.user?.role == 'ADMIN',
     ),
     4 => const PermissionState(
       title: 'Food Builder',
@@ -4476,10 +4477,19 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
 }
 
 class CatalogPage extends StatefulWidget {
-  const CatalogPage({required this.store, this.api, this.kitchenId, super.key});
+  const CatalogPage({
+    required this.store,
+    this.api,
+    this.kitchenId,
+    this.isAdmin = false,
+    super.key,
+  });
   final AdminStore store;
   final AdminApiClient? api;
   final String? kitchenId;
+
+  /// Catégories et déplacements d'articles : routes réservées au rôle ADMIN.
+  final bool isAdmin;
   @override
   State<CatalogPage> createState() => _CatalogPageState();
 }
@@ -4489,7 +4499,11 @@ class _CatalogPageState extends State<CatalogPage> {
   @override
   Widget build(BuildContext context) {
     if (widget.api != null) {
-      return RemoteCatalogPage(api: widget.api!, kitchenId: widget.kitchenId);
+      return RemoteCatalogPage(
+        api: widget.api!,
+        kitchenId: widget.kitchenId,
+        isAdmin: widget.isAdmin,
+      );
     }
     return PageFrame(
       title: 'Catalogue',
@@ -4676,10 +4690,18 @@ class _CatalogPageState extends State<CatalogPage> {
 }
 
 class RemoteCatalogPage extends StatefulWidget {
-  const RemoteCatalogPage({required this.api, this.kitchenId, super.key});
+  const RemoteCatalogPage({
+    required this.api,
+    this.kitchenId,
+    this.isAdmin = false,
+    super.key,
+  });
 
   final AdminApiClient api;
   final String? kitchenId;
+
+  /// Catégories et déplacements d'articles : routes réservées au rôle ADMIN.
+  final bool isAdmin;
 
   @override
   State<RemoteCatalogPage> createState() => _RemoteCatalogPageState();
@@ -4688,8 +4710,13 @@ class RemoteCatalogPage extends StatefulWidget {
 const Object _keep = Object();
 
 class _MoveProductDialog extends StatefulWidget {
-  const _MoveProductDialog({required this.product, required this.categories});
-  final AdminProductRecord product;
+  const _MoveProductDialog({
+    required this.title,
+    required this.initial,
+    required this.categories,
+  });
+  final String title;
+  final String? initial;
   final List<AdminCategoryRecord> categories;
   @override
   State<_MoveProductDialog> createState() => _MoveProductDialogState();
@@ -4697,7 +4724,7 @@ class _MoveProductDialog extends StatefulWidget {
 
 class _MoveProductDialogState extends State<_MoveProductDialog> {
   final reason = TextEditingController();
-  late String? target = widget.product.categoryId;
+  late String? target = widget.initial;
 
   @override
   void dispose() {
@@ -4707,7 +4734,7 @@ class _MoveProductDialogState extends State<_MoveProductDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-    title: Text('Déplacer ${widget.product.name}'),
+    title: Text(widget.title),
     content: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -4782,17 +4809,70 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
   late final AdminCatalogController controller;
   String category = '';
 
+  /// Articles cochés pour un déplacement groupé (page affichée uniquement).
+  final selected = <String>{};
+
+  /// Gestion des catégories et déplacements : rôle ADMIN côté Core API.
+  bool get canManageCategories =>
+      widget.isAdmin &&
+      widget.api.allows('catalog.write') &&
+      widget.api.kitchenScope.canMutate;
+
+  bool canMove(AdminProductRecord product) =>
+      product.status != 'ARCHIVED' && canManageCategories;
+
   @override
   void initState() {
     super.initState();
-    controller = AdminCatalogController(widget.api, kitchenId: widget.kitchenId)
+    controller = AdminCatalogController(
+      widget.api,
+      kitchenId: widget.kitchenId,
+    );
+    controller
+      ..addListener(_pruneSelection)
       ..load();
+  }
+
+  /// Une sélection ne survit pas à un changement de page, de filtre ou de droits.
+  void _pruneSelection() {
+    final movable = {
+      for (final p in controller.items)
+        if (canMove(p)) p.id,
+    };
+    selected.removeWhere((id) => !movable.contains(id));
   }
 
   @override
   void dispose() {
+    controller.removeListener(_pruneSelection);
     controller.dispose();
     super.dispose();
+  }
+
+  Future<void> _moveSelected() async {
+    final ids = [
+      for (final p in controller.items)
+        if (selected.contains(p.id)) p.id,
+    ];
+    if (ids.isEmpty) return;
+    final choice = await showDialog<(String?, String)>(
+      context: context,
+      builder: (_) => _MoveProductDialog(
+        title: 'Déplacer ${ids.length} article${ids.length > 1 ? 's' : ''}',
+        initial: null,
+        categories: controller.categories,
+      ),
+    );
+    if (choice == null) return;
+    final ok = await controller.moveProducts(ids, choice.$1, choice.$2);
+    if (!mounted) return;
+    if (ok) setState(selected.clear);
+    _snack(
+      context,
+      ok
+          ? '${ids.length} article${ids.length > 1 ? 's' : ''} déplacé${ids.length > 1 ? 's' : ''}.'
+          : controller.error ?? 'Déplacement impossible.',
+    );
   }
 
   @override
@@ -4890,7 +4970,30 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                 detail: controller.error!,
                 onRetry: controller.load,
               )
-            else
+            else ...[
+              if (selected.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: Wrap(
+                    spacing: 10,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(
+                        '${selected.length} article${selected.length > 1 ? 's' : ''} sélectionné${selected.length > 1 ? 's' : ''}',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      FilledButton.icon(
+                        onPressed: controller.busy ? null : _moveSelected,
+                        icon: const Icon(Icons.drive_file_move_outline),
+                        label: const Text('Déplacer la sélection'),
+                      ),
+                      TextButton(
+                        onPressed: () => setState(selected.clear),
+                        child: const Text('Tout désélectionner'),
+                      ),
+                    ],
+                  ),
+                ),
               Card(
                 child: products.isEmpty
                     ? const Padding(
@@ -4907,6 +5010,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                         ],
                       ),
               ),
+            ],
             AdminPaginationBar(
               query: controller.query,
               shown: products.length,
@@ -5090,7 +5194,8 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
     final choice = await showDialog<(String?, String)>(
       context: context,
       builder: (_) => _MoveProductDialog(
-        product: product,
+        title: 'Déplacer ${product.name}',
+        initial: product.categoryId,
         categories: controller.categories,
       ),
     );
@@ -5131,6 +5236,18 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
     padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
     child: Row(
       children: [
+        if (canManageCategories)
+          Checkbox(
+            value: selected.contains(product.id),
+            semanticLabel: 'Sélectionner ${product.name}',
+            onChanged: canMove(product) && !controller.busy
+                ? (on) => setState(
+                    () => on == true
+                        ? selected.add(product.id)
+                        : selected.remove(product.id),
+                  )
+                : null,
+          ),
         Container(
           width: 50,
           height: 50,
@@ -5225,9 +5342,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
               value: 'stockHistory',
               child: Text('Historique du stock'),
             ),
-            if (product.status != 'ARCHIVED' &&
-                !controller.busy &&
-                widget.api.allows('catalog.write'))
+            if (canMove(product) && !controller.busy)
               const PopupMenuItem(
                 value: 'move',
                 child: Text('Déplacer vers une catégorie'),
@@ -5380,13 +5495,10 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                             ? const Icon(Icons.image_not_supported_outlined)
                             : ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
-                                child: Image.network(
-                                  category.imageUrl!,
-                                  width: 40,
-                                  height: 40,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (_, _, _) =>
-                                      const Icon(Icons.broken_image_outlined),
+                                child: CatalogImage(
+                                  api: widget.api,
+                                  url: category.imageUrl!,
+                                  size: 40,
                                 ),
                               ),
                         trailing: Wrap(
@@ -5394,7 +5506,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                             IconButton(
                               tooltip: 'Monter',
                               onPressed:
-                                  widget.api.kitchenScope.canMutate &&
+                                  canManageCategories &&
                                       !controller.busy &&
                                       controller.categories.first.id !=
                                           category.id
@@ -5405,7 +5517,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                             IconButton(
                               tooltip: 'Descendre',
                               onPressed:
-                                  widget.api.kitchenScope.canMutate &&
+                                  canManageCategories &&
                                       !controller.busy &&
                                       controller.categories.last.id !=
                                           category.id
@@ -5415,7 +5527,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                             ),
                             IconButton(
                               tooltip: 'Modifier',
-                              onPressed: widget.api.kitchenScope.canMutate
+                              onPressed: canManageCategories
                                   ? () => _categoryDialog(category)
                                   : null,
                               icon: const Icon(Icons.edit_outlined),
@@ -5425,7 +5537,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                                   ? 'Catégorie utilisée : déplacez d’abord ses articles'
                                   : 'Supprimer',
                               onPressed:
-                                  widget.api.kitchenScope.canMutate &&
+                                  canManageCategories &&
                                       category.productCount == 0
                                   ? () => _deleteCategory(category)
                                   : null,
@@ -5443,9 +5555,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
             child: const Text('Fermer'),
           ),
           FilledButton.icon(
-            onPressed: widget.api.kitchenScope.canMutate
-                ? () => _categoryDialog()
-                : null,
+            onPressed: canManageCategories ? () => _categoryDialog() : null,
             icon: const Icon(Icons.add, size: 17),
             label: const Text('Nouvelle catégorie'),
           ),
