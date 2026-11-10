@@ -22,7 +22,9 @@ String orderReceiptHtml(AdminOrderDetail detail, {DateTime? printedAt}) {
   ].whereType<String>().where((v) => v.trim().isNotEmpty).join(', ');
   final rows = StringBuffer();
   for (final item in order.orderedItems) {
-    final options = item.options.map((o) => o.label).where((l) => l.isNotEmpty);
+    final options = item.options
+        .where((o) => o.label.isNotEmpty)
+        .map((o) => o.labelWithPrice(formatXof, quantity: item.quantity));
     final extra = [
       if (item.variantLabel.isNotEmpty) item.variantLabel,
       ...options,
@@ -39,8 +41,17 @@ String orderReceiptHtml(AdminOrderDetail detail, {DateTime? printedAt}) {
       '<tr class="${strong ? 'total' : ''}"><td colspan="2">${_escape(label)}</td>'
       '<td class="num">${_escape(formatXof(amount))}</td></tr>';
   final paid = detail.payments
-      .where((p) => ['SUCCEEDED', 'PARTIALLY_REFUNDED', 'REFUNDED'].contains(p['status']))
-      .fold<int>(0, (sum, p) => sum + (p['amount'] is int ? p['amount'] as int : 0));
+      .where(
+        (p) => [
+          'SUCCEEDED',
+          'PARTIALLY_REFUNDED',
+          'REFUNDED',
+        ].contains(p['status']),
+      )
+      .fold<int>(
+        0,
+        (sum, p) => sum + (p['amount'] is int ? p['amount'] as int : 0),
+      );
   final references = detail.payments
       .map((p) => p['providerReference'])
       .whereType<String>()

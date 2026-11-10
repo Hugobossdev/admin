@@ -232,7 +232,8 @@ Tranche L09 du 17 octobre 2026 : support/revue implémentés et vérification lo
 - [x] Prévisualisation du prix via la validation serveur, sans moteur de prix dupliqué dans Admin.
 - [x] Conflits de version, motif/audit, désactivation contrôlée et archivage distinct de la suppression.
 - [x] Images : bouton « Choisir une photo » (JPEG/PNG, 5 Mo) pour articles et catégories via le stockage existant (`images/upload-url` → dépôt signé → `complete`), saisie d’URL conservée ; aperçu Admin des brouillons par lien signé court (`GET /admin/catalog/images/:id/preview`) ; miniatures dans la liste — lot 3.
-- [ ] Déplacement groupé de produits entre catégories (API jusqu'à 100) — lot 4.
+- [x] Déplacement groupé : cases à cocher sur la page affichée (articles non archivés, `catalog.write`), « Déplacer la sélection » avec un motif unique — lot 4.
+- [x] Prix des suppléments (figés dans la commande) affichés dans le détail de commande et sur le reçu, jamais sur le ticket cuisine — lot 5.
 - [x] Ruptures : permission `catalog.availability` (chef, préparateur, catalogue) pour la disponibilité des plats et des options, édition réservée à `catalog.write` ; écran « Ruptures d’options » — lot 2 (décision du 9 novembre 2026 : profils métier plutôt que rôle ADMIN/STAFF).
 
 Contrats existants : catalogue/categories/produits, ingrédients/recettes et customizations/validate. Vérifier leurs DTO et les extensions nécessaires pour chaque champ de l’éditeur.

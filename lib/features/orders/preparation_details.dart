@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:miadounou_admin/core/money.dart';
 import 'package:miadounou_admin/core/order_snapshot.dart';
 
 /// Shared by order detail and the real KDS. Text remains fully accessible.
@@ -7,9 +8,13 @@ class PreparationDetails extends StatelessWidget {
     super.key,
     required this.items,
     required this.instructions,
+    this.showPrices = false,
   });
   final List<AdminOrderedItem> items;
   final String instructions;
+
+  /// Suppléments facturés affichés (détail de commande) ; jamais en cuisine.
+  final bool showPrices;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -34,7 +39,7 @@ class PreparationDetails extends StatelessWidget {
         for (final option in items[index].options)
           Text(
             '${option.groupTitle.isEmpty ? 'Option' : option.groupTitle} : ${option.label.isNotEmpty
-                ? option.label
+                ? (showPrices ? option.labelWithPrice(formatXof, quantity: items[index].quantity) : option.label)
                 : option.optionId.isNotEmpty
                 ? 'Libellé manquant (${option.optionId})'
                 : 'Libellé non renseigné'}',

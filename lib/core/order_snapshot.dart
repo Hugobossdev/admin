@@ -5,11 +5,15 @@ class AdminOrderedOption {
     required this.groupTitle,
     required this.optionId,
     required this.label,
+    this.priceDelta = 0,
   });
   final String groupId;
   final String groupTitle;
   final String optionId;
   final String label;
+
+  /// Supplément figé au moment de la commande (XOF), 0 si absent.
+  final int priceDelta;
 
   factory AdminOrderedOption.fromJson(Map<String, dynamic> json) =>
       AdminOrderedOption(
@@ -17,7 +21,19 @@ class AdminOrderedOption {
         groupTitle: _text(json['groupTitle']),
         optionId: _text(json['optionId']),
         label: _text(json['optionLabel']),
+        priceDelta: json['priceDelta'] is num
+            ? (json['priceDelta'] as num).round()
+            : 0,
       );
+
+  /// « Œuf (+500 F CFA) », ou « / u » pour plusieurs unités : le supplément
+  /// est compris dans le prix unitaire. Une réduction s'affiche avec « − ».
+  String labelWithPrice(String Function(num) format, {int quantity = 1}) {
+    if (priceDelta == 0) return label;
+    final sign = priceDelta > 0 ? '+' : '−';
+    final unit = quantity > 1 ? ' / u' : '';
+    return '$label ($sign${format(priceDelta.abs())}$unit)';
+  }
 }
 
 class AdminOrderedItem {

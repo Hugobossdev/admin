@@ -685,6 +685,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       PreparationDetails(
         items: d.order.orderedItems,
         instructions: d.order.instructions,
+        showPrices: true,
       ),
       const SizedBox(height: 8),
       for (final item in d.order.orderedItems)
