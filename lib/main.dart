@@ -35,6 +35,7 @@ import 'core/operations_api.dart';
 import 'features/orders/catalog_configuration.dart';
 import 'features/orders/catalog_preparation.dart';
 import 'features/orders/catalog_editor.dart';
+import 'features/orders/option_availability.dart';
 
 void main() => runApp(const MiadounouAdminApp());
 
@@ -52,7 +53,6 @@ String refundStatusLabel(String status) =>
       'CANCELED': 'Annulé',
     }[status] ??
     status;
-
 
 int _intValue(dynamic value) =>
     value is num ? value.round() : int.tryParse('$value') ?? 0;
@@ -484,36 +484,6 @@ class AdminIngredient {
   final double minimum;
 }
 
-class AdminOptionChoice {
-  AdminOptionChoice({
-    required this.name,
-    required this.price,
-    this.available = true,
-    this.incompatibleWith = '',
-  });
-  final String name;
-  int price;
-  bool available;
-  String incompatibleWith;
-}
-
-class AdminOptionGroup {
-  AdminOptionGroup({
-    required this.name,
-    required this.required,
-    required this.minimum,
-    required this.maximum,
-    required this.options,
-    this.available = true,
-  });
-  final String name;
-  bool required;
-  int minimum;
-  int maximum;
-  bool available;
-  final List<AdminOptionChoice> options;
-}
-
 class AdminRecipeLine {
   const AdminRecipeLine({
     required this.ingredient,
@@ -861,57 +831,6 @@ class AdminStore extends ChangeNotifier {
       unit: 'unités',
       quantity: 126,
       minimum: 80,
-    ),
-  ];
-
-  final optionGroups = <AdminOptionGroup>[
-    AdminOptionGroup(
-      name: 'Base',
-      required: true,
-      minimum: 1,
-      maximum: 1,
-      options: [
-        AdminOptionChoice(name: 'Riz parfumé', price: 0),
-        AdminOptionChoice(name: 'Attiéké', price: 0),
-        AdminOptionChoice(name: 'Frites maison', price: 500),
-      ],
-    ),
-    AdminOptionGroup(
-      name: 'Protéines',
-      required: true,
-      minimum: 1,
-      maximum: 2,
-      options: [
-        AdminOptionChoice(name: 'Poulet braisé', price: 0),
-        AdminOptionChoice(name: 'Bœuf mariné', price: 1500),
-        AdminOptionChoice(
-          name: 'Poisson grillé',
-          price: 1800,
-          incompatibleWith: 'Bœuf mariné',
-        ),
-      ],
-    ),
-    AdminOptionGroup(
-      name: 'Sauces',
-      required: false,
-      minimum: 0,
-      maximum: 2,
-      options: [
-        AdminOptionChoice(name: 'Sauce maison', price: 0),
-        AdminOptionChoice(name: 'Piment doux', price: 300),
-        AdminOptionChoice(name: 'Sauce arachide', price: 500),
-      ],
-    ),
-    AdminOptionGroup(
-      name: 'Suppléments',
-      required: false,
-      minimum: 0,
-      maximum: 3,
-      options: [
-        AdminOptionChoice(name: 'Œuf', price: 500),
-        AdminOptionChoice(name: 'Avocat', price: 800),
-        AdminOptionChoice(name: 'Fromage', price: 700),
-      ],
     ),
   ];
 
@@ -1553,26 +1472,6 @@ class AdminStore extends ChangeNotifier {
         ),
       );
     }
-    notifyListeners();
-  }
-
-  void toggleOptionGroup(AdminOptionGroup group) {
-    group.available = !group.available;
-    notifyListeners();
-  }
-
-  void toggleOption(AdminOptionChoice option) {
-    option.available = !option.available;
-    notifyListeners();
-  }
-
-  void addOptionGroup(AdminOptionGroup group) {
-    optionGroups.add(group);
-    notifyListeners();
-  }
-
-  void addOption(AdminOptionGroup group, AdminOptionChoice option) {
-    group.options.add(option);
     notifyListeners();
   }
 
@@ -2407,7 +2306,10 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       api: widget.api,
       kitchenId: _defaultKitchenId,
     ),
-    4 => FoodBuilderPage(store: widget.store),
+    4 => const PermissionState(
+      title: 'Food Builder',
+      detail: 'Disponible uniquement avec le Core API : aucune donnée de démonstration n’est affichée.',
+    ),
     5 => InventoryPage(
       store: widget.store,
       api: widget.api,
@@ -5300,6 +5202,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
             if (action == 'archive') _archive(product);
             if (action == 'stockHistory') _stockHistory(product);
             if (action == 'move') _moveProduct(product);
+            if (action == 'options') _optionAvailability(product);
           },
           itemBuilder: (_) => [
             const PopupMenuItem(
@@ -5320,11 +5223,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
             if (product.status != 'ARCHIVED' &&
                 !controller.busy &&
                 widget.api.kitchenScope.canMutate &&
-                widget.api.allows('catalog.write')) ...[
-              const PopupMenuItem(
-                value: 'edit',
-                child: Text('Modifier l’article'),
-              ),
+                widget.api.allows('catalog.availability')) ...[
               PopupMenuItem(
                 value: 'availability',
                 child: Text(
@@ -5333,8 +5232,21 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                       : 'Rendre disponible',
                 ),
               ),
-              if (product.status != 'ARCHIVED')
-                const PopupMenuItem(value: 'archive', child: Text('Archiver')),
+              if (product.modifierGroups.isNotEmpty)
+                const PopupMenuItem(
+                  value: 'options',
+                  child: Text('Ruptures d’options'),
+                ),
+            ],
+            if (product.status != 'ARCHIVED' &&
+                !controller.busy &&
+                widget.api.kitchenScope.canMutate &&
+                widget.api.allows('catalog.write')) ...[
+              const PopupMenuItem(
+                value: 'edit',
+                child: Text('Modifier l’article'),
+              ),
+              const PopupMenuItem(value: 'archive', child: Text('Archiver')),
             ],
           ],
         ),
@@ -5370,6 +5282,15 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
         );
       }
     }
+  }
+
+  Future<void> _optionAvailability(AdminProductRecord product) async {
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (_) =>
+          OptionAvailabilityDialog(api: widget.api, product: product),
+    );
+    if (changed == true && mounted) await controller.load();
   }
 
   Future<void> _setAvailability(
@@ -5422,7 +5343,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
     builder: (dialogContext) => AnimatedBuilder(
       animation: controller,
       builder: (context, _) => AlertDialog(
-        title: const Text('Catégories Core API'),
+        title: const Text('Catégories'),
         content: SizedBox(
           width: 460,
           child: controller.categories.isEmpty
@@ -5591,394 +5512,6 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
     if (mounted && saved == true) {
       _snack(context, 'Article enregistré dans le Core API');
     }
-  }
-}
-
-class FoodBuilderPage extends StatefulWidget {
-  const FoodBuilderPage({required this.store, super.key});
-  final AdminStore store;
-
-  @override
-  State<FoodBuilderPage> createState() => _FoodBuilderPageState();
-}
-
-class _FoodBuilderPageState extends State<FoodBuilderPage> {
-  int selectedGroup = 0;
-
-  @override
-  Widget build(BuildContext context) {
-    final groups = widget.store.optionGroups;
-    if (groups.isEmpty) {
-      return PageFrame(
-        title: 'Food Builder administratif',
-        subtitle: 'Configurez les règles de personnalisation côté client.',
-        actions: [
-          FilledButton.icon(
-            onPressed: _newGroup,
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('Nouveau groupe'),
-          ),
-        ],
-        child: const EmptyState(
-          icon: Icons.tune_outlined,
-          message: 'Aucun groupe d’options configuré',
-        ),
-      );
-    }
-    selectedGroup = selectedGroup.clamp(0, groups.length - 1);
-    final group = groups[selectedGroup];
-    return PageFrame(
-      title: 'Food Builder administratif',
-      subtitle: 'Préparez les groupes, contraintes et suppléments consommés par le configurateur client.',
-      actions: [
-        OutlinedButton.icon(
-          onPressed: () => _snack(context, 'Aperçu client simulé ouvert'),
-          icon: const Icon(Icons.visibility_outlined, size: 18),
-          label: const Text('Aperçu client'),
-        ),
-        FilledButton.icon(
-          onPressed: _newGroup,
-          icon: const Icon(Icons.add, size: 18),
-          label: const Text('Nouveau groupe'),
-        ),
-      ],
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final narrow = constraints.maxWidth < 850;
-          final groupsPanel = _groupsPanel(groups);
-          final detailPanel = _groupDetail(group);
-          return narrow
-              ? Column(
-                  children: [
-                    groupsPanel,
-                    const SizedBox(height: 16),
-                    detailPanel,
-                  ],
-                )
-              : Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(width: 270, child: groupsPanel),
-                    const SizedBox(width: 16),
-                    Expanded(child: detailPanel),
-                  ],
-                );
-        },
-      ),
-    );
-  }
-
-  Widget _groupsPanel(List<AdminOptionGroup> groups) => Card(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(18, 18, 18, 10),
-          child: Text(
-            'Groupes d’options',
-            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-          ),
-        ),
-        for (var index = 0; index < groups.length; index++)
-          ListTile(
-            selected: selectedGroup == index,
-            selectedTileColor: const Color(0xFFFFE9E3),
-            leading: Icon(
-              Icons.drag_indicator,
-              color: selectedGroup == index
-                  ? const Color(0xFFF45D3B)
-                  : const Color(0xFF98A2B3),
-            ),
-            title: Text(
-              groups[index].name,
-              style: const TextStyle(fontWeight: FontWeight.w700),
-            ),
-            subtitle: Text(
-              '${groups[index].options.length} choix · ${groups[index].required ? 'obligatoire' : 'facultatif'}',
-            ),
-            trailing: Icon(
-              groups[index].available
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined,
-            ),
-            onTap: () => setState(() => selectedGroup = index),
-          ),
-      ],
-    ),
-  );
-
-  Widget _groupDetail(AdminOptionGroup group) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      group.name,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Règles appliquées lors de la composition du repas',
-                      style: TextStyle(color: Color(0xFF667085), fontSize: 12),
-                    ),
-                  ],
-                ),
-              ),
-              Switch(
-                value: group.available,
-                onChanged: (_) {
-                  widget.store.toggleOptionGroup(group);
-                  setState(() {});
-                },
-              ),
-            ],
-          ),
-          const SizedBox(height: 18),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              SizedBox(
-                width: 150,
-                child: DropdownButtonFormField<int>(
-                  isExpanded: true,
-                  initialValue: group.minimum,
-                  decoration: const InputDecoration(labelText: 'Minimum'),
-                  items: [
-                    for (var value = 0; value <= 3; value++)
-                      DropdownMenuItem(
-                        value: value,
-                        child: Text('$value choix'),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null && value <= group.maximum) {
-                      setState(() => group.minimum = value);
-                    }
-                  },
-                ),
-              ),
-              SizedBox(
-                width: 150,
-                child: DropdownButtonFormField<int>(
-                  isExpanded: true,
-                  initialValue: group.maximum,
-                  decoration: const InputDecoration(labelText: 'Maximum'),
-                  items: [
-                    for (var value = 1; value <= 4; value++)
-                      DropdownMenuItem(
-                        value: value,
-                        child: Text('$value choix'),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null && value >= group.minimum) {
-                      setState(() => group.maximum = value);
-                    }
-                  },
-                ),
-              ),
-              LabelPill(
-                label: group.required
-                    ? 'Choix obligatoire'
-                    : 'Choix facultatif',
-                color: group.required
-                    ? const Color(0xFF6D5CE7)
-                    : const Color(0xFF667085),
-              ),
-            ],
-          ),
-          const SizedBox(height: 22),
-          Row(
-            children: [
-              const Expanded(
-                child: Text(
-                  'Choix disponibles',
-                  style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
-                ),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => _newChoice(group),
-                icon: const Icon(Icons.add, size: 17),
-                label: const Text('Ajouter un choix'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          for (final option in group.options)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Row(
-                children: [
-                  Switch(
-                    value: option.available,
-                    onChanged: (_) {
-                      widget.store.toggleOption(option);
-                      setState(() {});
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          option.name,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
-                        ),
-                        if (option.incompatibleWith.isNotEmpty)
-                          Text(
-                            'Incompatible avec ${option.incompatibleWith}',
-                            style: const TextStyle(
-                              color: Color(0xFFD94A55),
-                              fontSize: 11,
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  Text(
-                    option.price == 0 ? 'Inclus' : '+ ${option.price} F',
-                    style: const TextStyle(fontWeight: FontWeight.w800),
-                  ),
-                  IconButton(
-                    tooltip: 'Modifier le prix',
-                    onPressed: () => _editChoicePrice(option),
-                    icon: const Icon(Icons.edit_outlined, size: 18),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
-
-  void _newGroup() {
-    final controller = TextEditingController();
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Nouveau groupe d’options'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          decoration: const InputDecoration(labelText: 'Nom du groupe'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final name = controller.text.trim();
-              if (name.isEmpty) return;
-              final group = AdminOptionGroup(
-                name: name,
-                required: false,
-                minimum: 0,
-                maximum: 1,
-                options: [],
-              );
-              widget.store.addOptionGroup(group);
-              setState(
-                () => selectedGroup = widget.store.optionGroups.length - 1,
-              );
-              Navigator.pop(dialogContext);
-            },
-            child: const Text('Créer'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _newChoice(AdminOptionGroup group) {
-    final name = TextEditingController();
-    final price = TextEditingController(text: '0');
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Ajouter dans ${group.name}'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: name,
-              decoration: const InputDecoration(labelText: 'Nom du choix'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: price,
-              keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Supplément en F'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final optionName = name.text.trim();
-              final optionPrice = int.tryParse(price.text) ?? 0;
-              if (optionName.isEmpty || optionPrice < 0) return;
-              widget.store.addOption(
-                group,
-                AdminOptionChoice(name: optionName, price: optionPrice),
-              );
-              setState(() {});
-              Navigator.pop(dialogContext);
-            },
-            child: const Text('Ajouter'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  void _editChoicePrice(AdminOptionChoice option) {
-    final price = TextEditingController(text: '${option.price}');
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Modifier ${option.name}'),
-        content: TextField(
-          controller: price,
-          keyboardType: TextInputType.number,
-          decoration: const InputDecoration(labelText: 'Supplément en F'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () {
-              final value = int.tryParse(price.text);
-              if (value == null || value < 0) return;
-              option.price = value;
-              setState(() {});
-              Navigator.pop(dialogContext);
-            },
-            child: const Text('Enregistrer'),
-          ),
-        ],
-      ),
-    );
   }
 }
 

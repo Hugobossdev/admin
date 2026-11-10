@@ -5715,6 +5715,47 @@
         ]
       }
     },
+    "/api/v1/admin/catalog/products/{id}/options/{optionId}/availability": {
+      "patch": {
+        "operationId": "AdminController_optionAvailability",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "optionId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptionAvailabilityDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/catalog/products/{id}/availability": {
       "patch": {
         "operationId": "AdminController_availability",
@@ -5733,7 +5774,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AvailabilityDto"
+                "$ref": "#/components/schemas/ProductAvailabilityDto"
               }
             }
           }
@@ -8588,7 +8629,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AvailabilityDto"
+                "$ref": "#/components/schemas/DriverAvailabilityDto"
               }
             }
           }
@@ -14340,6 +14381,7 @@
                 "cake.write",
                 "catalog.read",
                 "catalog.write",
+                "catalog.availability",
                 "allergens.verify",
                 "inventory.read",
                 "inventory.write",
@@ -18463,9 +18505,32 @@
           "modifierGroups"
         ]
       },
-      "AvailabilityDto": {
+      "OptionAvailabilityDto": {
         "type": "object",
-        "properties": {}
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version lue ; refus 409 si le produit a changé."
+          }
+        },
+        "required": [
+          "available"
+        ]
+      },
+      "ProductAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available"
+        ]
       },
       "CatalogArchiveDto": {
         "type": "object",
@@ -20526,6 +20591,21 @@
       "DocumentsDto": {
         "type": "object",
         "properties": {}
+      },
+      "DriverAvailabilityDto": {
+        "type": "object",
+        "properties": {
+          "availability": {
+            "type": "string",
+            "enum": [
+              "AVAILABLE",
+              "OFFLINE"
+            ]
+          }
+        },
+        "required": [
+          "availability"
+        ]
       },
       "ConsentDto": {
         "type": "object",

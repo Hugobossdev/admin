@@ -8,6 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+import 'support/allergen_reference_stub.dart';
+
 import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/features/orders/catalog_configuration.dart';
 import 'package:miadounou_admin/features/orders/catalog_preparation.dart';
@@ -16,6 +19,7 @@ import 'package:miadounou_admin/features/orders/catalog_advanced.dart';
 import 'package:miadounou_admin/features/orders/cake_quotes_panel.dart';
 import 'package:miadounou_admin/features/shell/inventory_forms.dart';
 import 'package:miadounou_admin/main.dart' show adminTheme;
+
 import 'support/flutter_fonts.dart';
 
 const evidence =
@@ -99,7 +103,7 @@ AdminApiClient api(
 }) =>
     AdminApiClient(
         baseUrl: 'http://localhost/api/v1',
-        client: MockClient(handler),
+        client: MockClient(withEmptyAllergenReference(handler)),
       )
       ..accessToken = 'isolated'
       ..permissions = {
@@ -158,9 +162,7 @@ void main() {
   setUpAll(() async {
     final icons = FontLoader('MaterialIcons')
       ..addFont(
-        File(
-          materialIconsPath(),
-        ).readAsBytes().then(ByteData.sublistView),
+        File(materialIconsPath()).readAsBytes().then(ByteData.sublistView),
       );
     await icons.load();
     {

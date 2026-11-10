@@ -91,9 +91,11 @@ void main() {
 
     await tester.tap(find.text('Food Builder'));
     await tester.pumpAndSettle();
-    expect(find.text('Food Builder administratif'), findsOneWidget);
-    expect(find.text('Protéines'), findsOneWidget);
-    expect(find.text('Choix disponibles'), findsOneWidget);
+    // Sans Core API, le Food Builder n'affiche aucune donnée simulée.
+    expect(
+      find.textContaining('Disponible uniquement avec le Core API'),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Stocks & recettes').first);
     await tester.pumpAndSettle();

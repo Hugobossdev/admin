@@ -226,12 +226,14 @@ Tranche L09 du 17 octobre 2026 : support/revue implémentés et vérification lo
 
 - [x] Première tranche : consultation Next du catalogue central, recherche par nom, pagination, détail, variantes/allergènes/stocks et lecture des groupes Food Builder ; contrats OpenAPI de lecture générés. Édition et validation serveur de composition restent les étapes suivantes.
 - [x] Deuxième tranche : édition ciblée nom/prix/disponibilité/délai/allergènes et groupes/options Food Builder, version attendue obligatoire, motif/audit et reprise idempotente ; PostgreSQL isolé pour concurrence et snapshots. Création, variantes/catégories/images et prévisualisation restent à raccorder.
-- [ ] Raccorder l’éditeur Food Builder aux produits/groupes/choix centraux : min/max, suppléments, dépendances, incompatibilités, indisponibilité et prix entiers.
-- [ ] Administrer variantes, catégories, allergènes vérifiés, images, délais et disponibilité selon cuisine.
-- [ ] Ajouter édition/validation de recettes, unités et besoins de stock sans modifier les snapshots historiques.
-- [ ] Prévisualiser une composition via la validation serveur existante, sans duplicata de moteur de prix dans Admin.
-- [ ] Prévoir conflits d’édition/version, désactivation contrôlée et audit prix ; distinguer archivage et suppression destructive.
-- [ ] Images : réutiliser stockage existant, droits et formats ; ne pas ajouter de fournisseur sans nécessité.
+- [x] Éditeur Food Builder raccordé (Flutter) : groupes/options centraux, min/max, étape, suppléments entiers, incompatibilités, indisponibilité, options par défaut, réordonnancement ; contrôles locaux alignés sur `admin.rules.ts`. Les **dépendances** entre options (« B exige A ») sont hors périmètre (décision du propriétaire du 9 novembre 2026) : le Core API ne gère que `incompatibleWith`.
+- [x] Variantes (prix absolus), catégories (création, édition, suppression, ordre), délais, disponibilité et archivage ; allergènes déclarés par puces depuis le référentiel `Allergen` (gestion du référentiel dans le Food Builder) et vérifications traçables par produit.
+- [x] Recettes, unités et règles par option/variante, sans modifier les snapshots historiques.
+- [x] Prévisualisation du prix via la validation serveur, sans moteur de prix dupliqué dans Admin.
+- [x] Conflits de version, motif/audit, désactivation contrôlée et archivage distinct de la suppression.
+- [ ] Images : envoi de fichier via le stockage existant (`images/upload-url`), miniatures dans la liste — lot 3 du chantier menu du 9 novembre 2026.
+- [ ] Déplacement groupé de produits entre catégories (API jusqu'à 100) — lot 4.
+- [x] Ruptures : permission `catalog.availability` (chef, préparateur, catalogue) pour la disponibilité des plats et des options, édition réservée à `catalog.write` ; écran « Ruptures d’options » — lot 2 (décision du 9 novembre 2026 : profils métier plutôt que rôle ADMIN/STAFF).
 
 Contrats existants : catalogue/categories/produits, ingrédients/recettes et customizations/validate. Vérifier leurs DTO et les extensions nécessaires pour chaque champ de l’éditeur.
 

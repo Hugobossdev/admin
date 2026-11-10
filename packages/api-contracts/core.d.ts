@@ -1898,6 +1898,22 @@ export interface paths {
         patch: operations["AdminController_editCatalog"];
         trace?: never;
     };
+    "/api/v1/admin/catalog/products/{id}/options/{optionId}/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminController_optionAvailability"];
+        trace?: never;
+    };
     "/api/v1/admin/catalog/products/{id}/availability": {
         parameters: {
             query?: never;
@@ -5668,7 +5684,18 @@ export interface components {
             variants: components["schemas"]["VariantDto"][];
             modifierGroups: components["schemas"]["ModifierGroupDto"][];
         };
-        AvailabilityDto: Record<string, never>;
+        ProductAvailabilityDto: {
+            available: boolean;
+        };
+        OptionAvailabilityDto: {
+            available: boolean;
+            /** @description Version lue ; refus 409 si le produit a changé. */
+            expectedVersion?: number;
+        };
+        DriverAvailabilityDto: {
+            /** @enum {string} */
+            availability: "AVAILABLE" | "OFFLINE";
+        };
         CatalogArchiveDto: {
             reason: string;
             expectedVersion?: number;
@@ -10007,6 +10034,30 @@ export interface operations {
             };
         };
     };
+    AdminController_optionAvailability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                optionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OptionAvailabilityDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminController_availability: {
         parameters: {
             query?: never;
@@ -10018,7 +10069,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AvailabilityDto"];
+                "application/json": components["schemas"]["ProductAvailabilityDto"];
             };
         };
         responses: {
@@ -11433,7 +11484,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["AvailabilityDto"];
+                "application/json": components["schemas"]["DriverAvailabilityDto"];
             };
         };
         responses: {

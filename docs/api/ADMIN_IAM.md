@@ -14,8 +14,8 @@ Les quatre rôles UserRole et les JWT existants sont conservés. `users.adminPro
 | --- | --- |
 | super_admin | Toutes les permissions, gestion IAM |
 | direction | Lecture des modules et indicateurs |
-| chef | Dashboard, commandes, production en lecture/écriture, catalogue/stocks/achats en lecture |
-| preparateur | Commandes et production en lecture/écriture |
+| chef | Dashboard, commandes, production en lecture/écriture, catalogue/stocks/achats en lecture, ruptures de plats et d’options (`catalog.availability`) |
+| preparateur | Commandes et production en lecture/écriture, catalogue en lecture, ruptures de plats et d’options (`catalog.availability`) |
 | stock | Dashboard, catalogue en lecture, stocks en lecture/écriture |
 | achats | Stocks en lecture, approvisionnement en lecture/écriture |
 | dispatcher | Commandes/production/livreurs en lecture, dispatch en lecture/écriture |
@@ -51,3 +51,11 @@ Le POST exact `/admin/catalog/products/:id/preview` relève de `catalog.read`. L
 ## Personnel et sécurité — L02, 31 octobre 2026
 
 Activation par code remis manuellement, récupération contrôlée, remplacement personnel du MFA et gestion des sessions sont décrits dans [ADMIN_ENROLLMENT.md](ADMIN_ENROLLMENT.md). Aucun envoi email/SMS. Les comptes non configurés ou en récupération ne comptent pas comme gestionnaires IAM utilisables pour la protection du dernier gestionnaire.
+
+## Ruptures : permission `catalog.availability` — 9 novembre 2026
+
+- `PATCH /admin/catalog/products/:id/availability` et `PATCH /admin/catalog/products/:id/options/:optionId/availability` relèvent de `catalog.availability` (et non plus de `catalog.write`). Toute autre écriture catalogue garde `catalog.write`.
+- Profils : `chef`, `preparateur`, `catalogue`, plus `super_admin`, `administrateur` et `legacy_staff` (implicitement). `preparateur` reçoit aussi `catalog.read` pour consulter la carte qu’il met en rupture.
+- La route option ne modifie que `available` : une option par défaut perd ce statut pendant la rupture (identifiant conservé dans `metadata.defaultsOnHold`) et le retrouve à la remise en vente si la configuration l’accepte encore. Refus 409 si un choix obligatoire devient impossible ; `expectedVersion` facultatif (409 si périmé).
+- Impact applications : Admin affiche « Rendre (in)disponible » et « Ruptures d’options » avec `catalog.availability`, l’édition et l’archivage avec `catalog.write`. Express lit déjà `available=false` et les défauts ; Dely non concerné.
+

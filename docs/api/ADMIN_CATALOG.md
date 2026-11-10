@@ -30,9 +30,10 @@ Aucune migration, dépendance, route mobile, règle de prix, réservation
 ni snapshot commandé modifié. Retour arrière : retirer le composant du shell et
 les deux lectures de la liste BFF ; les annotations de réponse sont additives.
 
-L10 reste ouvert : création, variantes/catégories/images, publication et archivage
-Next, prévisualisation via validation centrale et recettes restent à raccorder.
-La deuxième tranche ci-dessous ajoute l'édition ciblée.
+Historique (tranche Next, remplacée par Flutter Web le 17 octobre 2026). État au
+9 novembre 2026 : création, variantes, catégories, publication, archivage,
+prévisualisation serveur et recettes sont raccordés dans Admin Flutter ; reste
+l'envoi d'images (voir `ADMIN_IMPLEMENTATION_PLAN.md`, L10).
 
 Les tests navigateur utilisent un Core HTTP explicitement synthétique, Next/BFF
 et Redis réels. Ils couvrent 26 produits, recherche au-delà de la première page,

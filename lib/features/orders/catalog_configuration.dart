@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import '../shell/operation_records.dart';
+import 'allergen_reference.dart';
 import 'configuration_validation.dart';
 
 /// Configuration uses the shared versioned catalogue endpoint and pricing engine.
@@ -71,7 +72,24 @@ class _CatalogConfigurationPageState extends State<CatalogConfigurationPage> {
     builder: (context, _) => ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text('Food Builder', style: Theme.of(context).textTheme.headlineSmall),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Food Builder',
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+            ),
+            TextButton.icon(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => AllergenReferenceDialog(api: widget.api),
+              ),
+              icon: const Icon(Icons.health_and_safety_outlined),
+              label: const Text('Référentiel allergènes'),
+            ),
+          ],
+        ),
         const Text(
           'Options, contraintes et allergènes du catalogue. La prévisualisation calcule le prix sans valider le stock ni ouvrir les commandes.',
         ),
@@ -152,6 +170,10 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
   bool busy = false, dirty = false, uncertain = false;
   String? error;
   dynamic preview;
+
+  /// Référentiel des allergènes ; null tant qu'il n'est pas chargé ou s'il est
+  /// indisponible (la saisie libre reste alors possible).
+  List<AllergenRef>? allergenReference;
   List<dynamic> get groups => draft['modifierGroups'] as List;
   bool get editing => writable && !busy && !uncertain && !conflict;
   bool get writable =>
@@ -197,6 +219,29 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
         if (o['isDefault'] == true) selected.add(o['id'] as String);
       }
     }
+    loadAllergenReference(widget.api).then((items) {
+      if (mounted) setState(() => allergenReference = items);
+    }, onError: (_) {});
+  }
+
+  Widget allergens(String label, Map row, String fallbackLabel) {
+    final reference = allergenReference;
+    // Référentiel absent ou vide : la saisie libre reste possible.
+    if (reference == null || !reference.any((a) => a.active)) {
+      return text(
+        fallbackLabel,
+        (row['allergens'] as List).join(', '),
+        (v) => row['allergens'] = split(v),
+        allowEmpty: true,
+      );
+    }
+    return AllergenPicker(
+      label: label,
+      reference: reference,
+      selected: [...(row['allergens'] as List).cast<String>()],
+      enabled: editing,
+      onChanged: (next) => change(() => row['allergens'] = next),
+    );
   }
 
   void contextChanged() {
@@ -424,11 +469,10 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                       ? (v) => change(() => draft['configurable'] = v)
                       : null,
                 ),
-                text(
+                allergens(
+                  'Allergènes déclarés',
+                  draft,
                   'Allergènes déclarés (séparés par une virgule)',
-                  (draft['allergens'] as List).join(', '),
-                  (v) => draft['allergens'] = split(v),
-                  allowEmpty: true,
                 ),
                 for (final g in groups)
                   Container(
@@ -550,17 +594,15 @@ class _ConfigurationDialogState extends State<ConfigurationDialog> {
                                           int.tryParse(v) ?? -1,
                                       integer: true,
                                     ),
-                                    text(
+                                    allergens(
+                                      'Allergènes de l’option',
+                                      o as Map,
                                       'Allergènes de l’option (virgules)',
-                                      (o['allergens'] as List).join(', '),
-                                      (v) => o['allergens'] = split(v),
-                                      allowEmpty: true,
                                     ),
                                     text(
                                       'Note client si indisponible (facultatif)',
                                       o['note'] ?? '',
-                                      (v) =>
-                                          setOptionalText(o as Map, 'note', v),
+                                      (v) => setOptionalText(o, 'note', v),
                                       allowEmpty: true,
                                       maxLength: 120,
                                     ),

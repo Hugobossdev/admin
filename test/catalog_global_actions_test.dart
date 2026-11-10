@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+
+import 'support/allergen_reference_stub.dart';
+
 import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/features/orders/catalog_configuration.dart';
 import 'package:miadounou_admin/features/shell/support_conversation.dart';
@@ -21,7 +24,7 @@ AdminApiClient globalClient(
   final api =
       AdminApiClient(
           baseUrl: 'https://api.example.test/api/v1',
-          client: MockClient(handler),
+          client: MockClient(withEmptyAllergenReference(handler)),
         )
         ..accessToken = 'synthetic'
         ..permissions = permissions;
