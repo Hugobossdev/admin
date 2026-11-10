@@ -1288,6 +1288,10 @@ class AdminApiClient {
   final Uri _baseUri;
   String get realtimeOrigin => _baseUri.origin;
   final http.Client _client;
+
+  /// Client HTTP partagé, pour les transferts directs vers le stockage
+  /// (URL signée d'envoi de photo catalogue).
+  http.Client get httpClient => _client;
   final Duration requestTimeout;
   final sessionVersion = ValueNotifier<int>(0);
   final recoveryVersion = ValueNotifier<int>(0);

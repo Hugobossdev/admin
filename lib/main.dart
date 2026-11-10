@@ -35,6 +35,7 @@ import 'core/operations_api.dart';
 import 'features/orders/catalog_configuration.dart';
 import 'features/orders/catalog_preparation.dart';
 import 'features/orders/catalog_editor.dart';
+import 'features/orders/catalog_image.dart';
 import 'features/orders/option_availability.dart';
 
 void main() => runApp(const MiadounouAdminApp());
@@ -5137,12 +5138,23 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
             color: const Color(0xFFFFE9E3),
             borderRadius: BorderRadius.circular(13),
           ),
-          child: Icon(
-            Icons.restaurant,
-            color: product.available
-                ? const Color(0xFFF45D3B)
-                : const Color(0xFF98A2B3),
-          ),
+          clipBehavior: Clip.antiAlias,
+          child: (product.imageUrl ?? '').isEmpty
+              ? Icon(
+                  Icons.restaurant,
+                  color: product.available
+                      ? const Color(0xFFF45D3B)
+                      : const Color(0xFF98A2B3),
+                )
+              : CatalogImage(
+                  api: widget.api,
+                  url: product.imageUrl!,
+                  size: 50,
+                  fallback: const Icon(
+                    Icons.restaurant,
+                    color: Color(0xFF98A2B3),
+                  ),
+                ),
         ),
         const SizedBox(width: 13),
         Expanded(

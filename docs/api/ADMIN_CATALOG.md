@@ -32,8 +32,8 @@ les deux lectures de la liste BFF ; les annotations de réponse sont additives.
 
 Historique (tranche Next, remplacée par Flutter Web le 17 octobre 2026). État au
 9 novembre 2026 : création, variantes, catégories, publication, archivage,
-prévisualisation serveur et recettes sont raccordés dans Admin Flutter ; reste
-l'envoi d'images (voir `ADMIN_IMPLEMENTATION_PLAN.md`, L10).
+prévisualisation serveur, recettes et envoi de photos (lot 3 du 10 novembre 2026)
+sont raccordés dans Admin Flutter (voir `ADMIN_IMPLEMENTATION_PLAN.md`, L10).
 
 Les tests navigateur utilisent un Core HTTP explicitement synthétique, Next/BFF
 et Redis réels. Ils couvrent 26 produits, recherche au-delà de la première page,

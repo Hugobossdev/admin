@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'catalog_image.dart';
 import 'product_variants_editor.dart';
 import 'recipe_selection_editor.dart';
 
@@ -23,6 +24,7 @@ class CatalogEditorDialog extends StatefulWidget {
     this.categories = const [],
     this.products = const [],
     this.ingredients = const [],
+    this.imagePicker = pickCatalogImage,
   });
   final AdminApiClient api;
   final CatalogEditorKind kind;
@@ -33,6 +35,9 @@ class CatalogEditorDialog extends StatefulWidget {
   final List<AdminCategoryRecord> categories;
   final List<AdminProductRecord> products;
   final List<AdminIngredientRecord> ingredients;
+
+  /// Sélection locale d'une photo (remplaçable dans les tests).
+  final CatalogImagePicker imagePicker;
 
   @override
   State<CatalogEditorDialog> createState() => _CatalogEditorDialogState();
@@ -58,6 +63,108 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
   String? categoryId, productId, error;
   bool busy = false, conflict = false;
   String? previewImage;
+  bool uploading = false;
+  String? uploadError;
+
+  String? get imageKitchenId => widget.kind == CatalogEditorKind.product
+      ? widget.product?.kitchenId ?? widget.kitchenId
+      : widget.api.kitchenScope.selectedId ?? widget.kitchenId;
+
+  Future<void> chooseImage() async {
+    final kitchen = imageKitchenId;
+    if (kitchen == null) {
+      setState(
+        () =>
+            uploadError = 'Sélectionnez une cuisine avant d’envoyer une photo.',
+      );
+      return;
+    }
+    setState(() {
+      uploading = true;
+      uploadError = null;
+    });
+    try {
+      final picked = await widget.imagePicker();
+      if (picked == null) return;
+      final url = await uploadCatalogImage(
+        widget.api,
+        kitchenId: kitchen,
+        image: picked,
+      );
+      if (!mounted) return;
+      setState(() {
+        inputs['imageUrl']!.text = url;
+        previewImage = url;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => uploadError = e is AdminApiException
+              ? e.message
+              : e is FormatException
+              ? e.message
+              : 'Photo non envoyée ; vos saisies sont conservées.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => uploading = false);
+    }
+  }
+
+  List<Widget> photoField(String label) => [
+    TextFormField(
+      controller: inputs['imageUrl'],
+      enabled: !locked && !uploading,
+      decoration: InputDecoration(
+        labelText: label,
+        helperText: 'Facultatif. Choisissez une photo JPEG ou PNG (5 Mo max.) ou collez une adresse HTTPS ; vide pour retirer l’image.',
+        helperMaxLines: 3,
+      ),
+      validator: (v) {
+        if (v == null || v.trim().isEmpty) return null;
+        final uri = Uri.tryParse(v.trim());
+        return v.length > 2000 ||
+                uri == null ||
+                uri.host.isEmpty ||
+                uri.userInfo.isNotEmpty ||
+                (uri.scheme != 'https' &&
+                    !(uri.scheme == 'http' &&
+                        ['localhost', '127.0.0.1'].contains(uri.host)))
+            ? 'Adresse HTTPS valide requise.'
+            : null;
+      },
+    ),
+    Wrap(
+      spacing: 8,
+      children: [
+        TextButton.icon(
+          onPressed: locked || uploading ? null : chooseImage,
+          icon: const Icon(Icons.upload_file_outlined),
+          label: Text(uploading ? 'Envoi en cours…' : 'Choisir une photo'),
+        ),
+        TextButton.icon(
+          onPressed: locked || uploading
+              ? null
+              : () => setState(() => previewImage = value('imageUrl')),
+          icon: const Icon(Icons.image_outlined),
+          label: const Text('Afficher l’aperçu'),
+        ),
+      ],
+    ),
+    if (uploading) const LinearProgressIndicator(),
+    if (uploadError != null)
+      Text(uploadError!, style: const TextStyle(color: Color(0xFFB42318))),
+    if (previewImage != null && previewImage!.isNotEmpty)
+      CatalogImage(
+        api: widget.api,
+        url: previewImage!,
+        height: 160,
+        fit: BoxFit.contain,
+        fallback: const Text(
+          'Photo inaccessible. Vérifiez l’adresse et les droits d’accès ; vos saisies sont conservées.',
+        ),
+      ),
+  ];
 
   String? get id => switch (widget.kind) {
     CatalogEditorKind.product => widget.product?.id,
@@ -510,45 +617,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
         integerMax: 1440,
       ),
       textInput('description', 'Description', min: 0, max: 4000, lines: 3),
-      TextFormField(
-        controller: inputs['imageUrl'],
-        enabled: !locked,
-        decoration: const InputDecoration(
-          labelText: 'Photo · adresse HTTPS',
-          helperText: 'Facultatif. Laisser vide pour retirer l’image.',
-          helperMaxLines: 2,
-        ),
-        validator: (v) {
-          if (v == null || v.trim().isEmpty) return null;
-          final uri = Uri.tryParse(v.trim());
-          return v.length > 2000 ||
-                  uri == null ||
-                  uri.host.isEmpty ||
-                  uri.userInfo.isNotEmpty ||
-                  (uri.scheme != 'https' &&
-                      !(uri.scheme == 'http' &&
-                          ['localhost', '127.0.0.1'].contains(uri.host)))
-              ? 'Adresse HTTPS valide requise.'
-              : null;
-        },
-      ),
-      TextButton.icon(
-        onPressed: locked
-            ? null
-            : () => setState(() => previewImage = value('imageUrl')),
-        icon: const Icon(Icons.image_outlined),
-        label: const Text('Afficher l’aperçu de la photo'),
-      ),
-      if (previewImage != null && previewImage!.isNotEmpty)
-        Image.network(
-          previewImage!,
-          height: 160,
-          width: double.infinity,
-          fit: BoxFit.contain,
-          errorBuilder: (_, _, _) => const Text(
-            'Photo inaccessible. Vérifiez l’adresse et les droits d’accès ; vos saisies sont conservées.',
-          ),
-        ),
+      ...photoField('Photo · adresse HTTPS'),
       const SizedBox(height: 16),
       ProductVariantsEditor(
         variants: variants,
@@ -559,27 +628,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
     if (widget.kind == CatalogEditorKind.category)
       textInput('sortOrder', 'Ordre', integerMax: 10000),
     if (widget.kind == CatalogEditorKind.category)
-      TextFormField(
-        controller: inputs['imageUrl'],
-        enabled: !locked,
-        decoration: const InputDecoration(
-          labelText: 'Image · adresse HTTPS',
-          helperText: 'Facultatif. Laisser vide pour retirer l’image.',
-        ),
-        validator: (v) {
-          if (v == null || v.trim().isEmpty) return null;
-          final uri = Uri.tryParse(v.trim());
-          return v.length > 2000 ||
-                  uri == null ||
-                  uri.host.isEmpty ||
-                  uri.userInfo.isNotEmpty ||
-                  (uri.scheme != 'https' &&
-                      !(uri.scheme == 'http' &&
-                          ['localhost', '127.0.0.1'].contains(uri.host)))
-              ? 'Adresse HTTPS valide requise.'
-              : null;
-        },
-      ),
+      ...photoField('Image · adresse HTTPS'),
     if (widget.kind == CatalogEditorKind.recipe) ...[
       DropdownButtonFormField<String>(
         initialValue: recipeStatus,

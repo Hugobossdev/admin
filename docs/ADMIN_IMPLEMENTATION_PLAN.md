@@ -231,7 +231,7 @@ Tranche L09 du 17 octobre 2026 : support/revue implémentés et vérification lo
 - [x] Recettes, unités et règles par option/variante, sans modifier les snapshots historiques.
 - [x] Prévisualisation du prix via la validation serveur, sans moteur de prix dupliqué dans Admin.
 - [x] Conflits de version, motif/audit, désactivation contrôlée et archivage distinct de la suppression.
-- [ ] Images : envoi de fichier via le stockage existant (`images/upload-url`), miniatures dans la liste — lot 3 du chantier menu du 9 novembre 2026.
+- [x] Images : bouton « Choisir une photo » (JPEG/PNG, 5 Mo) pour articles et catégories via le stockage existant (`images/upload-url` → dépôt signé → `complete`), saisie d’URL conservée ; aperçu Admin des brouillons par lien signé court (`GET /admin/catalog/images/:id/preview`) ; miniatures dans la liste — lot 3.
 - [ ] Déplacement groupé de produits entre catégories (API jusqu'à 100) — lot 4.
 - [x] Ruptures : permission `catalog.availability` (chef, préparateur, catalogue) pour la disponibilité des plats et des options, édition réservée à `catalog.write` ; écran « Ruptures d’options » — lot 2 (décision du 9 novembre 2026 : profils métier plutôt que rôle ADMIN/STAFF).
 

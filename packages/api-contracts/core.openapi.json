@@ -10638,6 +10638,49 @@
         ]
       }
     },
+    "/api/v1/admin/catalog/images/{id}/preview": {
+      "get": {
+        "operationId": "CatalogStorageController_preview",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "expiresIn"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "CatalogStorage"
+        ]
+      }
+    },
     "/api/v1/admin/catalog/images/{id}/complete": {
       "post": {
         "operationId": "CatalogStorageController_complete",
