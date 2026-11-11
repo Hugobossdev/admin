@@ -197,6 +197,37 @@ class _OperationDialogState extends State<OperationDialog> {
     super.dispose();
   }
 
+  /// Remplit un champ `date` : AAAA-MM-JJ, ou instant UTC pour une planification horaire.
+  Future<void> _pickDate(OperationInput field) async {
+    final controller = inputs[field.key]!;
+    final now = DateTime.now();
+    final current = DateTime.tryParse(controller.text.trim())?.toLocal() ?? now;
+    final day = await showDatePicker(
+      context: context,
+      initialDate: current,
+      firstDate: DateTime(now.year - 5),
+      lastDate: DateTime(now.year + 5),
+    );
+    if (day == null || !mounted) return;
+    if (field.key != 'scheduledAt') {
+      String two(int n) => n.toString().padLeft(2, '0');
+      controller.text = '${day.year}-${two(day.month)}-${two(day.day)}';
+      return;
+    }
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.fromDateTime(current),
+    );
+    if (time == null || !mounted) return;
+    controller.text = DateTime(
+      day.year,
+      day.month,
+      day.day,
+      time.hour,
+      time.minute,
+    ).toUtc().toIso8601String();
+  }
+
   Future<void> submit({bool resume = false}) async {
     if (busy ||
         loading ||
@@ -479,6 +510,18 @@ class _OperationDialogState extends State<OperationDialog> {
                                     floatingLabelBehavior:
                                         FloatingLabelBehavior.always,
                                     errorMaxLines: 3,
+                                    suffixIcon: field.type == 'date'
+                                        ? IconButton(
+                                            tooltip: 'Choisir une date',
+                                            icon: const Icon(
+                                              Icons.calendar_month_outlined,
+                                            ),
+                                            onPressed:
+                                                busy || uncertain || !current
+                                                ? null
+                                                : () => _pickDate(field),
+                                          )
+                                        : null,
                                   ),
                                   keyboardType: field.type == 'int'
                                       ? TextInputType.number
@@ -522,7 +565,7 @@ class _OperationDialogState extends State<OperationDialog> {
                                     }
                                     if (field.type == 'date' &&
                                         !validOperationDate(text)) {
-                                      return 'Date ISO 8601 invalide.';
+                                      return 'Date invalide (AAAA-MM-JJ).';
                                     }
                                     if (field.type == 'date-fr' &&
                                         parseFrenchOperationDate(text) ==

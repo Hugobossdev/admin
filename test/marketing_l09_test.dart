@@ -200,6 +200,31 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('Ajoutez le fuseau'), findsOneWidget);
   });
+  testWidgets('date fields offer a calendar that fills AAAA-MM-JJ', (t) async {
+    final api = f.apiFor((_) async => throw StateError('must not send'))
+      ..permissions = {'marketing.write'};
+    await h.host(
+      t,
+      (_) => OperationDialog(
+        api: api,
+        action: const OperationAction(
+          'Coupon',
+          '/admin/coupons',
+          'marketing.write',
+          couponFields,
+        ),
+        record: const {},
+      ),
+    );
+    await t.tap(find.byTooltip('Choisir une date').first);
+    await t.pumpAndSettle();
+    await t.tap(find.text('15'));
+    await t.tap(find.text('OK'));
+    await t.pumpAndSettle();
+    final now = DateTime.now();
+    final month = now.month.toString().padLeft(2, '0');
+    expect(find.text('${now.year}-$month-15'), findsOneWidget);
+  });
   testWidgets(
     'L09 actual results distinguish accepted, failed, unknown and read',
     (t) async {

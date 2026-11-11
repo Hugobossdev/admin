@@ -95,7 +95,7 @@ const campaignScheduleInput = OperationInput(
   'Date UTC',
   type: 'date',
   optional: true,
-  helperText: 'Vide : envoi dès validation. Pour planifier : 2026-11-15T10:00:00Z, dans les 90 jours.',
+  helperText: 'Vide : envoi dès validation. Pour planifier, choisissez date et heure (convertie en UTC), dans les 90 jours.',
 );
 const couponFields = [
   OperationInput('code', 'Code'),
@@ -104,8 +104,8 @@ const couponFields = [
   OperationInput('freeDelivery', 'Livraison offerte', type: 'bool'),
   OperationInput('minimumTotal', 'Minimum en XOF', type: 'int'),
   OperationInput('maxUses', 'Nombre maximal d’utilisations', type: 'int'),
-  OperationInput('startsAt', 'Début (date ISO 8601)', type: 'date'),
-  OperationInput('expiresAt', 'Fin (date ISO 8601)', type: 'date'),
+  OperationInput('startsAt', 'Début (AAAA-MM-JJ)', type: 'date'),
+  OperationInput('expiresAt', 'Fin (AAAA-MM-JJ)', type: 'date'),
   OperationInput('active', 'Actif', type: 'bool'),
 ];
 
