@@ -178,7 +178,12 @@ class _AdminAuthGateState extends State<AdminAuthGate> {
           user: session.user,
           api: session.api,
           demoMode: false,
-          onSignOut: session.signOut,
+          onSignOut: () async {
+            final navigation = AdminNavigationScope.read(context);
+            await session.signOut();
+            // Le compte suivant ne doit pas hériter du module ni de la cuisine du précédent.
+            navigation?.go(const AdminLocation(landing: true));
+          },
         );
       }
       if (session.state == AdminSessionState.signingIn) {
