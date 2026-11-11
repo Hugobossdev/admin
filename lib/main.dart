@@ -1627,6 +1627,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         3: 'catalog.read',
         4: 'catalog.read',
         5: 'inventory.read',
+        6: 'kitchens.read',
         7: 'dispatch.read',
         8: 'drivers.read',
         9: 'finance.read',
@@ -1643,10 +1644,12 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       }[page] ??
       '';
 
+  // L'assistant IA n'a pas de backend : il n'existe qu'en démonstration.
   bool _pageAllowed(int page) =>
       widget.demoMode ||
-      widget.api?.permissions == null ||
-      widget.api!.allows(_pagePermission(page));
+      (page != 15 &&
+          (widget.api?.permissions == null ||
+              widget.api!.allows(_pagePermission(page))));
 
   @override
   void initState() {
@@ -1987,7 +1990,8 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 children: [
                   for (final item in nav)
-                    _navItem(item, compact || sidebarExpanded),
+                    if (_pageAllowed(item.page))
+                      _navItem(item, compact || sidebarExpanded),
                 ],
               ),
             ),

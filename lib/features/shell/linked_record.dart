@@ -6,7 +6,7 @@ import '../../core/admin_api.dart';
 import '../crm/customer_detail.dart';
 import '../dispatch/dispatch_detail.dart';
 import '../marketing/campaign_detail.dart';
-import '../orders/record_history.dart';
+import '../orders/management/order_detail_view.dart';
 import 'support_conversation.dart';
 
 /// Reuses the existing dossiers; no parallel mutation workflow.
@@ -42,7 +42,7 @@ class _LinkedRecordState extends State<LinkedRecord> {
   @override
   Widget build(BuildContext context) => switch (widget.page) {
     18 => CakeQuoteDetail(api: widget.api, id: widget.id),
-    1 => RecordHistory(api: widget.api, id: widget.id),
+    1 => OrderDetailDialog(api: widget.api, orderId: widget.id),
     7 => DispatchDetail(api: widget.api, id: widget.id),
     8 => DispatchDetail(api: widget.api, id: widget.id, driver: true),
     10 => CustomerDetail(api: widget.api, id: widget.id),

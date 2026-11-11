@@ -26,7 +26,9 @@ class LiveSyncBar extends StatelessWidget {
                   ? 'Connexion non vérifiée'
                   : 'Dernière lecture vérifiée : ${sync.syncedAt!.toLocal().toString().substring(11, 19)}',
             ),
-            const Text('Polling 60 s · sans abonnement WebSocket'),
+            const Text(
+              'Relecture toutes les 60 s · commandes et cuisine en temps réel',
+            ),
             Switch(value: sync.enabled, onChanged: sync.setEnabled),
             Text(
               sync.enabled

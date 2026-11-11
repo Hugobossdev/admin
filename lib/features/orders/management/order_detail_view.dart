@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/admin_api.dart';
+import '../../../core/admin_navigation.dart';
 import '../../../core/money.dart';
 import '../../../core/print_html.dart';
 import '../../dispatch/dispatch_detail.dart';
@@ -123,8 +124,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       confirmLabel: 'Annuler la commande',
       explanation: [
         'Cette action est définitive et sera tracée dans l’historique.',
-        if (['PREPARING', 'READY'].contains(d.order.productionStatus))
-          'La préparation a commencé : le stock consommé sera enregistré en perte.',
+        if (['PREPARING', 'READY'].contains(d.order.productionStatus)) 'La préparation a commencé : le stock consommé sera enregistré en perte.',
         if (d.driver != null)
           'Le livreur affecté sera libéré ou devra rapporter la commande.',
       ].join('\n'),
@@ -162,7 +162,9 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     final ticket = d.ticket;
     final id = ticket?['id'];
     if (id is! String) return;
-    final version = ticket?['version'] is int ? ticket!['version'] as int : null;
+    final version = ticket?['version'] is int
+        ? ticket!['version'] as int
+        : null;
     await _run(
       start ? 'Préparation démarrée.' : 'Commande marquée prête.',
       () => start
@@ -250,14 +252,8 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       );
     }
     final wide = MediaQuery.sizeOf(context).width >= 980;
-    final left = [
-      _clientSection(d),
-      _itemsSection(d),
-    ];
-    final right = [
-      _financeSection(d),
-      _deliverySection(d),
-    ];
+    final left = [_clientSection(d), _itemsSection(d)];
+    final right = [_financeSection(d), _deliverySection(d)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -273,7 +269,10 @@ class _OrderDetailViewState extends State<OrderDetailView> {
           _message(loadError!, true),
         ],
         if (d.delays.isNotEmpty &&
-            !['delivered', 'cancelled'].contains(d.order.operationalStatus)) ...[
+            ![
+              'delivered',
+              'cancelled',
+            ].contains(d.order.operationalStatus)) ...[
           const SizedBox(height: 10),
           _delays(d),
         ],
@@ -297,8 +296,10 @@ class _OrderDetailViewState extends State<OrderDetailView> {
               Expanded(child: Column(children: right)),
             ],
           )
-        else
-          ...[...left, ...right],
+        else ...[
+          ...left,
+          ...right,
+        ],
         _timelineSection(d),
       ],
     );
@@ -486,7 +487,11 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         label: const Text('Marquer prête'),
       ),
     );
-    for (final dispatch in ['assign_driver', 'reassign_driver', 'fail_delivery']) {
+    for (final dispatch in [
+      'assign_driver',
+      'reassign_driver',
+      'fail_delivery',
+    ]) {
       add(
         dispatch,
         (on) => OutlinedButton.icon(
@@ -678,37 +683,34 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     ],
   );
 
-  Widget _itemsSection(AdminOrderDetail d) => _section(
-    'Articles commandés',
-    Icons.restaurant_menu,
-    [
-      PreparationDetails(
-        items: d.order.orderedItems,
-        instructions: d.order.instructions,
-        showPrices: true,
-      ),
-      const SizedBox(height: 8),
-      for (final item in d.order.orderedItems)
-        if (item.lineTotal != null)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
-            child: Row(
-              children: [
-                Expanded(child: Text('${item.quantity} × ${item.name}')),
-                if (item.unitPrice != null)
+  Widget _itemsSection(AdminOrderDetail d) =>
+      _section('Articles commandés', Icons.restaurant_menu, [
+        PreparationDetails(
+          items: d.order.orderedItems,
+          instructions: d.order.instructions,
+          showPrices: true,
+        ),
+        const SizedBox(height: 8),
+        for (final item in d.order.orderedItems)
+          if (item.lineTotal != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Row(
+                children: [
+                  Expanded(child: Text('${item.quantity} × ${item.name}')),
+                  if (item.unitPrice != null)
+                    Text(
+                      '${formatXof(item.unitPrice!)} / u · ',
+                      style: const TextStyle(color: Color(0xFF667085)),
+                    ),
                   Text(
-                    '${formatXof(item.unitPrice!)} / u · ',
-                    style: const TextStyle(color: Color(0xFF667085)),
+                    formatXof(item.lineTotal!),
+                    style: const TextStyle(fontWeight: FontWeight.w700),
                   ),
-                Text(
-                  formatXof(item.lineTotal!),
-                  style: const TextStyle(fontWeight: FontWeight.w700),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-    ],
-  );
+      ]);
 
   Widget _financeSection(AdminOrderDetail d) {
     final paid = d.payments
@@ -719,10 +721,16 @@ class _OrderDetailViewState extends State<OrderDetailView> {
             'REFUNDED',
           ].contains(p['status']),
         )
-        .fold<int>(0, (s, p) => s + (p['amount'] is int ? p['amount'] as int : 0));
+        .fold<int>(
+          0,
+          (s, p) => s + (p['amount'] is int ? p['amount'] as int : 0),
+        );
     final refunded = d.refunds
         .where((r) => r['status'] == 'SUCCEEDED')
-        .fold<int>(0, (s, r) => s + (r['amount'] is int ? r['amount'] as int : 0));
+        .fold<int>(
+          0,
+          (s, r) => s + (r['amount'] is int ? r['amount'] as int : 0),
+        );
     final balance = d.order.total - paid;
     final references = d.payments
         .map((p) => _string(p['providerReference']))
@@ -739,7 +747,10 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       if (refunded > 0) _amount('Remboursé', refunded),
       _amount('Solde restant', balance < 0 ? 0 : balance),
       const SizedBox(height: 8),
-      _field('Moyen', paymentMethodLabel(d.paymentMethod, channel: d.order.paymentChannel)),
+      _field(
+        'Moyen',
+        paymentMethodLabel(d.paymentMethod, channel: d.order.paymentChannel),
+      ),
       Row(
         children: [
           const SizedBox(
@@ -869,7 +880,9 @@ class _OrderDetailViewState extends State<OrderDetailView> {
               SizedBox(
                 width: 118,
                 child: Text(
-                  formatDateTime(DateTime.tryParse(_string(event['createdAt']))),
+                  formatDateTime(
+                    DateTime.tryParse(_string(event['createdAt'])),
+                  ),
                   style: const TextStyle(
                     color: Color(0xFF667085),
                     fontSize: 12,
@@ -938,47 +951,73 @@ Future<void> showOrderDetail(
   required AdminApiClient api,
   required String orderId,
   VoidCallback? onChanged,
-}) {
-  final compact = MediaQuery.sizeOf(context).width < 720;
-  final view = OrderDetailView(api: api, orderId: orderId, onChanged: onChanged);
-  return showDialog<void>(
-    context: context,
-    builder: (dialogContext) => compact
-        ? Dialog.fullscreen(
-            child: Scaffold(
-              appBar: AppBar(
-                title: Text('Commande ${shortOrderId(orderId)}'),
-              ),
-              body: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+}) => showDialog<void>(
+  context: context,
+  builder: (_) =>
+      OrderDetailDialog(api: api, orderId: orderId, onChanged: onChanged),
+);
+
+/// Fiche actionnable en panneau ; partagée par la liste et les liens `/orders/:id`.
+class OrderDetailDialog extends StatelessWidget {
+  const OrderDetailDialog({
+    required this.api,
+    required this.orderId,
+    this.onChanged,
+    super.key,
+  });
+  final AdminApiClient api;
+  final String orderId;
+  final VoidCallback? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final view = OrderDetailView(
+      api: api,
+      orderId: orderId,
+      onChanged: onChanged,
+    );
+    final link = CopyAdminLink(location: AdminLocation(page: 1, id: orderId));
+    if (MediaQuery.sizeOf(context).width < 720) {
+      return Dialog.fullscreen(
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text('Commande ${shortOrderId(orderId)}'),
+            actions: [link],
+          ),
+          body: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: view,
+          ),
+        ),
+      );
+    }
+    return Dialog(
+      insetPadding: const EdgeInsets.all(24),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1100),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                link,
+                IconButton(
+                  tooltip: 'Fermer',
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
                 child: view,
               ),
             ),
-          )
-        : Dialog(
-            insetPadding: const EdgeInsets.all(24),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1100),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: IconButton(
-                      tooltip: 'Fermer',
-                      onPressed: () => Navigator.pop(dialogContext),
-                      icon: const Icon(Icons.close),
-                    ),
-                  ),
-                  Flexible(
-                    child: SingleChildScrollView(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-                      child: view,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-  );
+          ],
+        ),
+      ),
+    );
+  }
 }
