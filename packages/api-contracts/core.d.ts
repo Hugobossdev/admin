@@ -5227,6 +5227,19 @@ export interface components {
             averageBasket: number;
             pendingProduction: number;
             lowStock: number;
+            /** @description Commandes de la période par statut opérationnel dérivé (10 clés, zéro inclus). */
+            ordersByOperationalStatus: {
+                [key: string]: number;
+            };
+            /** @description Jours civils du fuseau métier, sans trou. */
+            daily: components["schemas"]["DashboardDayContract"][];
+        };
+        DashboardDayContract: {
+            /** @example 2026-11-11 */
+            date: string;
+            orders: number;
+            paidOrders: number;
+            paidOrderValue: number;
         };
         DashboardEnvelope: {
             data: components["schemas"]["DashboardContract"];

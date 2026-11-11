@@ -37,6 +37,8 @@ import 'features/orders/catalog_preparation.dart';
 import 'features/orders/catalog_editor.dart';
 import 'features/orders/catalog_image.dart';
 import 'features/orders/option_availability.dart';
+import 'features/orders/management/order_vocabulary.dart';
+import 'features/shell/daily_paid_bars.dart';
 
 void main() => runApp(const MiadounouAdminApp());
 
@@ -2905,6 +2907,10 @@ class DashboardPage extends StatelessWidget {
                 '${remote.paidOrders ?? '—'} commande(s) payée(s) · panier moyen ${formatXof(remote.averageBasket)}',
                 style: const TextStyle(color: Color(0xFF667085)),
               ),
+              if (remote.daily.length > 1) ...[
+                const SizedBox(height: 18),
+                DailyPaidBars(days: remote.daily),
+              ],
               const SizedBox(height: 18),
               const Divider(),
               const SizedBox(height: 10),
@@ -3041,7 +3047,7 @@ class DashboardPage extends StatelessWidget {
             _incident(
               Icons.receipt_long_outlined,
               'Commandes de la période',
-              '${dashboard!.ordersByStatus['CREATED'] ?? 0} en attente · ${dashboard!.ordersByStatus['CONFIRMED'] ?? 0} confirmées · ${dashboard!.ordersByProduction['READY'] ?? 0} préparées · ${dashboard!.ordersByDelivery['DELIVERED'] ?? 0} livrées',
+              _operationalSummary(dashboard!),
               const Color(0xFF2583D8),
             ),
             _incident(
@@ -3096,6 +3102,21 @@ class DashboardPage extends StatelessWidget {
       ),
     ),
   );
+
+  /// Statuts dérivés par le serveur, comme dans la liste des commandes ;
+  /// repli sur les axes bruts pour un ancien serveur.
+  static String _operationalSummary(AdminDashboardSnapshot d) {
+    final counts = d.ordersByOperationalStatus;
+    if (counts.isEmpty) {
+      return '${d.ordersByStatus['CREATED'] ?? 0} en attente · ${d.ordersByStatus['CONFIRMED'] ?? 0} confirmées · ${d.ordersByProduction['READY'] ?? 0} préparées · ${d.ordersByDelivery['DELIVERED'] ?? 0} livrées';
+    }
+    final parts = [
+      for (final status in operationalStatusOrder)
+        if ((counts[status] ?? 0) > 0)
+          '${counts[status]} ${operationalStyle(status).label.toLowerCase()}',
+    ];
+    return parts.isEmpty ? 'Aucune commande' : parts.join(' · ');
+  }
 
   Widget _incident(
     IconData icon,

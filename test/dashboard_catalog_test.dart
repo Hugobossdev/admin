@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/material.dart';
+import 'package:miadounou_admin/features/shell/daily_paid_bars.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
 
 void main() {
@@ -71,6 +73,31 @@ void main() {
     });
     expect(c.imageUrl, 'https://exemple.test/b.png');
     expect(c.productCount, 3);
+  });
+
+  test('le dashboard lit la série journalière et les statuts opérationnels', () {
+    final s = AdminDashboardSnapshot.fromJson({
+      'orders': 5, 'averageBasket': 0, 'pendingProduction': 0, 'lowStock': 0,
+      'recentOrders': [], 'kitchens': [],
+      'ordersByOperationalStatus': {'new': 1, 'confirmed': 2, 'delivered': 1, 'cancelled': 1},
+      'daily': [
+        {'date': '2026-11-10', 'orders': 2, 'paidOrders': 1, 'paidOrderValue': 3000},
+        {'date': '2026-11-11', 'orders': 3, 'paidOrders': 0, 'paidOrderValue': 0},
+      ],
+    });
+    expect(s.ordersByOperationalStatus['confirmed'], 2);
+    expect(s.daily.map((d) => d.date), ['2026-11-10', '2026-11-11']);
+    expect(s.daily.first.paidOrderValue, 3000);
+  });
+
+  testWidgets('l’histogramme journalier affiche les bornes et la valeur au survol', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: DailyPaidBars(days: [
+      AdminDashboardDay(date: '2026-11-10', orders: 2, paidOrders: 1, paidOrderValue: 3000),
+      AdminDashboardDay(date: '2026-11-11', orders: 3, paidOrders: 0, paidOrderValue: 0),
+    ]))));
+    expect(find.text('10/11'), findsOneWidget);
+    expect(find.text('11/11'), findsOneWidget);
+    expect(find.byWidgetPredicate((w) => w is Tooltip && w.message!.contains('3 000')), findsOneWidget);
   });
 
   test('un ancien serveur sans catalogue reste lisible', () {

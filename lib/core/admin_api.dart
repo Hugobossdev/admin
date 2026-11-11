@@ -96,11 +96,17 @@ class AdminDashboardSnapshot {
     this.ordersByStatus = const {},
     this.ordersByProduction = const {},
     this.ordersByDelivery = const {},
+    this.ordersByOperationalStatus = const {},
+    this.daily = const [],
     this.lastSyncAt,
   });
 
   final AdminDashboardCatalog? catalog;
   final Map<String, int> ordersByStatus, ordersByProduction, ordersByDelivery;
+  /// Statut opérationnel dérivé par le serveur (mêmes clés que la liste des commandes).
+  final Map<String, int> ordersByOperationalStatus;
+  /// Jours civils du fuseau métier, sans trou ; vide sur un ancien serveur.
+  final List<AdminDashboardDay> daily;
   final DateTime? lastSyncAt;
   final AdminReportPeriod? period;
   final DateTime? generatedAt;
@@ -131,6 +137,13 @@ class AdminDashboardSnapshot {
       ordersByStatus: _counters(json['ordersByStatus']),
       ordersByProduction: _counters(json['ordersByProduction']),
       ordersByDelivery: _counters(json['ordersByDelivery']),
+      ordersByOperationalStatus: _counters(json['ordersByOperationalStatus']),
+      daily: json['daily'] is List
+          ? (json['daily'] as List)
+                .whereType<Map<String, dynamic>>()
+                .map(AdminDashboardDay.fromJson)
+                .toList(growable: false)
+          : const [],
       lastSyncAt: json['sync'] is Map
           ? DateTime.tryParse('${(json['sync'] as Map)['lastPublishedAt'] ?? ''}')
           : null,
@@ -148,6 +161,27 @@ class AdminDashboardSnapshot {
           : const [],
     );
   }
+}
+
+class AdminDashboardDay {
+  const AdminDashboardDay({
+    required this.date,
+    required this.orders,
+    required this.paidOrders,
+    required this.paidOrderValue,
+  });
+
+  /// Date civile `YYYY-MM-DD` du fuseau métier.
+  final String date;
+  final int orders, paidOrders, paidOrderValue;
+
+  factory AdminDashboardDay.fromJson(Map<String, dynamic> json) =>
+      AdminDashboardDay(
+        date: _string(json['date']),
+        orders: _int(json['orders']),
+        paidOrders: _int(json['paidOrders']),
+        paidOrderValue: _int(json['paidOrderValue']),
+      );
 }
 
 class AdminDashboardCatalog {

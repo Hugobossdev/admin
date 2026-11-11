@@ -16571,6 +16571,36 @@
           "data"
         ]
       },
+      "DashboardDayContract": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-11-11"
+          },
+          "orders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "paidOrders": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "paidOrderValue": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "date",
+          "orders",
+          "paidOrders",
+          "paidOrderValue"
+        ]
+      },
       "DashboardContract": {
         "type": "object",
         "properties": {
@@ -16615,6 +16645,20 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "ordersByOperationalStatus": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Commandes de la période par statut opérationnel dérivé (10 clés, zéro inclus)."
+          },
+          "daily": {
+            "description": "Jours civils du fuseau métier, sans trou.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardDayContract"
+            }
           }
         },
         "required": [
@@ -16626,7 +16670,9 @@
           "paidOrders",
           "averageBasket",
           "pendingProduction",
-          "lowStock"
+          "lowStock",
+          "ordersByOperationalStatus",
+          "daily"
         ]
       },
       "DashboardEnvelope": {
