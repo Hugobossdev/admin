@@ -30,7 +30,14 @@ class KitchenRealtime {
   bool _paused = false, _disposed = false;
   void sync() {
     if (_disposed || _paused) return;
-    final token = api.accessToken, kitchen = api.kitchenScope.selectedId;
+    final scope = api.kitchenScope;
+    // Salle équipe : un ADMIN au périmètre global suit toutes les cuisines ; le KDS reste par cuisine.
+    final token = api.accessToken,
+        kitchen =
+            scope.selectedId ??
+            (subscribeEvent == 'subscribe.staff' && scope.globalAllowed
+                ? 'all'
+                : null);
     if (token == null || kitchen == null || !api.allows(permission)) {
       _close();
       return;
@@ -67,7 +74,9 @@ class KitchenRealtime {
       );
     });
     socket.on(changeEvent, (value) {
-      if (current() && value is Map && value['kitchenId'] == kitchen) {
+      if (current() &&
+          value is Map &&
+          (kitchen == 'all' || value['kitchenId'] == kitchen)) {
         onChanged();
       }
     });

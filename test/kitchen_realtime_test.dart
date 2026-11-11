@@ -10,6 +10,7 @@ class TestSocket implements io.Socket {
   bool connected = false;
   Function? acknowledgement;
   dynamic subscription;
+  String expectedEvent = 'subscribe.kitchen';
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
   @override
@@ -32,7 +33,7 @@ class TestSocket implements io.Socket {
     Function? ack,
     bool binary = false,
   }) {
-    expect(event, 'subscribe.kitchen');
+    expect(event, expectedEvent);
     subscription = data;
     acknowledgement = ack;
   }
@@ -101,5 +102,52 @@ void main() {
     realtime.dispose();
     sockets.last.handlers['kitchen.changed']!({'kitchenId': 'kitchen-1'});
     expect(changes, 2);
+  });
+
+  test('ADMIN in global scope follows every kitchen in the staff room, KDS does not', () {
+    final api = AdminApiClient(baseUrl: 'https://api.example.test/api/v1')
+      ..accessToken = 'token'
+      ..permissions = {'orders.read', 'production.read'}
+      ..kitchenScope.configure(const [
+        AdminDashboardKitchen(id: 'kitchen-1', name: 'A'),
+        AdminDashboardKitchen(id: 'kitchen-2', name: 'B'),
+      ], role: 'ADMIN')
+      ..kitchenScope.select(null);
+    final sockets = <TestSocket>[];
+    var changes = 0;
+    final staff = KitchenRealtime(
+      api,
+      subscribeEvent: 'subscribe.staff',
+      changeEvent: 'orders.changed',
+      permission: 'orders.read',
+      onChanged: () => changes++,
+      onConnection: (_) {},
+      socketFactory: (_, _) {
+        final socket = TestSocket()..expectedEvent = 'subscribe.staff';
+        sockets.add(socket);
+        return socket;
+      },
+    )..sync();
+    expect(sockets.single.subscription, {'kitchenId': 'all'});
+    sockets.single.acknowledgement!({'ok': true});
+    sockets.single.handlers['orders.changed']!({'kitchenId': 'kitchen-2'});
+    expect(changes, 2);
+    final kdsSockets = <TestSocket>[];
+    final kds = KitchenRealtime(
+      api,
+      onChanged: () {},
+      onConnection: (_) {},
+      socketFactory: (_, _) {
+        final socket = TestSocket();
+        kdsSockets.add(socket);
+        return socket;
+      },
+    )..sync();
+    expect(kdsSockets, isEmpty);
+    api.kitchenScope.select('kitchen-1');
+    expect(sockets.last.subscription, {'kitchenId': 'kitchen-1'});
+    expect(kdsSockets.single.subscription, {'kitchenId': 'kitchen-1'});
+    staff.dispose();
+    kds.dispose();
   });
 }
