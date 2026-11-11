@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
+import 'package:miadounou_admin/features/orders/management/order_incidents_panel.dart';
 import 'package:miadounou_admin/features/orders/management/order_receipt.dart';
 import 'package:miadounou_admin/features/orders/management/order_vocabulary.dart';
 import 'package:miadounou_admin/main.dart';
@@ -115,40 +116,43 @@ Map<String, dynamic> orderJson({
 };
 
 void main() {
-  test('server filters are sent with the list request and parsed back', () async {
-    final requests = <Uri>[];
-    final api = apiFor((request) async {
-      requests.add(request.url);
-      return ok({
-        'items': [
-          orderJson()..['driver'] = {'id': 'driver-1', 'name': 'Kodjo M.'},
-        ],
-        'total': 1,
+  test(
+    'server filters are sent with the list request and parsed back',
+    () async {
+      final requests = <Uri>[];
+      final api = apiFor((request) async {
+        requests.add(request.url);
+        return ok({
+          'items': [
+            orderJson()..['driver'] = {'id': 'driver-1', 'name': 'Kodjo M.'},
+          ],
+          'total': 1,
+        });
       });
-    });
-    final page = await api.fetchOrders(
-      filters: AdminOrderFilters(
-        operationalStatus: 'pending_confirmation',
-        paymentMethod: 'cash',
-        driverId: 'driver-1',
-        sort: 'total_desc',
-        from: DateTime.utc(2026, 11, 1),
-        to: DateTime.utc(2026, 11, 9),
-      ),
-    );
-    final query = requests.single.queryParameters;
-    expect(query['operationalStatus'], 'pending_confirmation');
-    expect(query['paymentMethod'], 'cash');
-    expect(query['driverId'], 'driver-1');
-    expect(query['sort'], 'total_desc');
-    expect(query['from'], '2026-11-01T00:00:00.000Z');
-    expect(query['to'], '2026-11-09T00:00:00.000Z');
-    final order = page.items.single;
-    expect(order.operationalStatus, 'pending_confirmation');
-    expect(order.driverName, 'Kodjo M.');
-    expect(order.version, 3);
-    expect(order.orderedItems.single.lineTotal, 3000);
-  });
+      final page = await api.fetchOrders(
+        filters: AdminOrderFilters(
+          operationalStatus: 'pending_confirmation',
+          paymentMethod: 'cash',
+          driverId: 'driver-1',
+          sort: 'total_desc',
+          from: DateTime.utc(2026, 11, 1),
+          to: DateTime.utc(2026, 11, 9),
+        ),
+      );
+      final query = requests.single.queryParameters;
+      expect(query['operationalStatus'], 'pending_confirmation');
+      expect(query['paymentMethod'], 'cash');
+      expect(query['driverId'], 'driver-1');
+      expect(query['sort'], 'total_desc');
+      expect(query['from'], '2026-11-01T00:00:00.000Z');
+      expect(query['to'], '2026-11-09T00:00:00.000Z');
+      final order = page.items.single;
+      expect(order.operationalStatus, 'pending_confirmation');
+      expect(order.driverName, 'Kodjo M.');
+      expect(order.version, 3);
+      expect(order.orderedItems.single.lineTotal, 3000);
+    },
+  );
 
   test('default sort and empty filters add no query parameter', () async {
     final requests = <Uri>[];
@@ -187,7 +191,11 @@ void main() {
     });
     final api = apiFor(backend.call);
     await api.acceptOrder(orderId, expectedVersion: 3, note: '  RAS ');
-    await api.rejectOrder(orderId, reasonCode: 'PRODUCT_UNAVAILABLE', reason: 'Plus de riz');
+    await api.rejectOrder(
+      orderId,
+      reasonCode: 'PRODUCT_UNAVAILABLE',
+      reason: 'Plus de riz',
+    );
     expect(forwarded['/api/v1/admin/orders/$orderId/accept'], {
       'expectedVersion': 3,
       'note': 'RAS',
@@ -198,32 +206,35 @@ void main() {
     });
   });
 
-  test('cancel sends the normalized reason code and an optional reduced refund', () async {
-    final bodies = <dynamic>[];
-    final api = apiFor((request) async {
-      bodies.add(jsonDecode(request.body));
-      return ok({'id': orderId, 'status': 'CANCELED'});
-    });
-    await api.cancelOrder(
-      orderId,
-      '',
-      reasonCode: 'CUSTOMER_REQUEST',
-      idempotencyKey: '11111111-1111-4111-8111-111111111111',
-    );
-    await api.cancelOrder(
-      orderId,
-      'Client absent',
-      reasonCode: 'OTHER',
-      refundAmount: 1000,
-      idempotencyKey: '22222222-2222-4222-8222-222222222222',
-    );
-    expect(bodies[0], {'reasonCode': 'CUSTOMER_REQUEST'});
-    expect(bodies[1], {
-      'reason': 'Client absent',
-      'reasonCode': 'OTHER',
-      'refundAmount': 1000,
-    });
-  });
+  test(
+    'cancel sends the normalized reason code and an optional reduced refund',
+    () async {
+      final bodies = <dynamic>[];
+      final api = apiFor((request) async {
+        bodies.add(jsonDecode(request.body));
+        return ok({'id': orderId, 'status': 'CANCELED'});
+      });
+      await api.cancelOrder(
+        orderId,
+        '',
+        reasonCode: 'CUSTOMER_REQUEST',
+        idempotencyKey: '11111111-1111-4111-8111-111111111111',
+      );
+      await api.cancelOrder(
+        orderId,
+        'Client absent',
+        reasonCode: 'OTHER',
+        refundAmount: 1000,
+        idempotencyKey: '22222222-2222-4222-8222-222222222222',
+      );
+      expect(bodies[0], {'reasonCode': 'CUSTOMER_REQUEST'});
+      expect(bodies[1], {
+        'reason': 'Client absent',
+        'reasonCode': 'OTHER',
+        'refundAmount': 1000,
+      });
+    },
+  );
 
   test('receipt is built from server data and escapes user-provided text', () {
     final json = orderJson();
@@ -240,12 +251,15 @@ void main() {
     expect(html, contains('ne vaut pas facture'));
   });
 
-  test('every operational status has a label, and the order is the lifecycle', () {
-    expect(operationalStatusOrder.length, 10);
-    for (final status in operationalStatusOrder) {
-      expect(operationalStyle(status).label, isNot('Statut inconnu'));
-    }
-  });
+  test(
+    'every operational status has a label, and the order is the lifecycle',
+    () {
+      expect(operationalStatusOrder.length, 10);
+      for (final status in operationalStatusOrder) {
+        expect(operationalStyle(status).label, isNot('Statut inconnu'));
+      }
+    },
+  );
 
   testWidgets(
     'status chip filters server-side; detail shows only allowed actions; accept confirms through the API',
@@ -329,7 +343,10 @@ void main() {
       await tester.tap(find.text('Confirmer et envoyer en cuisine'));
       await tester.pumpAndSettle();
       expect(accepted, true);
-      expect(find.text('Commande confirmée et transmise à la cuisine.'), findsOneWidget);
+      expect(
+        find.text('Commande confirmée et transmise à la cuisine.'),
+        findsOneWidget,
+      );
       expect(find.widgetWithText(FilledButton, 'Confirmer'), findsNothing);
       expect(tester.takeException(), isNull);
     },
@@ -380,7 +397,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(confirm);
     await tester.pumpAndSettle();
-    expect(find.text('Précisez le motif (3 caractères minimum).'), findsOneWidget);
+    expect(
+      find.text('Précisez le motif (3 caractères minimum).'),
+      findsOneWidget,
+    );
     expect(cancelBodies, isEmpty);
     await tester.enterText(
       find.widgetWithText(TextField, 'Précision obligatoire'),
@@ -435,7 +455,11 @@ void main() {
         if (path.endsWith('/admin/orders/drivers')) return ok({'items': []});
         if (path.endsWith('/eta')) {
           return ok({
-            'planned': {'readyAt': null, 'deliveryAt': null, 'zoneEtaMinutes': 25},
+            'planned': {
+              'readyAt': null,
+              'deliveryAt': null,
+              'zoneEtaMinutes': 25,
+            },
             'live': {'state': 'NOT_IN_DELIVERY'},
           });
         }
@@ -445,13 +469,21 @@ void main() {
             'productionStatus': 'QUEUED',
             'incidents': status == 'NONE' ? [] : [incident()],
             'delays': [
-              {'type': 'order.preparation_late', 'at': '2026-11-09T10:50:00.000Z', 'minutes': 12},
+              {
+                'type': 'order.preparation_late',
+                'at': '2026-11-09T10:50:00.000Z',
+                'minutes': 12,
+              },
             ],
           });
         }
         return ok({
           'items': [
-            {...orderJson(operational: 'confirmed'), 'openIncidents': 2, 'delays': ['order.preparation_late']},
+            {
+              ...orderJson(operational: 'confirmed'),
+              'openIncidents': 2,
+              'delays': ['order.preparation_late'],
+            },
           ],
           'total': 1,
         });
@@ -483,10 +515,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Erreur de commande').last);
       await tester.pumpAndSettle();
-      await tester.enterText(find.byKey(const Key('incident-description')), 'Boisson oubliée');
+      await tester.enterText(
+        find.byKey(const Key('incident-description')),
+        'Boisson oubliée',
+      );
       await tester.tap(find.byKey(const Key('incident-submit')));
       await tester.pumpAndSettle();
-      expect(posts['/api/v1/admin/orders/$orderId/incidents'], {'type': 'ORDER_ERROR', 'description': 'Boisson oubliée'});
+      expect(posts['/api/v1/admin/orders/$orderId/incidents'], {
+        'type': 'ORDER_ERROR',
+        'description': 'Boisson oubliée',
+      });
       expect(find.text('Incident déclaré.'), findsOneWidget);
       expect(find.text('Ouvert'), findsOneWidget);
 
@@ -497,11 +535,20 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('incident-resolve-submit')));
       await tester.pump();
-      expect(find.textContaining('action corrective (3 caractères'), findsOneWidget);
-      await tester.enterText(find.byKey(const Key('incident-corrective-action')), 'Boisson livrée');
+      expect(
+        find.textContaining('action corrective (3 caractères'),
+        findsOneWidget,
+      );
+      await tester.enterText(
+        find.byKey(const Key('incident-corrective-action')),
+        'Boisson livrée',
+      );
       await tester.tap(find.byKey(const Key('incident-resolve-submit')));
       await tester.pumpAndSettle();
-      expect(posts['/api/v1/admin/incidents/incident-1/transition'], {'action': 'resolve', 'correctiveAction': 'Boisson livrée'});
+      expect(posts['/api/v1/admin/incidents/incident-1/transition'], {
+        'action': 'resolve',
+        'correctiveAction': 'Boisson livrée',
+      });
       expect(find.text('Résolu'), findsOneWidget);
       expect(find.text('Action corrective : Boisson livrée'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Clôturer'), findsOneWidget);
@@ -509,58 +556,210 @@ void main() {
     },
   );
 
-  testWidgets('lot 3: a failed delivery offers "colis revenu en cuisine" only when the server allows it', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1200);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    var returned = false;
-    final api = apiFor((request) async {
-      final path = request.url.path;
-      if (request.method == 'POST' && path.endsWith('/return-received')) {
-        returned = true;
-        return ok({'orderId': orderId, 'redeliver': true});
-      }
-      if (path.endsWith('/admin/orders/drivers')) return ok({'items': []});
-      if (path.endsWith('/admin/orders/$orderId')) {
-        return ok({
-          ...orderJson(
-            operational: returned ? 'ready' : 'delivery_failed',
-            actions: [
-              {'action': 'return_received', 'allowed': !returned},
-            ],
+  testWidgets(
+    'incidents board lists the kitchen queue, filters by status, acts and opens the order',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final queries = <Map<String, String>>[];
+      final posts = <String, Map<String, dynamic>>{};
+      var status = 'OPEN';
+      final api = apiFor((request) async {
+        final path = request.url.path;
+        if (request.method == 'POST') {
+          posts[path] = jsonDecode(request.body) as Map<String, dynamic>;
+          status = 'IN_PROGRESS';
+          return ok({});
+        }
+        if (path.endsWith('/admin/incidents')) {
+          queries.add(request.url.queryParameters);
+          final active = request.url.queryParameters['status'] == 'active';
+          return ok({
+            'items': active || request.url.queryParameters['status'] == null
+                ? [
+                    {
+                      'id': 'incident-1',
+                      'orderId': orderId,
+                      'type': 'ORDER_ERROR',
+                      'typeLabel': 'Erreur de commande',
+                      'description': 'Boisson oubliée',
+                      'status': status,
+                      'source': 'STAFF',
+                      'createdAt': '2026-11-09T10:05:00.000Z',
+                    },
+                  ]
+                : [],
+            'total': 1,
+            'limit': 50,
+            'offset': 0,
+            'counts': {
+              'open': status == 'OPEN' ? 1 : 0,
+              'inProgress': status == 'IN_PROGRESS' ? 1 : 0,
+            },
+          });
+        }
+        if (path.endsWith('/eta')) {
+          return ok({
+            'planned': {},
+            'live': {'state': 'NOT_IN_DELIVERY'},
+          });
+        }
+        if (path.endsWith('/admin/orders/$orderId')) {
+          return ok({
+            ...orderJson(operational: 'confirmed', actions: const []),
+            'incidents': [],
+          });
+        }
+        return ok({'items': [], 'total': 0});
+      });
+      api.permissions = {...api.permissions!, 'orders.incidents'};
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: adminTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(child: RemoteOrdersPage(api: api)),
           ),
-          'status': 'FULFILLING',
-          'deliveryStatus': returned ? 'UNASSIGNED' : 'RETURN_REQUIRED',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('open-incidents')));
+      await tester.pumpAndSettle();
+      expect(queries.last, {
+        'status': 'active',
+        'limit': '50',
+        'offset': '0',
+        'kitchenId': 'kitchen-test',
+      });
+      expect(find.text('Incidents · 1 ouvert(s) · 0 en cours'), findsOneWidget);
+      expect(find.text('Boisson oubliée'), findsOneWidget);
+
+      await tester.tap(find.text('Prendre en charge'));
+      await tester.pumpAndSettle();
+      expect(posts['/api/v1/admin/incidents/incident-1/transition'], {
+        'action': 'take',
+      });
+      expect(find.text('Incident pris en charge.'), findsOneWidget);
+      expect(find.text('Incidents · 0 ouvert(s) · 1 en cours'), findsOneWidget);
+
+      await tester.tap(find.text('Résolus'));
+      await tester.pumpAndSettle();
+      expect(queries.last['status'], 'RESOLVED');
+      expect(find.text('Aucun incident pour ce filtre.'), findsOneWidget);
+
+      await tester.tap(find.text('Tous'));
+      await tester.pumpAndSettle();
+      expect(queries.last.containsKey('status'), isFalse);
+      await tester.tap(find.text('Commande ${shortOrderId(orderId)}'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Riz sauce arachide'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'incidents board hides lifecycle actions without orders.incidents',
+    (tester) async {
+      final api = apiFor(
+        (request) async => ok({
+          'items': [
+            {
+              'id': 'i',
+              'orderId': orderId,
+              'type': 'OTHER',
+              'description': 'x',
+              'status': 'OPEN',
+              'source': 'STAFF',
+            },
+          ],
+          'total': 1,
+          'counts': {'open': 1, 'inProgress': 0},
+        }),
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: IncidentsBoard(api: api)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Incidents · 1 ouvert(s) · 0 en cours'), findsOneWidget);
+      expect(find.text('Prendre en charge'), findsNothing);
+      expect(find.text('Résoudre'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'lot 3: a failed delivery offers "colis revenu en cuisine" only when the server allows it',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var returned = false;
+      final api = apiFor((request) async {
+        final path = request.url.path;
+        if (request.method == 'POST' && path.endsWith('/return-received')) {
+          returned = true;
+          return ok({'orderId': orderId, 'redeliver': true});
+        }
+        if (path.endsWith('/admin/orders/drivers')) return ok({'items': []});
+        if (path.endsWith('/admin/orders/$orderId')) {
+          return ok({
+            ...orderJson(
+              operational: returned ? 'ready' : 'delivery_failed',
+              actions: [
+                {'action': 'return_received', 'allowed': !returned},
+              ],
+            ),
+            'status': 'FULFILLING',
+            'deliveryStatus': returned ? 'UNASSIGNED' : 'RETURN_REQUIRED',
+          });
+        }
+        if (path.endsWith('/eta')) {
+          return ok({
+            'planned': {},
+            'live': {'state': 'NOT_IN_DELIVERY'},
+          });
+        }
+        return ok({
+          'items': [orderJson(operational: 'delivery_failed')],
+          'total': 1,
         });
-      }
-      if (path.endsWith('/eta')) {
-        return ok({'planned': {}, 'live': {'state': 'NOT_IN_DELIVERY'}});
-      }
-      return ok({'items': [orderJson(operational: 'delivery_failed')], 'total': 1});
-    });
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: adminTheme(),
-        home: Scaffold(body: SingleChildScrollView(child: RemoteOrdersPage(api: api))),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Client Test'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('order-return-received')));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('return-received-confirm')));
-    await tester.pumpAndSettle();
-    expect(returned, true);
-    expect(find.text('Retour enregistré : la commande peut être réaffectée.'), findsOneWidget);
-    expect(find.byKey(const Key('order-return-received')), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: adminTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(child: RemoteOrdersPage(api: api)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Client Test'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('order-return-received')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('return-received-confirm')));
+      await tester.pumpAndSettle();
+      expect(returned, true);
+      expect(
+        find.text('Retour enregistré : la commande peut être réaffectée.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('order-return-received')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   test('ETA parsing keeps planned times apart from the live estimate', () {
     final eta = AdminOrderEta.fromJson({
-      'planned': {'readyAt': '2026-11-09T11:00:00.000Z', 'deliveryAt': '2026-11-09T11:25:00.000Z', 'zoneEtaMinutes': 25},
+      'planned': {
+        'readyAt': '2026-11-09T11:00:00.000Z',
+        'deliveryAt': '2026-11-09T11:25:00.000Z',
+        'zoneEtaMinutes': 25,
+      },
       'live': {'state': 'POSITION_UNAVAILABLE', 'reason': 'STALE'},
     });
     expect(eta.zoneEtaMinutes, 25);
@@ -570,12 +769,28 @@ void main() {
   });
 
   test('payment label names the operator chosen in Express', () {
-    expect(paymentMethodLabel('paydunya', channel: 'orange-money-ci'), 'Orange Money · PayDunya');
-    expect(paymentMethodLabel('paydunya', channel: 'wave-ci'), 'Wave · PayDunya');
+    expect(
+      paymentMethodLabel('paydunya', channel: 'orange-money-ci'),
+      'Orange Money · PayDunya',
+    );
+    expect(
+      paymentMethodLabel('paydunya', channel: 'wave-ci'),
+      'Wave · PayDunya',
+    );
     expect(paymentMethodLabel('paydunya'), 'Mobile Money · PayDunya');
-    expect(paymentMethodLabel('paydunya', channel: 'djamo'), 'Mobile Money · PayDunya');
-    expect(paymentMethodLabel('cash', channel: 'mtn-ci'), 'Paiement à la livraison');
-    final order = AdminOrderRecord.fromJson({'id': 'o', 'paymentMethod': 'paydunya', 'paymentChannel': 'mtn-ci'});
+    expect(
+      paymentMethodLabel('paydunya', channel: 'djamo'),
+      'Mobile Money · PayDunya',
+    );
+    expect(
+      paymentMethodLabel('cash', channel: 'mtn-ci'),
+      'Paiement à la livraison',
+    );
+    final order = AdminOrderRecord.fromJson({
+      'id': 'o',
+      'paymentMethod': 'paydunya',
+      'paymentChannel': 'mtn-ci',
+    });
     expect(order.paymentChannel, 'mtn-ci');
   });
 }

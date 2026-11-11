@@ -1818,6 +1818,28 @@ class AdminApiClient {
     idempotencyKey: newMutationKey(),
   );
 
+  /// File des incidents de la cuisine sélectionnée (droit `orders.read`) ;
+  /// `active` = ouverts + en cours, chaîne vide = tous.
+  Future<({List<AdminOrderIncident> items, int total, int open, int inProgress})>
+  fetchIncidents({String status = 'active', int offset = 0, int limit = 50}) async {
+    final payload = await get(
+      _withQuery('/admin/incidents', {
+        if (status.isNotEmpty) 'status': status,
+        'limit': '$limit',
+        'offset': '$offset',
+      }),
+      authenticated: true,
+    );
+    final json = payload is Map<String, dynamic> ? payload : const <String, dynamic>{};
+    final counts = json['counts'] is Map ? json['counts'] as Map : const {};
+    return (
+      items: _mapItems(json['items'], AdminOrderIncident.fromJson),
+      total: _int(json['total']),
+      open: _int(counts['open']),
+      inProgress: _int(counts['inProgress']),
+    );
+  }
+
   /// take / resolve (action corrective obligatoire) / close / reopen.
   Future<dynamic> transitionIncident(
     String incidentId,
@@ -3552,6 +3574,7 @@ bool _isKitchenScopedPath(String path) {
     'refunds',
     'finance',
     'dispatch',
+    'incidents',
     'purchase-orders',
     'support',
     'analytics',
@@ -3577,6 +3600,7 @@ bool _acceptsKitchenFilter(String path) {
     'finance',
     'finance/reconciliation',
     'dispatch/jobs',
+    'incidents',
     'purchase-orders',
     'support/tickets',
     'analytics',

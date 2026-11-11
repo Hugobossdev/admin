@@ -171,8 +171,9 @@ void main() {
         api.fetchRefunds(),
         api.fetchReconciliation(),
         api.get('/admin/dispatch/jobs', authenticated: true),
+        api.fetchIncidents(),
       ]);
-      expect(paths, hasLength(12));
+      expect(paths, hasLength(13));
     },
   );
 

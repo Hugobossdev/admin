@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/admin_api.dart';
+import 'order_detail_view.dart';
 import 'order_vocabulary.dart';
 
 /// Incidents d'une commande : liste, déclaration, prise en charge, résolution
@@ -22,8 +23,7 @@ class OrderIncidentsPanel extends StatelessWidget {
   final bool busy;
 
   /// Exécute une action serveur puis recharge la fiche (message de succès en premier argument).
-  final Future<void> Function(String success, Future<dynamic> Function() call)
-  run;
+  final IncidentRun run;
 
   bool get _canWrite => api.allows('orders.incidents');
 
@@ -39,22 +39,6 @@ class OrderIncidentsPanel extends StatelessWidget {
         orderId,
         type: draft.$1,
         description: draft.$2,
-      ),
-    );
-  }
-
-  Future<void> _resolve(BuildContext context, AdminOrderIncident incident) async {
-    final action = await showDialog<String>(
-      context: context,
-      builder: (_) => _ResolveIncidentDialog(incident: incident),
-    );
-    if (action == null) return;
-    await run(
-      'Incident résolu.',
-      () => api.transitionIncident(
-        incident.id,
-        'resolve',
-        correctiveAction: action,
       ),
     );
   }
@@ -105,56 +89,7 @@ class OrderIncidentsPanel extends StatelessWidget {
               const Divider(height: 18),
               _IncidentTile(
                 incident: incident,
-                actions: !_canWrite
-                    ? const []
-                    : [
-                        if (incident.status == 'OPEN')
-                          TextButton(
-                            onPressed: busy
-                                ? null
-                                : () => run(
-                                    'Incident pris en charge.',
-                                    () => api.transitionIncident(
-                                      incident.id,
-                                      'take',
-                                    ),
-                                  ),
-                            child: const Text('Prendre en charge'),
-                          ),
-                        if (incident.active)
-                          FilledButton.tonal(
-                            onPressed: busy
-                                ? null
-                                : () => _resolve(context, incident),
-                            child: const Text('Résoudre'),
-                          ),
-                        if (incident.status == 'RESOLVED') ...[
-                          FilledButton.tonal(
-                            onPressed: busy
-                                ? null
-                                : () => run(
-                                    'Incident clôturé.',
-                                    () => api.transitionIncident(
-                                      incident.id,
-                                      'close',
-                                    ),
-                                  ),
-                            child: const Text('Clôturer'),
-                          ),
-                          TextButton(
-                            onPressed: busy
-                                ? null
-                                : () => run(
-                                    'Incident rouvert.',
-                                    () => api.transitionIncident(
-                                      incident.id,
-                                      'reopen',
-                                    ),
-                                  ),
-                            child: const Text('Rouvrir'),
-                          ),
-                        ],
-                      ],
+                actions: incidentActions(context, api, incident, busy, run),
               ),
             ],
           ],
@@ -162,6 +97,75 @@ class OrderIncidentsPanel extends StatelessWidget {
       ),
     );
   }
+}
+
+typedef IncidentRun = Future<void> Function(
+  String success,
+  Future<dynamic> Function() call,
+);
+
+/// Actions d'un incident selon son statut ; aucune sans le droit `orders.incidents`.
+List<Widget> incidentActions(
+  BuildContext context,
+  AdminApiClient api,
+  AdminOrderIncident incident,
+  bool busy,
+  IncidentRun run,
+) {
+  if (!api.allows('orders.incidents')) return const [];
+  Future<void> resolve() async {
+    final action = await showDialog<String>(
+      context: context,
+      builder: (_) => _ResolveIncidentDialog(incident: incident),
+    );
+    if (action == null) return;
+    await run(
+      'Incident résolu.',
+      () => api.transitionIncident(
+        incident.id,
+        'resolve',
+        correctiveAction: action,
+      ),
+    );
+  }
+
+  return [
+    if (incident.status == 'OPEN')
+      TextButton(
+        onPressed: busy
+            ? null
+            : () => run(
+                'Incident pris en charge.',
+                () => api.transitionIncident(incident.id, 'take'),
+              ),
+        child: const Text('Prendre en charge'),
+      ),
+    if (incident.active)
+      FilledButton.tonal(
+        onPressed: busy ? null : resolve,
+        child: const Text('Résoudre'),
+      ),
+    if (incident.status == 'RESOLVED') ...[
+      FilledButton.tonal(
+        onPressed: busy
+            ? null
+            : () => run(
+                'Incident clôturé.',
+                () => api.transitionIncident(incident.id, 'close'),
+              ),
+        child: const Text('Clôturer'),
+      ),
+      TextButton(
+        onPressed: busy
+            ? null
+            : () => run(
+                'Incident rouvert.',
+                () => api.transitionIncident(incident.id, 'reopen'),
+              ),
+        child: const Text('Rouvrir'),
+      ),
+    ],
+  ];
 }
 
 class _IncidentTile extends StatelessWidget {
@@ -363,7 +367,8 @@ class _ResolveIncidentDialogState extends State<_ResolveIncidentDialog> {
         onPressed: () {
           if (action.text.trim().length < 3) {
             setState(
-              () => error = 'Décrivez l’action corrective (3 caractères minimum).',
+              () => error =
+                  'Décrivez l’action corrective (3 caractères minimum).',
             );
             return;
           }
@@ -374,3 +379,213 @@ class _ResolveIncidentDialogState extends State<_ResolveIncidentDialog> {
     ],
   );
 }
+
+/// File des incidents de la cuisine sélectionnée (toutes commandes) : filtre
+/// par statut, actions du cycle de vie et ouverture de la fiche commande.
+class IncidentsBoard extends StatefulWidget {
+  const IncidentsBoard({required this.api, this.onChanged, super.key});
+  final AdminApiClient api;
+  final VoidCallback? onChanged;
+
+  @override
+  State<IncidentsBoard> createState() => _IncidentsBoardState();
+}
+
+class _IncidentsBoardState extends State<IncidentsBoard> {
+  static const _pageSize = 50;
+  static const _filters = {
+    'active': 'À traiter',
+    'RESOLVED': 'Résolus',
+    'CLOSED': 'Clôturés',
+    '': 'Tous',
+  };
+  String status = 'active';
+  int offset = 0;
+  bool loading = true, busy = false;
+  String? error, notice;
+  ({List<AdminOrderIncident> items, int total, int open, int inProgress})? page;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      loading = true;
+      error = null;
+    });
+    try {
+      final next = await widget.api.fetchIncidents(
+        status: status,
+        offset: offset,
+        limit: _pageSize,
+      );
+      if (mounted) setState(() => page = next);
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => error = e is AdminApiException ? e.message : 'Incidents indisponibles. Vérifiez la connexion puis réessayez.',
+        );
+      }
+    }
+    if (mounted) setState(() => loading = false);
+  }
+
+  Future<void> _run(String success, Future<dynamic> Function() call) async {
+    setState(() {
+      busy = true;
+      notice = null;
+    });
+    try {
+      await call();
+      notice = success;
+      widget.onChanged?.call();
+    } catch (e) {
+      notice = e is AdminApiException
+          ? e.message
+          : 'Action impossible. Vérifiez la connexion puis réessayez.';
+    }
+    await _load();
+    if (mounted) setState(() => busy = false);
+  }
+
+  void _filter(String value) {
+    status = value;
+    offset = 0;
+    _load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = page;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          p == null
+              ? 'Incidents'
+              : 'Incidents · ${p.open} ouvert(s) · ${p.inProgress} en cours',
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            for (final f in _filters.entries)
+              ChoiceChip(
+                label: Text(f.value),
+                selected: status == f.key,
+                onSelected: loading ? null : (_) => _filter(f.key),
+              ),
+            IconButton(
+              tooltip: 'Actualiser',
+              onPressed: loading ? null : _load,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
+        ),
+        if (loading) const LinearProgressIndicator(),
+        if (notice != null)
+          Padding(padding: const EdgeInsets.only(top: 8), child: Text(notice!)),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text(
+              error!,
+              style: const TextStyle(color: Color(0xFFD94A55)),
+            ),
+          ),
+        if (p != null && p.items.isEmpty && !loading)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              'Aucun incident pour ce filtre.',
+              style: TextStyle(color: Color(0xFF667085)),
+            ),
+          ),
+        for (final incident in p?.items ?? const <AdminOrderIncident>[]) ...[
+          const Divider(height: 22),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => showOrderDetail(
+                context,
+                api: widget.api,
+                orderId: incident.orderId,
+                onChanged: _load,
+              ),
+              icon: const Icon(Icons.receipt_long_outlined, size: 18),
+              label: Text('Commande ${shortOrderId(incident.orderId)}'),
+            ),
+          ),
+          _IncidentTile(
+            incident: incident,
+            actions: incidentActions(context, widget.api, incident, busy, _run),
+          ),
+        ],
+        if (p != null && p.total > _pageSize)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              Text('${offset + 1}–${offset + p.items.length} sur ${p.total}'),
+              IconButton(
+                tooltip: 'Page précédente',
+                onPressed: loading || offset == 0
+                    ? null
+                    : () {
+                        offset -= _pageSize;
+                        _load();
+                      },
+                icon: const Icon(Icons.chevron_left),
+              ),
+              IconButton(
+                tooltip: 'Page suivante',
+                onPressed: loading || offset + _pageSize >= p.total
+                    ? null
+                    : () {
+                        offset += _pageSize;
+                        _load();
+                      },
+                icon: const Icon(Icons.chevron_right),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// Ouvre la file des incidents en panneau, depuis l'espace Commandes.
+Future<void> showIncidentsBoard(
+  BuildContext context, {
+  required AdminApiClient api,
+  VoidCallback? onChanged,
+}) => showDialog<void>(
+  context: context,
+  builder: (context) => Dialog(
+    insetPadding: const EdgeInsets.all(16),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 760, maxHeight: 820),
+      child: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(22, 22, 56, 22),
+            child: IncidentsBoard(api: api, onChanged: onChanged),
+          ),
+          Positioned(
+            top: 8,
+            right: 8,
+            child: IconButton(
+              tooltip: 'Fermer',
+              onPressed: () => Navigator.pop(context),
+              icon: const Icon(Icons.close),
+            ),
+          ),
+        ],
+      ),
+    ),
+  ),
+);

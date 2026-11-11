@@ -12,15 +12,15 @@ import '../../../core/report_download.dart';
 import '../../shell/pagination_bar.dart';
 import '../../shell/text_prompt_dialog.dart';
 import 'order_detail_view.dart';
+import 'order_incidents_panel.dart';
 import 'order_vocabulary.dart';
 
-typedef PageFrameBuilder =
-    Widget Function({
-      required String title,
-      required String subtitle,
-      required List<Widget> actions,
-      required Widget child,
-    });
+typedef PageFrameBuilder = Widget Function({
+  required String title,
+  required String subtitle,
+  required List<Widget> actions,
+  required Widget child,
+});
 
 /// Gestion des commandes EXPRESS : recherche, filtres serveur (statut
 /// opérationnel, période, moyen de paiement, livreur), tri, pagination, fiche
@@ -187,8 +187,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
         title: 'Exporter les commandes (CSV)',
         label: 'Motif de l’export (tracé dans le journal)',
         action: 'Exporter',
-        detail:
-            'Export de la période filtrée, sans téléphone ni adresse des clients.',
+        detail: 'Export de la période filtrée, sans téléphone ni adresse des clients.',
       ),
     );
     if (reason == null || !mounted) return;
@@ -245,6 +244,16 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
           onPressed: controller.loading ? null : () => controller.load(),
           icon: const Icon(Icons.refresh, size: 18),
           label: const Text('Actualiser'),
+        ),
+        OutlinedButton.icon(
+          key: const Key('open-incidents'),
+          onPressed: () => showIncidentsBoard(
+            context,
+            api: widget.api,
+            onChanged: controller.load,
+          ),
+          icon: const Icon(Icons.report_problem_outlined, size: 18),
+          label: const Text('Incidents'),
         ),
         if (widget.api.allows('reports.export'))
           OutlinedButton.icon(
@@ -356,7 +365,8 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
           items: {
             '': 'Tous les livreurs',
             for (final d in drivers)
-              if (d['id'] is String) d['id'] as String: '${d['name'] ?? 'Livreur'}',
+              if (d['id'] is String)
+                d['id'] as String: '${d['name'] ?? 'Livreur'}',
           },
           onChanged: (v) => _setFilters(filters.copyWith(driverId: v)),
         ),
@@ -442,7 +452,11 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
           padding: EdgeInsets.all(28),
           child: Column(
             children: [
-              Icon(Icons.search_off_rounded, size: 30, color: Color(0xFF98A2B3)),
+              Icon(
+                Icons.search_off_rounded,
+                size: 30,
+                color: Color(0xFF98A2B3),
+              ),
               SizedBox(height: 8),
               Text(
                 'Aucune commande dans ce périmètre ou pour ces filtres',
@@ -547,18 +561,37 @@ class _OrderLine extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.report_problem_outlined, size: 14, color: Color(0xFFD94A55)),
-                          Text(' ${order.openIncidents}', style: const TextStyle(fontSize: 11, color: Color(0xFFD94A55), fontWeight: FontWeight.w800)),
+                          const Icon(
+                            Icons.report_problem_outlined,
+                            size: 14,
+                            color: Color(0xFFD94A55),
+                          ),
+                          Text(
+                            ' ${order.openIncidents}',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: Color(0xFFD94A55),
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                   ),
                 if (order.delays.isNotEmpty)
                   Tooltip(
-                    message: order.delays.map((d) => delayLabels[d] ?? d).join(', '),
+                    message: order.delays
+                        .map((d) => delayLabels[d] ?? d)
+                        .join(', '),
                     child: Semantics(
-                      label: order.delays.map((d) => delayLabels[d] ?? d).join(', '),
-                      child: const Icon(Icons.schedule, size: 14, color: Color(0xFFB7791F)),
+                      label: order.delays
+                          .map((d) => delayLabels[d] ?? d)
+                          .join(', '),
+                      child: const Icon(
+                        Icons.schedule,
+                        size: 14,
+                        color: Color(0xFFB7791F),
+                      ),
                     ),
                   ),
               ],
@@ -569,16 +602,23 @@ class _OrderLine extends StatelessWidget {
     final client = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(order.customer, style: const TextStyle(fontWeight: FontWeight.w700)),
         Text(
-          [order.customerPhone, order.zone].where((v) => v.isNotEmpty).join(' · '),
+          order.customer,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        Text(
+          [
+            order.customerPhone,
+            order.zone,
+          ].where((v) => v.isNotEmpty).join(' · '),
           style: muted,
           overflow: TextOverflow.ellipsis,
         ),
       ],
     );
     final items = Text(
-      order.items + (order.instructions.isEmpty ? '' : '\n« ${order.instructions} »'),
+      order.items +
+          (order.instructions.isEmpty ? '' : '\n« ${order.instructions} »'),
       maxLines: 2,
       overflow: TextOverflow.ellipsis,
       style: const TextStyle(fontSize: 13),
