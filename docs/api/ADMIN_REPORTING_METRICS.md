@@ -35,6 +35,8 @@ Le dashboard est un tableau courant : Actualiser, un changement de période ou l
 | `averageBasket` | Panier moyen payé | `paidOrderValue / paidOrders`, arrondi au XOF entier le plus proche, demi supérieur ; zéro si aucune commande éligible |
 | `pendingProduction` | Production en cours | Tickets QUEUED/PREPARING actuels, toutes dates de création confondues |
 | `lowStock` | Stock faible | Ingrédients dont `quantity - reserved <= threshold` actuellement, toutes dates confondues |
+| `ordersByOperationalStatus` | Commandes de la période | Cohorte `orders` répartie selon le statut opérationnel dérivé actuel (10 clés, zéro inclus, mêmes règles que la liste des commandes) ; la somme vaut `orders` (2026-11-11) |
+| `daily[]` | Histogramme journalier | Un élément par jour civil du fuseau métier entre les bornes, sans trou : `date` (AAAA-MM-JJ), `orders`, `paidOrders`, `paidOrderValue` (même cohorte payée que la carte de valeur ; la somme des jours vaut `paidOrderValue`) (2026-11-11) |
 
 Les commandes annulées ne contribuent pas à la valeur payée, mais une annulation ne supprime pas un encaissement déjà écrit au registre. Un remboursement ne réduit pas cette valeur brute historique d'article : il est compté dans les flux financiers à sa propre date. La cohorte dashboard utilise les états actuels, ce n'est pas un journal comptable historique figé.
 
