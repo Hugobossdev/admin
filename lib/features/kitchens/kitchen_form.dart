@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../core/admin_api.dart';
+import '../../core/maps/google_tile_map.dart';
+import 'kitchen_location_picker.dart';
 import 'kitchen_widgets.dart';
 
 const kitchenDays = [
@@ -229,6 +232,36 @@ class _KitchenFormState extends State<KitchenForm> {
                   validator: (v) => coordinate(v, 180),
                 ),
               ]),
+              if (MapsConfig.enabled)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () async {
+                      final lat = double.tryParse(
+                        latitude.text.trim().replaceAll(',', '.'),
+                      );
+                      final lng = double.tryParse(
+                        longitude.text.trim().replaceAll(',', '.'),
+                      );
+                      final valid =
+                          lat != null &&
+                          lng != null &&
+                          lat.abs() <= 90 &&
+                          lng.abs() <= 180;
+                      final picked = await pickKitchenLocation(
+                        context,
+                        valid ? LatLng(lat, lng) : null,
+                      );
+                      if (picked == null || !mounted) return;
+                      setState(() {
+                        latitude.text = picked.latitude.toStringAsFixed(6);
+                        longitude.text = picked.longitude.toStringAsFixed(6);
+                      });
+                    },
+                    icon: const Icon(Icons.map_outlined),
+                    label: const Text('Placer la cuisine sur la carte'),
+                  ),
+                ),
               const SizedBox(height: 12),
               Text(
                 'Horaires hebdomadaires',

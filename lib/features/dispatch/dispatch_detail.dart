@@ -1,10 +1,10 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 import '../../core/admin_api.dart';
+import '../../core/maps/google_tile_map.dart';
 import '../../core/operations_api.dart';
 import '../../core/private_download.dart';
 import '../shell/operation_actions.dart';
@@ -38,7 +38,8 @@ class _DispatchDetailState extends State<DispatchDetail>
       invalidated = false;
   String? error, code, downloadUrl, downloadKind, trackingState;
   DateTime? codeExpiry, downloadExpiry, mapExpiry;
-  Uint8List? mapBytes;
+  LatLng? mapPoint;
+  final mapController = MapController();
   Timer? clock;
   late final int scopeRevision, sessionRevision;
   AdminApiClient get api => widget.api;
@@ -74,8 +75,7 @@ class _DispatchDetailState extends State<DispatchDetail>
   }
 
   void clearMap() {
-    if (mapBytes != null) unawaited(MemoryImage(mapBytes!).evict());
-    mapBytes = null;
+    mapPoint = null;
     mapExpiry = null;
   }
 
@@ -117,11 +117,12 @@ class _DispatchDetailState extends State<DispatchDetail>
     WidgetsBinding.instance.removeObserver(this);
     api.kitchenScope.removeListener(contextChanged);
     api.sessionVersion.removeListener(contextChanged);
+    mapController.dispose();
     super.dispose();
   }
 
   void tick() {
-    if (!current || (code == null && downloadUrl == null && mapBytes == null)) {
+    if (!current || (code == null && downloadUrl == null && mapPoint == null)) {
       return;
     }
     final now = DateTime.now();
@@ -141,7 +142,7 @@ class _DispatchDetailState extends State<DispatchDetail>
       }
     });
     if (++ticks % 5 == 0 &&
-        (code != null || mapBytes != null) &&
+        (code != null || mapPoint != null) &&
         !checking &&
         !busy &&
         !loading) {
@@ -165,7 +166,7 @@ class _DispatchDetailState extends State<DispatchDetail>
         }
         setState(() => data = fresh);
       }
-      if (mapBytes != null) {
+      if (mapPoint != null) {
         final fresh = await api.get(
           '/admin/dispatch/jobs/${widget.id}/tracking',
           authenticated: true,
@@ -282,22 +283,22 @@ class _DispatchDetailState extends State<DispatchDetail>
     if (!current || gen != generation) return;
     setState(() => trackingState = '${tracking['state']}');
     if (tracking['state'] != 'FRESH') return;
-    final result = await api.get(
-      '/admin/dispatch/jobs/${widget.id}/map',
-      authenticated: true,
-    );
-    if (!current || gen != generation) return;
-    final url = result['imageDataUrl'];
-    final expiry = DateTime.tryParse('${result['expiresAt']}');
-    if (url is! String ||
-        !url.startsWith('data:image/png;base64,') ||
-        url.length > 2800000 ||
+    // The authorised point itself is drawn on map tiles: the coordinates stay
+    // in this dialog and are never sent to the map provider.
+    final point = tracking['point'];
+    final lat = point is Map ? point['latitude'] : null;
+    final lng = point is Map ? point['longitude'] : null;
+    final expiry = DateTime.tryParse('${point is Map ? point['expiresAt'] : ''}');
+    if (lat is! num ||
+        lng is! num ||
+        lat.abs() > 90 ||
+        lng.abs() > 180 ||
         expiry == null ||
         !expiry.isAfter(DateTime.now())) {
       throw const FormatException();
     }
     setState(() {
-      mapBytes = base64Decode(url.substring('data:image/png;base64,'.length));
+      mapPoint = LatLng(lat.toDouble(), lng.toDouble());
       mapExpiry = expiry;
     });
   });
@@ -612,12 +613,36 @@ class _DispatchDetailState extends State<DispatchDetail>
         label: const Text('Consulter la position'),
       ),
       if (trackingState != null) pair('Suivi', trackingState),
-      if (mapBytes != null) ...[
-        Image.memory(
-          mapBytes!,
-          gaplessPlayback: false,
-          errorBuilder: (_, _, _) =>
-              const Text('Carte illisible. Actualise le suivi.'),
+      if (mapPoint != null) ...[
+        SizedBox(
+          height: 280,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: GoogleTileMap(
+              // A new point must recentre the map.
+              key: ValueKey(mapPoint),
+              controller: mapController,
+              center: mapPoint!,
+              zoom: 15,
+              markers: [
+                Marker(
+                  point: mapPoint!,
+                  width: 44,
+                  height: 44,
+                  child: const CircleAvatar(
+                    backgroundColor: Colors.white,
+                    child: Icon(
+                      Icons.delivery_dining,
+                      semanticLabel: 'Position du livreur',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Text(
+          'Position : ${mapPoint!.latitude.toStringAsFixed(5)}, ${mapPoint!.longitude.toStringAsFixed(5)}',
         ),
         Text('Position valable jusqu’à ${date(mapExpiry)}'),
       ],

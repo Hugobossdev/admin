@@ -9,6 +9,7 @@ import '../identity/staff_access_dialog.dart';
 import 'dart:async';
 
 import '../dispatch/dispatch_detail.dart';
+import '../dispatch/dispatch_map_panel.dart';
 import '../dispatch/dispatch_labels.dart';
 
 import 'package:flutter/material.dart';
@@ -413,6 +414,13 @@ class _OperationsPageState extends State<OperationsPage> {
             'Statistiques calculées par le serveur. Période : 30 derniers jours par défaut.',
           ),
         if (widget.page != 13 && resource.note != null) Text(resource.note!),
+        if (widget.page != 13 &&
+            resource.path == '/admin/dispatch/jobs' &&
+            widget.api.allows('dispatch.read'))
+          DispatchMapPanel(
+            api: widget.api,
+            onOpen: (id) => unawaited(detail({'id': id})),
+          ),
         if (widget.page != 13 &&
             resource.path == '/admin/customers' &&
             !widget.api.allows('customers.pii'))

@@ -179,6 +179,43 @@ void main() {
     },
   );
   testWidgets(
+    'fresh GPS is drawn from the authorised point; no map image is requested',
+    (tester) async {
+      final paths = <String>[];
+      final expiry = DateTime.now().add(const Duration(seconds: 60));
+      final api = client((r) async {
+        paths.add(r.url.path);
+        if (r.url.path.endsWith('/offers')) return ok([]);
+        if (r.url.path.endsWith('/tracking')) {
+          return ok({
+            'state': 'FRESH',
+            'point': {
+              'driverId': 'driver',
+              'latitude': 5.36021,
+              'longitude': -3.96744,
+              'recordedAt': DateTime.now().toIso8601String(),
+              'expiresAt': expiry.toIso8601String(),
+            },
+          });
+        }
+        return ok(job());
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DispatchDetail(api: api, id: 'job'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await press(tester, 'Consulter la position');
+      expect(find.text('Position : 5.36021, -3.96744'), findsOneWidget);
+      expect(find.textContaining('Position valable jusqu’à'), findsOneWidget);
+      expect(paths.any((p) => p.endsWith('/map')), false);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+  testWidgets(
     'dossier private link requires review right and history follows pagination',
     (tester) async {
       final offsets = <String?>[];
