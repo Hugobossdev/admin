@@ -5,7 +5,7 @@ import 'order_vocabulary.dart';
 
 /// Heures prévues (cuisine + délai de zone) et arrivée en direct.
 /// L'arrivée en direct n'est calculée qu'à la demande : elle consomme un appel
-/// Mapbox et exige une position GPS de moins de 90 secondes.
+/// Google Maps et exige une position GPS de moins de 90 secondes.
 class OrderEtaPanel extends StatefulWidget {
   const OrderEtaPanel({
     required this.api,

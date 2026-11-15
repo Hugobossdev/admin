@@ -32,7 +32,7 @@ L’écran affiche le secret uniquement après action, le masque à échéance, 
 
 `GET /admin/dispatch/jobs/:id/tracking` : droit `dispatch.read`, cuisine, mission active, attributaire courant actif et approuvé, consentement ; fraîcheur strictement inférieure à 90 secondes. États FRESH, STALE, INACTIVE, NOT_AUTHORIZED, UNAVAILABLE ; aucune coordonnée pour les quatre derniers. Pas d’historique ni de repli sur un ancien attributaire.
 
-`GET jobs/:id/map` réutilise l’image PNG Mapbox côté serveur et revérifie l’autorisation après l’appel prestataire. Quota, délai, taille maximale, logo et attribution existants conservés. Appel uniquement sur demande ; aucun jeton fournisseur ni nouvelle collecte de GPS dans Admin. L’image est effacée à l’échéance, au changement de contexte/invisibilité et à l’échec de vérification ; autorisation revérifiée toutes les cinq secondes pendant l’affichage. L’absence de fournisseur donne une erreur explicite, jamais une carte fictive.
+`GET jobs/:id/map` réutilise l’image PNG Google Maps côté serveur et revérifie l’autorisation après l’appel prestataire. Quota, délai, taille maximale, logo et attribution existants conservés. Appel uniquement sur demande ; aucun jeton fournisseur ni nouvelle collecte de GPS dans Admin. L’image est effacée à l’échéance, au changement de contexte/invisibilité et à l’échec de vérification ; autorisation revérifiée toutes les cinq secondes pendant l’affichage. L’absence de fournisseur donne une erreur explicite, jamais une carte fictive.
 
 ## Validation et retour arrière
 
