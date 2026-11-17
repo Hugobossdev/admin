@@ -1,5 +1,25 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Correction UI/UX Admin — thème et lisibilité — 2026-11-16
+
+- Date : 2026-11-16.
+- Périmètre : ADMIN (Flutter Web), interface uniquement.
+- Objectif du lot : aligner l'interface sur le design system AGENTS.md §6 et corriger les défauts visibles constatés sur rendu réel (1440 px et 390 px).
+- Fonctionnalités réellement terminées :
+  - `adminTheme()` : rôles de couleur fixés explicitement. `ColorScheme.fromSeed` seul teintait toutes les cartes en rose et rendait l'action principale marron. Surfaces blanches + filet `#E4E7EC`, encre `#1D2430`, texte secondaire `#667085`, fond `#F7F8FA`, surface secondaire `#FFF1E8`. Action principale en corail approfondi `#C8442A` (4,9:1 avec du blanc ; le corail `#F45D3B` pur ne fait que 3,2:1 et reste la couleur de marque des logos/graphiques). Erreur en texte `#C23A45` (5,3:1). Champs bordés, focus corail, puces, curseur et sélection de texte thémés.
+  - Pastilles de statut (`StatusPill`, `LabelPill`, `InventoryPill`) : texte foncé vers l'encre pour atteindre ~4,5:1 (l'ambre « En préparation » était illisible).
+  - Liste des commandes (`OrderRow`) : colonnes alignées d'une ligne à l'autre (bloc montant à largeur fixe, chiffres tabulaires) ; sous 640 px les colonnes produit/zone sont masquées et la zone passe sous le client (elles se coupaient lettre par lettre sur téléphone).
+  - Filtres Commandes/Catalogue alignés à gauche (ils étaient centrés).
+  - Montants : 5 libellés bruts (`8600 F`) passent par `formatXof` (`8 600 F`), cohérents avec le reste.
+  - Titre « Kitchen Display System » renommé « Poste de cuisine », comme dans le menu ; pastille « Cuisine ouverte » qui s'étirait sur toute la largeur.
+- Fichiers modifiés : lib/main.dart, lib/features/inventory/inventory_labels.dart, test/widget_test.dart (titre KDS présent 2 fois : menu + page).
+- API / tables / événements modifiés : aucun.
+- Tests effectués et résultats : `flutter analyze` 0 erreur / 0 avertissement ; `flutter test` 298 réussis, 2 ignorés (préexistants). Rendus vérifiés visuellement en mode démo via un test de capture temporaire (supprimé) : connexion, tableau de bord, commandes, poste de cuisine, catalogue, stocks, dispatch, finances à 1440 px ; connexion, tableau de bord, commandes, cuisine à 390 px.
+- Tests non effectués : rendu dans un vrai navigateur (le Chrome de test ne dessinait pas le canvas Flutter) ; écrans connectés au Core API (`Remote*`) non capturés ; modules non capturés (Food Builder, Cuisines, Livreurs, Clients, Marketing, Personnel, Rapports, Audit, Paramètres, Support, Devis gâteaux, Système, Inventaire, Express) — ils héritent du thème mais n'ont pas été regardés.
+- Décisions prises : correction au niveau du thème plutôt qu'écran par écran (122 `Card` en héritent) ; pas de refonte de l'identité.
+- Incohérences / risques connus : ~416 couleurs codées en dur restent dans le code (non auditées une à une) ; l'icône « étincelles » (`auto_awesome`) sert de logo faute d'asset de marque ; décimales affichées avec un point (« 3.4 kg ») au lieu de la virgule française.
+- Prochaine tâche recommandée : fournir un vrai logo, puis passer les modules non capturés et les couleurs codées en dur.
+
 # Vérification des builds Android — 2026-10-14 (en cours)
 
 - Date : 2026-10-14 (Africa/Lagos).

@@ -72,28 +72,90 @@ String _initials(String name) {
       .toUpperCase();
 }
 
-ThemeData adminTheme() => ThemeData(
-  useMaterial3: true,
-  scaffoldBackgroundColor: const Color(0xFFF7F8FA),
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: const Color(0xFFF45D3B),
-    brightness: Brightness.light,
-  ),
-  fontFamily: 'Manrope',
-  cardTheme: CardThemeData(
-    elevation: 0,
-    margin: EdgeInsets.zero,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-  ),
-  inputDecorationTheme: InputDecorationTheme(
-    filled: true,
-    fillColor: Colors.white,
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: BorderSide.none,
+// Jetons AGENTS.md §6. fromSeed seul teintait toutes les surfaces en rose et
+// rendait l'action principale marron : chaque rôle est donc fixé explicitement.
+const _brandCoral = Color(0xFFF45D3B);
+// Corail approfondi pour le texte et les fonds d'action : 4,9:1 avec du blanc (le corail pur : 3,2:1).
+const _actionCoral = Color(0xFFC8442A);
+const _ink = Color(0xFF1D2430);
+const _muted = Color(0xFF667085);
+const _hairline = Color(0xFFE4E7EC);
+const _canvas = Color(0xFFF7F8FA);
+const _softCoral = Color(0xFFFFF1E8);
+
+ThemeData adminTheme() {
+  final scheme = ColorScheme.fromSeed(seedColor: _brandCoral).copyWith(
+    primary: _actionCoral,
+    onPrimary: Colors.white,
+    primaryContainer: _softCoral,
+    onPrimaryContainer: const Color(0xFF8A2E1B),
+    secondary: _muted,
+    onSecondary: Colors.white,
+    secondaryContainer: _softCoral,
+    onSecondaryContainer: const Color(0xFF8A2E1B),
+    // Erreur AGENTS #D94A55 approfondie pour rester lisible en texte (5,3:1).
+    error: const Color(0xFFC23A45),
+    surface: Colors.white,
+    onSurface: _ink,
+    onSurfaceVariant: _muted,
+    surfaceContainerLowest: Colors.white,
+    surfaceContainerLow: Colors.white,
+    surfaceContainer: _canvas,
+    surfaceContainerHigh: const Color(0xFFF2F4F7),
+    surfaceContainerHighest: const Color(0xFFEAECF0),
+    outline: const Color(0xFFD0D5DD),
+    outlineVariant: _hairline,
+    surfaceTint: Colors.transparent,
+  );
+  final radius12 = BorderRadius.circular(12);
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: scheme,
+    scaffoldBackgroundColor: _canvas,
+    fontFamily: 'Manrope',
+    dividerTheme: const DividerThemeData(color: _hairline, space: 1),
+    cardTheme: CardThemeData(
+      color: Colors.white,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: _hairline),
+      ),
     ),
-  ),
-);
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: Colors.white,
+      border: OutlineInputBorder(
+        borderRadius: radius12,
+        borderSide: const BorderSide(color: _hairline),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: radius12,
+        borderSide: const BorderSide(color: _hairline),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: radius12,
+        borderSide: const BorderSide(color: _actionCoral, width: 1.5),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      backgroundColor: Colors.white,
+      selectedColor: _softCoral,
+      side: const BorderSide(color: _hairline),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    ),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: _actionCoral,
+      selectionColor: _brandCoral.withValues(alpha: 0.25),
+      selectionHandleColor: _actionCoral,
+    ),
+    dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+    popupMenuTheme: const PopupMenuThemeData(color: Colors.white),
+    drawerTheme: const DrawerThemeData(backgroundColor: Colors.white),
+    snackBarTheme: const SnackBarThemeData(backgroundColor: _ink),
+  );
+}
 
 class MiadounouAdminApp extends StatefulWidget {
   const MiadounouAdminApp({super.key, this.demo = false});
@@ -3208,70 +3270,88 @@ class OrderRow extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(12),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      child: Row(
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      // Sous 640 px, les colonnes produit/zone s'écrasaient lettre par lettre.
+      final wide = !compact && constraints.maxWidth >= 640;
+      final total = Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          CircleAvatar(
-            radius: 19,
-            backgroundColor: const Color(0xFFFFE9E3),
-            child: Text(
-              order.customer.substring(0, 1),
-              style: const TextStyle(
-                color: Color(0xFFF45D3B),
-                fontWeight: FontWeight.bold,
-              ),
+          Text(
+            formatXof(order.total),
+            style: const TextStyle(
+              fontWeight: FontWeight.w800,
+              fontFeatures: [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  order.id,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                Text(
-                  order.customer,
+          const SizedBox(height: 4),
+          StatusPill(status: order.status),
+        ],
+      );
+      return InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 19,
+                backgroundColor: const Color(0xFFFFE9E3),
+                child: Text(
+                  order.customer.substring(0, 1),
                   style: const TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF667085),
+                    color: Color(0xFFF45D3B),
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
-              ],
-            ),
-          ),
-          if (!compact)
-            Expanded(
-              child: Text(order.items, style: const TextStyle(fontSize: 13)),
-            ),
-          if (!compact)
-            Expanded(
-              child: Text(
-                order.zone,
-                style: const TextStyle(fontSize: 13, color: Color(0xFF667085)),
               ),
-            ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                '${order.total.toStringAsFixed(0)} F',
-                style: const TextStyle(fontWeight: FontWeight.w800),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      order.id,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    Text(
+                      wide || compact
+                          ? order.customer
+                          : '${order.customer} · ${order.zone}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF667085),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 4),
-              StatusPill(status: order.status),
+              if (wide)
+                Expanded(
+                  child: Text(order.items, style: const TextStyle(fontSize: 13)),
+                ),
+              if (wide)
+                Expanded(
+                  child: Text(
+                    order.zone,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: Color(0xFF667085),
+                    ),
+                  ),
+                ),
+              // Largeur fixe : sinon les colonnes souples se décalent d'une ligne à l'autre.
+              if (wide) SizedBox(width: 128, child: total) else total,
+              const SizedBox(width: 8),
+              const Icon(Icons.chevron_right, color: Color(0xFF98A2B3)),
             ],
           ),
-          const SizedBox(width: 8),
-          const Icon(Icons.chevron_right, color: Color(0xFF98A2B3)),
-        ],
-      ),
-    ),
+        ),
+      );
+    },
   );
 }
 
@@ -3304,7 +3384,8 @@ class StatusPill extends StatelessWidget {
     child: Text(
       status.label,
       style: TextStyle(
-        color: status.color,
+        // Teinte du statut foncée vers l'encre : lisible (≥4,5:1) sur le fond pâle.
+        color: Color.lerp(status.color, const Color(0xFF1D2430), .45),
         fontWeight: FontWeight.w800,
         fontSize: 11,
       ),
@@ -3326,7 +3407,11 @@ class LabelPill extends StatelessWidget {
     ),
     child: Text(
       label,
-      style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 11),
+      style: TextStyle(
+        color: Color.lerp(color, const Color(0xFF1D2430), .45),
+        fontWeight: FontWeight.w800,
+        fontSize: 11,
+      ),
     ),
   );
 }
@@ -3520,6 +3605,7 @@ class _OrdersPageState extends State<OrdersPage> {
         ),
       ],
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TextField(
             onChanged: (value) => setState(() => query = value),
@@ -3638,7 +3724,7 @@ class _OrdersPageState extends State<OrdersPage> {
                 ),
                 const SizedBox(height: 12),
                 Text('Zone : ${order.zone}'),
-                Text('Total : ${order.total.toStringAsFixed(0)} F'),
+                Text('Total : ${formatXof(order.total)}'),
                 if (order.driver != null) Text('Livreur : ${order.driver}'),
                 const SizedBox(height: 16),
                 DropdownButtonFormField<OrderStatus>(
@@ -3812,7 +3898,7 @@ class KitchenPage extends StatelessWidget {
       columns[order.productionStage]!.add(order);
     }
     return PageFrame(
-      title: 'Kitchen Display System',
+      title: 'Poste de cuisine',
       subtitle: 'Suivez chaque étape de production · les commandes sont partagées avec le poste Commandes',
       actions: [
         Container(
@@ -3822,6 +3908,7 @@ class KitchenPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           child: const Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.circle, size: 8, color: Color(0xFF16865D)),
               SizedBox(width: 7),
@@ -4143,7 +4230,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
         grouped[ticket.status]?.add(ticket);
       }
       return PageFrame(
-        title: 'Kitchen Display System',
+        title: 'Poste de cuisine',
         subtitle: controller.busy
             ? 'Chargement du KDS…'
             : '${controller.total} tickets · suivi de préparation',
@@ -4547,6 +4634,7 @@ class _CatalogPageState extends State<CatalogPage> {
         ),
       ],
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
@@ -4627,7 +4715,7 @@ class _CatalogPageState extends State<CatalogPage> {
           ),
         ),
         Text(
-          '${product.price.toStringAsFixed(0)} F',
+          formatXof(product.price),
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         const SizedBox(width: 15),
@@ -4952,6 +5040,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
           ),
         ],
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (widget.kitchenId == null)
               const PermissionState(
@@ -5806,7 +5895,7 @@ class InventoryPage extends StatelessWidget {
                         style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                       subtitle: Text(
-                        '${recipe.product} · ${recipe.preparationTime} min · coût ${recipe.cost} F',
+                        '${recipe.product} · ${recipe.preparationTime} min · coût ${formatXof(recipe.cost)}',
                       ),
                       trailing: FilledButton.tonal(
                         onPressed: () {
@@ -6486,7 +6575,7 @@ class NetworkPage extends StatelessWidget {
                             ),
                             const SizedBox(width: 12),
                             Text(
-                              '${kitchen.revenue.toStringAsFixed(0)} F',
+                              formatXof(kitchen.revenue),
                               style: const TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.bold,

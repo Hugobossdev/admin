@@ -78,7 +78,11 @@ class InventoryPill extends StatelessWidget {
     ),
     child: Text(
       label,
-      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: color),
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w700,
+        color: Color.lerp(color, const Color(0xFF1D2430), .45),
+      ),
     ),
   );
 }

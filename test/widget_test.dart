@@ -58,7 +58,8 @@ void main() {
 
       await tester.tap(find.text('Poste de cuisine'));
       await tester.pumpAndSettle();
-      expect(find.text('Kitchen Display System'), findsOneWidget);
+      // Libellé du menu + titre de la page.
+      expect(find.text('Poste de cuisine'), findsNWidgets(2));
       expect(find.text('Problèmes'), findsOneWidget);
       expect(find.text('#MD-2043'), findsOneWidget);
 
