@@ -32,18 +32,21 @@ class AdminOrderedOption {
         priceDelta: json['priceDelta'] is num
             ? (json['priceDelta'] as num).round()
             : 0,
-        quantity: json['quantity'] is int && json['quantity'] > 0
-            ? json['quantity'] as int
+        quantity: json['quantity'] is num && json['quantity'] >= 1
+            ? (json['quantity'] as num).round()
             : 1,
         lineDelta: json['lineDelta'] is num
             ? (json['lineDelta'] as num).round()
             : null,
       );
 
+  /// « 2× Fromage » (sans « 1× » pour une seule unité), sans prix.
+  String get labelWithCount => quantity > 1 ? '$quantity× $label' : label;
+
   /// « Œuf (+500 F CFA) », ou « / u » pour plusieurs unités : le supplément
   /// est compris dans le prix unitaire. Une réduction s'affiche avec « − ».
   String labelWithPrice(String Function(num) format, {int quantity = 1}) {
-    final name = this.quantity > 1 ? '${this.quantity}× $label' : label;
+    final name = labelWithCount;
     if (lineDelta == 0) return name;
     final sign = lineDelta > 0 ? '+' : '−';
     final unit = quantity > 1 ? ' / u' : '';

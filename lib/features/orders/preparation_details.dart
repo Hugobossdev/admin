@@ -39,7 +39,7 @@ class PreparationDetails extends StatelessWidget {
         for (final option in items[index].options)
           Text(
             '${option.groupTitle.isEmpty ? 'Option' : option.groupTitle} : ${option.label.isNotEmpty
-                ? (showPrices ? option.labelWithPrice(formatXof, quantity: items[index].quantity) : option.label)
+                ? (showPrices ? option.labelWithPrice(formatXof, quantity: items[index].quantity) : option.labelWithCount)
                 : option.optionId.isNotEmpty
                 ? 'Libellé manquant (${option.optionId})'
                 : 'Libellé non renseigné'}',

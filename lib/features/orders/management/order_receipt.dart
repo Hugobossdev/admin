@@ -28,12 +28,12 @@ String orderReceiptHtml(AdminOrderDetail detail, {DateTime? printedAt}) {
     final extra = [
       if (item.variantLabel.isNotEmpty) item.variantLabel,
       ...options,
-      ...item.removals.map((r) => 'SANS ${r.toUpperCase()}'),
       if (item.note.isNotEmpty) 'Note : ${item.note}',
     ].join(' · ');
     rows.write(
       '<tr><td>${item.quantity} × ${_escape(item.name)}'
-      '${extra.isEmpty ? '' : '<div class="sub">${_escape(extra)}</div>'}</td>'
+      '${extra.isEmpty ? '' : '<div class="sub">${_escape(extra)}</div>'}'
+      '${item.removals.map((r) => '<div class="sans">${_escape('SANS ${r.toUpperCase()}')}</div>').join()}</td>'
       '<td class="num">${item.unitPrice == null ? '—' : _escape(formatXof(item.unitPrice!))}</td>'
       '<td class="num">${item.lineTotal == null ? '—' : _escape(formatXof(item.lineTotal!))}</td></tr>',
     );
@@ -64,7 +64,7 @@ String orderReceiptHtml(AdminOrderDetail detail, {DateTime? printedAt}) {
 <title>Reçu ${_escape(shortOrderId(order.id))}</title>
 <style>
 body{font-family:Manrope,Arial,sans-serif;color:#1D2430;margin:24px;font-size:13px}
-h1{font-size:18px;margin:0 0 4px}.muted{color:#667085}.sub{color:#667085;font-size:11px}
+h1{font-size:18px;margin:0 0 4px}.muted{color:#667085}.sub{color:#667085;font-size:11px}.sans{color:#C23A45;font-weight:800;font-size:14px}
 table{width:100%;border-collapse:collapse;margin-top:14px}td,th{padding:6px 4px;border-bottom:1px solid #E4E7EC;text-align:left;vertical-align:top}
 .num{text-align:right;white-space:nowrap}.total td{font-weight:800;border-top:2px solid #1D2430}
 .box{margin-top:12px}footer{margin-top:20px;font-size:11px;color:#667085}

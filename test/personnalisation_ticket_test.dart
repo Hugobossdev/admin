@@ -29,7 +29,11 @@ Map<String, dynamic> _json({bool legacy = false}) {
   return json;
 }
 
-Future<void> _show(WidgetTester t, Map<String, dynamic> json) async {
+Future<void> _show(
+  WidgetTester t,
+  Map<String, dynamic> json, {
+  bool prices = true,
+}) async {
   final items = AdminOrderDetail.fromJson(json).order.orderedItems;
   await t.pumpWidget(
     MaterialApp(
@@ -38,7 +42,7 @@ Future<void> _show(WidgetTester t, Map<String, dynamic> json) async {
         body: PreparationDetails(
           items: items,
           instructions: '',
-          showPrices: true,
+          showPrices: prices,
         ),
       ),
     ),
@@ -57,6 +61,15 @@ void main() {
     expect(sans.style?.color, const ColorScheme.light().error);
   });
 
+  testWidgets('kitchen view (no prices) still shows 2x', (t) async {
+    final json = _json();
+    ((json['items'] as List).first['modifiers'] as List).first['quantity'] =
+        2.0;
+    await _show(t, json, prices: false);
+    expect(find.text('Supplément : 2× Fromage'), findsOneWidget);
+    expect(find.text('SANS TOMATE'), findsOneWidget);
+  });
+
   testWidgets('legacy snapshot has no 1x and no removals', (t) async {
     await _show(t, _json(legacy: true));
     expect(
@@ -69,7 +82,7 @@ void main() {
 
   test('printed receipt contains SANS TOMATE and line amount', () {
     final html = orderReceiptHtml(AdminOrderDetail.fromJson(_json()));
-    expect(html, contains('SANS TOMATE'));
+    expect(html, contains('<div class="sans">SANS TOMATE</div>'));
     expect(html, contains('2× Fromage (+${formatXof(600)} / u)'));
     expect(
       orderReceiptHtml(AdminOrderDetail.fromJson(_json(legacy: true))),
