@@ -44,6 +44,14 @@ class PreparationDetails extends StatelessWidget {
                 ? 'Libellé manquant (${option.optionId})'
                 : 'Libellé non renseigné'}',
           ),
+        for (final removal in items[index].removals)
+          Text(
+            'SANS ${removal.toUpperCase()}',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
         if (items[index].options.isEmpty && items[index].details.isNotEmpty)
           Text('Composition enregistrée : ${items[index].details}'),
         if (items[index].manualDescription.isNotEmpty)

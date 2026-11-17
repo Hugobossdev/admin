@@ -6,7 +6,9 @@ class AdminOrderedOption {
     required this.optionId,
     required this.label,
     this.priceDelta = 0,
-  });
+    this.quantity = 1,
+    int? lineDelta,
+  }) : lineDelta = lineDelta ?? priceDelta * quantity;
   final String groupId;
   final String groupTitle;
   final String optionId;
@@ -14,6 +16,12 @@ class AdminOrderedOption {
 
   /// Supplément figé au moment de la commande (XOF), 0 si absent.
   final int priceDelta;
+
+  /// Quantité de l'option (« 2× Fromage ») ; 1 pour les anciennes commandes.
+  final int quantity;
+
+  /// Supplément total de la ligne (unitaire × quantité).
+  final int lineDelta;
 
   factory AdminOrderedOption.fromJson(Map<String, dynamic> json) =>
       AdminOrderedOption(
@@ -24,15 +32,22 @@ class AdminOrderedOption {
         priceDelta: json['priceDelta'] is num
             ? (json['priceDelta'] as num).round()
             : 0,
+        quantity: json['quantity'] is int && json['quantity'] > 0
+            ? json['quantity'] as int
+            : 1,
+        lineDelta: json['lineDelta'] is num
+            ? (json['lineDelta'] as num).round()
+            : null,
       );
 
   /// « Œuf (+500 F CFA) », ou « / u » pour plusieurs unités : le supplément
   /// est compris dans le prix unitaire. Une réduction s'affiche avec « − ».
   String labelWithPrice(String Function(num) format, {int quantity = 1}) {
-    if (priceDelta == 0) return label;
-    final sign = priceDelta > 0 ? '+' : '−';
+    final name = this.quantity > 1 ? '${this.quantity}× $label' : label;
+    if (lineDelta == 0) return name;
+    final sign = lineDelta > 0 ? '+' : '−';
     final unit = quantity > 1 ? ' / u' : '';
-    return '$label ($sign${format(priceDelta.abs())}$unit)';
+    return '$name ($sign${format(lineDelta.abs())}$unit)';
   }
 }
 
@@ -50,6 +65,7 @@ class AdminOrderedItem {
     required this.allergens,
     required this.allergensKnown,
     this.allergensVerified = false,
+    this.removals = const [],
     this.cakeMessage = '',
     this.referenceImageUrl = '',
     this.manualDescription = '',
@@ -71,6 +87,7 @@ class AdminOrderedItem {
   final String note;
   final String details;
   final List<AdminOrderedOption> options;
+  final List<String> removals;
   final List<String> allergens;
   final bool allergensKnown;
   final bool allergensVerified;
@@ -97,6 +114,14 @@ class AdminOrderedItem {
                     .whereType<Map<String, dynamic>>()
                     .map(AdminOrderedOption.fromJson)
               : <AdminOrderedOption>[],
+        ),
+        removals: List.unmodifiable(
+          json['removals'] is List
+              ? (json['removals'] as List)
+                    .whereType<Map<String, dynamic>>()
+                    .map((r) => _text(r['label']).trim())
+                    .where((label) => label.isNotEmpty)
+              : <String>[],
         ),
         allergens: List.unmodifiable(
           json['allergens'] is List

@@ -28,6 +28,7 @@ String orderReceiptHtml(AdminOrderDetail detail, {DateTime? printedAt}) {
     final extra = [
       if (item.variantLabel.isNotEmpty) item.variantLabel,
       ...options,
+      ...item.removals.map((r) => 'SANS ${r.toUpperCase()}'),
       if (item.note.isNotEmpty) 'Note : ${item.note}',
     ].join(' · ');
     rows.write(
