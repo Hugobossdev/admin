@@ -246,6 +246,36 @@ void main() {
   );
 
   testWidgets(
+    'supprimer le dernier déclencheur signale le groupe devenu toujours affiché',
+    (t) async {
+      await open(t);
+      const notice =
+          'Le groupe « Cuisson » est maintenant toujours affiché : son option déclencheuse a été supprimée.';
+      expect(find.text(notice), findsNothing);
+      // Décocher un déclencheur est un choix explicite : pas d’avertissement.
+      await tap(
+        t,
+        find.descendant(
+          of: find.byKey(const ValueKey('visibleWhen:extras')),
+          matching: find.widgetWithText(FilterChip, 'Viande · Poulet'),
+        ),
+      );
+      await tap(
+        t,
+        find.descendant(
+          of: find.byKey(const ValueKey('visibleWhen:extras')),
+          matching: find.widgetWithText(FilterChip, 'Viande · Poulet'),
+        ),
+      );
+      expect(find.textContaining('maintenant toujours affiché'), findsNothing);
+      await tap(t, find.byTooltip('Retirer l’option Bœuf'));
+      expect(find.text(notice), findsOneWidget);
+      await tap(t, find.byTooltip('Masquer l’avertissement'));
+      expect(find.text(notice), findsNothing);
+    },
+  );
+
+  testWidgets(
     'ingrédients à retirer : ajouter, renommer, supprimer, doublon refusé',
     (t) async {
       final requests = await open(t);

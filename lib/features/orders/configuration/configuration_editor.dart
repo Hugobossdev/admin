@@ -136,10 +136,30 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
     super.dispose();
   }
 
+  /// Groupes devenus toujours affichés parce que leur déclencheur a été supprimé.
+  List<String> conditionsLost = const [];
+
   void change(VoidCallback update) => setState(() {
+    final before = {
+      for (final g in groups)
+        if (g['visibleWhen'] is List) g: [...g['visibleWhen'] as List],
+    };
     update();
     dirty = true;
     preview = null;
+    final ids = {
+      for (final g in groups)
+        for (final o in g['options'] as List) o['id'],
+    };
+    // Unchecking a trigger is deliberate; only a deleted trigger is reported.
+    final lost = [
+      for (final MapEntry(key: g, value: triggers) in before.entries)
+        if (groups.contains(g) &&
+            g['visibleWhen'] == null &&
+            !triggers.any(ids.contains))
+          '${g['title']}',
+    ];
+    if (lost.isNotEmpty) conditionsLost = [...conditionsLost, ...lost];
   });
 
   Widget field(
@@ -365,6 +385,24 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
         const SizedBox(height: 20),
         Text('Groupes d’options', style: theme.textTheme.titleMedium),
         const SizedBox(height: 8),
+        if (conditionsLost.isNotEmpty)
+          Card(
+            color: theme.colorScheme.errorContainer,
+            child: ListTile(
+              leading: const Icon(Icons.warning_amber_rounded),
+              title: Text(
+                [
+                  for (final title in conditionsLost)
+                    'Le groupe « $title » est maintenant toujours affiché : son option déclencheuse a été supprimée.',
+                ].join('\n'),
+              ),
+              trailing: IconButton(
+                tooltip: 'Masquer l’avertissement',
+                icon: const Icon(Icons.close),
+                onPressed: () => setState(() => conditionsLost = const []),
+              ),
+            ),
+          ),
         for (final g in groups)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

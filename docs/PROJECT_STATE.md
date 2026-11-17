@@ -1,5 +1,14 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Personnalisation des plats, correctif de revue finale (Admin) — 2026-11-17
+
+- Date : 2026-11-17.
+- Périmètre : ADMIN, branche feat/personnalisation-plats, constat 3 de la revue finale.
+- Fonctionnalités réellement terminées : supprimer la dernière option déclencheuse (ou son groupe) affiche dans l'éditeur « Le groupe « X » est maintenant toujours affiché : son option déclencheuse a été supprimée. », masquable ; décocher un déclencheur reste silencieux (choix explicite).
+- Fichiers modifiés : lib/features/orders/configuration/configuration_editor.dart ; test/configuration_editor_test.dart.
+- Tests effectués et résultats : flutter analyze 0 erreur/0 warning (infos de dépréciation préexistantes) ; flutter test 0 échec.
+- Prochaine tâche recommandée : fusion de la branche après relecture.
+
 # Personnalisation des plats — lot Admin — 2026-11-17
 
 - Date : 2026-11-17.
