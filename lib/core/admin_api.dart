@@ -298,6 +298,7 @@ class AdminProductRecord {
     required this.tags,
     required this.variants,
     required this.modifierGroups,
+    this.removableIngredients = const [],
     required this.stockQuantity,
     required this.reservedQuantity,
     this.stockState,
@@ -323,6 +324,9 @@ class AdminProductRecord {
   final List<String> tags;
   final List<Map<String, dynamic>> variants;
   final List<Map<String, dynamic>> modifierGroups;
+
+  /// Ingrédients que le client peut retirer gratuitement (`{id, label}`).
+  final List<Map<String, dynamic>> removableIngredients;
   final int stockQuantity;
   final String? stockState;
   final bool stockStale;
@@ -352,6 +356,7 @@ class AdminProductRecord {
       tags: _strings(json['tags']),
       variants: _maps(json['variants']),
       modifierGroups: _maps(json['modifierGroups']),
+      removableIngredients: _maps(json['removableIngredients']),
       stockState: json['stockState'] is String ? json['stockState'] as String : null,
       stockStale: json['stockStale'] == true,
       updatedAt: DateTime.tryParse(_string(json['updatedAt'])),
