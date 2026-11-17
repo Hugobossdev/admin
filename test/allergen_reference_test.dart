@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/features/orders/allergen_reference.dart';
-import 'package:miadounou_admin/features/orders/catalog_configuration.dart';
+import 'package:miadounou_admin/features/orders/configuration/configuration_editor.dart';
 
 http.Response _json(Object body) => http.Response(
   jsonEncode({'data': body}),
@@ -66,7 +66,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: ConfigurationDialog(
+          body: ConfigurationEditor(
             api: api,
             product: AdminProductRecord.fromJson({
               'id': 'product',

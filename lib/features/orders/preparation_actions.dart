@@ -6,7 +6,7 @@ import '../shell/operation_actions.dart';
 import '../shell/inventory_forms.dart';
 import '../shell/operation_form.dart';
 import 'catalog_advanced.dart';
-import 'catalog_configuration.dart';
+import 'configuration/configuration_editor.dart';
 import 'catalog_editor.dart';
 
 /// Reuse the existing editors, reading their current version before every action.
@@ -208,7 +208,7 @@ Future<void> correctPreparation(
         ),
       );
     case 'configuration':
-      editor = ConfigurationDialog(api: api, product: product);
+      editor = ConfigurationEditor(api: api, product: product);
     case 'recipe':
       if (!api.allows('inventory.write')) return;
       final ingredients = await api.fetchIngredients(

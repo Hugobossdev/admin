@@ -12,7 +12,7 @@ import 'package:http/testing.dart';
 import 'support/allergen_reference_stub.dart';
 
 import 'package:miadounou_admin/core/admin_api.dart';
-import 'package:miadounou_admin/features/orders/catalog_configuration.dart';
+import 'package:miadounou_admin/features/orders/configuration/configuration_editor.dart';
 import 'package:miadounou_admin/features/orders/catalog_preparation.dart';
 import 'package:miadounou_admin/features/orders/catalog_editor.dart';
 import 'package:miadounou_admin/features/orders/catalog_advanced.dart';
@@ -320,7 +320,7 @@ void main() {
         ];
       await host(
         t,
-        ConfigurationDialog(
+        ConfigurationEditor(
           api: client,
           product: AdminProductRecord.fromJson(p),
         ),
@@ -438,7 +438,7 @@ void main() {
           builder: (context) => TextButton(
             onPressed: () => showDialog<void>(
               context: context,
-              builder: (_) => ConfigurationDialog(
+              builder: (_) => ConfigurationEditor(
                 api: client,
                 product: AdminProductRecord.fromJson(product()),
               ),
@@ -540,7 +540,7 @@ void main() {
       };
       await host(
         t,
-        ConfigurationDialog(
+        ConfigurationEditor(
           api: client,
           product: AdminProductRecord.fromJson(configurable),
         ),

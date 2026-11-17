@@ -8,7 +8,7 @@ import 'package:http/testing.dart';
 import 'support/allergen_reference_stub.dart';
 
 import 'package:miadounou_admin/core/admin_api.dart';
-import 'package:miadounou_admin/features/orders/catalog_configuration.dart';
+import 'package:miadounou_admin/features/orders/configuration/configuration_editor.dart';
 import 'package:miadounou_admin/features/shell/support_conversation.dart';
 
 const id = '33333333-3333-4333-8333-333333333333';
@@ -55,7 +55,7 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
-            body: ConfigurationDialog(
+            body: ConfigurationEditor(
               api: api,
               product: AdminProductRecord.fromJson({
                 'id': id,
@@ -74,6 +74,10 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Enregistrer'), findsNothing);
+      // Under 900 px the customer preview (and its check button) is folded.
+      await tester.ensureVisible(find.text('Aperçu client'));
+      await tester.tap(find.text('Aperçu client'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Vérifier le prix serveur'));
       await tester.tap(find.text('Vérifier le prix serveur'));
       await tester.pumpAndSettle();
