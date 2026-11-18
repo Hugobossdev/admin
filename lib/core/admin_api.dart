@@ -103,8 +103,10 @@ class AdminDashboardSnapshot {
 
   final AdminDashboardCatalog? catalog;
   final Map<String, int> ordersByStatus, ordersByProduction, ordersByDelivery;
+
   /// Statut opérationnel dérivé par le serveur (mêmes clés que la liste des commandes).
   final Map<String, int> ordersByOperationalStatus;
+
   /// Jours civils du fuseau métier, sans trou ; vide sur un ancien serveur.
   final List<AdminDashboardDay> daily;
   final DateTime? lastSyncAt;
@@ -132,7 +134,9 @@ class AdminDashboardSnapshot {
       pendingProduction: _int(json['pendingProduction']),
       lowStock: _int(json['lowStock']),
       catalog: json['catalog'] is Map<String, dynamic>
-          ? AdminDashboardCatalog.fromJson(json['catalog'] as Map<String, dynamic>)
+          ? AdminDashboardCatalog.fromJson(
+              json['catalog'] as Map<String, dynamic>,
+            )
           : null,
       ordersByStatus: _counters(json['ordersByStatus']),
       ordersByProduction: _counters(json['ordersByProduction']),
@@ -145,7 +149,9 @@ class AdminDashboardSnapshot {
                 .toList(growable: false)
           : const [],
       lastSyncAt: json['sync'] is Map
-          ? DateTime.tryParse('${(json['sync'] as Map)['lastPublishedAt'] ?? ''}')
+          ? DateTime.tryParse(
+              '${(json['sync'] as Map)['lastPublishedAt'] ?? ''}',
+            )
           : null,
       recentOrders: ordersJson is List
           ? ordersJson
@@ -271,7 +277,9 @@ class AdminDashboardAlert {
     'STOCK_LOW' => '$count produit(s) actif(s) à stock faible',
     'STOCK_STALE' => '$count produit(s) au comptage obsolète : à recompter',
     'INVENTORY_TO_VALIDATE' => '$count inventaire(s) à valider',
-    'STOCK_UNATTRIBUTED' => '$count mouvement(s) de stock sans origine déclarée : à examiner',
+    'CAKE_QUOTES_TO_QUOTE' => '$count devis gâteau à chiffrer',
+    'STOCK_UNATTRIBUTED' =>
+      '$count mouvement(s) de stock sans origine déclarée : à examiner',
     'OUTBOX_BACKLOG' => '$count événement(s) en attente de synchronisation',
     'STOCK_UNKNOWN' =>
       '$count produit(s) actif(s) au stock non compté (valeur de test ou absente) : faire un comptage réel',
@@ -357,7 +365,9 @@ class AdminProductRecord {
       variants: _maps(json['variants']),
       modifierGroups: _maps(json['modifierGroups']),
       removableIngredients: _maps(json['removableIngredients']),
-      stockState: json['stockState'] is String ? json['stockState'] as String : null,
+      stockState: json['stockState'] is String
+          ? json['stockState'] as String
+          : null,
       stockStale: json['stockStale'] == true,
       updatedAt: DateTime.tryParse(_string(json['updatedAt'])),
       stockQuantity: _int(json['stockQuantity']),
@@ -724,9 +734,9 @@ class AdminOrderDetail {
       recentOrders: json['customerHistory'] is Map<String, dynamic>
           ? _maps((json['customerHistory'] as Map)['recent'])
           : const [],
-      incidents: _maps(
-        json['incidents'],
-      ).map(AdminOrderIncident.fromJson).toList(growable: false),
+      incidents: _maps(json['incidents'])
+          .map(AdminOrderIncident.fromJson)
+          .toList(growable: false),
       delays: _maps(json['delays']),
     );
   }
@@ -792,6 +802,7 @@ class AdminOrderIncident {
 class AdminOrderEta {
   const AdminOrderEta({
     this.readyAt,
+    this.readyAtEstimated = false,
     this.deliveryAt,
     this.zoneEtaMinutes,
     required this.liveState,
@@ -801,6 +812,9 @@ class AdminOrderEta {
     this.recordedAt,
   });
   final DateTime? readyAt;
+
+  /// Vrai quand readyAt est estimé (début du ticket + temps de préparation des plats), pas saisi par la cuisine.
+  final bool readyAtEstimated;
   final DateTime? deliveryAt;
   final int? zoneEtaMinutes;
 
@@ -820,6 +834,7 @@ class AdminOrderEta {
         : const <String, dynamic>{};
     return AdminOrderEta(
       readyAt: DateTime.tryParse(_string(planned['readyAt'])),
+      readyAtEstimated: planned['readyAtEstimated'] == true,
       deliveryAt: DateTime.tryParse(_string(planned['deliveryAt'])),
       zoneEtaMinutes: planned['zoneEtaMinutes'] is int
           ? planned['zoneEtaMinutes'] as int
@@ -1110,7 +1125,9 @@ class AdminCategoryRecord {
         slug: _string(json['slug']),
         sortOrder: _int(json['sortOrder']),
         updatedAt: DateTime.tryParse(_string(json['updatedAt'])),
-        imageUrl: json['imageUrl'] is String ? json['imageUrl'] as String : null,
+        imageUrl: json['imageUrl'] is String
+            ? json['imageUrl'] as String
+            : null,
         productCount: _int(json['productCount']),
       );
 }
@@ -1221,6 +1238,8 @@ class AdminKdsTicket {
     this.version = 1,
     this.priority = 0,
     this.estimatedReadyAt,
+    this.expectedReadyAt,
+    this.readyAtEstimated = false,
     this.preparation,
     this.preparationIssue,
   });
@@ -1228,6 +1247,10 @@ class AdminKdsTicket {
   final int version;
   final int priority;
   final DateTime? estimatedReadyAt;
+
+  /// Heure « prête » retenue par le serveur : celle de la cuisine, sinon l'estimation par défaut (readyAtEstimated).
+  final DateTime? expectedReadyAt;
+  final bool readyAtEstimated;
   final Map<String, dynamic>? preparation;
   final String? preparationIssue;
   List<Map<String, dynamic>> get lines => (preparation?['lines'] as List? ?? [])
@@ -1262,6 +1285,8 @@ class AdminKdsTicket {
       version: (json['version'] as num?)?.toInt() ?? 1,
       priority: (json['priority'] as num?)?.toInt() ?? 0,
       estimatedReadyAt: DateTime.tryParse(_string(json['estimatedReadyAt'])),
+      expectedReadyAt: DateTime.tryParse(_string(json['expectedReadyAt'])),
+      readyAtEstimated: json['readyAtEstimated'] == true,
       preparation: json['preparation'] is Map
           ? Map<String, dynamic>.from(json['preparation'])
           : null,
@@ -1795,11 +1820,14 @@ class AdminApiClient {
   }
 
   /// Confirme une commande payée en attente : elle part au KDS.
-  Future<dynamic> acceptOrder(String id, {int? expectedVersion, String? note}) =>
-      mutations.run('order.accept', id, {
-        'expectedVersion': ?expectedVersion,
-        if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
-      });
+  Future<dynamic> acceptOrder(
+    String id, {
+    int? expectedVersion,
+    String? note,
+  }) => mutations.run('order.accept', id, {
+    'expectedVersion': ?expectedVersion,
+    if (note != null && note.trim().isNotEmpty) 'note': note.trim(),
+  });
 
   /// Refus = annulation motivée (remboursement automatique si payée).
   Future<dynamic> rejectOrder(
@@ -1825,8 +1853,14 @@ class AdminApiClient {
 
   /// File des incidents de la cuisine sélectionnée (droit `orders.read`) ;
   /// `active` = ouverts + en cours, chaîne vide = tous.
-  Future<({List<AdminOrderIncident> items, int total, int open, int inProgress})>
-  fetchIncidents({String status = 'active', int offset = 0, int limit = 50}) async {
+  Future<
+    ({List<AdminOrderIncident> items, int total, int open, int inProgress})
+  >
+  fetchIncidents({
+    String status = 'active',
+    int offset = 0,
+    int limit = 50,
+  }) async {
     final payload = await get(
       _withQuery('/admin/incidents', {
         if (status.isNotEmpty) 'status': status,
@@ -1835,7 +1869,9 @@ class AdminApiClient {
       }),
       authenticated: true,
     );
-    final json = payload is Map<String, dynamic> ? payload : const <String, dynamic>{};
+    final json = payload is Map<String, dynamic>
+        ? payload
+        : const <String, dynamic>{};
     final counts = json['counts'] is Map ? json['counts'] as Map : const {};
     return (
       items: _mapItems(json['items'], AdminOrderIncident.fromJson),
@@ -1869,13 +1905,20 @@ class AdminApiClient {
     idempotencyKey: newMutationKey(),
   );
 
-  Future<AdminOrderEta> fetchOrderEta(String orderId, {bool live = false}) async {
+  Future<AdminOrderEta> fetchOrderEta(
+    String orderId, {
+    bool live = false,
+  }) async {
     final payload = await get(
       '/admin/orders/$orderId/eta${live ? '?live=1' : ''}',
       authenticated: true,
     );
     if (payload is! Map<String, dynamic>) {
-      throw const AdminApiException(502, 'INVALID_RESPONSE', 'Estimation invalide.');
+      throw const AdminApiException(
+        502,
+        'INVALID_RESPONSE',
+        'Estimation invalide.',
+      );
     }
     return AdminOrderEta.fromJson(payload);
   }
@@ -2042,7 +2085,11 @@ class AdminApiClient {
     int limit = 25,
     AdminProductFilters filters = const AdminProductFilters(),
   }) async {
-    final query = <String, String>{'page': '1', 'limit': '100', ...filters.query};
+    final query = <String, String>{
+      'page': '1',
+      'limit': '100',
+      ...filters.query,
+    };
     if (search != null && search.trim().isNotEmpty) {
       query['search'] = search.trim();
     }

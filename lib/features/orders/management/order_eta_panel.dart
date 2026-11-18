@@ -102,7 +102,11 @@ class _OrderEtaPanelState extends State<OrderEtaPanel> {
       children: [
         _row(
           'Prête vers',
-          e.readyAt == null ? 'Non estimée par la cuisine' : formatTime(e.readyAt),
+          e.readyAt == null
+              ? 'Non estimée par la cuisine'
+              : e.readyAtEstimated
+              ? '${formatTime(e.readyAt)} · estimation (temps de préparation des plats)'
+              : formatTime(e.readyAt),
         ),
         _row(
           'Livraison prévue',

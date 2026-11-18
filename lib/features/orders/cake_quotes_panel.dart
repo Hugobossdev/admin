@@ -13,6 +13,21 @@ String cakeAdminDate(dynamic raw) {
   return '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year} à ${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
 }
 
+/// Échéance d'une demande à chiffrer : « dans 22 h » ; urgente à moins de 48 h ou dépassée.
+({String text, bool urgent}) cakeDeadline(dynamic raw, DateTime now) {
+  final d = DateTime.tryParse('$raw');
+  if (d == null) return (text: 'Date indisponible', urgent: false);
+  final left = d.difference(now);
+  if (left.isNegative) return (text: 'échéance dépassée', urgent: true);
+  final h = left.inHours;
+  final text = h < 1
+      ? 'dans ${left.inMinutes} min'
+      : h < 48
+      ? 'dans $h h'
+      : 'dans ${left.inDays} jours';
+  return (text: text, urgent: h < 48);
+}
+
 String cakeStatus(dynamic value) =>
     const {
       'REQUESTED': 'À chiffrer',
@@ -32,7 +47,8 @@ class CakeQuotesPanel extends StatefulWidget {
 
 class _CakeQuotesPanelState extends State<CakeQuotesPanel> {
   List<Map<String, dynamic>> rows = [];
-  int page = 1, total = 0, generation = 0;
+  int page = 1, total = 0, toQuote = 0, generation = 0;
+  DateTime? nextDeadline;
   bool busy = true;
   String? error;
   @override
@@ -72,6 +88,8 @@ class _CakeQuotesPanelState extends State<CakeQuotesPanel> {
         setState(() {
           rows = kitchenRows(result['items']);
           total = (result['total'] as num).toInt();
+          toQuote = (result['toQuote'] as num?)?.toInt() ?? 0;
+          nextDeadline = DateTime.tryParse('${result['nextDeadline']}');
         });
       }
     } catch (e) {
@@ -115,6 +133,19 @@ class _CakeQuotesPanelState extends State<CakeQuotesPanel> {
           label: const Text('Actualiser'),
         ),
       ),
+      if (toQuote > 0)
+        Padding(
+          padding: const EdgeInsets.only(top: 12),
+          child: Text(
+            '$toQuote devis à chiffrer'
+            '${nextDeadline == null ? '' : ' · prochaine échéance ${cakeAdminDate(nextDeadline!.toIso8601String())} (${cakeDeadline(nextDeadline!.toIso8601String(), DateTime.now()).text})'}',
+            key: const ValueKey('cake-to-quote'),
+            style: const TextStyle(
+              color: Color(0xFFB42318),
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
       if (busy) const LinearProgressIndicator(),
       if (error != null) Semantics(liveRegion: true, child: Text(error!)),
       if (!busy && error == null && rows.isEmpty)
@@ -126,7 +157,13 @@ class _CakeQuotesPanelState extends State<CakeQuotesPanel> {
         ListTile(
           title: Text(cakeStatus(row['status'])),
           subtitle: Text(
-            '${row['description'] ?? 'Demande de gâteau personnalisé'}\nDate : ${cakeAdminDate(row['requestedAt'])}',
+            '${row['description'] ?? 'Demande de gâteau personnalisé'}\nDate : ${cakeAdminDate(row['requestedAt'])}'
+            '${row['status'] == 'REQUESTED' ? ' · ${cakeDeadline(row['requestedAt'], DateTime.now()).text}' : ''}',
+            style:
+                row['status'] == 'REQUESTED' &&
+                    cakeDeadline(row['requestedAt'], DateTime.now()).urgent
+                ? const TextStyle(color: Color(0xFFB42318))
+                : null,
           ),
           isThreeLine: true,
           trailing: const Icon(Icons.chevron_right),

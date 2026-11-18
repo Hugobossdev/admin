@@ -16,6 +16,16 @@ const expressStatusLabels = {
   'delivery_failed': 'Échec de livraison',
 };
 
+/// Étapes en cours : comptées sur toutes les dates (une commande bloquée depuis hier reste visible).
+const expressCurrentStatuses = {
+  'confirmed',
+  'preparing',
+  'ready',
+  'assigned_to_delivery',
+  'picked_up',
+  'on_the_way',
+};
+
 const deliveryLogLabels = {
   'PENDING': 'En attente',
   'PROCESSING': 'En cours',
@@ -259,6 +269,10 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
   Widget build(BuildContext context) {
     final overview = _overview;
     final counts = _map(overview?['counts']);
+    // Ancienne API sans `current` : repli sur les compteurs de la période.
+    final current = overview?['current'] is Map
+        ? _map(overview!['current'])
+        : counts;
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -296,7 +310,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
         ),
         if (overview?['period'] is Map)
           Text(
-            '${(overview!['period'] as Map)['label'] ?? ''}',
+            '${(overview!['period'] as Map)['label'] ?? ''} · étapes en cours et « En livraison » : toutes dates',
             style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
           ),
         if (_error != null)
@@ -342,8 +356,10 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
               for (final entry in expressStatusLabels.entries)
                 _Metric(
                   entry.value,
-                  '${counts[entry.key] ?? 0}',
-                  Icons.circle_outlined,
+                  '${(expressCurrentStatuses.contains(entry.key) ? current : counts)[entry.key] ?? 0}',
+                  expressCurrentStatuses.contains(entry.key)
+                      ? Icons.pending_actions_outlined
+                      : Icons.circle_outlined,
                   key: ValueKey('express-count-${entry.key}'),
                 ),
             ],

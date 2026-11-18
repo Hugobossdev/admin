@@ -13,6 +13,32 @@ String kdsTime(DateTime? time) => time == null
     ? 'Non estimée'
     : '${time.toLocal().hour.toString().padLeft(2, '0')}:${time.toLocal().minute.toString().padLeft(2, '0')}';
 
+String kdsDuration(Duration d) {
+  final m = d.inMinutes.abs();
+  return m < 60
+      ? '$m min'
+      : '${m ~/ 60} h ${(m % 60).toString().padLeft(2, '0')}';
+}
+
+/// Durée écoulée et retard d'un ticket encore en cuisine ; null une fois prêt.
+({String text, bool late})? kdsTiming(AdminKdsTicket t, DateTime now) {
+  if (!['QUEUED', 'PREPARING'].contains(t.status) || t.createdAt == null) {
+    return null;
+  }
+  final elapsed = 'Depuis ${kdsDuration(now.difference(t.createdAt!))}';
+  final due = t.expectedReadyAt ?? t.estimatedReadyAt;
+  if (due == null) return (text: elapsed, late: false);
+  final source = t.readyAtEstimated ? ' (estimation)' : '';
+  if (now.isAfter(due)) {
+    return (
+      text:
+          '$elapsed · en retard de ${kdsDuration(now.difference(due))} sur ${kdsTime(due)}$source',
+      late: true,
+    );
+  }
+  return (text: '$elapsed · prête vers ${kdsTime(due)}$source', late: false);
+}
+
 class KdsTicketDetail extends StatefulWidget {
   const KdsTicketDetail({required this.api, required this.ticketId, super.key});
   final AdminApiClient api;

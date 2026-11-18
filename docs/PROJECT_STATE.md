@@ -1,5 +1,19 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Test admin du 18/11 — lots B et C — 2026-11-18
+
+- Date : 2026-11-18.
+- Périmètre : Core API et Admin. Plan : `docs/audits/ADMIN_UI_TEST_20261118.md` (racine du projet), lots B et C.
+- Fonctionnalités réellement terminées :
+  - Lot B (backend 8796687) : les livraisons UNASSIGNED/OFFERED d'une commande annulée sortent de la liste ouverte et de la carte du Dispatch ; RETURN_REQUIRED reste visible ; la vue « tout » garde tout.
+  - Lot C : heure « prête » par défaut quand la cuisine n'en saisit pas = création du ticket + plus long `prepMinutes` des plats (30 min sans donnée) ; utilisée par les tickets KDS (`expectedReadyAt`, `readyAtEstimated`), l'ETA de la fiche commande (`planned.readyAtEstimated`) et la détection `order.preparation_late` du worker.
+  - Poste de cuisine : « Depuis 32 h 05 · en retard de … sur HH:MM (estimation) » en rouge sur les tickets en file ou en préparation.
+  - Supervision EXPRESS : `current` = commandes CONFIRMED/FULFILLING toutes dates ; les étapes en cours et « En livraison » l'utilisent (les statuts terminaux restent sur la période).
+  - Devis gâteau : côté équipe, « À chiffrer » en tête par échéance la plus proche, puis les autres ; `toQuote` et `nextDeadline` ; échéance « dans 32 h » en rouge sous 48 h ; alerte `CAKE_QUOTES_TO_QUOTE` sur le tableau de bord.
+- Tests effectués et résultats : backend `npm test` 0 échec (dont test/cake-quotes-list.test.cjs et un test d'heure par défaut) ; admin `flutter analyze` 0 erreur/0 warning, `flutter test` 315 réussis, 0 échec (dont test/lot_c_timing_test.dart).
+- Non vérifié : rendu dans le navigateur (l'admin publiée n'a pas ces changements) ; incidents `order.*_late` tant que le worker Render ne tourne pas (lot A).
+- Prochaine tâche recommandée : lot A (worker, stockage, Firebase, PayDunya sur Render), puis lot E.
+
 # Personnalisation des plats — mise en production et données — 2026-11-17
 
 - Date : 2026-11-17.

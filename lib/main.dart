@@ -3105,7 +3105,9 @@ class DashboardPage extends StatelessWidget {
                 alert.severity == 'warning'
                     ? Icons.warning_amber_outlined
                     : Icons.info_outline,
-                'Catalogue',
+                alert.code == 'CAKE_QUOTES_TO_QUOTE'
+                    ? 'Devis gâteau'
+                    : 'Catalogue',
                 alert.label,
                 alert.severity == 'warning'
                     ? const Color(0xFFF59E0B)
@@ -3331,7 +3333,10 @@ class OrderRow extends StatelessWidget {
               ),
               if (wide)
                 Expanded(
-                  child: Text(order.items, style: const TextStyle(fontSize: 13)),
+                  child: Text(
+                    order.items,
+                    style: const TextStyle(fontSize: 13),
+                  ),
                 ),
               if (wide)
                 Expanded(
@@ -4558,7 +4563,15 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                 fontWeight: FontWeight.bold,
               ),
             ),
-          if (ticket.estimatedReadyAt != null)
+          if (kdsTiming(ticket, DateTime.now()) case final timing?)
+            Text(
+              timing.late ? 'En retard · ${timing.text}' : timing.text,
+              style: TextStyle(
+                color: timing.late ? const Color(0xFFB42318) : null,
+                fontWeight: timing.late ? FontWeight.bold : null,
+              ),
+            )
+          else if (ticket.estimatedReadyAt != null)
             Text('Prête estimée : ${kdsTime(ticket.estimatedReadyAt)}'),
           if (ticket.preparationIssue != null)
             Text(
