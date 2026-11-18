@@ -163,7 +163,7 @@ class _CustomerDetailState extends State<CustomerDetail> {
     String title, body;
     switch (section) {
       case 'orders':
-        title = 'Commande ${r['id']}';
+        title = 'Commande ${shortenIds('${r['id']}')}';
         body =
             '${kitchenStateLabel(r['status'])} · ${r['total']} ${r['currency']}\n${crmDate(r['createdAt'])}';
         break;

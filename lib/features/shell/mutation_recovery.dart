@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/admin_api.dart';
 import 'pagination_bar.dart';
 
+import 'package:miadounou_admin/features/shell/operation_records.dart';
+
 const mutationLabels = {
   'order.cancel': 'Annulation de commande',
   'order.accept': 'Confirmation de commande',
@@ -140,8 +142,27 @@ class MutationRecoveryBanner extends StatelessWidget {
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              Text('Référence : ${item.resourceId}'),
+                              Text(
+                                'Référence : ${shortenIds(item.resourceId)}',
+                              ),
                               Text(mutationStates[item.state] ?? item.state),
+                              if (item.state == 'FAILED' &&
+                                  item.failureReason != null)
+                                Text(
+                                  'Motif du refus : ${item.failureReason}',
+                                  style: const TextStyle(
+                                    color: Color(0xFFB42318),
+                                  ),
+                                ),
+                              if (item.createdAt != null)
+                                Text(
+                                  'Lancée par vous le ${displayValue(item.createdAt!.toIso8601String())}'
+                                  '${item.updatedAt == null || item.updatedAt == item.createdAt ? '' : ' · dernier état le ${displayValue(item.updatedAt!.toIso8601String())}'}',
+                                  style: const TextStyle(
+                                    color: Color(0xFF667085),
+                                    fontSize: 12,
+                                  ),
+                                ),
                               if (item.payload['reason'] != null)
                                 Text('Motif : ${item.payload['reason']}'),
                               if (item.payload['amount'] != null)
@@ -149,7 +170,9 @@ class MutationRecoveryBanner extends StatelessWidget {
                               if (item.payload['quantity'] != null)
                                 Text('Variation : ${item.payload['quantity']}'),
                               if (item.payload['driverId'] != null)
-                                Text('Livreur : ${item.payload['driverId']}'),
+                                Text(
+                                  'Livreur : ${shortenIds('${item.payload['driverId']}')}',
+                                ),
                               Wrap(
                                 spacing: 8,
                                 runSpacing: 8,
@@ -157,8 +180,29 @@ class MutationRecoveryBanner extends StatelessWidget {
                                   OutlinedButton(
                                     onPressed: store.busy(item.resourceId)
                                         ? null
-                                        : () =>
-                                              action(() => store.inspect(item)),
+                                        : () => action(() async {
+                                            final after = await store.inspect(
+                                              item,
+                                            );
+                                            if (after == null ||
+                                                !parent.mounted) {
+                                              return;
+                                            }
+                                            final label =
+                                                mutationStates[after.state] ??
+                                                after.state;
+                                            ScaffoldMessenger.of(
+                                              parent,
+                                            ).showSnackBar(
+                                              SnackBar(
+                                                content: Text(
+                                                  after.state == item.state
+                                                      ? 'Vérifiée : état inchangé (${label.toLowerCase()}).'
+                                                      : 'Vérifiée : ${label.toLowerCase()}.',
+                                                ),
+                                              ),
+                                            );
+                                          }),
                                     child: const Text('Vérifier'),
                                   ),
                                   if (!item.terminal)

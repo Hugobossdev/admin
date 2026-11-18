@@ -35,9 +35,9 @@ class MapsConfig {
   static bool get enabled =>
       validApiKey(apiKey) && validRegion(region) && validBaseUrl(tilesBaseUrl);
   static String get _base => tilesBaseUrl.replaceFirst(RegExp(r'/+$'), '');
-  static Uri get sessionUri => Uri.parse(
-    '$_base/v1/createSession',
-  ).replace(queryParameters: {'key': apiKey});
+  static Uri get sessionUri =>
+      Uri.parse('$_base/v1/createSession')
+          .replace(queryParameters: {'key': apiKey});
   static String tileUrl(String session) =>
       '$_base/v1/2dtiles/{z}/{x}/{y}?session=${Uri.encodeQueryComponent(session)}&key=$apiKey';
   static Uri viewportUri(

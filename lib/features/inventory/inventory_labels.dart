@@ -27,6 +27,7 @@ String stockStatusLabel(Object? status) => switch (status) {
   'COUNTED' => 'Compté',
   'TEST_DATA' => 'Valeur de test',
   'NOT_PROVIDED' => 'Non renseigné',
+  'OWNER_DECLARED' => 'Déclaré par l’exploitant (à compter)',
   null => 'Absent',
   _ => '$status',
 };

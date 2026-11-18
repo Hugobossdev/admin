@@ -46,9 +46,7 @@ void main() {
       }
       final icons = FontLoader('MaterialIcons')
         ..addFont(
-          File(
-            materialIconsPath(),
-          ).readAsBytes().then(ByteData.sublistView),
+          File(materialIconsPath()).readAsBytes().then(ByteData.sublistView),
         );
       await icons.load();
     }

@@ -482,20 +482,24 @@ class _OperationsPageState extends State<OperationsPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     for (final entry in resource.columns.entries)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 5),
-                        child: SelectableText(
-                          '${entry.value} : ${widget.page == 7 || widget.page == 8
-                              ? dispatchLabel(row[entry.key])
-                              : resource.path == '/admin/campaigns' && entry.key == 'status'
-                              ? campaignLabels[row[entry.key]] ?? displayValue(row[entry.key])
-                              : resource.path == '/admin/purchase-orders' && entry.key == 'status'
-                              ? purchaseStatus(row[entry.key])
-                              : resource.path == '/admin/customers' && ['displayName', 'email', 'phone'].contains(entry.key) && (row['piiAvailable'] == false || !widget.api.allows('customers.pii'))
-                              ? 'Masqué pour ce profil'
-                              : displayValue(row[entry.key])}',
+                      // Audit : « Motif / Avant / Après » seulement quand ils disent quelque chose.
+                      if (resource.path != '/admin/audit-logs' ||
+                          !['reason', 'before', 'after'].contains(entry.key) ||
+                          !_empty(row[entry.key]))
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 5),
+                          child: SelectableText(
+                            '${entry.value} : ${widget.page == 7 || widget.page == 8
+                                ? dispatchLabel(row[entry.key])
+                                : resource.path == '/admin/campaigns' && entry.key == 'status'
+                                ? campaignLabels[row[entry.key]] ?? displayValue(row[entry.key])
+                                : resource.path == '/admin/purchase-orders' && entry.key == 'status'
+                                ? purchaseStatus(row[entry.key])
+                                : resource.path == '/admin/customers' && ['displayName', 'email', 'phone'].contains(entry.key) && (row['piiAvailable'] == false || !widget.api.allows('customers.pii'))
+                                ? 'Masqué pour ce profil'
+                                : displayValue(row[entry.key])}',
+                          ),
                         ),
-                      ),
                     Wrap(
                       spacing: 8,
                       runSpacing: 6,
@@ -550,3 +554,9 @@ class _OperationsPageState extends State<OperationsPage> {
     );
   }
 }
+
+bool _empty(dynamic v) =>
+    v == null ||
+    (v is String && v.trim().isEmpty) ||
+    (v is Map && v.isEmpty) ||
+    (v is List && v.isEmpty);

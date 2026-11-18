@@ -7,6 +7,8 @@ import 'kitchen_form.dart';
 import 'kitchen_widgets.dart';
 import 'zone_form.dart';
 
+import 'package:miadounou_admin/features/shell/operation_records.dart';
+
 class KitchensPanel extends StatefulWidget {
   const KitchensPanel({super.key, required this.api});
   final AdminApiClient api;
@@ -416,7 +418,8 @@ class _KitchenDetailState extends State<KitchenDetail> {
         '${row['role'] == 'ADMIN' ? 'Administrateur' : 'Personnel'} · ${row['adminProfile'] ?? 'Sans profil'} · ${row['active'] == true ? 'Compte actif' : 'Compte inactif'}',
       'orders' =>
         '${kitchenStateLabel(row['status'])} · préparation ${kitchenStateLabel(row['productionStatus'])} · livraison ${kitchenStateLabel(row['deliveryStatus'])}',
-      _ => '${kitchenStateLabel(row['status'])} · commande ${row['orderId']}',
+      _ =>
+        '${kitchenStateLabel(row['status'])} · commande ${shortenIds('${row['orderId']}')}',
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

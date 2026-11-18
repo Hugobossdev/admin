@@ -1,3 +1,4 @@
+import 'package:miadounou_admin/features/shell/operation_records.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -347,7 +348,7 @@ void main() {
       expect(find.text('Nom : Masqué pour ce profil'), findsOneWidget);
       expect(find.text('Email : Masqué pour ce profil'), findsOneWidget);
       expect(find.text('Téléphone : Masqué pour ce profil'), findsOneWidget);
-      expect(find.text('Identifiant : ${f.c}'), findsOneWidget);
+      expect(find.text('Identifiant : ${shortenIds(f.c)}'), findsOneWidget);
     },
   );
   for (final kind in ['note', 'points', 'tags', 'support']) {

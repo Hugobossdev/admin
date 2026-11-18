@@ -51,7 +51,11 @@ const operationalStatusStyles = {
     _violet,
     Icons.soup_kitchen_outlined,
   ),
-  'ready': OperationalStatusStyle('Prête', _success, Icons.inventory_2_outlined),
+  'ready': OperationalStatusStyle(
+    'Prête',
+    _success,
+    Icons.inventory_2_outlined,
+  ),
   'driver_assigned': OperationalStatusStyle(
     'Livreur affecté',
     _blue,

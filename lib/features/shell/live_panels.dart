@@ -5,6 +5,8 @@ import 'package:flutter/material.dart';
 import '../../core/admin_api.dart';
 import '../../core/live_sync.dart';
 
+import 'package:miadounou_admin/features/shell/operation_records.dart';
+
 class LiveSyncBar extends StatelessWidget {
   const LiveSyncBar({required this.sync, super.key});
   final AdminLiveSync sync;
@@ -270,7 +272,7 @@ class _LiveOrderSearchDialogState extends State<LiveOrderSearchDialog> {
                 ),
                 for (final row in page.items)
                   ListTile(
-                    title: Text(row.id),
+                    title: Text(shortenIds(row.id)),
                     subtitle: Text(row.customer),
                     onTap: () => widget.onOrder(row.id),
                   ),

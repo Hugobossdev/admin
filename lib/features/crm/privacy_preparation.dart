@@ -111,7 +111,7 @@ class _PrivacyPreparationDialogState extends State<PrivacyPreparationDialog> {
       'notifications': 'Notifications',
       'openOrders': 'Commandes actives',
       'openRefunds': 'Remboursements non clôturés',
-      'openCakes': 'Devis Cake ouverts',
+      'openCakes': 'Devis gâteau ouverts',
       'subscriptions': 'Abonnements actifs',
       'groups': 'Groupes actifs',
     };

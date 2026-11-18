@@ -121,7 +121,8 @@ class _OrderReasonDialogState extends State<_OrderReasonDialog> {
       refund = int.tryParse(amount.text.replaceAll(' ', '').trim());
       if (refund == null || refund < 0 || refund > maximum) {
         setState(
-          () => error = 'Montant à rembourser entre 0 et ${formatXof(maximum)}.',
+          () =>
+              error = 'Montant à rembourser entre 0 et ${formatXof(maximum)}.',
         );
         return;
       }
@@ -201,9 +202,7 @@ class _OrderReasonDialogState extends State<_OrderReasonDialog> {
         child: const Text('Retour'),
       ),
       FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xFFD94A55),
-        ),
+        style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD94A55)),
         onPressed: _submit,
         child: Text(widget.confirmLabel),
       ),

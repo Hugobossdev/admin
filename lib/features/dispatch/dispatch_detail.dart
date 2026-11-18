@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -288,7 +289,9 @@ class _DispatchDetailState extends State<DispatchDetail>
     final point = tracking['point'];
     final lat = point is Map ? point['latitude'] : null;
     final lng = point is Map ? point['longitude'] : null;
-    final expiry = DateTime.tryParse('${point is Map ? point['expiresAt'] : ''}');
+    final expiry = DateTime.tryParse(
+      '${point is Map ? point['expiresAt'] : ''}',
+    );
     if (lat is! num ||
         lng is! num ||
         lat.abs() > 90 ||

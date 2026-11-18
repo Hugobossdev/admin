@@ -27,7 +27,12 @@ class AdminMutationIntent {
     required this.state,
     this.result,
     this.lastStatus,
+    this.failureReason,
+    this.createdAt,
+    this.updatedAt,
   }) : payloadJson = immutablePayload(payload);
+  final String? failureReason;
+  final DateTime? createdAt, updatedAt;
   final String key;
   final String operation;
   final String resourceId;
@@ -64,6 +69,9 @@ class AdminMutationIntent {
       state: json['state'] as String,
       result: json['result'],
       lastStatus: json['lastStatus'] as int?,
+      failureReason: json['failureReason'] as String?,
+      createdAt: DateTime.tryParse('${json['createdAt']}'),
+      updatedAt: DateTime.tryParse('${json['updatedAt']}'),
     );
   }
 }
@@ -345,16 +353,18 @@ class AdminMutationStore extends ChangeNotifier {
     }
   }
 
-  Future<void> inspect(AdminMutationIntent intent) async {
+  /// Relit l'état serveur ; renvoie l'opération relue (null si le périmètre a changé entre-temps).
+  Future<AdminMutationIntent?> inspect(AdminMutationIntent intent) async {
     final scope = api.kitchenScope.revision;
     final receipt = await _read(intent.key);
-    if (scope != api.kitchenScope.revision) return;
+    if (scope != api.kitchenScope.revision) return null;
     _remember(receipt);
     if (receipt.state == 'CONFIRMED' && intent.state != 'CONFIRMED') {
       error = null;
       notifyListeners();
       api.recoveryVersion.value++;
     }
+    return receipt;
   }
 
   Future<void> recover(AdminMutationIntent intent) async {

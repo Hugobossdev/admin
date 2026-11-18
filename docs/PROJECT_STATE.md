@@ -1,5 +1,19 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Test admin du 18/11 — lot E (lisibilité pour le personnel) — 2026-11-18
+
+- Date : 2026-11-18.
+- Périmètre : Admin et Core API. Plan : `docs/audits/ADMIN_UI_TEST_20261118.md` (racine du projet), lot E (M3, M6, M7, mineurs 1 à 3 et 7).
+- Fonctionnalités réellement terminées :
+  - Numéro court : `shortenIds` (admin, `operation_records.dart`) remplace tout UUID affiché par `#XXXXXXXX` (poste de cuisine, détail de ticket, Dispatch, opérations à reprendre, assistance, audit, fiche client, avis, finances, recherche rapide). Les recherches Commandes et Poste de cuisine acceptent `#04ED7838` (backend `shortIdRange` : intervalle d'UUID du préfixe).
+  - Finances : les écritures des commandes `paymentMethod = mock` sont exclues des encaissements, remboursements et du net (finances et rapports) et renvoyées à part (`simulatedCollected`, `simulatedRefunded`), affichées « Hors totaux ».
+  - Valeurs techniques traduites via `displayValue` : rôles, profils, `OWNER_DECLARED`, codes d'action « entité — action » (`checkout.quoted` → « Paiement — calcul du montant »), journal d'exécution de la Supervision API. Audit : « Motif / Avant / Après » masqués quand vides.
+  - Sélecteur de cuisine : nom sans le préfixe « Miadounou Express — », info-bulle avec le nom complet, largeur 260 px. « Devis Cake » → « Devis gâteau ».
+  - Opérations à reprendre : motif du refus (`failureReason`, enregistré désormais à l'échec, sinon déduit du code), dates de lancement et de dernier état, retour de « Vérifier » (« état inchangé : … »).
+- Tests effectués et résultats : backend `npm test` 0 échec (dont test/lot-e-readability.test.cjs) ; admin `flutter analyze` 0 erreur/0 warning, `flutter test` 0 échec (dont test/lot_e_readability_test.dart ; deux assertions mises à jour pour le nouveau libellé et l'identifiant raccourci).
+- Non vérifié : rendu dans le navigateur (admin non republiée).
+- Prochaine tâche recommandée : lot F (finitions), puis republier l'admin et repasser les écrans.
+
 # Test admin du 18/11 — lots B et C — 2026-11-18
 
 - Date : 2026-11-18.

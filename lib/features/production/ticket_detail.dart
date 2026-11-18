@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/admin_api.dart';
 import '../orders/preparation_details.dart';
 
+import 'package:miadounou_admin/features/shell/operation_records.dart';
+
 const kdsStateLabels = {
   'PENDING': 'À faire',
   'ACTIVE': 'En cours',
@@ -195,7 +197,7 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
                 ),
               if (t != null) ...[
                 SelectableText(
-                  'Commande ${t.orderId}',
+                  'Commande ${shortenIds(t.orderId)}',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),

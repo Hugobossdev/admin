@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/admin_api.dart';
 import '../shell/text_prompt_dialog.dart';
 
+import 'package:miadounou_admin/features/shell/operation_records.dart';
+
 const expressStatusLabels = {
   'pending_payment': 'En attente de paiement',
   'confirmed': 'Confirmées',
@@ -429,7 +431,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
                   subtitle: Text(
                     '${deliveryLogLabels[raw['status']] ?? raw['status']} · ${raw['attemptCount'] ?? 0} tentative(s)'
                     '${(raw['lastError'] ?? '').toString().isEmpty ? '' : ' · ${raw['lastError']}'}'
-                    '${_map(raw['notification'])['orderId'] == null ? '' : ' · commande ${_map(raw['notification'])['orderId']}'}',
+                    '${_map(raw['notification'])['orderId'] == null ? '' : ' · commande ${shortenIds('${_map(raw['notification'])['orderId']}')}'}',
                   ),
                   trailing:
                       _canRetry && ['FAILED', 'UNKNOWN'].contains(raw['status'])

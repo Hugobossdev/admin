@@ -1,6 +1,139 @@
 import 'package:flutter/material.dart';
 
 final _isoDate = RegExp(r'^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}');
+final _uuid = RegExp(
+  r'\b([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b',
+  caseSensitive: false,
+);
+
+/// Remplace chaque UUID par le numéro court affiché dans Commandes (#04ED7838).
+String shortenIds(String text) =>
+    text.replaceAllMapped(_uuid, (m) => '#${m[1]!.toUpperCase()}');
+
+const _technicalLabels = {
+  'ADMIN': 'Administrateur',
+  'STAFF': 'Équipe cuisine',
+  'DRIVER': 'Livreur',
+  'CUSTOMER': 'Client',
+  'super_admin': 'Super administrateur',
+  'direction': 'Direction',
+  'chef': 'Chef de cuisine',
+  'preparateur': 'Préparateur',
+  'stock': 'Stock',
+  'achats': 'Achats',
+  'dispatcher': 'Dispatcher',
+  'finance': 'Finance',
+  'marketing': 'Marketing',
+  'support': 'Assistance',
+  'auditeur': 'Auditeur',
+  'administrateur': 'Administrateur',
+  'catalogue': 'Catalogue',
+  'commandes': 'Commandes',
+  'OWNER_DECLARED': 'Déclaré par l’exploitant (à compter)',
+  'OPENING_DECLARED': 'Stock d’ouverture déclaré',
+  'COUNTED': 'Compté',
+};
+
+const _actionEntities = {
+  'order': 'Commande',
+  'orders': 'Commandes',
+  'driver': 'Livreur',
+  'drivers': 'Livreurs',
+  'delivery': 'Livraison',
+  'inventory': 'Inventaire',
+  'catalog': 'Catalogue',
+  'payment': 'Paiement',
+  'cake': 'Devis gâteau',
+  'allergen': 'Allergène',
+  'dispatch': 'Dispatch',
+  'purchase': 'Achat',
+  'purchases': 'Achats',
+  'privacy': 'Données personnelles',
+  'category': 'Catégorie',
+  'kitchen': 'Cuisine',
+  'kitchens': 'Cuisines',
+  'ingredient': 'Ingrédient',
+  'settings': 'Paramètres',
+  'kds': 'Poste de cuisine',
+  'customer': 'Client',
+  'customers': 'Clients',
+  'system': 'Système',
+  'support': 'Assistance',
+  'stock': 'Stock',
+  'review': 'Avis',
+  'reports': 'Rapports',
+  'recipe': 'Recette',
+  'loyalty': 'Fidélité',
+  'finance': 'Finance',
+  'supplier': 'Fournisseur',
+  'staff': 'Personnel',
+  'production': 'Production',
+  'product': 'Produit',
+  'notification': 'Notification',
+  'marketing': 'Marketing',
+  'coupon': 'Coupon',
+  'checkout': 'Paiement',
+  'cart': 'Panier',
+  'refund': 'Remboursement',
+  'offer': 'Offre',
+  'iam': 'Accès',
+};
+const _actionVerbs = {
+  'accepted': 'acceptation',
+  'adjusted': 'ajustement',
+  'applied': 'application',
+  'approved': 'approbation',
+  'archived': 'archivage',
+  'assigned': 'attribution',
+  'canceled': 'annulation',
+  'changed': 'modification',
+  'checked': 'vérification',
+  'closed': 'clôture',
+  'completed': 'clôture',
+  'confirmed': 'confirmation',
+  'counted': 'comptage',
+  'created': 'création',
+  'deleted': 'suppression',
+  'exported': 'export',
+  'failed': 'échec',
+  'offered': 'proposition',
+  'opened': 'ouverture',
+  'prepared': 'préparation',
+  'published': 'publication',
+  'quoted': 'calcul du montant',
+  'reassigned': 'réattribution',
+  'rejected': 'refus',
+  'reordered': 'réorganisation',
+  'refunded': 'remboursement',
+  'requested': 'demande',
+  'returned': 'retour',
+  'saved': 'enregistrement',
+  'submitted': 'soumission',
+  'succeeded': 'réussite',
+  'suspended': 'suspension',
+  'updated': 'mise à jour',
+  'validated': 'validation',
+  'withdrawn': 'retrait',
+  'reactivated': 'réactivation',
+  'ready': 'prête',
+  'preparing': 'en préparation',
+  'received': 'réception',
+  'revoked': 'révocation',
+  'verified': 'vérification',
+};
+
+/// Code d'action serveur (« checkout.quoted ») en libellé lisible ; null si ce n'est pas un code connu.
+String? actionLabel(String code) {
+  final m = RegExp(r'^([a-z]+)\.([a-z_]+)$').firstMatch(code);
+  final entity = m == null ? null : _actionEntities[m[1]];
+  if (entity == null) return null;
+  final verb = _actionVerbs[m![2]] ?? m[2]!.replaceAll('_', ' ');
+  return '$entity — $verb';
+}
+
+/// Valeur technique (rôle, profil, provenance, code d'action) traduite ; sinon la chaîne avec ses UUID raccourcis.
+String technicalLabel(String value) =>
+    _technicalLabels[value] ?? actionLabel(value) ?? shortenIds(value);
 
 /// Date serveur ISO affichée à l'heure locale ; toute autre chaîne reste inchangée.
 String _readableDate(String value) {
@@ -25,6 +158,8 @@ String displayValue(dynamic value) => value == null
     ? (value.isEmpty ? 'Aucun' : value.map(displayValue).join('\n'))
     : value == 'legacy_staff'
     ? 'Personnel historique (à réattribuer)'
+    : value is String
+    ? technicalLabel(value)
     : '$value';
 String fieldLabel(String key) =>
     const {

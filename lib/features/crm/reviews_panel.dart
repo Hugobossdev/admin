@@ -4,6 +4,8 @@ import '../../core/admin_api.dart';
 import '../kitchens/kitchen_widgets.dart';
 import 'crm_write_form.dart';
 
+import 'package:miadounou_admin/features/shell/operation_records.dart';
+
 const reviewLabels = {
   'PENDING': 'À modérer',
   'PUBLISHED': 'Publié',
@@ -181,7 +183,7 @@ class _ReviewsPanelState extends State<ReviewsPanel> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 SelectableText('${row['comment']}'),
-                Text('Commande ${row['orderId']}'),
+                Text('Commande ${shortenIds('${row['orderId']}')}'),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,

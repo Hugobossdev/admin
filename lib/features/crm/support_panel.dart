@@ -7,6 +7,8 @@ import '../../core/admin_api.dart';
 import '../kitchens/kitchen_widgets.dart';
 import '../shell/support_conversation.dart';
 
+import 'package:miadounou_admin/features/shell/operation_records.dart';
+
 class SupportPanel extends StatefulWidget {
   const SupportPanel({super.key, required this.api, required this.isAdmin});
   final AdminApiClient api;
@@ -236,7 +238,7 @@ class _SupportPanelState extends State<SupportPanel> {
         const Divider(),
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text('${r['subject']}'),
+          title: Text(shortenIds('${r['subject']}')),
           subtitle: Text(
             '${supportStatusLabel(r['status'])} · ${supportPriorityLabel(r['priority'])}${r['escalated'] == true ? ' · Escaladé' : ''}\n${r['assigneeId'] == null ? 'Non affecté' : 'Affecté'}${r['deletionRequested'] == true ? ' · Demande de compte' : ''}',
           ),

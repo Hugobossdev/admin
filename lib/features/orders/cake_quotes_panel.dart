@@ -119,7 +119,7 @@ class _CakeQuotesPanelState extends State<CakeQuotesPanel> {
   Widget build(BuildContext context) => ListView(
     padding: const EdgeInsets.all(20),
     children: [
-      Text('Devis Cake', style: Theme.of(context).textTheme.headlineSmall),
+      Text('Devis gâteau', style: Theme.of(context).textTheme.headlineSmall),
       const SizedBox(height: 8),
       const Text(
         'Prix et réalisation validés par la cuisine. Paiement intégral requis avant production ; le stock et la capacité sont revérifiés à l’acceptation.',
@@ -348,7 +348,7 @@ class _CakeQuoteDetailState extends State<CakeQuoteDetail> {
     return AlertDialog(
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: const Text('Devis Cake'),
+      title: const Text('Devis gâteau'),
       content: SizedBox(
         width: 620,
         child: SingleChildScrollView(

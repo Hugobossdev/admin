@@ -16,9 +16,13 @@ class DailyPaidBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final max = days.fold<int>(0, (m, d) => d.paidOrderValue > m ? d.paidOrderValue : m);
+    final max = days.fold<int>(
+      0,
+      (m, d) => d.paidOrderValue > m ? d.paidOrderValue : m,
+    );
     return Semantics(
-      label: 'Valeur payée par jour, du ${_short(days.first.date)} au ${_short(days.last.date)}',
+      label:
+          'Valeur payée par jour, du ${_short(days.first.date)} au ${_short(days.last.date)}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -33,15 +37,23 @@ class DailyPaidBars extends StatelessWidget {
                       message:
                           '${_short(day.date)} · ${formatXof(day.paidOrderValue)} · ${day.paidOrders}/${day.orders} commande(s) payée(s)',
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: days.length > 40 ? 0.5 : 2),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: days.length > 40 ? 0.5 : 2,
+                        ),
                         child: FractionallySizedBox(
                           alignment: Alignment.bottomCenter,
                           // Un jour sans vente garde un trait visible pour rester survolable.
-                          heightFactor: max == 0 ? 0.02 : (day.paidOrderValue / max).clamp(0.02, 1.0),
+                          heightFactor: max == 0
+                              ? 0.02
+                              : (day.paidOrderValue / max).clamp(0.02, 1.0),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: day.paidOrderValue == 0 ? const Color(0xFFE4E7EC) : const Color(0xFFF45D3B),
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                              color: day.paidOrderValue == 0
+                                  ? const Color(0xFFE4E7EC)
+                                  : const Color(0xFFF45D3B),
+                              borderRadius: const BorderRadius.vertical(
+                                top: Radius.circular(4),
+                              ),
                             ),
                           ),
                         ),
@@ -55,8 +67,14 @@ class DailyPaidBars extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(_short(days.first.date), style: const TextStyle(fontSize: 11, color: Color(0xFF667085))),
-              Text(_short(days.last.date), style: const TextStyle(fontSize: 11, color: Color(0xFF667085))),
+              Text(
+                _short(days.first.date),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
+              ),
+              Text(
+                _short(days.last.date),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
+              ),
             ],
           ),
         ],

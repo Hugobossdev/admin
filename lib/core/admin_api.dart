@@ -1033,9 +1033,15 @@ class AdminFinanceSnapshot {
     required this.netCollected,
     required this.pendingRefundAmount,
     required this.ledger,
+    this.simulatedCollected = 0,
+    this.simulatedRefunded = 0,
     this.period,
     this.generatedAt,
   });
+
+  /// Paiements et remboursements simulés (commandes « mock ») : exclus des encaissements.
+  final int simulatedCollected;
+  final int simulatedRefunded;
 
   final AdminReportPeriod? period;
   final DateTime? generatedAt;
@@ -1055,6 +1061,8 @@ class AdminFinanceSnapshot {
         refunded: _int(json['refunded']),
         netCollected: _int(json['netCollected']),
         pendingRefundAmount: _int(json['pendingRefundAmount']),
+        simulatedCollected: _int(json['simulatedCollected']),
+        simulatedRefunded: _int(json['simulatedRefunded']),
         ledger: _maps(json['ledger']),
       );
 }

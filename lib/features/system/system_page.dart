@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../shell/operation_records.dart';
 import '../shell/text_prompt_dialog.dart';
 
 /// Supervision technique. Tout provient de /admin/system/* ; aucune clé ni secret n'y transite.
@@ -74,7 +75,8 @@ class _SystemPageState extends State<SystemPage> {
     } on AdminApiException catch (e) {
       if (mounted) setState(() => error = e.message);
     } catch (_) {
-      if (mounted) setState(() => error = 'Contrôle de cohérence indisponible.');
+      if (mounted)
+        setState(() => error = 'Contrôle de cohérence indisponible.');
     } finally {
       if (mounted) setState(() => consistencyLoading = false);
     }
@@ -93,24 +95,38 @@ class _SystemPageState extends State<SystemPage> {
     if (text == null || !mounted) return;
     setState(() => syncing = true);
     try {
-      final result = await widget.api.post('/admin/system/sync', body: {'reason': text}, authenticated: true);
+      final result = await widget.api.post(
+        '/admin/system/sync',
+        body: {'reason': text},
+        authenticated: true,
+      );
       if (!mounted) return;
       final data = result is Map ? result : const {};
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${data['enqueued'] ?? 0} événement(s) relancé(s), ${data['failed'] ?? 0} échec(s).')),
+        SnackBar(
+          content: Text(
+            '${data['enqueued'] ?? 0} événement(s) relancé(s), ${data['failed'] ?? 0} échec(s).',
+          ),
+        ),
       );
       await load();
     } on AdminApiException catch (e) {
       if (mounted) setState(() => error = e.message);
     } catch (_) {
-      if (mounted) setState(() => error = 'Relance non confirmée. Vérifiez le journal avant de réessayer.');
+      if (mounted)
+        setState(
+          () => error =
+              'Relance non confirmée. Vérifiez le journal avant de réessayer.',
+        );
     } finally {
       if (mounted) setState(() => syncing = false);
     }
   }
 
   List<Map<String, dynamic>> list(Map<String, dynamic>? source, String key) =>
-      source?[key] is List ? (source![key] as List).whereType<Map<String, dynamic>>().toList() : const [];
+      source?[key] is List
+      ? (source![key] as List).whereType<Map<String, dynamic>>().toList()
+      : const [];
 
   String date(Object? value) {
     final parsed = DateTime.tryParse('${value ?? ''}');
@@ -123,13 +139,23 @@ class _SystemPageState extends State<SystemPage> {
   Widget dot(bool ok, String label) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(ok ? Icons.check_circle : Icons.error, size: 16, color: ok ? const Color(0xFF16865D) : const Color(0xFFD94A55)),
+      Icon(
+        ok ? Icons.check_circle : Icons.error,
+        size: 16,
+        color: ok ? const Color(0xFF16865D) : const Color(0xFFD94A55),
+      ),
       const SizedBox(width: 6),
-      Flexible(child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700))),
+      Flexible(
+        child: Text(label, style: const TextStyle(fontWeight: FontWeight.w700)),
+      ),
     ],
   );
 
-  Widget block(String title, List<Widget> children, {List<Widget> actions = const []}) => Padding(
+  Widget block(
+    String title,
+    List<Widget> children, {
+    List<Widget> actions = const [],
+  }) => Padding(
     padding: const EdgeInsets.only(bottom: 14),
     child: Card(
       child: Padding(
@@ -142,7 +168,13 @@ class _SystemPageState extends State<SystemPage> {
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 12,
               children: [
-                Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 ...actions,
               ],
             ),
@@ -161,7 +193,13 @@ class _SystemPageState extends State<SystemPage> {
       children: [
         Expanded(child: left),
         const SizedBox(width: 12),
-        Flexible(child: Text(right, textAlign: TextAlign.end, style: const TextStyle(fontSize: 12, color: Color(0xFF667085)))),
+        Flexible(
+          child: Text(
+            right,
+            textAlign: TextAlign.end,
+            style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+          ),
+        ),
       ],
     ),
   );
@@ -182,7 +220,9 @@ class _SystemPageState extends State<SystemPage> {
         ),
       );
     }
-    final outbox = status?['outbox'] is Map<String, dynamic> ? status!['outbox'] as Map<String, dynamic> : const <String, dynamic>{};
+    final outbox = status?['outbox'] is Map<String, dynamic>
+        ? status!['outbox'] as Map<String, dynamic>
+        : const <String, dynamic>{};
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
       child: Column(
@@ -193,82 +233,206 @@ class _SystemPageState extends State<SystemPage> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text('Supervision API', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-              OutlinedButton.icon(onPressed: loading ? null : load, icon: const Icon(Icons.refresh, size: 18), label: const Text('Actualiser')),
+              const Text(
+                'Supervision API',
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              ),
+              OutlinedButton.icon(
+                onPressed: loading ? null : load,
+                icon: const Icon(Icons.refresh, size: 18),
+                label: const Text('Actualiser'),
+              ),
               if (canSync)
-                FilledButton.icon(onPressed: syncing ? null : sync, icon: const Icon(Icons.sync, size: 18), label: Text(syncing ? 'Relance…' : 'Relancer la synchronisation')),
+                FilledButton.icon(
+                  onPressed: syncing ? null : sync,
+                  icon: const Icon(Icons.sync, size: 18),
+                  label: Text(
+                    syncing ? 'Relance…' : 'Relancer la synchronisation',
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 6),
-          Text('Relevé du ${date(status?['generatedAt'])}. Les clés et secrets ne sont jamais transmis à cet écran.', style: const TextStyle(fontSize: 12, color: Color(0xFF667085))),
+          Text(
+            'Relevé du ${date(status?['generatedAt'])}. Les clés et secrets ne sont jamais transmis à cet écran.',
+            style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+          ),
           const SizedBox(height: 14),
           if (error != null)
-            Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(error!, style: const TextStyle(color: Color(0xFFD94A55)))),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                error!,
+                style: const TextStyle(color: Color(0xFFD94A55)),
+              ),
+            ),
           block('Connexions', [
             for (final item in list(status, 'dependencies'))
-              line(dot(item['status'] == 'up', '${item['name']}'), item['status'] != 'up' ? 'Indisponible' : item['latencyMs'] != null ? '${item['latencyMs']} ms' : 'Vu ${date(item['lastSeenAt'])}'),
+              line(
+                dot(item['status'] == 'up', '${item['name']}'),
+                item['status'] != 'up'
+                    ? 'Indisponible'
+                    : item['latencyMs'] != null
+                    ? '${item['latencyMs']} ms'
+                    : 'Vu ${date(item['lastSeenAt'])}',
+              ),
           ]),
           block('Intégrations', [
             for (final item in list(status, 'integrations'))
-              line(dot(item['configured'] == true, '${item['name']} (${item['mode']})'), item['configured'] == true ? 'Configuré' : 'Non configuré'),
+              line(
+                dot(
+                  item['configured'] == true,
+                  '${item['name']} (${item['mode']})',
+                ),
+                item['configured'] == true ? 'Configuré' : 'Non configuré',
+              ),
           ]),
           block('Réponses des endpoints', [
             for (final item in list(endpoints, 'items'))
-              line(dot(item['ok'] == true, '${item['name']}'), '${item['httpStatus'] ?? 'sans réponse'} · ${item['latencyMs']} ms'),
+              line(
+                dot(item['ok'] == true, '${item['name']}'),
+                '${item['httpStatus'] ?? 'sans réponse'} · ${item['latencyMs']} ms',
+              ),
           ]),
           block('Synchronisation', [
-            line(const Text('Dernière publication'), date(outbox['lastPublishedAt'])),
-            line(const Text('En attente de publication'), '${outbox['pending'] ?? 0}'),
-            line(const Text('Publiés sans traitement'), '${outbox['unprocessed'] ?? 0}'),
-            line(const Text('Webhooks de paiement (24 h)'), '${status?['webhooks24h'] ?? 0}'),
-            line(const Text('Envois push en échec'), '${status?['failedPush'] ?? 0}'),
+            line(
+              const Text('Dernière publication'),
+              date(outbox['lastPublishedAt']),
+            ),
+            line(
+              const Text('En attente de publication'),
+              '${outbox['pending'] ?? 0}',
+            ),
+            line(
+              const Text('Publiés sans traitement'),
+              '${outbox['unprocessed'] ?? 0}',
+            ),
+            line(
+              const Text('Webhooks de paiement (24 h)'),
+              '${status?['webhooks24h'] ?? 0}',
+            ),
+            line(
+              const Text('Envois push en échec'),
+              '${status?['failedPush'] ?? 0}',
+            ),
             for (final q in list(status, 'queues'))
-              line(Text('File ${q['name']}'), q['available'] == true ? '${q['waiting']} en attente · ${q['active']} en cours · ${q['failed']} en échec' : 'Indisponible'),
+              line(
+                Text('File ${q['name']}'),
+                q['available'] == true
+                    ? '${q['waiting']} en attente · ${q['active']} en cours · ${q['failed']} en échec'
+                    : 'Indisponible',
+              ),
             if (list(runs, 'items').isNotEmpty) const Divider(),
             for (final run in list(runs, 'items').take(5))
-              line(Text('${run['actorName']} : ${run['reason']}'), '${date(run['createdAt'])} · ${run['after'] is Map ? (run['after'] as Map)['enqueued'] : 0} relancé(s)'),
+              line(
+                Text('${run['actorName']} : ${run['reason']}'),
+                '${date(run['createdAt'])} · ${run['after'] is Map ? (run['after'] as Map)['enqueued'] : 0} relancé(s)',
+              ),
           ]),
-          block('Écarts API et base de données', [
-            if (consistency == null) const Text('Lance le contrôle pour comparer l’API publique, la base et les compteurs.'),
-            if (consistency != null) ...[
-              line(const Text('Actifs en base / disponibles'), '${(consistency!['database'] as Map?)?['activeProducts']} / ${(consistency!['database'] as Map?)?['availableProducts']}'),
-              line(const Text('Visibles dans l’API publique'), '${(consistency!['api'] as Map?)?['count'] ?? 'injoignable'}'),
-              for (final c in list(consistency, 'checks'))
-                ExpansionTile(
-                  tilePadding: EdgeInsets.zero,
-                  title: dot(c['count'] == 0, '${c['label']} : ${c['count']}'),
-                  children: [
-                    for (final s in (c['samples'] is List ? c['samples'] as List : const []).whereType<Map>())
-                      Align(alignment: Alignment.centerLeft, child: Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('${s['label']}', style: const TextStyle(fontSize: 12)))),
-                    if ((c['count'] is int ? c['count'] as int : 0) > 10) const Align(alignment: Alignment.centerLeft, child: Text('Dix premiers affichés.', style: TextStyle(fontSize: 12))),
-                  ],
+          block(
+            'Écarts API et base de données',
+            [
+              if (consistency == null)
+                const Text(
+                  'Lance le contrôle pour comparer l’API publique, la base et les compteurs.',
                 ),
+              if (consistency != null) ...[
+                line(
+                  const Text('Actifs en base / disponibles'),
+                  '${(consistency!['database'] as Map?)?['activeProducts']} / ${(consistency!['database'] as Map?)?['availableProducts']}',
+                ),
+                line(
+                  const Text('Visibles dans l’API publique'),
+                  '${(consistency!['api'] as Map?)?['count'] ?? 'injoignable'}',
+                ),
+                for (final c in list(consistency, 'checks'))
+                  ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    title: dot(
+                      c['count'] == 0,
+                      '${c['label']} : ${c['count']}',
+                    ),
+                    children: [
+                      for (final s
+                          in (c['samples'] is List
+                                  ? c['samples'] as List
+                                  : const [])
+                              .whereType<Map>())
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 4),
+                            child: Text(
+                              '${s['label']}',
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          ),
+                        ),
+                      if ((c['count'] is int ? c['count'] as int : 0) > 10)
+                        const Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            'Dix premiers affichés.',
+                            style: TextStyle(fontSize: 12),
+                          ),
+                        ),
+                    ],
+                  ),
+              ],
             ],
-          ], actions: [
-            OutlinedButton(onPressed: consistencyLoading ? null : runConsistency, child: Text(consistencyLoading ? 'Contrôle…' : 'Lancer le contrôle')),
-          ]),
+            actions: [
+              OutlinedButton(
+                onPressed: consistencyLoading ? null : runConsistency,
+                child: Text(
+                  consistencyLoading ? 'Contrôle…' : 'Lancer le contrôle',
+                ),
+              ),
+            ],
+          ),
           block('Tâches en échec', [
-            if (list(failed, 'items').isEmpty) const Text('Aucune tâche en échec conservée.'),
+            if (list(failed, 'items').isEmpty)
+              const Text('Aucune tâche en échec conservée.'),
             for (final job in list(failed, 'items'))
-              line(Text('${job['queue']} · ${job['name']} : ${job['message']}'), '${date(job['failedAt'])} · ${job['attempts']} essai(s)'),
+              line(
+                Text('${job['queue']} · ${job['name']} : ${job['message']}'),
+                '${date(job['failedAt'])} · ${job['attempts']} essai(s)',
+              ),
           ]),
           block('Journal d’exécution', [
             if (list(events, 'items').isEmpty) const Text('Aucun événement.'),
             for (final event in list(events, 'items'))
               line(
-                dot((event['processed'] is List && (event['processed'] as List).isNotEmpty), '${event['eventType']}'),
-                '${date(event['occurredAt'])} · ${event['publishedAt'] == null ? 'non publié' : (event['processed'] is List && (event['processed'] as List).isNotEmpty) ? 'traité' : 'publié, non traité'}',
+                dot(
+                  (event['processed'] is List &&
+                      (event['processed'] as List).isNotEmpty),
+                  displayValue(event['eventType']),
+                ),
+                '${date(event['occurredAt'])} · ${event['publishedAt'] == null
+                    ? 'non publié'
+                    : (event['processed'] is List && (event['processed'] as List).isNotEmpty)
+                    ? 'traité'
+                    : 'publié, non traité'}',
               ),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 TextButton(
-                  onPressed: eventsPage > 1 && !loading ? () { eventsPage--; load(); } : null,
+                  onPressed: eventsPage > 1 && !loading
+                      ? () {
+                          eventsPage--;
+                          load();
+                        }
+                      : null,
                   child: const Text('Précédent'),
                 ),
                 Text('Page $eventsPage'),
                 TextButton(
-                  onPressed: events?['hasMore'] == true && !loading ? () { eventsPage++; load(); } : null,
+                  onPressed: events?['hasMore'] == true && !loading
+                      ? () {
+                          eventsPage++;
+                          load();
+                        }
+                      : null,
                   child: const Text('Suivant'),
                 ),
               ],

@@ -22,12 +22,19 @@ class StockTakePage extends StatelessWidget {
       children: [
         const Padding(
           padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
-          child: Text('Inventaire', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+          child: Text(
+            'Inventaire',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+          ),
         ),
         const TabBar(
           isScrollable: true,
           tabAlignment: TabAlignment.start,
-          tabs: [Tab(text: 'À compter'), Tab(text: 'Inventaires'), Tab(text: 'Mouvements')],
+          tabs: [
+            Tab(text: 'À compter'),
+            Tab(text: 'Inventaires'),
+            Tab(text: 'Mouvements'),
+          ],
         ),
         Expanded(
           child: TabBarView(
@@ -43,10 +50,15 @@ class StockTakePage extends StatelessWidget {
   );
 }
 
-Future<void> openInventorySession(BuildContext context, AdminApiClient api, String id) =>
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => InventorySessionPage(api: api, id: id)),
-    );
+Future<void> openInventorySession(
+  BuildContext context,
+  AdminApiClient api,
+  String id,
+) => Navigator.of(context).push(
+  MaterialPageRoute<void>(
+    builder: (_) => InventorySessionPage(api: api, id: id),
+  ),
+);
 
 String _query(Map<String, String?> values) => Uri(
   queryParameters: {
@@ -82,9 +94,11 @@ mixin _PagedList<T extends StatefulWidget> on State<T> {
       if (result is! Map<String, dynamic>) throw const FormatException();
       setState(() => data = result);
     } on AdminApiException catch (e) {
-      if (mounted && generation == _generation) setState(() => error = e.message);
+      if (mounted && generation == _generation)
+        setState(() => error = e.message);
     } catch (_) {
-      if (mounted && generation == _generation) setState(() => error = 'Données illisibles.');
+      if (mounted && generation == _generation)
+        setState(() => error = 'Données illisibles.');
     } finally {
       if (mounted && generation == _generation) setState(() => loading = false);
     }
@@ -100,14 +114,30 @@ mixin _PagedList<T extends StatefulWidget> on State<T> {
     crossAxisAlignment: WrapCrossAlignment.center,
     spacing: 8,
     children: [
-      Text('${data?['total'] ?? 0} résultat(s) · page $page', style: const TextStyle(fontSize: 12, color: Color(0xFF667085))),
-      TextButton(onPressed: page > 1 && !loading ? () => goToPage(page - 1) : null, child: const Text('Précédent')),
-      TextButton(onPressed: data?['hasMore'] == true && !loading ? () => goToPage(page + 1) : null, child: const Text('Suivant')),
+      Text(
+        '${data?['total'] ?? 0} résultat(s) · page $page',
+        style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+      ),
+      TextButton(
+        onPressed: page > 1 && !loading ? () => goToPage(page - 1) : null,
+        child: const Text('Précédent'),
+      ),
+      TextButton(
+        onPressed: data?['hasMore'] == true && !loading
+            ? () => goToPage(page + 1)
+            : null,
+        child: const Text('Suivant'),
+      ),
     ],
   );
 
-  Widget body(List<Widget> header, Widget Function(Map<String, dynamic>) row, String empty) {
-    if (loading && data == null) return const Center(child: CircularProgressIndicator());
+  Widget body(
+    List<Widget> header,
+    Widget Function(Map<String, dynamic>) row,
+    String empty,
+  ) {
+    if (loading && data == null)
+      return const Center(child: CircularProgressIndicator());
     if (error != null && data == null) {
       return Center(
         child: Column(
@@ -115,7 +145,11 @@ mixin _PagedList<T extends StatefulWidget> on State<T> {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: Text(error!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFFD94A55))),
+              child: Text(
+                error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Color(0xFFD94A55)),
+              ),
             ),
             TextButton(onPressed: load, child: const Text('Réessayer')),
           ],
@@ -128,8 +162,19 @@ mixin _PagedList<T extends StatefulWidget> on State<T> {
         padding: const EdgeInsets.all(16),
         children: [
           ...header,
-          if (error != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(error!, style: const TextStyle(color: Color(0xFFD94A55)))),
-          if (items.isEmpty) Padding(padding: const EdgeInsets.all(32), child: Center(child: Text(empty, textAlign: TextAlign.center))),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Text(
+                error!,
+                style: const TextStyle(color: Color(0xFFD94A55)),
+              ),
+            ),
+          if (items.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: Center(child: Text(empty, textAlign: TextAlign.center)),
+            ),
           for (final item in items) row(item),
           pager(),
         ],
@@ -146,7 +191,8 @@ class _ToCountTab extends StatefulWidget {
   State<_ToCountTab> createState() => _ToCountTabState();
 }
 
-class _ToCountTabState extends State<_ToCountTab> with _PagedList<_ToCountTab>, AutomaticKeepAliveClientMixin {
+class _ToCountTabState extends State<_ToCountTab>
+    with _PagedList<_ToCountTab>, AutomaticKeepAliveClientMixin {
   String search = '';
   Timer? debounce;
   bool busy = false;
@@ -155,9 +201,11 @@ class _ToCountTabState extends State<_ToCountTab> with _PagedList<_ToCountTab>, 
   @override
   AdminApiClient get api => widget.api;
   @override
-  String get path => '/admin/inventory/unknown-stock?${_query({'page': '$page', 'limit': '25', 'kitchenId': widget.kitchenId, 'search': search})}';
+  String get path =>
+      '/admin/inventory/unknown-stock?${_query({'page': '$page', 'limit': '25', 'kitchenId': widget.kitchenId, 'search': search})}';
 
-  bool get canOpen => widget.api.allows('inventory.write') && widget.kitchenId != null;
+  bool get canOpen =>
+      widget.api.allows('inventory.write') && widget.kitchenId != null;
 
   @override
   void initState() {
@@ -176,17 +224,27 @@ class _ToCountTabState extends State<_ToCountTab> with _PagedList<_ToCountTab>, 
     try {
       final created = await widget.api.post(
         '/admin/inventory/sessions',
-        body: {'kitchenId': widget.kitchenId, 'productId': ?productId, 'categoryId': ?categoryId},
+        body: {
+          'kitchenId': widget.kitchenId,
+          'productId': ?productId,
+          'categoryId': ?categoryId,
+        },
         authenticated: true,
         idempotencyKey: widget.api.newMutationKey(),
       );
       if (!mounted) return;
       if (created is Map && created['id'] is String) {
-        await openInventorySession(context, widget.api, created['id'] as String);
+        await openInventorySession(
+          context,
+          widget.api,
+          created['id'] as String,
+        );
         if (mounted) await load();
       }
     } on AdminApiException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -197,7 +255,9 @@ class _ToCountTabState extends State<_ToCountTab> with _PagedList<_ToCountTab>, 
     try {
       categories = (await widget.api.fetchCategories()).items;
     } on AdminApiException catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      if (mounted)
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(e.message)));
       return;
     }
     if (!mounted) return;
@@ -212,14 +272,27 @@ class _ToCountTabState extends State<_ToCountTab> with _PagedList<_ToCountTab>, 
             isExpanded: true,
             decoration: const InputDecoration(labelText: 'Périmètre'),
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('Toute la cuisine sélectionnée')),
-              for (final c in categories) DropdownMenuItem<String?>(value: c.id, child: Text('Catégorie : ${c.name}')),
+              const DropdownMenuItem<String?>(
+                value: null,
+                child: Text('Toute la cuisine sélectionnée'),
+              ),
+              for (final c in categories)
+                DropdownMenuItem<String?>(
+                  value: c.id,
+                  child: Text('Catégorie : ${c.name}'),
+                ),
             ],
             onChanged: (value) => setLocal(() => category = value),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog, false), child: const Text('Annuler')),
-            FilledButton(onPressed: () => Navigator.pop(dialog, true), child: const Text('Ouvrir')),
+            TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Annuler'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('Ouvrir'),
+            ),
           ],
         ),
       ),
@@ -234,7 +307,12 @@ class _ToCountTabState extends State<_ToCountTab> with _PagedList<_ToCountTab>, 
       runSpacing: 8,
       children: [
         for (final e in values.entries)
-          InventoryPill('${e.value} · ${e.key == 'STALE' ? 'Comptage obsolète' : stockStatusLabel(e.key == 'ABSENT' ? null : e.key)}', e.key == 'STALE' ? const Color(0xFFB7791F) : const Color(0xFF667085)),
+          InventoryPill(
+            '${e.value} · ${e.key == 'STALE' ? 'Comptage obsolète' : stockStatusLabel(e.key == 'ABSENT' ? null : e.key)}',
+            e.key == 'STALE'
+                ? const Color(0xFFB7791F)
+                : const Color(0xFF667085),
+          ),
       ],
     );
   }
@@ -255,16 +333,37 @@ class _ToCountTabState extends State<_ToCountTab> with _PagedList<_ToCountTab>, 
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('${item['name']}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                  Text(
+                    '${item['name']}',
+                    style: const TextStyle(fontWeight: FontWeight.w800),
+                  ),
                   const SizedBox(height: 4),
-                  Text('${item['category'] is Map ? (item['category'] as Map)['name'] : 'Sans catégorie'} · valeur enregistrée, non comptée : ${item['stockQuantity']}', style: const TextStyle(fontSize: 12, color: Color(0xFF667085))),
+                  Text(
+                    '${item['category'] is Map ? (item['category'] as Map)['name'] : 'Sans catégorie'} · valeur enregistrée, non comptée : ${item['stockQuantity']}',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF667085),
+                    ),
+                  ),
                   const SizedBox(height: 6),
                   Wrap(
                     spacing: 6,
                     children: [
-                      InventoryPill(item['reason'] == 'STALE' ? 'Comptage obsolète' : stockStatusLabel(item['stockStatus']), item['reason'] == 'STALE' ? const Color(0xFFB7791F) : const Color(0xFF667085)),
-                      if (item['available'] != true) const InventoryPill('Indisponible', Color(0xFF667085)),
-                      if (inSession) const InventoryPill('Inventaire en cours', Color(0xFF2583D8)),
+                      InventoryPill(
+                        item['reason'] == 'STALE'
+                            ? 'Comptage obsolète'
+                            : stockStatusLabel(item['stockStatus']),
+                        item['reason'] == 'STALE'
+                            ? const Color(0xFFB7791F)
+                            : const Color(0xFF667085),
+                      ),
+                      if (item['available'] != true)
+                        const InventoryPill('Indisponible', Color(0xFF667085)),
+                      if (inSession)
+                        const InventoryPill(
+                          'Inventaire en cours',
+                          Color(0xFF2583D8),
+                        ),
                     ],
                   ),
                 ],
@@ -273,13 +372,22 @@ class _ToCountTabState extends State<_ToCountTab> with _PagedList<_ToCountTab>, 
             if (inSession)
               OutlinedButton(
                 onPressed: () async {
-                  await openInventorySession(context, widget.api, item['activeSessionId'] as String);
+                  await openInventorySession(
+                    context,
+                    widget.api,
+                    item['activeSessionId'] as String,
+                  );
                   if (mounted) await load();
                 },
                 child: const Text('Ouvrir l’inventaire'),
               )
             else if (canOpen)
-              OutlinedButton(onPressed: busy ? null : () => open(productId: item['id'] as String), child: const Text('Compter ce produit')),
+              OutlinedButton(
+                onPressed: busy
+                    ? null
+                    : () => open(productId: item['id'] as String),
+                child: const Text('Compter ce produit'),
+              ),
           ],
         ),
       ),
@@ -291,22 +399,43 @@ class _ToCountTabState extends State<_ToCountTab> with _PagedList<_ToCountTab>, 
     super.build(context);
     return body(
       [
-        const Text('Produits sans comptage réel ou au comptage trop ancien. Ces valeurs ne sont pas du stock réel : seul un inventaire validé les rend fiables.', style: TextStyle(fontSize: 13, color: Color(0xFF667085))),
+        const Text(
+          'Produits sans comptage réel ou au comptage trop ancien. Ces valeurs ne sont pas du stock réel : seul un inventaire validé les rend fiables.',
+          style: TextStyle(fontSize: 13, color: Color(0xFF667085)),
+        ),
         const SizedBox(height: 12),
         if (widget.kitchenId == null)
-          const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Choisissez une cuisine pour ouvrir un inventaire.', style: TextStyle(fontWeight: FontWeight.w700))),
+          const Padding(
+            padding: EdgeInsets.only(bottom: 10),
+            child: Text(
+              'Choisissez une cuisine pour ouvrir un inventaire.',
+              style: TextStyle(fontWeight: FontWeight.w700),
+            ),
+          ),
         Wrap(
           spacing: 10,
           runSpacing: 10,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            if (canOpen) FilledButton.icon(onPressed: busy ? null : chooseScope, icon: const Icon(Icons.add, size: 18), label: const Text('Nouvel inventaire')),
-            OutlinedButton.icon(onPressed: loading ? null : load, icon: const Icon(Icons.refresh, size: 18), label: const Text('Actualiser')),
+            if (canOpen)
+              FilledButton.icon(
+                onPressed: busy ? null : chooseScope,
+                icon: const Icon(Icons.add, size: 18),
+                label: const Text('Nouvel inventaire'),
+              ),
+            OutlinedButton.icon(
+              onPressed: loading ? null : load,
+              icon: const Icon(Icons.refresh, size: 18),
+              label: const Text('Actualiser'),
+            ),
           ],
         ),
         const SizedBox(height: 12),
         TextField(
-          decoration: const InputDecoration(prefixIcon: Icon(Icons.search), hintText: 'Rechercher un produit…'),
+          decoration: const InputDecoration(
+            prefixIcon: Icon(Icons.search),
+            hintText: 'Rechercher un produit…',
+          ),
           onChanged: (value) {
             debounce?.cancel();
             debounce = Timer(const Duration(milliseconds: 350), () {
@@ -334,14 +463,16 @@ class _SessionsTab extends StatefulWidget {
   State<_SessionsTab> createState() => _SessionsTabState();
 }
 
-class _SessionsTabState extends State<_SessionsTab> with _PagedList<_SessionsTab>, AutomaticKeepAliveClientMixin {
+class _SessionsTabState extends State<_SessionsTab>
+    with _PagedList<_SessionsTab>, AutomaticKeepAliveClientMixin {
   String? status;
   @override
   bool get wantKeepAlive => true;
   @override
   AdminApiClient get api => widget.api;
   @override
-  String get path => '/admin/inventory/sessions?${_query({'page': '$page', 'limit': '25', 'kitchenId': widget.kitchenId, 'status': status})}';
+  String get path =>
+      '/admin/inventory/sessions?${_query({'page': '$page', 'limit': '25', 'kitchenId': widget.kitchenId, 'status': status})}';
 
   @override
   void initState() {
@@ -350,7 +481,9 @@ class _SessionsTabState extends State<_SessionsTab> with _PagedList<_SessionsTab
   }
 
   Widget row(Map<String, dynamic> item) {
-    final progress = item['progress'] is Map ? item['progress'] as Map : const {};
+    final progress = item['progress'] is Map
+        ? item['progress'] as Map
+        : const {};
     return Card(
       child: ListTile(
         onTap: () async {
@@ -361,13 +494,21 @@ class _SessionsTabState extends State<_SessionsTab> with _PagedList<_SessionsTab
           spacing: 8,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(inventoryScopeLabel(item['scope']), style: const TextStyle(fontWeight: FontWeight.w800)),
-            InventoryPill(inventoryStatusLabel(item['status']), inventoryStatusColor(item['status'])),
+            Text(
+              inventoryScopeLabel(item['scope']),
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+            InventoryPill(
+              inventoryStatusLabel(item['status']),
+              inventoryStatusColor(item['status']),
+            ),
           ],
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
-          child: Text('${item['kitchenName']}\n${progress['counted']}/${progress['total']} comptés · ${progress['withVariance']} écart(s) · ouvert par ${item['createdByName'] ?? 'inconnu'} le ${inventoryDate(item['createdAt'])}'),
+          child: Text(
+            '${item['kitchenName']}\n${progress['counted']}/${progress['total']} comptés · ${progress['withVariance']} écart(s) · ouvert par ${item['createdByName'] ?? 'inconnu'} le ${inventoryDate(item['createdAt'])}',
+          ),
         ),
         trailing: const Icon(Icons.chevron_right),
       ),
@@ -388,7 +529,16 @@ class _SessionsTabState extends State<_SessionsTab> with _PagedList<_SessionsTab
             decoration: const InputDecoration(labelText: 'Statut'),
             items: [
               const DropdownMenuItem<String?>(value: null, child: Text('Tous')),
-              for (final s in const ['OPEN', 'SUBMITTED', 'VALIDATED', 'CANCELED']) DropdownMenuItem<String?>(value: s, child: Text(inventoryStatusLabel(s))),
+              for (final s in const [
+                'OPEN',
+                'SUBMITTED',
+                'VALIDATED',
+                'CANCELED',
+              ])
+                DropdownMenuItem<String?>(
+                  value: s,
+                  child: Text(inventoryStatusLabel(s)),
+                ),
             ],
             onChanged: (value) {
               status = value;
@@ -413,14 +563,16 @@ class _MovementsTab extends StatefulWidget {
   State<_MovementsTab> createState() => _MovementsTabState();
 }
 
-class _MovementsTabState extends State<_MovementsTab> with _PagedList<_MovementsTab>, AutomaticKeepAliveClientMixin {
+class _MovementsTabState extends State<_MovementsTab>
+    with _PagedList<_MovementsTab>, AutomaticKeepAliveClientMixin {
   String? kind;
   @override
   bool get wantKeepAlive => true;
   @override
   AdminApiClient get api => widget.api;
   @override
-  String get path => '/admin/inventory/movements?${_query({'page': '$page', 'limit': '25', 'kitchenId': widget.kitchenId, 'kind': kind})}';
+  String get path =>
+      '/admin/inventory/movements?${_query({'page': '$page', 'limit': '25', 'kitchenId': widget.kitchenId, 'kind': kind})}';
 
   @override
   void initState() {
@@ -442,7 +594,22 @@ class _MovementsTabState extends State<_MovementsTab> with _PagedList<_Movements
             decoration: const InputDecoration(labelText: 'Type de mouvement'),
             items: [
               const DropdownMenuItem<String?>(value: null, child: Text('Tous')),
-              for (final k in const ['INVENTORY', 'COUNT', 'ADJUSTMENT', 'RESERVATION', 'RELEASE', 'CONSUMPTION', 'RESTOCK', 'CREATION', 'BASELINE', 'NON_ATTRIBUE']) DropdownMenuItem<String?>(value: k, child: Text(movementKindLabel(k))),
+              for (final k in const [
+                'INVENTORY',
+                'COUNT',
+                'ADJUSTMENT',
+                'RESERVATION',
+                'RELEASE',
+                'CONSUMPTION',
+                'RESTOCK',
+                'CREATION',
+                'BASELINE',
+                'NON_ATTRIBUE',
+              ])
+                DropdownMenuItem<String?>(
+                  value: k,
+                  child: Text(movementKindLabel(k)),
+                ),
             ],
             onChanged: (value) {
               kind = value;
@@ -453,7 +620,16 @@ class _MovementsTabState extends State<_MovementsTab> with _PagedList<_Movements
         ),
         const SizedBox(height: 12),
       ],
-      (item) => Card(child: StockMovementTile(item: item, onTap: () => showProductStockHistory(context, widget.api, item['productId'] as String))),
+      (item) => Card(
+        child: StockMovementTile(
+          item: item,
+          onTap: () => showProductStockHistory(
+            context,
+            widget.api,
+            item['productId'] as String,
+          ),
+        ),
+      ),
       'Aucun mouvement pour ces critères.',
     );
   }

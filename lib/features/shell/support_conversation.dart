@@ -12,6 +12,8 @@ import '../crm/customer_detail.dart';
 import '../dispatch/dispatch_detail.dart';
 import '../kitchens/kitchen_widgets.dart';
 
+import 'package:miadounou_admin/features/shell/operation_records.dart';
+
 String supportStatusLabel(dynamic status) =>
     const {
       'OPEN': 'Ouvert',
@@ -223,7 +225,10 @@ class _SupportConversationState extends State<SupportConversation> {
         account = d['accountRequest'];
     return [
       if (t is Map) ...[
-        Text('${t['subject']}', style: Theme.of(context).textTheme.titleMedium),
+        Text(
+          shortenIds('${t['subject']}'),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
         const SizedBox(height: 8),
         Text(
           '${supportStatusLabel(t['status'])} · Priorité ${supportPriorityLabel(t['priority']).toLowerCase()}${t['escalated'] == true ? ' · Escaladé' : ''}',
@@ -233,7 +238,9 @@ class _SupportConversationState extends State<SupportConversation> {
         ),
       ],
       if (customer is Map)
-        Text('Client : ${customer['displayName'] ?? customer['id']}'),
+        Text(
+          'Client : ${customer['displayName'] ?? shortenIds('${customer['id']}')}',
+        ),
       if (account is Map) ...[
         const SizedBox(height: 12),
         Text('Demande de compte : ${accountStageLabel(account['stage'])}'),

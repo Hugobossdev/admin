@@ -48,19 +48,28 @@ class _TextPromptDialogState extends State<TextPromptDialog> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (widget.detail != null) ...[Text(widget.detail!), const SizedBox(height: 12)],
+        if (widget.detail != null) ...[
+          Text(widget.detail!),
+          const SizedBox(height: 12),
+        ],
         TextField(
           controller: input,
           autofocus: true,
           minLines: 1,
           maxLines: widget.multiline ? 3 : 1,
-          decoration: InputDecoration(labelText: widget.label, errorText: error),
+          decoration: InputDecoration(
+            labelText: widget.label,
+            errorText: error,
+          ),
           onSubmitted: widget.multiline ? null : (_) => submit(),
         ),
       ],
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: Text(widget.cancel)),
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(widget.cancel),
+      ),
       FilledButton(onPressed: submit, child: Text(widget.action)),
     ],
   );

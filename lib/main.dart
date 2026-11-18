@@ -40,6 +40,8 @@ import 'features/orders/option_availability.dart';
 import 'features/orders/management/order_vocabulary.dart';
 import 'features/shell/daily_paid_bars.dart';
 
+import 'package:miadounou_admin/features/shell/operation_records.dart';
+
 void main() => runApp(const MiadounouAdminApp());
 
 String reportSync(DateTime? date) => date == null
@@ -1911,7 +1913,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     NavEntry('Assistant IA', Icons.auto_awesome_outlined, 15),
     NavEntry('Paramètres', Icons.settings_outlined, 16),
     NavEntry('Assistance', Icons.support_agent_outlined, 17),
-    NavEntry('Devis Cake', Icons.cake_outlined, 18),
+    NavEntry('Devis gâteau', Icons.cake_outlined, 18),
     NavEntry('Supervision API', Icons.monitor_heart_outlined, 19),
     NavEntry('Supervision EXPRESS', Icons.local_shipping_outlined, 21),
   ];
@@ -2405,7 +2407,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     13 => ReportsPage(store: widget.store),
     14 => AuditPage(store: widget.store),
     18 => const PageFrame(
-      title: 'Devis Cake',
+      title: 'Devis gâteau',
       subtitle: 'Connexion requise',
       child: Text(
         'Connecte-toi au Core API pour consulter les demandes de devis Cake.',
@@ -3680,7 +3682,7 @@ class _OrdersPageState extends State<OrdersPage> {
     context: context,
     builder: (context) => StatefulBuilder(
       builder: (context, setDialogState) => AlertDialog(
-        title: Text('${order.id} · ${order.customer}'),
+        title: Text('${shortenIds(order.id)} · ${order.customer}'),
         content: SizedBox(
           width: 520,
           child: SingleChildScrollView(
@@ -3818,7 +3820,7 @@ class _OrdersPageState extends State<OrdersPage> {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Annuler ${order.id} ?'),
+        title: Text('Annuler ${shortenIds(order.id)} ?'),
         content: const Text(
           'Cette action est simulée et sera ajoutée à l’historique de la commande.',
         ),
@@ -4289,7 +4291,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
               onChanged: controller.searchChanged,
               decoration: const InputDecoration(
                 prefixIcon: Icon(Icons.search),
-                hintText: 'UUID complet du ticket / commande ou instruction…',
+                hintText: 'N° de commande (#04ED7838) ou instruction…',
               ),
             ),
             const SizedBox(height: 12),
@@ -4536,7 +4538,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
             children: [
               Expanded(
                 child: Text(
-                  ticket.orderId,
+                  shortenIds(ticket.orderId),
                   style: const TextStyle(fontWeight: FontWeight.w800),
                 ),
               ),
@@ -6805,7 +6807,7 @@ class DispatchPage extends StatelessWidget {
         ),
       ),
       title: Text(
-        order.id,
+        shortenIds(order.id),
         style: const TextStyle(fontWeight: FontWeight.bold),
       ),
       subtitle: Text('${order.customer} · ${order.zone} · ${order.items}'),
@@ -6833,7 +6835,7 @@ class DispatchPage extends StatelessWidget {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Affecter ${order.id}'),
+        title: Text('Affecter ${shortenIds(order.id)}'),
         content: SizedBox(
           width: 420,
           child: available.isEmpty
@@ -7346,6 +7348,17 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                       ),
                     ),
                   if (summary != null) _summaryCards(summary),
+                  if (summary != null &&
+                      (summary.simulatedCollected > 0 ||
+                          summary.simulatedRefunded > 0))
+                    Padding(
+                      key: const ValueKey('finance-simulated'),
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Text(
+                        'Hors totaux : paiements simulés (test) ${formatXof(summary.simulatedCollected)}, remboursements simulés ${formatXof(summary.simulatedRefunded)}. Ce n’est pas de l’argent reçu.',
+                        style: const TextStyle(color: Color(0xFF667085)),
+                      ),
+                    ),
                   const SizedBox(height: 8),
                   Text(
                     summary?.period?.label ?? 'Période serveur indisponible',
@@ -7399,6 +7412,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
       StatCard(
         label: 'Encaissements confirmés',
         value: formatXof(summary.grossCollected),
+        trend: 'Hors paiements simulés',
         icon: Icons.trending_up,
         color: const Color(0xFF16865D),
       ),
@@ -7532,7 +7546,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           subtitle: Text(
-            '${payment.orderId} · ${payment.createdAt?.toLocal().toString().substring(0, 16) ?? '—'}',
+            '${shortenIds(payment.orderId)} · ${payment.createdAt?.toLocal().toString().substring(0, 16) ?? '—'}',
           ),
           trailing: LabelPill(
             label: payment.status,
@@ -7560,7 +7574,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
             '${formatXof(refund.amount)} · ${refundStatusLabel(refund.status)}',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
-          subtitle: Text('${refund.orderId} · ${refund.reason}'),
+          subtitle: Text('${shortenIds(refund.orderId)} · ${refund.reason}'),
           trailing:
               refund.status == 'MANUAL_REQUIRED' &&
                   widget.api.allows('finance.refund')
@@ -7646,7 +7660,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Détail financier · ${detail.order.id}'),
+        title: Text('Détail financier · ${shortenIds(detail.order.id)}'),
         content: SizedBox(
           width: 560,
           child: SingleChildScrollView(

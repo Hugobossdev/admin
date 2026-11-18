@@ -134,7 +134,9 @@ void main() {
     final sync = AdminLiveSync(_client(['orders.read']));
     addTearDown(sync.dispose);
     await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: LiveSyncBar(sync: sync))),
+      MaterialApp(
+        home: Scaffold(body: LiveSyncBar(sync: sync)),
+      ),
     );
     expect(find.textContaining('sans abonnement WebSocket'), findsNothing);
     expect(find.textContaining('60 s'), findsOneWidget);

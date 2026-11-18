@@ -1,3 +1,5 @@
+import '../shell/operation_records.dart';
+
 String dispatchLabel(Object? value) =>
     const {
       'CONFIRMED': 'Confirmée',
@@ -58,7 +60,7 @@ String dispatchLabel(Object? value) =>
       'BICYCLE': 'Vélo',
       'CAR': 'Voiture',
     }[value] ??
-    '${value ?? 'Non renseigné'}';
+    (value == null ? 'Non renseigné' : shortenIds('$value'));
 
 String candidateReason(Map<String, dynamic> row, {bool offer = false}) {
   final reasons = (row['reasons'] as List? ?? [])
