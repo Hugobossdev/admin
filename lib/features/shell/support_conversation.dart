@@ -239,7 +239,7 @@ class _SupportConversationState extends State<SupportConversation> {
       ],
       if (customer is Map)
         Text(
-          'Client : ${customer['displayName'] ?? shortenIds('${customer['id']}')}',
+          '${customer['role'] == 'DRIVER' ? 'Livreur' : 'Client'} : ${customer['displayName'] ?? shortenIds('${customer['id']}')}',
         ),
       if (account is Map) ...[
         const SizedBox(height: 12),

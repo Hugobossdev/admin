@@ -19,6 +19,7 @@ import 'features/production/ticket_detail.dart';
 import 'features/identity/enrollment.dart';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'core/admin_api.dart';
 import 'core/money.dart';
@@ -200,6 +201,9 @@ class _MiadounouAdminAppState extends State<MiadounouAdminApp> {
       title: 'MIADOUNOU Admin',
       debugShowCheckedModeBanner: false,
       theme: adminTheme(),
+      locale: const Locale('fr'),
+      supportedLocales: const [Locale('fr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
     );
   }
 }
@@ -4240,7 +4244,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
         title: 'Poste de cuisine',
         subtitle: controller.busy
             ? 'Chargement du KDS…'
-            : '${controller.total} tickets · suivi de préparation',
+            : '${controller.total} ticket${controller.total > 1 ? 's' : ''} · suivi de préparation',
         actions: [
           OutlinedButton.icon(
             onPressed: controller.busy ? null : controller.load,

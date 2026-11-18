@@ -1851,3 +1851,10 @@ Prochaine tâche recommandée : après connexion utilisateur, tester dashboard, 
 - Rapport provisoire central : docs/maintenance/ADMIN_VISUAL_QA_20261104.md ; captures et preuves : docs/testing/evidence/admin-visual-20261104/. Suite : connexion directe, recette des modules autorisés, corrections/validation, empreintes finales, rapport terminé. Services et fenêtre de test disponibles.
 
 - Diagnostic après erreur signalée : pas de message ni de requête login observés dans Chromium de test, pas d'événement login/MFA récent dans l'API. API et configuration MFA disponibles, un ADMIN actif configuré (compteurs READ ONLY sans identité ni secret). Message exact demandé au propriétaire ; aucune récupération ou modification de compte lancée.
+
+## 2026-11-18 (soir) — Corrections de l'audit complet
+
+- Langue française (`flutter_localizations`, `locale: fr`) ; « Stock non compté » ; « 1 ticket » ; « ticket(s) ouvert(s) ».
+- `AdminApiClient` : renouvellement du jeton d'accès à 90 % de `expiresIn`, avant la requête, au lieu d'un 401 suivi d'un renouvellement. Sans `expiresIn`, comportement précédent (renouvellement sur 401).
+- Tests : `flutter test` 319 réussis, 2 ignorés ; nouveau `test/access_token_renewal_test.dart`. Carte du Dispatch : non reproduite (voir `docs/audits/AUDIT_COMPLET_20261118.md`). Non commité.
+- 2026-11-18 (suite) : conversation d'assistance : l'auteur s'affiche « Livreur » ou « Client » selon `customer.role` (tickets ouverts depuis Dely). Tests support/CRM 20 réussis.

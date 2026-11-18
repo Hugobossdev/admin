@@ -282,7 +282,7 @@ class AdminDashboardAlert {
       '$count mouvement(s) de stock sans origine déclarée : à examiner',
     'OUTBOX_BACKLOG' => '$count événement(s) en attente de synchronisation',
     'STOCK_UNKNOWN' =>
-      '$count produit(s) actif(s) au stock non compté (valeur de test ou absente) : faire un comptage réel',
+      '$count produit(s) actif(s) au stock non compté (déclaré, de test ou absent) : faire un comptage réel',
     _ => '$count alerte(s) $code',
   };
 }
@@ -1499,6 +1499,7 @@ class AdminApiClient {
     _refreshing = null;
     accessToken = null;
     refreshToken = null;
+    _accessExpiresAt = null;
     sessionError = message;
     permissions = null;
     kitchenScope.reset();
@@ -1516,6 +1517,12 @@ class AdminApiClient {
   String? accessToken;
   String? refreshToken;
   Future<void>? _refreshing;
+  // Renewed slightly before expiry so requests do not collect a 401 first.
+  DateTime? _accessExpiresAt;
+
+  void _setAccessExpiry(Object? seconds) => _accessExpiresAt = seconds is num
+      ? DateTime.now().add(Duration(seconds: seconds.toInt() * 9 ~/ 10))
+      : null;
 
   Future<void> login({
     required String email,
@@ -1552,6 +1559,7 @@ class AdminApiClient {
     }
     accessToken = access;
     refreshToken = refresh;
+    _setAccessExpiry(payload['expiresIn']);
     sessionError = null;
   }
 
@@ -2506,6 +2514,13 @@ class AdminApiClient {
     String? idempotencyKey,
   }) async {
     method = method.toUpperCase();
+    final expiresAt = _accessExpiresAt;
+    if (authenticated &&
+        refreshToken != null &&
+        expiresAt != null &&
+        !DateTime.now().isBefore(expiresAt)) {
+      await _refreshAccessToken();
+    }
     final frozenBody = body == null ? null : jsonDecode(jsonEncode(body));
     var uri = _baseUri.resolve(path.startsWith('/') ? path.substring(1) : path);
     final revision = kitchenScope.revision;
@@ -2730,6 +2745,7 @@ class AdminApiClient {
       }
       accessToken = payload['accessToken'] as String;
       refreshToken = payload['refreshToken'] as String;
+      _setAccessExpiry(payload['expiresIn']);
     } catch (_) {
       // A lost refresh response may already have rotated the secret. Never
       // retry that old refresh token; require a new authenticated login.
@@ -3776,6 +3792,6 @@ String stockStateLabel(String? state) => switch (state) {
   'FAIBLE' => 'Stock faible',
   'RUPTURE' => 'Rupture',
   'INDISPONIBLE' => 'Indisponible',
-  'INCONNU' => 'Stock inconnu (non compté)',
+  'INCONNU' => 'Stock non compté',
   _ => 'État de stock non fourni',
 };

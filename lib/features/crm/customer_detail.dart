@@ -265,7 +265,7 @@ class _CustomerDetailState extends State<CustomerDetail> {
                       if (d['activity']['activeOrders'] != null)
                         Text('${d['activity']['activeOrders']} en cours'),
                       if (d['activity']['openTickets'] != null)
-                        Text('${d['activity']['openTickets']} tickets ouverts'),
+                        Text('${d['activity']['openTickets']} ticket(s) ouvert(s)'),
                     ],
                   ),
                 if (d['loyalty'] is Map) ...[
