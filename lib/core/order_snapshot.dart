@@ -71,6 +71,7 @@ class AdminOrderedItem {
     this.removals = const [],
     this.cakeMessage = '',
     this.referenceImageUrl = '',
+    this.hasReferencePhoto = false,
     this.manualDescription = '',
     required this.productVersion,
     this.unitPrice,
@@ -95,6 +96,9 @@ class AdminOrderedItem {
   final bool allergensKnown;
   final bool allergensVerified;
   final String cakeMessage, referenceImageUrl, manualDescription;
+
+  /// A customer photo is attached (viewable from the cake quote).
+  final bool hasReferencePhoto;
   final int? productVersion;
 
   factory AdminOrderedItem.fromJson(Map<String, dynamic> json) =>
@@ -142,6 +146,9 @@ class AdminOrderedItem {
         referenceImageUrl: json['cake'] is Map
             ? _text(json['cake']['referenceImageUrl'])
             : '',
+        hasReferencePhoto:
+            json['cake'] is Map &&
+            json['cake']['referenceImageFileId'] is String,
         manualDescription: _text(json['manualDescription']),
         allergensVerified:
             json['provenance'] is Map &&

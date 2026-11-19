@@ -1858,3 +1858,4 @@ Prochaine tâche recommandée : après connexion utilisateur, tester dashboard, 
 - `AdminApiClient` : renouvellement du jeton d'accès à 90 % de `expiresIn`, avant la requête, au lieu d'un 401 suivi d'un renouvellement. Sans `expiresIn`, comportement précédent (renouvellement sur 401).
 - Tests : `flutter test` 319 réussis, 2 ignorés ; nouveau `test/access_token_renewal_test.dart`. Carte du Dispatch : non reproduite (voir `docs/audits/AUDIT_COMPLET_20261118.md`). Non commité.
 - 2026-11-18 (suite) : conversation d'assistance : l'auteur s'affiche « Livreur » ou « Client » selon `customer.role` (tickets ouverts depuis Dely). Tests support/CRM 20 réussis.
+- 2026-11-19 : devis gâteau : bouton « Voir la photo de référence » (lien de 120 s via `admin/cake-quotes/:id/reference-image`) ; fiche de préparation : « Photo de référence jointe ». Tests : 320 réussis, 2 ignorés. En production, le stockage doit autoriser l'origine de l'Admin (CORS) pour afficher l'image.

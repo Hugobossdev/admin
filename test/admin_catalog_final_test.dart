@@ -396,6 +396,39 @@ void main() {
     },
   );
   testWidgets(
+    'a customer reference photo opens through a short-lived link',
+    (t) async {
+      final paths = <String>[];
+      final client = api((r) async {
+        paths.add(r.url.path);
+        return ok(
+          r.url.path.endsWith('/reference-image')
+              ? {'url': 'https://storage.example.test/photo', 'expiresIn': 120}
+              : {
+                  'id': 'quote',
+                  'kitchenId': 'k',
+                  'status': 'REQUESTED',
+                  'version': 1,
+                  'request': {
+                    'item': {
+                      'cake': {
+                        'referenceImageFileId':
+                            '44444444-4444-4444-8444-444444444444',
+                      },
+                    },
+                  },
+                },
+        );
+      });
+      await host(t, CakeQuoteDetail(api: client, id: 'quote'));
+      await t.ensureVisible(find.text('Voir la photo de référence'));
+      await press(t, 'Voir la photo de référence');
+      expect(paths, contains('/api/v1/admin/cake-quotes/quote/reference-image'));
+      expect(find.text('Photo de référence'), findsOneWidget);
+      await press(t, 'Fermer');
+    },
+  );
+  testWidgets(
     'cake offer expiration and linked payment are displayed independently',
     (t) async {
       final client = api(

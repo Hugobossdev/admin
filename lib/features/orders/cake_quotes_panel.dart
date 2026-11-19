@@ -403,6 +403,19 @@ class _CakeQuoteDetailState extends State<CakeQuoteDetail> {
                   SelectableText(
                     'Image de référence : ${item?['cake']?['referenceImageUrl']}',
                   ),
+                if (item?['cake']?['referenceImageFileId'] != null)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: OutlinedButton.icon(
+                      onPressed: () => showCakeReferencePhoto(
+                        context,
+                        widget.api,
+                        '${d['id']}',
+                      ),
+                      icon: const Icon(Icons.image_outlined),
+                      label: const Text('Voir la photo de référence'),
+                    ),
+                  ),
                 if (item?['cake']?['imagePrinting'] == true)
                   const Text(
                     'Impression demandée : à confirmer dans la réalisation.',
@@ -458,3 +471,55 @@ class _CakeQuoteDetailState extends State<CakeQuoteDetail> {
     );
   }
 }
+
+/// Customer's reference photo, read through a 120 s link from the API (the
+/// file itself stays in private storage).
+Future<void> showCakeReferencePhoto(
+  BuildContext context,
+  AdminApiClient api,
+  String quoteId,
+) => showDialog<void>(
+  context: context,
+  builder: (context) => AlertDialog(
+    title: const Text('Photo de référence'),
+    content: SizedBox(
+      width: 480,
+      child: FutureBuilder<dynamic>(
+        future: api.get(
+          '/admin/cake-quotes/$quoteId/reference-image',
+          authenticated: true,
+        ),
+        builder: (context, snapshot) {
+          final url = snapshot.data is Map ? snapshot.data['url'] : null;
+          if (snapshot.hasError) {
+            return Text(
+              snapshot.error is AdminApiException
+                  ? (snapshot.error as AdminApiException).message
+                  : 'Photo indisponible.',
+            );
+          }
+          if (url is! String) {
+            return const SizedBox(
+              height: 120,
+              child: Center(child: CircularProgressIndicator()),
+            );
+          }
+          return Image.network(
+            url,
+            fit: BoxFit.contain,
+            semanticLabel: 'Photo de référence envoyée par le client',
+            errorBuilder: (_, _, _) =>
+                const Text('Photo indisponible (stockage injoignable).'),
+          );
+        },
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Fermer'),
+      ),
+    ],
+  ),
+);
+

@@ -62,6 +62,10 @@ class PreparationDetails extends StatelessWidget {
           SelectableText(
             'Référence du gâteau : ${items[index].referenceImageUrl}',
           ),
+        if (items[index].hasReferencePhoto)
+          const Text(
+            'Photo de référence jointe : à voir dans le devis gâteau.',
+          ),
         if (items[index].note.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 4),
