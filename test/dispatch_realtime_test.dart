@@ -219,9 +219,9 @@ void main() {
   test('libellés des raisons de candidat et des motifs d’échec', () {
     expect(
       candidateReason({
-        'reasons': ['CASH_LIMIT'],
+        'reasons': ['NOT_AVAILABLE', 'CASH_LIMIT'],
       }),
-      " · Trop d'espèces à remettre",
+      " · indisponible, trop d'espèces à remettre",
     );
     expect(dispatchLabel('CUSTOMER_UNREACHABLE'), 'Client injoignable');
     expect(dispatchLabel('ADDRESS_ISSUE'), 'Adresse introuvable');
