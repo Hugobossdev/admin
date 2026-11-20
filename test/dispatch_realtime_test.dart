@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -101,6 +102,117 @@ void main() {
 
       await tester.pumpWidget(const SizedBox());
       expect(socket.closed, isTrue);
+    },
+  );
+
+  Future<
+    ({
+      AdminApiClient api,
+      FakeSocket Function() socket,
+      int Function() loads,
+      void Function(Completer<void>?) gate,
+    })
+  >
+  mount(WidgetTester tester, {bool fail = false}) async {
+    var loads = 0;
+    Completer<void>? gate;
+    FakeSocket? socket;
+    final api =
+        AdminApiClient(
+            baseUrl: 'http://localhost/api/v1',
+            client: MockClient((r) async {
+              if (!r.url.path.endsWith('/admin/dispatch/jobs')) {
+                return http.Response(
+                  '{"data":[]}',
+                  200,
+                  headers: {'content-type': 'application/json'},
+                );
+              }
+              loads++;
+              await gate?.future;
+              if (fail && loads > 1) return http.Response('{}', 500);
+              return http.Response(
+                jsonEncode({
+                  'data': [
+                    {
+                      'id': 'job1',
+                      'orderId': 'commande-visible',
+                      'status': 'UNASSIGNED',
+                    },
+                  ],
+                }),
+                200,
+                headers: {'content-type': 'application/json'},
+              );
+            }),
+          )
+          ..accessToken = 'synthetic'
+          ..permissions = {'dispatch.read', 'orders.read'}
+          ..kitchenScope.configure(const [
+            AdminDashboardKitchen(id: 'a', name: 'A'),
+          ], role: 'ADMIN');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: OperationsPage(
+            api: api,
+            page: 7,
+            role: 'ADMIN',
+            socketFactory: (_, _) => socket = FakeSocket(),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return (
+      api: api,
+      socket: () => socket!,
+      loads: () => loads,
+      gate: (c) => gate = c,
+    );
+  }
+
+  testWidgets(
+    'un rechargement en direct garde la liste à l’écran, même en cas d’échec',
+    (tester) async {
+      final h = await mount(tester, fail: true);
+      expect(find.textContaining('commande-visible'), findsWidgets);
+      final gate = Completer<void>();
+      h.gate(gate);
+      h.socket().handlers['orders.changed']!({'kitchenId': 'a'});
+      await tester.pump(const Duration(milliseconds: 1100));
+      expect(h.loads(), 2);
+      // Pendant le rechargement : ni spinner ni liste vide.
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.textContaining('commande-visible'), findsWidgets);
+      gate.complete();
+      await tester.pumpAndSettle();
+      // Après un échec : les lignes restent.
+      expect(find.textContaining('commande-visible'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'un événement reçu pendant un chargement déclenche un rechargement après',
+    (tester) async {
+      final h = await mount(tester);
+      final gate = Completer<void>();
+      h.gate(gate);
+      final before = h.loads();
+      await tester.tap(find.byTooltip('Actualiser'));
+      await tester.pump();
+      expect(h.loads(), before + 1);
+      h.socket().handlers['orders.changed']!({'kitchenId': 'a'});
+      await tester.pump(const Duration(milliseconds: 1100));
+      expect(h.loads(), before + 1);
+      h.gate(null);
+      gate.complete();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1100));
+      await tester.pumpAndSettle();
+      expect(h.loads(), before + 2);
+      await tester.pump(const Duration(seconds: 3));
+      expect(h.loads(), before + 2);
     },
   );
 

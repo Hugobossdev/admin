@@ -93,13 +93,19 @@ class _OperationsPageState extends State<OperationsPage> {
 
   void _realtimeChanged() {
     if (_realtimeTimer?.isActive ?? false) return;
+    _armRealtimeReload();
+  }
+
+  void _armRealtimeReload() {
     _realtimeTimer = Timer(const Duration(seconds: 1), () {
-      if (mounted &&
-          !loading &&
-          resources.isNotEmpty &&
-          resource.path == '/admin/dispatch/jobs') {
-        unawaited(load());
+      if (!mounted ||
+          resources.isEmpty ||
+          resource.path != '/admin/dispatch/jobs') {
+        return;
       }
+      // Un chargement est en cours : on réessaie plutôt que de perdre l'événement.
+      if (loading) return _armRealtimeReload();
+      unawaited(load(silent: true));
     });
   }
 
@@ -125,15 +131,19 @@ class _OperationsPageState extends State<OperationsPage> {
     }
   }
 
-  Future<void> load() async {
+  /// `silent` : rechargement en direct, la liste reste affichée (pas de spinner,
+  /// et en cas d'échec les lignes actuelles sont conservées).
+  Future<void> load({bool silent = false}) async {
     final version = ++generation;
     final revision = widget.api.kitchenScope.revision;
-    setState(() {
-      loading = true;
-      error = null;
-      rows = [];
-      analytics = null;
-    });
+    if (!silent) {
+      setState(() {
+        loading = true;
+        error = null;
+        rows = [];
+        analytics = null;
+      });
+    }
     try {
       if (widget.page == 13) {
         final data = await widget.api.get(
@@ -165,13 +175,17 @@ class _OperationsPageState extends State<OperationsPage> {
         rows = data.items;
         hasMore = data.hasMore;
       }
+      if (silent && mounted && version == generation)
+        setState(() => error = null);
     } catch (exception) {
-      if (!mounted || version != generation) return;
+      if (!mounted || version != generation || silent) return;
       error = exception is AdminApiException
           ? exception.message
           : 'Chargement impossible. Réessaie après avoir vérifié le réseau.';
     } finally {
-      if (mounted && version == generation) setState(() => loading = false);
+      if (mounted && version == generation && !silent) {
+        setState(() => loading = false);
+      }
     }
   }
 
