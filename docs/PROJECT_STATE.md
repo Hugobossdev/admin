@@ -1,5 +1,10 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Gestion des livreurs, tâche 2 : présence des livreurs — 2026-11-21
+- Fait : libellé de la nouvelle raison candidate du serveur `STALE_PRESENCE` : « inactif depuis trop longtemps » (minuscules comme les autres raisons du Dispatch).
+- Tests : `test/dispatch_realtime_test.dart` ; `flutter test` 324 réussis, 2 ignorés ; `flutter analyze` sans erreur ni avertissement.
+- Non fait ici : affichage de `lastSeenAt` dans la liste et la fiche livreur (tâche 3) ; copie locale des contrats `packages/api-contracts` non resynchronisée.
+
 # Gestion de livraison, corrections de la relecture finale — 2026-11-20
 - Fait : le motif candidat `CASH_LIMIT` s'écrit en minuscules comme les autres raisons (« · indisponible, trop d'espèces à remettre »).
 - Tests : `test/dispatch_realtime_test.dart` (raisons combinées) ; `flutter test` 324 réussis, 2 ignorés ; `flutter analyze` sans erreur ni avertissement.

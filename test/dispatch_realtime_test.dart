@@ -223,6 +223,12 @@ void main() {
       }),
       " · indisponible, trop d'espèces à remettre",
     );
+    expect(
+      candidateReason({
+        'reasons': ['STALE_PRESENCE'],
+      }),
+      ' · inactif depuis trop longtemps',
+    );
     expect(dispatchLabel('CUSTOMER_UNREACHABLE'), 'Client injoignable');
     expect(dispatchLabel('ADDRESS_ISSUE'), 'Adresse introuvable');
     expect(dispatchLabel('DAMAGED_ORDER'), 'Commande abîmée');

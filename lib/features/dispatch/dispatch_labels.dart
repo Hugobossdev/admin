@@ -70,6 +70,7 @@ String candidateReason(Map<String, dynamic> row, {bool offer = false}) {
               'INACTIVE_ACCOUNT': 'compte inactif',
               'NOT_APPROVED': 'dossier non approuvé',
               'NOT_AVAILABLE': 'indisponible',
+              'STALE_PRESENCE': 'inactif depuis trop longtemps',
               'ACTIVE_DELIVERY': 'mission active',
               'CASH_LIMIT': "trop d'espèces à remettre",
               'CURRENT_DRIVER': 'livreur actuel',
