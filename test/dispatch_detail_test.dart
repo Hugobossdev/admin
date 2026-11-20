@@ -7,6 +7,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/features/dispatch/dispatch_detail.dart';
+import 'package:miadounou_admin/features/orders/management/order_vocabulary.dart'
+    show formatDateTime;
 import 'package:miadounou_admin/features/shell/operation_actions.dart';
 import 'package:miadounou_admin/features/shell/operation_form.dart';
 
@@ -291,6 +293,22 @@ void main() {
         findsOneWidget,
       );
 
+      expect(find.text('Dernière activité : jamais'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      await open({
+        'profile': {
+          'userId': 'driver',
+          'fullName': 'Fiche test',
+          'status': 'APPROVED',
+          'lastSeenAt': '2026-11-20T10:30:00.000Z',
+        },
+      });
+      expect(
+        find.text(
+          'Dernière activité : ${formatDateTime(DateTime.parse('2026-11-20T10:30:00.000Z'))}',
+        ),
+        findsOneWidget,
+      );
       await tester.pumpWidget(const SizedBox());
       await open({'contact': null, 'balance': null});
       expect(find.text('Contact'), findsNothing);
@@ -442,7 +460,10 @@ void main() {
         findsOneWidget,
       );
       fail = false;
-    await tester.enterText(find.widgetWithText(TextFormField, 'Immatriculation'), '');
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Immatriculation'),
+        '',
+      );
       await press(tester, 'Confirmer');
       expect(calls.length, 2);
       expect(calls.last.url.path, endsWith('/admin/drivers/driver'));

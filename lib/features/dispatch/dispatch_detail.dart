@@ -8,6 +8,7 @@ import '../../core/admin_api.dart';
 import '../../core/maps/google_tile_map.dart';
 import '../../core/operations_api.dart';
 import '../../core/private_download.dart';
+import '../orders/management/order_vocabulary.dart' show formatDateTime;
 import '../shell/operation_actions.dart';
 import '../shell/operation_form.dart';
 import 'dispatch_labels.dart';
@@ -388,6 +389,12 @@ class _DispatchDetailState extends State<DispatchDetail>
       Text('${p['fullName']}', style: Theme.of(context).textTheme.titleLarge),
       pair('Dossier', p['status']),
       pair('Disponibilité', p['availability']),
+      pair(
+        'Dernière activité',
+        p['lastSeenAt'] == null
+            ? 'jamais'
+            : formatDateTime(DateTime.tryParse('${p['lastSeenAt']}')),
+      ),
       pair('Ville', p['city']),
       pair('Véhicule', p['vehicleType']),
       pair('Immatriculation', p['vehiclePlate']),
