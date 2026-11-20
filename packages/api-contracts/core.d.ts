@@ -6361,6 +6361,45 @@ export interface components {
             activeDeliveries: number;
             profile: components["schemas"]["DriverProfileContract"];
             history: components["schemas"]["DispatchDeliveryContract"][];
+            /** @description Null sans la permission customers.pii. */
+            contact: {
+                phone: string | null;
+                email: string | null;
+            } | null;
+            /** @description Null sans la permission finance.read. */
+            balance: {
+                earned: number;
+                reserved: number;
+                paid: number;
+                due: number;
+                reservedOrPaid: number;
+                available: number;
+                /** @description Espèces encaissées auprès des clients et pas encore remises. */
+                cashOwed: number;
+                /** @example XOF */
+                currency: string;
+            } | null;
+            stats: {
+                delivered: number;
+                failed: number;
+                offers: {
+                    accepted: number;
+                    rejected: number;
+                    expired: number;
+                };
+                /** @description Incidents signalés concernant ce livreur. */
+                incidents: number;
+            };
+            /** @description Les 20 dernières décisions driver.*, la plus récente d'abord. */
+            decisions: {
+                /** @example driver.approved */
+                action: string;
+                /** Format: date-time */
+                createdAt: string;
+                /** @description Nom affiché de l'auteur, ou « Système ». */
+                author: string;
+                reason: string | null;
+            }[];
         };
         DispatchOfferContract: {
             id: string;

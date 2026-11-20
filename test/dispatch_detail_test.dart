@@ -213,6 +213,93 @@ void main() {
     },
   );
   testWidgets(
+    'fiche livreur: sections affichées avec les données, masquées sinon',
+    (tester) async {
+      Future<void> open(Map<String, dynamic> extra) async {
+        final api = client(
+          (r) async => ok({
+            'profile': {
+              'userId': 'driver',
+              'fullName': 'Fiche test',
+              'status': 'APPROVED',
+            },
+            'activeDeliveries': 0,
+            'history': [],
+            ...extra,
+          }),
+        )..permissions = {'drivers.read'};
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: DispatchDetail(api: api, id: 'driver', driver: true),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await open({
+        'contact': {'phone': '+22890000000', 'email': 'a@b.test'},
+        'balance': {
+          'earned': 12500,
+          'paid': 2500,
+          'due': 10000,
+          'available': 7000,
+          'cashOwed': 3000,
+        },
+        'stats': {
+          'delivered': 4,
+          'failed': 1,
+          'offers': {'accepted': 5, 'rejected': 2, 'expired': 3},
+          'incidents': 6,
+        },
+        'decisions': [
+          {
+            'action': 'driver.suspended',
+            'createdAt': '2026-11-20T10:00:00Z',
+            'author': 'Awa',
+            'reason': 'Retards',
+          },
+          {
+            'action': 'driver.approved',
+            'createdAt': '2026-11-19T10:00:00Z',
+            'author': 'Système',
+            'reason': null,
+          },
+        ],
+      });
+      for (final t in [
+        'Contact',
+        'Soldes',
+        'Activité',
+        'Historique des décisions',
+        '+22890000000',
+        'a@b.test',
+      ]) {
+        expect(find.text(t), findsOneWidget, reason: t);
+      }
+      expect(find.text('Gains : 12 500 F'), findsOneWidget);
+      expect(find.text('Espèces à remettre : 3 000 F'), findsOneWidget);
+      expect(find.text('Offres expirées : 3'), findsOneWidget);
+      expect(find.text('Incidents signalés : 6'), findsOneWidget);
+      expect(
+        find.textContaining('Livreur suspendu · par Awa · Motif : Retards'),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('Dossier validé · par Système'),
+        findsOneWidget,
+      );
+
+      await tester.pumpWidget(const SizedBox());
+      await open({'contact': null, 'balance': null});
+      expect(find.text('Contact'), findsNothing);
+      expect(find.text('Soldes'), findsNothing);
+      expect(find.text('Activité'), findsNothing);
+      expect(find.text('Historique des décisions'), findsNothing);
+    },
+  );
+  testWidgets(
     'dossier private link requires review right and history follows pagination',
     (tester) async {
       final offsets = <String?>[];

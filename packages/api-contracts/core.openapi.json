@@ -21569,6 +21569,134 @@
           "lastSeenAt"
         ]
       },
+      "DriverContactContract": {
+        "type": "object",
+        "properties": {
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "phone",
+          "email"
+        ]
+      },
+      "DriverBalanceContract": {
+        "type": "object",
+        "properties": {
+          "earned": {
+            "type": "number"
+          },
+          "reserved": {
+            "type": "number"
+          },
+          "paid": {
+            "type": "number"
+          },
+          "due": {
+            "type": "number"
+          },
+          "reservedOrPaid": {
+            "type": "number"
+          },
+          "available": {
+            "type": "number"
+          },
+          "cashOwed": {
+            "type": "number",
+            "description": "Espèces encaissées auprès des clients et pas encore remises."
+          },
+          "currency": {
+            "type": "string",
+            "example": "XOF"
+          }
+        },
+        "required": [
+          "earned",
+          "reserved",
+          "paid",
+          "due",
+          "reservedOrPaid",
+          "available",
+          "cashOwed",
+          "currency"
+        ]
+      },
+      "DriverOfferStatsContract": {
+        "type": "object",
+        "properties": {
+          "accepted": {
+            "type": "number"
+          },
+          "rejected": {
+            "type": "number"
+          },
+          "expired": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "accepted",
+          "rejected",
+          "expired"
+        ]
+      },
+      "DriverStatsContract": {
+        "type": "object",
+        "properties": {
+          "delivered": {
+            "type": "number"
+          },
+          "failed": {
+            "type": "number"
+          },
+          "offers": {
+            "$ref": "#/components/schemas/DriverOfferStatsContract"
+          },
+          "incidents": {
+            "type": "number",
+            "description": "Incidents signalés concernant ce livreur."
+          }
+        },
+        "required": [
+          "delivered",
+          "failed",
+          "offers",
+          "incidents"
+        ]
+      },
+      "DriverDecisionContract": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "example": "driver.approved"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "author": {
+            "type": "string",
+            "description": "Nom affiché de l'auteur, ou « Système »."
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "action",
+          "createdAt",
+          "author",
+          "reason"
+        ]
+      },
       "AdminDriverContract": {
         "type": "object",
         "properties": {
@@ -21583,12 +21711,46 @@
             "items": {
               "$ref": "#/components/schemas/DispatchDeliveryContract"
             }
+          },
+          "contact": {
+            "nullable": true,
+            "description": "Null sans la permission customers.pii.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DriverContactContract"
+              }
+            ]
+          },
+          "balance": {
+            "nullable": true,
+            "description": "Null sans la permission finance.read.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DriverBalanceContract"
+              }
+            ]
+          },
+          "stats": {
+            "$ref": "#/components/schemas/DriverStatsContract"
+          },
+          "decisions": {
+            "description": "Les 20 dernières décisions driver.*, la plus récente d'abord.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DriverDecisionContract"
+            }
           }
         },
         "required": [
           "activeDeliveries",
           "profile",
-          "history"
+          "history",
+          "contact",
+          "balance",
+          "stats",
+          "decisions"
         ]
       },
       "DispatchOfferContract": {

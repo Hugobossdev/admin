@@ -11,6 +11,7 @@ import '../../core/private_download.dart';
 import '../shell/operation_actions.dart';
 import '../shell/operation_form.dart';
 import 'dispatch_labels.dart';
+import 'driver_file_sections.dart';
 
 /// Private operational details live only in this route and expire while visible.
 /// Affiche le code de retrait par groupes de 3 chiffres : « 123 456 ».
@@ -409,6 +410,11 @@ class _DispatchDetailState extends State<DispatchDetail>
               child: Text(a.title),
             ),
         ],
+      ),
+      ...driverFileSections(
+        context,
+        data!,
+        onError: (e) => setState(() => error = '$e'),
       ),
       heading('Justificatifs privés'),
       if (!api.allows('drivers.write'))
