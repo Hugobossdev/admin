@@ -2,18 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../../core/money.dart';
 import '../../core/private_download.dart';
+import '../orders/management/order_vocabulary.dart' show formatDateTime;
 
 const _decisionLabels = {
+  'driver.submitted': 'Dossier soumis',
   'driver.approved': 'Dossier validé',
   'driver.rejected': 'Dossier refusé',
-  'driver.suspended': 'Livreur suspendu',
-  'driver.reactivated': 'Livreur réactivé',
-  'driver.submitted': 'Dossier envoyé',
-  'driver.profile_updated': 'Profil modifié',
-  'driver.vehicle_updated': 'Véhicule modifié',
-  'driver.documents_updated': 'Justificatifs modifiés',
-  'driver.availability_changed': 'Disponibilité modifiée',
-  'driver.tracking_consent': 'Consentement à la localisation modifié',
+  'driver.suspended': 'Compte suspendu',
+  'driver.reactivated': 'Compte réactivé',
+  'driver.admin_updated': 'Dossier modifié par l’équipe',
 };
 
 /// Sections de la fiche livreur : chacune disparaît quand sa donnée est absente
@@ -48,7 +45,7 @@ List<Widget> driverFileSections(
             TextButton(
               onPressed: () {
                 try {
-                  openPrivateDownload('$scheme:$value');
+                  openLinkHere(Uri(scheme: scheme, path: value).toString());
                 } catch (e) {
                   onError(e);
                 }
@@ -92,8 +89,8 @@ List<Widget> driverFileSections(
       if (decisions.isEmpty) const Text('Aucune décision enregistrée.'),
       for (final d in decisions)
         line(
-          '${DateTime.tryParse('${d['createdAt']}')?.toLocal().toString().split('.').first ?? ''} · '
-          '${_decisionLabels['${d['action']}'] ?? '${d['action']}'} · par ${d['author']}'
+          '${formatDateTime(DateTime.tryParse('${d['createdAt']}'))} · '
+          '${_decisionLabels['${d['action']}'] ?? 'Décision'} · par ${d['author']}'
           '${d['reason'] == null ? '' : ' · Motif : ${d['reason']}'}',
         ),
     ],

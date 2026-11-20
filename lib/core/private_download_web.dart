@@ -6,3 +6,8 @@ external JSAny? _open(JSString url, JSString target, JSString features);
 void openPrivateDownload(String url) {
   _open(url.toJS, '_blank'.toJS, 'noopener,noreferrer'.toJS);
 }
+
+/// Ouvre un lien tel: ou mailto: dans la même fenêtre.
+void openLinkHere(String url) {
+  _open(url.toJS, '_self'.toJS, ''.toJS);
+}

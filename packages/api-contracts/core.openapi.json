@@ -21736,7 +21736,7 @@
             "$ref": "#/components/schemas/DriverStatsContract"
           },
           "decisions": {
-            "description": "Les 20 dernières décisions driver.*, la plus récente d'abord.",
+            "description": "Les 20 dernières décisions (dépôt, validation, refus, suspension, réactivation, modification par l'équipe), la plus récente d'abord.",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/DriverDecisionContract"

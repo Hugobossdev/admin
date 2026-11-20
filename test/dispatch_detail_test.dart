@@ -283,7 +283,7 @@ void main() {
       expect(find.text('Offres expirées : 3'), findsOneWidget);
       expect(find.text('Incidents signalés : 6'), findsOneWidget);
       expect(
-        find.textContaining('Livreur suspendu · par Awa · Motif : Retards'),
+        find.textContaining('Compte suspendu · par Awa · Motif : Retards'),
         findsOneWidget,
       );
       expect(
