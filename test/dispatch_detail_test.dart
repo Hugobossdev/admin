@@ -91,10 +91,7 @@ void main() {
       if (r.method == 'POST') {
         issued++;
         expiry = DateTime.now().add(const Duration(seconds: 2));
-        return ok({
-          'code': 'opaque-secret',
-          'expiresAt': expiry!.toIso8601String(),
-        });
+        return ok({'code': '123456', 'expiresAt': expiry!.toIso8601String()});
       }
       return ok(job(expiry: expiry));
     });
@@ -108,10 +105,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(issued, 0);
     await press(tester, 'Émettre le code de retrait');
-    expect(find.text('opaque-secret'), findsOneWidget);
+    expect(find.text('123 456'), findsOneWidget);
     api.kitchenScope.select('b');
     await tester.pump();
-    expect(find.text('opaque-secret'), findsNothing);
+    expect(find.text('123 456'), findsNothing);
     expect(find.textContaining('Le périmètre ou la session'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });

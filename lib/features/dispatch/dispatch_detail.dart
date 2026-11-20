@@ -13,6 +13,10 @@ import '../shell/operation_form.dart';
 import 'dispatch_labels.dart';
 
 /// Private operational details live only in this route and expire while visible.
+/// Affiche le code de retrait par groupes de 3 chiffres : « 123 456 ».
+String groupPickupCode(String code) =>
+    code.length == 6 ? '${code.substring(0, 3)} ${code.substring(3)}' : code;
+
 class DispatchDetail extends StatefulWidget {
   const DispatchDetail({
     super.key,
@@ -538,11 +542,16 @@ class _DispatchDetailState extends State<DispatchDetail>
       if (code != null) ...[
         const SizedBox(height: 10),
         SelectableText(
-          code!,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+          groupPickupCode(code!),
+          key: const ValueKey('pickup-code'),
+          style: const TextStyle(
+            fontSize: 40,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 4,
+          ),
         ),
         Text(
-          'Expire dans ${codeExpiry!.difference(DateTime.now()).inSeconds} s · ${pickup['attemptsRemaining']} essais restants',
+          'Valable jusqu’à ${TimeOfDay.fromDateTime(codeExpiry!.toLocal()).format(context)} · ${pickup['attemptsRemaining']} essais restants',
         ),
         TextButton(
           onPressed: () => setState(() {

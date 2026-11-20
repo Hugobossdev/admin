@@ -1,5 +1,10 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Gestion de livraison, tâche 5 : code de retrait court — 2026-11-20
+- Fait : le dispatcher voit le code de retrait en grand, groupé « 123 456 » (`groupPickupCode`), avec l'heure d'expiration (« Valable jusqu'à HH:mm ») et les essais restants.
+- Tests : `test/dispatch_detail_test.dart` adapté (code 6 chiffres, affichage groupé) ; `flutter test` 320 réussis, 2 ignorés ; `flutter analyze` sans erreur ni avertissement.
+- Non vérifié : affichage sur appareil réel.
+
 # Test admin du 18/11 — lot E (lisibilité pour le personnel) — 2026-11-18
 
 - Date : 2026-11-18.
