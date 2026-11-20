@@ -497,6 +497,8 @@ class _DispatchDetailState extends State<DispatchDetail>
       ),
       pair('Commande', d['orderId']),
       pair('Livreur', d['driverId']),
+      if (['FAILED', 'RETURN_REQUIRED'].contains(d['status']))
+        pair('Motif de l’échec', d['failureReason'] ?? 'OTHER'),
       pair('Préparation', data!['order']['productionStatus']),
       pair('Paiement', data!['order']['paymentStatus']),
       pair('Rémunération prévue (XOF)', d['fee']),

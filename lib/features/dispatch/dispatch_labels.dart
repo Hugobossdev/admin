@@ -52,8 +52,8 @@ String dispatchLabel(Object? value) =>
       'BREAKDOWN': 'Panne',
       'ACCIDENT': 'Accident',
       'CUSTOMER_UNREACHABLE': 'Client injoignable',
-      'ADDRESS_ISSUE': 'Problème d’adresse',
-      'DAMAGED_ORDER': 'Colis endommagé',
+      'ADDRESS_ISSUE': 'Adresse introuvable',
+      'DAMAGED_ORDER': 'Commande abîmée',
       'OTHER': 'Autre',
       'OPEN': 'Ouvert',
       'MOTORCYCLE': 'Moto',
@@ -71,6 +71,7 @@ String candidateReason(Map<String, dynamic> row, {bool offer = false}) {
               'NOT_APPROVED': 'dossier non approuvé',
               'NOT_AVAILABLE': 'indisponible',
               'ACTIVE_DELIVERY': 'mission active',
+              'CASH_LIMIT': "Trop d'espèces à remettre",
               'CURRENT_DRIVER': 'livreur actuel',
             }[r] ??
             '$r',

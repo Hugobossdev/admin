@@ -15,7 +15,11 @@ import '../dispatch/dispatch_labels.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../../core/kitchen_realtime.dart';
 import '../../core/operations_api.dart';
+
+import 'package:socket_io_client/socket_io_client.dart' as io;
+
 import 'operation_actions.dart';
 import 'operation_form.dart';
 import 'operation_records.dart';
@@ -27,7 +31,9 @@ class OperationsPage extends StatefulWidget {
     required this.api,
     required this.page,
     required this.role,
+    this.socketFactory = io.io,
   });
+  final io.Socket Function(String, Map<String, dynamic>) socketFactory;
   final AdminApiClient api;
   final int page;
   final String role;
@@ -66,11 +72,41 @@ class _OperationsPageState extends State<OperationsPage> {
     widget.api.kitchenScope.addListener(_contextChanged);
     widget.api.sessionVersion.addListener(_contextChanged);
     widget.api.liveVersion.addListener(_liveChanged);
+    // Dispatch : la liste des missions suit les changements de commande en direct
+    // (au plus un rechargement par seconde). Le rafraîchissement périodique reste le filet de sécurité.
+    if (widget.page == 7) {
+      realtime = KitchenRealtime(
+        widget.api,
+        subscribeEvent: 'subscribe.staff',
+        changeEvent: 'orders.changed',
+        permission: 'orders.read',
+        socketFactory: widget.socketFactory,
+        onChanged: _realtimeChanged,
+        onConnection: (_) {},
+      )..sync();
+    }
     unawaited(load());
+  }
+
+  KitchenRealtime? realtime;
+  Timer? _realtimeTimer;
+
+  void _realtimeChanged() {
+    if (_realtimeTimer?.isActive ?? false) return;
+    _realtimeTimer = Timer(const Duration(seconds: 1), () {
+      if (mounted &&
+          !loading &&
+          resources.isNotEmpty &&
+          resource.path == '/admin/dispatch/jobs') {
+        unawaited(load());
+      }
+    });
   }
 
   @override
   void dispose() {
+    _realtimeTimer?.cancel();
+    realtime?.dispose();
     generation++;
     widget.api.kitchenScope.removeListener(_contextChanged);
     widget.api.sessionVersion.removeListener(_contextChanged);

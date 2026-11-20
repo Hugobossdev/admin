@@ -1,0 +1,119 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:miadounou_admin/core/admin_api.dart';
+import 'package:miadounou_admin/features/dispatch/dispatch_labels.dart';
+import 'package:miadounou_admin/features/shell/operations_page.dart';
+import 'package:socket_io_client/socket_io_client.dart' as io;
+
+class FakeSocket implements io.Socket {
+  final handlers = <String, Function>{};
+  bool closed = false;
+  dynamic subscription;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  @override
+  Function() on(String event, Function(dynamic) handler) {
+    handlers[event] = handler;
+    return () => handlers.remove(event);
+  }
+
+  @override
+  io.Socket connect() {
+    handlers['connect']?.call(null);
+    return this;
+  }
+
+  @override
+  void emitWithAck(
+    String event,
+    dynamic data, {
+    Function? ack,
+    bool binary = false,
+  }) => subscription = data;
+  @override
+  void dispose() => closed = true;
+}
+
+void main() {
+  testWidgets(
+    'la liste du dispatch se recharge sur orders.changed, regroupée, et libère l’abonnement',
+    (tester) async {
+      var loads = 0;
+      final sockets = <FakeSocket>[];
+      final api =
+          AdminApiClient(
+              baseUrl: 'http://localhost/api/v1',
+              client: MockClient((r) async {
+                if (r.url.path.endsWith('/admin/dispatch/jobs')) loads++;
+                return http.Response(
+                  jsonEncode({'data': <dynamic>[]}),
+                  200,
+                  headers: {'content-type': 'application/json'},
+                );
+              }),
+            )
+            ..accessToken = 'synthetic'
+            ..permissions = {'dispatch.read', 'orders.read'}
+            ..kitchenScope.configure(const [
+              AdminDashboardKitchen(id: 'a', name: 'A'),
+              AdminDashboardKitchen(id: 'b', name: 'B'),
+            ], role: 'ADMIN');
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: OperationsPage(
+              api: api,
+              page: 7,
+              role: 'ADMIN',
+              socketFactory: (_, _) {
+                final s = FakeSocket();
+                sockets.add(s);
+                return s;
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final initial = loads;
+      expect(initial, greaterThan(0));
+      final socket = sockets.single;
+      expect(socket.subscription, {'kitchenId': 'a'});
+
+      // Trois événements dans la même seconde : un seul rechargement.
+      for (var i = 0; i < 3; i++) {
+        socket.handlers['orders.changed']!({'kitchenId': 'a'});
+      }
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(loads, initial);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpAndSettle();
+      expect(loads, initial + 1);
+
+      // Autre cuisine : ignoré.
+      socket.handlers['orders.changed']!({'kitchenId': 'b'});
+      await tester.pump(const Duration(seconds: 2));
+      expect(loads, initial + 1);
+
+      await tester.pumpWidget(const SizedBox());
+      expect(socket.closed, isTrue);
+    },
+  );
+
+  test('libellés des raisons de candidat et des motifs d’échec', () {
+    expect(
+      candidateReason({
+        'reasons': ['CASH_LIMIT'],
+      }),
+      " · Trop d'espèces à remettre",
+    );
+    expect(dispatchLabel('CUSTOMER_UNREACHABLE'), 'Client injoignable');
+    expect(dispatchLabel('ADDRESS_ISSUE'), 'Adresse introuvable');
+    expect(dispatchLabel('DAMAGED_ORDER'), 'Commande abîmée');
+    expect(dispatchLabel('OTHER'), 'Autre');
+  });
+}

@@ -1,5 +1,10 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Gestion de livraison, tâche 7 : dispatch en temps réel et motifs — 2026-11-20
+- Fait : la liste des missions (page Dispatch) se recharge sur `orders.changed` de la salle équipe (cuisine sélectionnée, ou toutes pour un administrateur global), au plus une fois par seconde, abonnement libéré à la fermeture (`OperationsPage`, `KitchenRealtime` réutilisé). Libellé « Trop d'espèces à remettre » (`CASH_LIMIT`). Motifs d'échec en français (Client injoignable, Adresse introuvable, Commande abîmée, Autre) et ligne « Motif de l'échec » dans le détail d'une mission échouée.
+- Tests : `test/dispatch_realtime_test.dart` (rechargement regroupé, autre cuisine ignorée, socket fermé) ; `flutter analyze` sans erreur ni avertissement.
+- Non vérifié : temps réel contre le vrai backend ; les profils sans droit `orders.read` gardent l'actualisation périodique. L'Admin n'a pas de routage des codes d'action de notification : `OPEN_DRIVERS` n'ouvre donc rien (non construit).
+
 # Gestion de livraison, tâche 5 : code de retrait court — 2026-11-20
 - Fait : le dispatcher voit le code de retrait en grand, groupé « 123 456 » (`groupPickupCode`), avec l'heure d'expiration (« Valable jusqu'à HH:mm ») et les essais restants.
 - Tests : `test/dispatch_detail_test.dart` adapté (code 6 chiffres, affichage groupé) ; `flutter test` 320 réussis, 2 ignorés ; `flutter analyze` sans erreur ni avertissement.
