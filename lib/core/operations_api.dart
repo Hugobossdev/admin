@@ -80,6 +80,7 @@ const operationResources = <int, List<AdminResource>>{
         'city': 'Ville',
         'status': 'Dossier',
         'availability': 'Disponibilité',
+        'lastSeenAt': 'Dernière activité',
       },
       offset: true,
       search: false,
@@ -169,9 +170,11 @@ extension AdminOperationsApi on AdminApiClient {
     AdminResource resource, {
     int page = 1,
     String search = '',
+    Map<String, String> extra = const {},
   }) async {
     final query = <String, String>{
       ...resource.filters,
+      ...extra,
       'limit': resource.offset ? '26' : '25',
       if (resource.offset) 'offset': '${(page - 1) * 25}' else 'page': '$page',
       if (resource.search && search.trim().isNotEmpty) 'search': search.trim(),
@@ -197,6 +200,22 @@ extension AdminOperationsApi on AdminApiClient {
       rows.cast<Map<String, dynamic>>().take(25).toList(),
       resource.offset ? rows.length > 25 : payload['hasMore'] as bool,
     );
+  }
+}
+
+extension AdminDriversApi on AdminApiClient {
+  /// Nombre de dossiers livreur en attente d'examen (SUBMITTED), calculé par le serveur.
+  Future<int> driversToReview() async {
+    final data = await get('/admin/drivers/to-review', authenticated: true);
+    final count = data is Map ? data['toReview'] : null;
+    if (count is! int || count < 0) {
+      throw const AdminApiException(
+        502,
+        'INVALID_RESOURCE',
+        'Réponse du serveur invalide.',
+      );
+    }
+    return count;
   }
 }
 

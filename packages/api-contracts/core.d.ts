@@ -2938,6 +2938,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/drivers/to-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminDriversController_toReview"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/drivers/{id}": {
         parameters: {
             query?: never;
@@ -6322,6 +6338,11 @@ export interface components {
             consentTracking: boolean;
             documents: components["schemas"]["DriverDocumentContract"][];
             rejectionReason: string | null;
+            /**
+             * Format: date-time
+             * @description Dernier appel du livreur aux routes driver/ (précision : une minute).
+             */
+            lastSeenAt: string | null;
         };
         DispatchDeliveryContract: {
             id: string;
@@ -11900,6 +11921,9 @@ export interface operations {
                 limit?: components["schemas"]["Object"];
                 offset?: components["schemas"]["Object"];
                 status?: "DRAFT" | "SUBMITTED" | "APPROVED" | "REJECTED" | "SUSPENDED";
+                /** @description Recherche sans casse dans le nom et la ville. */
+                q?: string;
+                availability?: "AVAILABLE" | "BUSY" | "OFFLINE";
             };
             header?: never;
             path?: never;
@@ -11913,6 +11937,27 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DriverProfileContract"][];
+                };
+            };
+        };
+    };
+    AdminDriversController_toReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        toReview: number;
+                    };
                 };
             };
         };

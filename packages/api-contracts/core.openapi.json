@@ -9032,6 +9032,92 @@
         ]
       }
     },
+    "/api/v1/driver/deliveries/{id}/fail": {
+      "post": {
+        "operationId": "DriversController_fail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FailDeliveryDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DispatchDeliveryContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Drivers"
+        ]
+      }
+    },
+    "/api/v1/driver/deliveries/{id}/return-arrived": {
+      "post": {
+        "operationId": "DriversController_returnArrived",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DispatchDeliveryContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Drivers"
+        ]
+      }
+    },
     "/api/v1/driver/deliveries/{id}/incidents": {
       "post": {
         "operationId": "DriversController_incident",
@@ -9299,6 +9385,30 @@
                 "SUSPENDED"
               ]
             }
+          },
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Recherche sans casse dans le nom et la ville.",
+            "schema": {
+              "minLength": 2,
+              "maxLength": 80,
+              "type": "string"
+            }
+          },
+          {
+            "name": "availability",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "AVAILABLE",
+                "BUSY",
+                "OFFLINE"
+              ]
+            }
           }
         ],
         "responses": {
@@ -9310,6 +9420,36 @@
                   "type": "array",
                   "items": {
                     "$ref": "#/components/schemas/DriverProfileContract"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminDrivers"
+        ]
+      }
+    },
+    "/api/v1/admin/drivers/to-review": {
+      "get": {
+        "operationId": "AdminDriversController_toReview",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "toReview"
+                  ],
+                  "properties": {
+                    "toReview": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
                   }
                 }
               }
@@ -9565,6 +9705,30 @@
         },
         "tags": [
           "AdminDrivers"
+        ]
+      }
+    },
+    "/api/v1/admin/dispatch/map": {
+      "get": {
+        "operationId": "DriverDispatchController_map",
+        "parameters": [
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "DriverDispatch"
         ]
       }
     },
@@ -10739,6 +10903,106 @@
         },
         "tags": [
           "PublicCatalogStorage"
+        ]
+      }
+    },
+    "/api/v1/client/files/upload-url": {
+      "post": {
+        "operationId": "CustomerFilesController_upload",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CustomerUploadDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogUploadEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint."
+          }
+        },
+        "tags": [
+          "CustomerFiles"
+        ]
+      }
+    },
+    "/api/v1/client/files/{id}/complete": {
+      "post": {
+        "operationId": "CustomerFilesController_complete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CustomerFiles"
+        ]
+      }
+    },
+    "/api/v1/admin/cake-quotes/{id}/reference-image": {
+      "get": {
+        "operationId": "CakeReferenceController_view",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "expiresIn": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "expiresIn"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "CakeReference"
         ]
       }
     },
@@ -13925,6 +14189,25 @@
         ]
       }
     },
+    "/api/v1/client/maps/areas": {
+      "get": {
+        "operationId": "MapsController_areas",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "maps"
+        ]
+      }
+    },
     "/api/v1/client/maps/orders/{id}/route": {
       "get": {
         "operationId": "MapsController_route",
@@ -13950,36 +14233,6 @@
         ],
         "tags": [
           "maps"
-        ]
-      }
-    },
-    "/api/v1/admin/dispatch/jobs/{id}/map": {
-      "get": {
-        "operationId": "AdminDispatchMapController_snapshot",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DispatchMapContract"
-                }
-              }
-            }
-          }
-        },
-        "tags": [
-          "AdminDispatchMap"
         ]
       }
     },
@@ -14011,6 +14264,54 @@
         },
         "tags": [
           "AdminOrderEta"
+        ]
+      }
+    },
+    "/api/v1/driver/deliveries/{id}/route": {
+      "get": {
+        "operationId": "DriverRouteController_route",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lat",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": -90,
+              "maximum": 90,
+              "type": "number"
+            }
+          },
+          {
+            "name": "lng",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minimum": -180,
+              "maximum": 180,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "maps"
         ]
       }
     }
@@ -14185,6 +14486,20 @@
             ],
             "nullable": true
           },
+          "removableIngredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "metadata": {
             "nullable": true,
             "description": "JSON historique ; cakeBuilder est lu lorsque les métadonnées sont un objet.",
@@ -14250,6 +14565,7 @@
           "tags",
           "variants",
           "modifierGroups",
+          "removableIngredients",
           "metadata",
           "category",
           "brand",
@@ -14291,7 +14607,7 @@
               "email"
             ],
             "default": "sms",
-            "description": "Email OTP is available to CUSTOMER only. Provide exactly one matching destination."
+            "description": "Email OTP is available to CUSTOMER (Express) and DRIVER (Dely). Provide exactly one matching destination."
           },
           "phone": {
             "type": "string",
@@ -14941,12 +15257,27 @@
                 },
                 "optionId": {
                   "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20,
+                  "default": 1
                 }
               },
               "required": [
                 "groupId",
                 "optionId"
               ]
+            }
+          },
+          "removals": {
+            "maxItems": 30,
+            "uniqueItems": true,
+            "description": "Identifiants des ingrédients retirés ; défaut [].",
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           },
           "note": {
@@ -15037,6 +15368,12 @@
                 },
                 "priceDelta": {
                   "type": "integer"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "lineDelta": {
+                  "type": "integer"
                 }
               },
               "required": [
@@ -15044,7 +15381,30 @@
                 "groupTitle",
                 "optionId",
                 "optionLabel",
-                "priceDelta"
+                "priceDelta",
+                "quantity",
+                "lineDelta"
+              ]
+            }
+          },
+          "removals": {
+            "type": "array",
+            "maxItems": 30,
+            "uniqueItems": true,
+            "description": "Identifiants des ingrédients retirés ; défaut [].",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label"
               ]
             }
           },
@@ -15110,6 +15470,7 @@
           "productId",
           "quantity",
           "modifiers",
+          "removals",
           "productName",
           "imageAsset",
           "kitchenId",
@@ -17341,6 +17702,16 @@
             "nullable": true,
             "format": "date-time"
           },
+          "expectedReadyAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Heure « prête » retenue : estimatedReadyAt, sinon début du ticket + plus long temps de préparation des plats."
+          },
+          "readyAtEstimated": {
+            "type": "boolean",
+            "description": "Vrai quand expectedReadyAt est l’estimation par défaut (aucune heure saisie par la cuisine)."
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -17380,6 +17751,8 @@
           "version",
           "priority",
           "estimatedReadyAt",
+          "expectedReadyAt",
+          "readyAtEstimated",
           "createdAt",
           "updatedAt",
           "order",
@@ -17825,6 +18198,20 @@
             ],
             "nullable": true
           },
+          "removableIngredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              }
+            }
+          },
           "metadata": {
             "nullable": true,
             "description": "JSON historique ; cakeBuilder est lu lorsque les métadonnées sont un objet.",
@@ -17874,6 +18261,7 @@
           "tags",
           "variants",
           "modifierGroups",
+          "removableIngredients",
           "metadata"
         ]
       },
@@ -18171,6 +18559,11 @@
           },
           "optionId": {
             "type": "string"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
           }
         },
         "required": [
@@ -18199,6 +18592,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CatalogSelectionDto"
+            }
+          },
+          "removals": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         },
@@ -18319,6 +18719,12 @@
           "note": {
             "type": "string",
             "maxLength": 120
+          },
+          "maxQuantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 1
           }
         },
         "required": [
@@ -18368,6 +18774,15 @@
             "minimum": 1,
             "maximum": 50
           },
+          "visibleWhen": {
+            "minItems": 1,
+            "maxItems": 20,
+            "description": "Ids d'options déclenchant l'affichage du groupe.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "options": {
             "minItems": 1,
             "maxItems": 50,
@@ -18384,6 +18799,24 @@
           "min",
           "max",
           "options"
+        ]
+      },
+      "RemovableIngredientDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,80}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "id",
+          "label"
         ]
       },
       "CatalogEditDto": {
@@ -18432,6 +18865,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ModifierGroupDto"
+            }
+          },
+          "removableIngredients": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RemovableIngredientDto"
             }
           }
         },
@@ -18576,6 +19016,13 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ModifierGroupDto"
+            }
+          },
+          "removableIngredients": {
+            "maxItems": 30,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RemovableIngredientDto"
             }
           }
         },
@@ -20624,6 +21071,15 @@
           "lastStatus": {
             "type": "integer",
             "nullable": true
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true,
+            "description": "Motif lisible quand state = FAILED."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
@@ -20707,6 +21163,109 @@
       "DropoffProofDto": {
         "type": "object",
         "properties": {}
+      },
+      "FailDeliveryDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "CUSTOMER_UNREACHABLE",
+              "ADDRESS_ISSUE",
+              "DAMAGED_ORDER",
+              "OTHER"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "DispatchDeliveryContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orderId": {
+            "type": "string"
+          },
+          "kitchenId": {
+            "type": "string"
+          },
+          "driverId": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UNASSIGNED",
+              "OFFERED",
+              "ASSIGNED",
+              "TO_PICKUP",
+              "AT_PICKUP",
+              "PICKED_UP",
+              "TO_DROPOFF",
+              "ARRIVED",
+              "DELIVERED",
+              "FAILED",
+              "RETURN_REQUIRED"
+            ]
+          },
+          "fee": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pickedUpAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "deliveredAt": {
+            "type": "string",
+            "nullable": true
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "CUSTOMER_UNREACHABLE",
+              "ADDRESS_ISSUE",
+              "DAMAGED_ORDER",
+              "OTHER"
+            ],
+            "description": "Catégorie du dernier échec ; null si l'échec date d'avant son enregistrement (lire OTHER)."
+          },
+          "returnArrivedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Le livreur a signalé son retour en cuisine avec le colis."
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "updatedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orderId",
+          "kitchenId",
+          "driverId",
+          "status",
+          "fee",
+          "pickedUpAt",
+          "deliveredAt",
+          "failureReason",
+          "returnArrivedAt",
+          "createdAt",
+          "updatedAt"
+        ]
       },
       "IncidentDto": {
         "type": "object",
@@ -20988,6 +21547,12 @@
           "rejectionReason": {
             "type": "string",
             "nullable": true
+          },
+          "lastSeenAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Dernier appel du livreur aux routes driver/ (précision : une minute)."
           }
         },
         "required": [
@@ -21000,71 +21565,8 @@
           "vehiclePlate",
           "consentTracking",
           "documents",
-          "rejectionReason"
-        ]
-      },
-      "DispatchDeliveryContract": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "orderId": {
-            "type": "string"
-          },
-          "kitchenId": {
-            "type": "string"
-          },
-          "driverId": {
-            "type": "string",
-            "nullable": true
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "UNASSIGNED",
-              "OFFERED",
-              "ASSIGNED",
-              "TO_PICKUP",
-              "AT_PICKUP",
-              "PICKED_UP",
-              "TO_DROPOFF",
-              "ARRIVED",
-              "DELIVERED",
-              "FAILED",
-              "RETURN_REQUIRED"
-            ]
-          },
-          "fee": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "pickedUpAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "deliveredAt": {
-            "type": "string",
-            "nullable": true
-          },
-          "createdAt": {
-            "type": "string"
-          },
-          "updatedAt": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "orderId",
-          "kitchenId",
-          "driverId",
-          "status",
-          "fee",
-          "pickedUpAt",
-          "deliveredAt",
-          "createdAt",
-          "updatedAt"
+          "rejectionReason",
+          "lastSeenAt"
         ]
       },
       "AdminDriverContract": {
@@ -21164,6 +21666,22 @@
             "type": "string",
             "nullable": true
           },
+          "failureReason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "CUSTOMER_UNREACHABLE",
+              "ADDRESS_ISSUE",
+              "DAMAGED_ORDER",
+              "OTHER"
+            ],
+            "description": "Catégorie du dernier échec ; null si l'échec date d'avant son enregistrement (lire OTHER)."
+          },
+          "returnArrivedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "Le livreur a signalé son retour en cuisine avec le colis."
+          },
           "createdAt": {
             "type": "string"
           },
@@ -21186,6 +21704,8 @@
           "fee",
           "pickedUpAt",
           "deliveredAt",
+          "failureReason",
+          "returnArrivedAt",
           "createdAt",
           "updatedAt",
           "offers"
@@ -21969,6 +22489,27 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "CustomerUploadDto": {
+        "type": "object",
+        "properties": {
+          "mimeType": {
+            "type": "string",
+            "enum": [
+              "image/jpeg",
+              "image/png"
+            ]
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5242880
+          }
+        },
+        "required": [
+          "mimeType",
+          "size"
         ]
       },
       "PublicReviewContract": {
@@ -22788,11 +23329,15 @@
           "displayName": {
             "type": "string",
             "nullable": true
+          },
+          "role": {
+            "type": "string"
           }
         },
         "required": [
           "id",
-          "displayName"
+          "displayName",
+          "role"
         ]
       },
       "SupportOrderContract": {
@@ -23442,25 +23987,6 @@
         "required": [
           "reason",
           "expectedVersion"
-        ]
-      },
-      "DispatchMapContract": {
-        "type": "object",
-        "properties": {
-          "imageDataUrl": {
-            "type": "string"
-          },
-          "recordedAt": {
-            "type": "string"
-          },
-          "expiresAt": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "imageDataUrl",
-          "recordedAt",
-          "expiresAt"
         ]
       }
     }

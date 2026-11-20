@@ -42,10 +42,86 @@ class OperationsPage extends StatefulWidget {
 }
 
 class _OperationsPageState extends State<OperationsPage> {
+  void _refilter(VoidCallback change) {
+    setState(change);
+    page = 1;
+    unawaited(load());
+  }
+
+  Widget _driverFilters() => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          toReview == 1
+              ? '1 dossier à examiner'
+              : '$toReview dossiers à examiner',
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final f in _driverStatusFilters.entries)
+              ChoiceChip(
+                label: Text(f.value),
+                selected: (driverStatus ?? '') == f.key,
+                onSelected: loading
+                    ? null
+                    : (_) => _refilter(() => driverStatus = f.key),
+              ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SizedBox(
+              width: 280,
+              child: TextFormField(
+                key: const ValueKey('driver-search'),
+                initialValue: search,
+                maxLength: 80,
+                decoration: const InputDecoration(
+                  labelText: 'Nom ou ville (2 lettres minimum)',
+                  suffixIcon: Icon(Icons.search),
+                  counterText: '',
+                ),
+                onFieldSubmitted: loading
+                    ? null
+                    : (value) => _refilter(() => search = value),
+              ),
+            ),
+            DropdownButton<String>(
+              key: const ValueKey('driver-availability'),
+              value: driverAvailability,
+              items: [
+                for (final f in _driverAvailabilityFilters.entries)
+                  DropdownMenuItem(value: f.key, child: Text(f.value)),
+              ],
+              onChanged: loading
+                  ? null
+                  : (v) => _refilter(() => driverAvailability = v ?? ''),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
   int tab = 0, page = 1, generation = 0;
   bool loading = true, hasMore = false;
   String? error;
   String search = '';
+  // Livreurs : filtre de dossier (null = pas encore choisi, '' = Tous) et de disponibilité.
+  String? driverStatus;
+  String driverAvailability = '';
+  int toReview = 0;
+  bool get _drivers => widget.page != 13 && resource.path == '/admin/drivers';
   List<Map<String, dynamic>> rows = [];
   Map<String, dynamic>? analytics;
   List<AdminResource> get resources => (operationResources[widget.page] ?? [])
@@ -162,10 +238,23 @@ class _OperationsPageState extends State<OperationsPage> {
             '/admin/kitchens',
             '/admin/support/tickets',
           ].contains(resource.path)) {
+        var extra = const <String, String>{};
+        if (_drivers) {
+          toReview = await widget.api.driversToReview();
+          driverStatus ??= toReview > 0 ? 'SUBMITTED' : '';
+          final q = search.trim();
+          extra = {
+            if (driverStatus!.isNotEmpty) 'status': driverStatus!,
+            if (driverAvailability.isNotEmpty)
+              'availability': driverAvailability,
+            if (q.length >= 2) 'q': q,
+          };
+        }
         final data = await widget.api.fetchResource(
           resource,
           page: page,
-          search: search,
+          search: _drivers ? '' : search,
+          extra: extra,
         );
         if (!mounted ||
             version != generation ||
@@ -503,6 +592,7 @@ class _OperationsPageState extends State<OperationsPage> {
                     },
             ),
           ),
+        if (_drivers) _driverFilters(),
         if (loading) const Center(child: CircularProgressIndicator()),
         if (error != null)
           Card(
@@ -539,7 +629,9 @@ class _OperationsPageState extends State<OperationsPage> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 5),
                           child: SelectableText(
-                            '${entry.value} : ${widget.page == 7 || widget.page == 8
+                            '${entry.value} : ${resource.path == '/admin/drivers' && entry.key == 'lastSeenAt'
+                                ? (row['lastSeenAt'] == null ? 'jamais' : displayValue(row['lastSeenAt']))
+                                : widget.page == 7 || widget.page == 8
                                 ? dispatchLabel(row[entry.key])
                                 : resource.path == '/admin/campaigns' && entry.key == 'status'
                                 ? campaignLabels[row[entry.key]] ?? displayValue(row[entry.key])
@@ -604,6 +696,20 @@ class _OperationsPageState extends State<OperationsPage> {
     );
   }
 }
+
+const _driverStatusFilters = {
+  'SUBMITTED': 'À examiner',
+  'APPROVED': 'Validés',
+  'REJECTED': 'Refusés',
+  'SUSPENDED': 'Suspendus',
+  '': 'Tous',
+};
+const _driverAvailabilityFilters = {
+  '': 'Toutes les disponibilités',
+  'AVAILABLE': 'Disponibles',
+  'BUSY': 'En course',
+  'OFFLINE': 'Hors ligne',
+};
 
 bool _empty(dynamic v) =>
     v == null ||
