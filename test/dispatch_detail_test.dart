@@ -442,13 +442,14 @@ void main() {
         findsOneWidget,
       );
       fail = false;
+    await tester.enterText(find.widgetWithText(TextFormField, 'Immatriculation'), '');
       await press(tester, 'Confirmer');
       expect(calls.length, 2);
       expect(calls.last.url.path, endsWith('/admin/drivers/driver'));
       expect(jsonDecode(calls.last.body), {
         'city': 'Lomé',
         'vehicleType': 'MOTORCYCLE',
-        'vehiclePlate': 'TG-1',
+        'vehiclePlate': '',
         'reason': 'Demande du livreur',
       });
       expect(

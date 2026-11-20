@@ -240,6 +240,11 @@ class _OperationDialogState extends State<OperationDialog> {
     for (final field in resume ? <OperationInput>[] : widget.action.fields) {
       final value = inputs[field.key]?.text.trim() ?? values[field.key];
       if (field.optional && (value == null || value == '')) {
+        // Plaque vidée volontairement (vélo) : envoyée vide pour que l'avant/après soit exact.
+        if (field.key == 'vehiclePlate' &&
+            widget.action.path.startsWith('/admin/drivers/')) {
+          body['vehiclePlate'] = '';
+        }
         if (field.key == 'email' &&
             widget.action.path.startsWith('/admin/suppliers')) {
           body['email'] = null;
