@@ -242,6 +242,33 @@ List<OperationAction> operationsFor(
           'drivers.write',
           [reasonInput],
         ),
+      if (row['status'] == 'APPROVED' || row['status'] == 'SUSPENDED')
+        OperationAction(
+          'Modifier le dossier',
+          '$path/$id',
+          'drivers.write',
+          const [
+            OperationInput('city', 'Ville'),
+            OperationInput(
+              'vehicleType',
+              'Véhicule',
+              choices: ['MOTORCYCLE', 'BICYCLE', 'CAR'],
+              choiceLabels: {
+                'MOTORCYCLE': 'Moto',
+                'BICYCLE': 'Vélo',
+                'CAR': 'Voiture',
+              },
+            ),
+            OperationInput(
+              'vehiclePlate',
+              'Immatriculation',
+              optional: true,
+              helperText: 'Inutile pour un vélo.',
+            ),
+            reasonInput,
+          ],
+          method: 'PATCH',
+        ),
       if (row['status'] == 'SUBMITTED') ...[
         OperationAction(
           'Approuver le dossier',

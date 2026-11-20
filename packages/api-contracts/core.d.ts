@@ -2967,7 +2967,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        patch: operations["AdminDriversController_update"];
         trace?: never;
     };
     "/api/v1/admin/drivers/{id}/suspend": {
@@ -5016,6 +5016,13 @@ export interface components {
         };
         ReasonDto: {
             reason: string;
+        };
+        DriverUpdateDto: {
+            reason: string;
+            city?: string;
+            /** @enum {string} */
+            vehicleType?: "MOTORCYCLE" | "BICYCLE" | "CAR";
+            vehiclePlate?: string;
         };
         PeriodContract: {
             from: string;
@@ -12023,6 +12030,33 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminDriverContract"];
+                };
+            };
+        };
+    };
+    AdminDriversController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverProfileContract"];
                 };
             };
         };

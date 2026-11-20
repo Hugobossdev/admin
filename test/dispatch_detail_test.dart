@@ -384,4 +384,79 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+  testWidgets(
+    'dossier edit form is prefilled, sends a PATCH and shows server errors',
+    (tester) async {
+      final calls = <http.Request>[];
+      var fail = true;
+      final api = client((r) async {
+        if (r.method == 'PATCH') {
+          calls.add(r);
+          return fail
+              ? http.Response(
+                  jsonEncode({
+                    'error': {
+                      'code': 'CONFLICT',
+                      'message': 'Le dossier ne contient pas les pièces exigées pour ce véhicule.',
+                    },
+                  }),
+                  409,
+                  headers: {'content-type': 'application/json'},
+                )
+              : ok({});
+        }
+        return ok({
+          'profile': {
+            'userId': 'driver',
+            'fullName': 'Dossier test',
+            'status': 'APPROVED',
+            'city': 'Lomé',
+            'vehicleType': 'MOTORCYCLE',
+            'vehiclePlate': 'TG-1',
+            'documents': [],
+          },
+          'activeDeliveries': 0,
+          'history': [],
+        });
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: DispatchDetail(api: api, id: 'driver', driver: true),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await press(tester, 'Modifier le dossier');
+      expect(find.text('Lomé'), findsOneWidget);
+      expect(find.text('TG-1'), findsOneWidget);
+      await tester.enterText(
+        find.widgetWithText(TextFormField, 'Motif (3 à 500 caractères)'),
+        'Demande du livreur',
+      );
+      await press(tester, 'Confirmer');
+      expect(
+        find.text(
+          'Le dossier ne contient pas les pièces exigées pour ce véhicule.',
+        ),
+        findsOneWidget,
+      );
+      fail = false;
+      await press(tester, 'Confirmer');
+      expect(calls.length, 2);
+      expect(calls.last.url.path, endsWith('/admin/drivers/driver'));
+      expect(jsonDecode(calls.last.body), {
+        'city': 'Lomé',
+        'vehicleType': 'MOTORCYCLE',
+        'vehiclePlate': 'TG-1',
+        'reason': 'Demande du livreur',
+      });
+      expect(
+        calls.last.headers['Idempotency-Key'] ??
+            calls.last.headers['idempotency-key'],
+        isNotEmpty,
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

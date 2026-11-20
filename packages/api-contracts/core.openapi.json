@@ -9542,6 +9542,52 @@
         "tags": [
           "AdminDrivers"
         ]
+      },
+      "patch": {
+        "operationId": "AdminDriversController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DriverUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverProfileContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "AdminDrivers"
+        ]
       }
     },
     "/api/v1/admin/drivers/{id}/suspend": {
@@ -21751,6 +21797,36 @@
           "balance",
           "stats",
           "decisions"
+        ]
+      },
+      "DriverUpdateDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "city": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 100
+          },
+          "vehicleType": {
+            "type": "string",
+            "enum": [
+              "MOTORCYCLE",
+              "BICYCLE",
+              "CAR"
+            ]
+          },
+          "vehiclePlate": {
+            "type": "string",
+            "maxLength": 30
+          }
+        },
+        "required": [
+          "reason"
         ]
       },
       "DispatchOfferContract": {
