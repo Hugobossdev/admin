@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import 'allergen_reference.dart';
-import 'configuration/configuration_editor.dart';
+import 'dish_sheet.dart';
 
 /// Configuration uses the shared versioned catalogue endpoint and pricing engine.
 class CatalogConfigurationPage extends StatefulWidget {
@@ -31,36 +31,14 @@ class _CatalogConfigurationPageState extends State<CatalogConfigurationPage> {
   }
 
   Future<void> edit(AdminProductRecord product) async {
-    final revision = widget.api.kitchenScope.revision;
-    try {
-      final data = await widget.api.get(
-        '/admin/catalog/products/${product.id}',
-        authenticated: true,
-      );
-      if (!mounted || revision != widget.api.kitchenScope.revision) return;
-      if (data is! Map<String, dynamic>) throw const FormatException();
-      await showDialog<void>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => ConfigurationEditor(
-          api: widget.api,
-          product: AdminProductRecord.fromJson(data),
-        ),
-      );
-      if (mounted) await controller.load();
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              e is AdminApiException
-                  ? e.message
-                  : 'Configuration indisponible.',
-            ),
-          ),
-        );
-      }
-    }
+    final saved = await showDishSheet(
+      context,
+      api: widget.api,
+      productId: product.id,
+      initialTab: DishTab.options,
+      kitchenId: product.kitchenId,
+    );
+    if (saved && mounted) await controller.load();
   }
 
   @override

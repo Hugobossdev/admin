@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import '../kitchens/kitchen_form.dart' show kitchenDays;
+import 'dish_sheet.dart';
 import 'preparation_actions.dart';
 
 Map<String, dynamic> _map(dynamic v) =>
@@ -88,6 +89,17 @@ class _CatalogPreparationPageState extends State<CatalogPreparationPage> {
     super.dispose();
   }
 
+  Future<void> _open(Map<String, dynamic> row) async {
+    await showDishSheet(
+      context,
+      api: widget.api,
+      productId: '${row['id']}',
+      initialTab: DishTab.publication,
+      kitchenId: row['kitchenId'] as String?,
+    );
+    if (mounted) controller.load();
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Préparer la mise en vente')),
@@ -169,13 +181,7 @@ class _CatalogPreparationPageState extends State<CatalogPreparationPage> {
                   isThreeLine: true,
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () async {
-                    await Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            CatalogPreparationDetail(api: widget.api, row: row),
-                      ),
-                    );
-                    if (mounted) controller.load();
+                    await _open(row);
                   },
                 ),
                 const Divider(height: 1),
@@ -210,15 +216,7 @@ class _CatalogPreparationPageState extends State<CatalogPreparationPage> {
                         DataCell(
                           TextButton(
                             onPressed: () async {
-                              await Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => CatalogPreparationDetail(
-                                    api: widget.api,
-                                    row: row,
-                                  ),
-                                ),
-                              );
-                              if (mounted) controller.load();
+                              await _open(row);
                             },
                             child: const Text('Examiner'),
                           ),

@@ -6,7 +6,6 @@ import 'features/system/system_page.dart';
 import 'features/orders/cake_quotes_panel.dart';
 import 'core/admin_navigation.dart';
 import 'features/shell/linked_record.dart';
-import 'features/orders/catalog_advanced.dart';
 import 'features/orders/management/orders_workspace.dart';
 import 'features/reports/reports_page.dart';
 import 'features/shell/inventory_forms.dart';
@@ -38,7 +37,6 @@ import 'features/orders/catalog_preparation.dart';
 import 'features/orders/catalog_editor.dart';
 import 'features/orders/dish_sheet.dart';
 import 'features/orders/catalog_image.dart';
-import 'features/orders/option_availability.dart';
 import 'features/orders/management/order_vocabulary.dart';
 import 'features/shell/daily_paid_bars.dart';
 
@@ -5052,9 +5050,12 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
           ),
           const SizedBox(width: 8),
           FilledButton.icon(
-            onPressed: widget.kitchenId == null || controller.busy
+            onPressed:
+                widget.kitchenId == null ||
+                    !widget.api.kitchenScope.canMutate ||
+                    controller.busy
                 ? null
-                : () => _productDialog(),
+                : () => _openDish(),
             icon: const Icon(Icons.add, size: 18),
             label: const Text('Nouvel article'),
           ),
@@ -5371,193 +5372,168 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
   Widget _productRow(
     BuildContext context,
     AdminProductRecord product,
-  ) => Padding(
-    padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
-    child: Row(
-      children: [
-        if (canManageCategories)
-          Checkbox(
-            value: selected.contains(product.id),
-            semanticLabel: 'Sélectionner ${product.name}',
-            onChanged: canMove(product) && !controller.busy
-                ? (on) => setState(
-                    () => on == true
-                        ? selected.add(product.id)
-                        : selected.remove(product.id),
-                  )
-                : null,
-          ),
-        Container(
-          width: 50,
-          height: 50,
-          decoration: BoxDecoration(
-            color: const Color(0xFFFFE9E3),
-            borderRadius: BorderRadius.circular(13),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: (product.imageUrl ?? '').isEmpty
-              ? Icon(
-                  Icons.restaurant,
-                  color: product.available
-                      ? const Color(0xFFF45D3B)
-                      : const Color(0xFF98A2B3),
-                )
-              : CatalogImage(
-                  api: widget.api,
-                  url: product.imageUrl!,
-                  size: 50,
-                  fallback: const Icon(
+  ) => InkWell(
+    onTap: controller.busy ? null : () => _openDish(product),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+      child: Row(
+        children: [
+          if (canManageCategories)
+            Checkbox(
+              value: selected.contains(product.id),
+              semanticLabel: 'Sélectionner ${product.name}',
+              onChanged: canMove(product) && !controller.busy
+                  ? (on) => setState(
+                      () => on == true
+                          ? selected.add(product.id)
+                          : selected.remove(product.id),
+                    )
+                  : null,
+            ),
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFE9E3),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: (product.imageUrl ?? '').isEmpty
+                ? Icon(
                     Icons.restaurant,
-                    color: Color(0xFF98A2B3),
+                    color: product.available
+                        ? const Color(0xFFF45D3B)
+                        : const Color(0xFF98A2B3),
+                  )
+                : CatalogImage(
+                    api: widget.api,
+                    url: product.imageUrl!,
+                    size: 50,
+                    fallback: const Icon(
+                      Icons.restaurant,
+                      color: Color(0xFF98A2B3),
+                    ),
+                  ),
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  product.name,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  product.description.isEmpty
+                      ? 'Aucune description'
+                      : product.description,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFF667085),
                   ),
                 ),
-        ),
-        const SizedBox(width: 13),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                product.name,
-                style: const TextStyle(fontWeight: FontWeight.w800),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                product.description.isEmpty
-                    ? 'Aucune description'
-                    : product.description,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                '${product.categoryName} · ${_productStatusLabel(product.status)}${product.slug.isEmpty ? '' : ' · ${product.slug}'}',
-                style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
-              ),
-              const SizedBox(height: 6),
-              Wrap(
-                spacing: 6,
-                runSpacing: 4,
-                children: [
-                  LabelPill(
-                    label: stockStateLabel(product.stockState),
-                    color: _stockStateColor(product.stockState),
+                const SizedBox(height: 4),
+                Text(
+                  '${product.categoryName} · ${_productStatusLabel(product.status)}${product.slug.isEmpty ? '' : ' · ${product.slug}'}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Color(0xFF667085),
                   ),
-                  if (product.stockStale)
-                    const LabelPill(
-                      label: 'Comptage obsolète',
-                      color: Color(0xFFB7791F),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    LabelPill(
+                      label: stockStateLabel(product.stockState),
+                      color: _stockStateColor(product.stockState),
                     ),
-                ],
+                    if (product.stockStale)
+                      const LabelPill(
+                        label: 'Comptage obsolète',
+                        color: Color(0xFFB7791F),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          Text(
+            formatXof(product.basePriceMinor),
+            style: const TextStyle(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(width: 12),
+          PopupMenuButton<String>(
+            tooltip: 'Actions de l’article',
+            onSelected: (action) {
+              if (action == 'advanced') _openDish(product, DishTab.publication);
+              if (action == 'edit') _openDish(product);
+              if (action == 'customize') _openDish(product, DishTab.options);
+              if (action == 'availability') {
+                _setAvailability(product, !product.available);
+              }
+              if (action == 'archive') _archive(product);
+              if (action == 'stockHistory') _stockHistory(product);
+              if (action == 'move') _moveProduct(product);
+              if (action == 'options') _openDish(product, DishTab.publication);
+            },
+            itemBuilder: (_) => [
+              const PopupMenuItem(
+                value: 'advanced',
+                child: Text('Réglages, publication et historique'),
               ),
+              const PopupMenuItem(
+                value: 'stockHistory',
+                child: Text('Historique du stock'),
+              ),
+              if (canMove(product) && !controller.busy)
+                const PopupMenuItem(
+                  value: 'move',
+                  child: Text('Déplacer vers une catégorie'),
+                ),
+              if (product.status != 'ARCHIVED' &&
+                  !controller.busy &&
+                  widget.api.kitchenScope.canMutate &&
+                  widget.api.allows('catalog.availability')) ...[
+                PopupMenuItem(
+                  value: 'availability',
+                  child: Text(
+                    product.available
+                        ? 'Rendre indisponible'
+                        : 'Rendre disponible',
+                  ),
+                ),
+                if (product.modifierGroups.isNotEmpty)
+                  const PopupMenuItem(
+                    value: 'options',
+                    child: Text('Ruptures d’options'),
+                  ),
+              ],
+              if (product.status != 'ARCHIVED' &&
+                  !controller.busy &&
+                  widget.api.kitchenScope.canMutate &&
+                  widget.api.allows('catalog.write')) ...[
+                const PopupMenuItem(
+                  value: 'edit',
+                  child: Text('Modifier l’article'),
+                ),
+                const PopupMenuItem(
+                  value: 'customize',
+                  child: Text('Personnaliser les options'),
+                ),
+                const PopupMenuItem(value: 'archive', child: Text('Archiver')),
+              ],
             ],
           ),
-        ),
-        Text(
-          formatXof(product.basePriceMinor),
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(width: 12),
-        PopupMenuButton<String>(
-          tooltip: 'Actions de l’article',
-          onSelected: (action) {
-            if (action == 'advanced') _advanced(product);
-            if (action == 'edit') _productDialog(product: product);
-            if (action == 'availability') {
-              _setAvailability(product, !product.available);
-            }
-            if (action == 'archive') _archive(product);
-            if (action == 'stockHistory') _stockHistory(product);
-            if (action == 'move') _moveProduct(product);
-            if (action == 'options') _optionAvailability(product);
-          },
-          itemBuilder: (_) => [
-            const PopupMenuItem(
-              value: 'advanced',
-              child: Text('Réglages, publication et historique'),
-            ),
-            const PopupMenuItem(
-              value: 'stockHistory',
-              child: Text('Historique du stock'),
-            ),
-            if (canMove(product) && !controller.busy)
-              const PopupMenuItem(
-                value: 'move',
-                child: Text('Déplacer vers une catégorie'),
-              ),
-            if (product.status != 'ARCHIVED' &&
-                !controller.busy &&
-                widget.api.kitchenScope.canMutate &&
-                widget.api.allows('catalog.availability')) ...[
-              PopupMenuItem(
-                value: 'availability',
-                child: Text(
-                  product.available
-                      ? 'Rendre indisponible'
-                      : 'Rendre disponible',
-                ),
-              ),
-              if (product.modifierGroups.isNotEmpty)
-                const PopupMenuItem(
-                  value: 'options',
-                  child: Text('Ruptures d’options'),
-                ),
-            ],
-            if (product.status != 'ARCHIVED' &&
-                !controller.busy &&
-                widget.api.kitchenScope.canMutate &&
-                widget.api.allows('catalog.write')) ...[
-              const PopupMenuItem(
-                value: 'edit',
-                child: Text('Modifier l’article'),
-              ),
-              const PopupMenuItem(value: 'archive', child: Text('Archiver')),
-            ],
-          ],
-        ),
-      ],
+        ],
+      ),
     ),
   );
-
-  Future<void> _advanced(AdminProductRecord product) async {
-    final revision = widget.api.kitchenScope.revision;
-    final session = widget.api.sessionVersion.value;
-    try {
-      final data = await widget.api.get(
-        '/admin/catalog/products/${product.id}',
-        authenticated: true,
-      );
-      if (!mounted ||
-          revision != widget.api.kitchenScope.revision ||
-          session != widget.api.sessionVersion.value) {
-        return;
-      }
-      if (data is! Map<String, dynamic>) throw const FormatException();
-      await showDialog<bool>(
-        context: context,
-        barrierDismissible: false,
-        builder: (_) => CatalogAdvancedDialog(api: widget.api, product: data),
-      );
-      if (mounted) await controller.load();
-    } catch (e) {
-      if (mounted) {
-        _snack(
-          context,
-          e is AdminApiException ? e.message : 'Article indisponible.',
-        );
-      }
-    }
-  }
-
-  Future<void> _optionAvailability(AdminProductRecord product) async {
-    final changed = await showDialog<bool>(
-      context: context,
-      builder: (_) =>
-          OptionAvailabilityDialog(api: widget.api, product: product),
-    );
-    if (changed == true && mounted) await controller.load();
-  }
 
   Future<void> _setAvailability(
     AdminProductRecord product,
@@ -5728,22 +5704,20 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
     }
   }
 
-  Future<void> _productDialog({AdminProductRecord? product}) async {
-    final saved = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => CatalogEditorDialog(
-        api: widget.api,
-        kind: CatalogEditorKind.product,
-        kitchenId: widget.kitchenId,
-        product: product,
-        categories: controller.categories,
-      ),
+  Future<void> _openDish([
+    AdminProductRecord? product,
+    DishTab tab = DishTab.infos,
+  ]) async {
+    final saved = await showDishSheet(
+      context,
+      api: widget.api,
+      productId: product?.id,
+      initialTab: tab,
+      kitchenId: product?.kitchenId ?? widget.kitchenId,
+      categories: controller.categories,
     );
-    if (!mounted || !controller.isCurrentContext) return;
-    await controller.load();
-    if (mounted && saved == true) {
-      _snack(context, 'Article enregistré dans le Core API');
+    if (saved && mounted && controller.isCurrentContext) {
+      await controller.load();
     }
   }
 }

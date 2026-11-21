@@ -136,10 +136,26 @@ class _DishSheetState extends State<DishSheet> {
   bool get readOnly => global || raw?['status'] == 'ARCHIVED';
   bool get canWrite => api.allows('catalog.write') && !global;
 
+  late final int revision = api.kitchenScope.revision;
+
+  /// Changer de cuisine ferme la fiche : elle ne doit plus écrire ailleurs.
+  void scopeChanged() {
+    if (mounted && api.kitchenScope.revision != revision) {
+      Navigator.of(context).pop(saved);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    api.kitchenScope.addListener(scopeChanged);
     if (id != null) reload();
+  }
+
+  @override
+  void dispose() {
+    api.kitchenScope.removeListener(scopeChanged);
+    super.dispose();
   }
 
   Future<void> reload() async {

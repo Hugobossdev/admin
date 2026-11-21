@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
+import 'package:miadounou_admin/features/orders/dish_sheet.dart';
 import 'package:miadounou_admin/main.dart';
 
 const a = '11111111-1111-4111-8111-111111111111';
@@ -340,10 +341,10 @@ void main() {
       expect(api.kitchenScope.kitchens, hasLength(2));
       await tester.tap(find.text('Nouvel article'));
       await tester.pumpAndSettle();
-      expect(find.text('Nouvel article réel'), findsOneWidget);
+      expect(find.byType(DishSheet), findsOneWidget);
       api.kitchenScope.select(a);
       await tester.pumpAndSettle();
-      expect(find.text('Nouvel article réel'), findsNothing);
+      expect(find.byType(DishSheet), findsNothing);
       expect(find.text('Plat Nord'), findsOneWidget);
       expect(writes, 0);
       expect(tester.takeException(), isNull);

@@ -1,5 +1,25 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Fiche plat unique — 2026-11-21
+
+- Date : 2026-11-21.
+- Périmètre : TRANSVERSE, Admin (Catalogue, Food Builder, mise en vente) et Core API (une route). Aucun changement des machines à états.
+- Objectif du lot : remplacer les cinq fenêtres séparées d'un plat (infos, options, réglages, publication, historique) par une seule fiche à onglets, ouvrable depuis le Catalogue, le Food Builder et « Préparer la mise en vente ».
+- Fonctionnalités réellement terminées :
+  - Core API : `POST /admin/catalog/products/:id/duplicate` crée une copie en brouillon (nom tronqué à la limite du DTO, 409 si le plat n'a pas de cuisine). Contrat OpenAPI et `core.d.ts` recopiés dans l'Admin.
+  - Éditeurs intégrables (infos, configuration, réglages, bilan de préparation) sans fermeture ni `Navigator.pop`.
+  - Éditeur d'options : « Ajouter un groupe » en haut (nouveau groupe inséré en tête) et sommaire des groupes cliquable (masqué s'il n'y a qu'un groupe).
+  - `showDishSheet` / `DishSheet` : onglets Infos, Options, Publication, Historique ; création (autres onglets grisés jusqu'au premier enregistrement), Dupliquer, Archiver, disponibilité, lecture seule d'un plat archivé, confirmation avant de perdre une saisie, plein écran sous 720 px.
+  - Points d'entrée : « Nouvel article » (création), clic sur une ligne et « Modifier l'article » (Infos), « Personnaliser les options » (nouveau, Options), « Réglages, publication et historique » et « Ruptures d'options » (Publication), Food Builder « Configurer / vérifier le prix » (Options), page « Préparer la mise en vente » (Publication). « Nouvel article » est aussi grisé quand la vue « Toutes les cuisines » est active, même avec un identifiant de cuisine périmé.
+  - Retirés de `main.dart` : les anciennes ouvertures `_productDialog` (Catalogue distant), `_advanced` et `_optionAvailability`. La version démo (`AdminStore`) de `_productDialog` est inchangée.
+- Fichiers modifiés : Admin : lib/features/orders/dish_sheet.dart (nouveau), embedded_editor.dart (nouveau), catalog_editor.dart, catalog_advanced.dart, catalog_preparation.dart, catalog_configuration.dart, configuration/configuration_editor.dart, lib/main.dart, packages/api-contracts/core.{openapi.json,d.ts}, test/dish_sheet_test.dart (nouveau), docs/superpowers/{specs,plans}. Backend : admin.rules.ts, admin.service.ts, admin.controller.ts, admin.dto.ts, test/catalog-duplicate.test.cjs, packages/api-contracts, docs/PROJECT_STATE.md.
+- API / tables / événements modifiés : une route ajoutée (`POST /admin/catalog/products/:id/duplicate`) ; aucune table, aucune migration, aucun événement. Pas de ligne de révision `catalog.duplicated` pour la copie.
+- Tests effectués et résultats : backend `npm test` 674 tests, 665 réussis, 9 ignorés, 0 échec (avant l'ajustement de la longueur de nom, relancé ensuite sur `catalog-duplicate.test.cjs` seul : 4/4) ; Admin : tests widget de la fiche et des points d'entrée dans `test/dish_sheet_test.dart` (faux serveur, jamais l'API hébergée) ; suite complète `flutter test --no-pub` : 362 réussis, 2 ignorés, 0 échec ; `flutter analyze --no-pub --no-fatal-infos` sans erreur ni avertissement.
+- Tests non effectués : vérification dans le navigateur contre l'API hébergée (pas encore faite, laissée au contrôleur : ouvrir « Menu familial », Options, retour sur Infos, « Nouvel article » avec onglets grisés, sans rien enregistrer) ; duplication contre un vrai PostgreSQL/HTTP ; tests E2E.
+- Décisions prises : une seule fiche à onglets plutôt que cinq fenêtres ; Options, Publication et Historique indisponibles tant que le plat n'existe pas ; la copie est toujours en brouillon ; changer de cuisine ferme la fiche (comme l'ancienne fenêtre d'édition) ; création impossible en vue « Toutes les cuisines ».
+- Incohérences / risques connus : `dish_sheet.dart` fait environ 530 lignes ; l'onglet Publication empile deux zones défilantes, serré sur petit écran ; la pastille de statut est un `Chip` Material faute de `StatusPill` importable ; le message « Article enregistré dans le Core API » de l'ancien dialogue n'existe plus.
+- Prochaine tâche recommandée : vérification navigateur du lot, puis découper `dish_sheet.dart` si le besoin de l'enrichir revient.
+
 # Cuisine visible sur les commandes — 2026-11-21
 
 - Date : 2026-11-21.

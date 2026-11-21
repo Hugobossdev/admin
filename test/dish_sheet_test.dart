@@ -6,11 +6,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/features/orders/catalog_advanced.dart';
+import 'package:miadounou_admin/features/orders/catalog_configuration.dart';
 import 'package:miadounou_admin/features/orders/catalog_editor.dart';
 import 'package:miadounou_admin/features/orders/catalog_preparation.dart';
 import 'package:miadounou_admin/features/orders/configuration/configuration_editor.dart';
 import 'package:miadounou_admin/features/orders/configuration/group_card.dart';
 import 'package:miadounou_admin/features/orders/dish_sheet.dart';
+import 'package:miadounou_admin/main.dart' show RemoteCatalogPage;
 
 import 'catalog_editor_test.dart'
     show apiFor, ok, enter, press, input, product, p, a;
@@ -327,6 +329,7 @@ void main() {
   });
 
   dishSheetTests();
+  entryPointTests();
 }
 
 const copyId = '66666666-6666-4666-8666-666666666666';
@@ -622,6 +625,122 @@ void dishSheetTests() {
     await t.ensureVisible(find.text('Configurer le menu et les options'));
     await t.tap(find.text('Configurer le menu et les options'));
     await t.pumpAndSettle();
+    expect(find.byType(ConfigurationEditor), findsOneWidget);
+  });
+}
+
+/// Faux serveur du catalogue : liste d'un plat, catégories vides, lecture
+/// du plat pour la fiche.
+AdminApiClient listApi() {
+  late final AdminApiClient api;
+  api = dishApi(
+    {p: dish()},
+    write: (req) async {
+      final path = req.url.path;
+      if (req.method == 'GET' && path.endsWith('/admin/catalog/products')) {
+        return ok({
+          'items': [dish()],
+          'total': 1,
+          'page': 1,
+          'limit': 25,
+          'hasMore': false,
+        });
+      }
+      if (req.method == 'GET' && path.endsWith('/categories')) {
+        return ok({'items': [], 'total': 0});
+      }
+      return http.Response('{}', 500);
+    },
+  );
+  return api;
+}
+
+Future<void> pumpCatalog(WidgetTester t, AdminApiClient api, String? k) async {
+  t.view.devicePixelRatio = 1;
+  t.view.physicalSize = const Size(1400, 1000);
+  addTearDown(t.view.resetPhysicalSize);
+  addTearDown(t.view.resetDevicePixelRatio);
+  await t.pumpWidget(
+    MaterialApp(
+      home: Scaffold(
+        body: RemoteCatalogPage(api: api, kitchenId: k),
+      ),
+    ),
+  );
+  await t.pumpAndSettle();
+}
+
+void entryPointTests() {
+  testWidgets('Catalogue : « Nouvel article » ouvre la fiche en création', (
+    t,
+  ) async {
+    final api = listApi()..kitchenScope.select(a);
+    await pumpCatalog(t, api, a);
+    await t.tap(find.text('Nouvel article'));
+    await t.pumpAndSettle();
+    expect(find.byType(DishSheet), findsOneWidget);
+    expect(input('Nom de l’article'), findsOneWidget);
+  });
+
+  testWidgets('Catalogue : « Nouvel article » grisé en vue toutes cuisines', (
+    t,
+  ) async {
+    final api = listApi()..kitchenScope.select(null);
+    await pumpCatalog(t, api, null);
+    final button = find.ancestor(
+      of: find.text('Nouvel article'),
+      matching: find.bySubtype<ButtonStyleButton>(),
+    );
+    expect(t.widget<ButtonStyleButton>(button).onPressed, isNull);
+    // Même avec un identifiant de cuisine périmé, la vue globale bloque.
+    await pumpCatalog(t, api, a);
+    expect(t.widget<ButtonStyleButton>(button).onPressed, isNull);
+  });
+
+  testWidgets('Catalogue : clic sur une ligne ouvre la fiche sur Infos', (
+    t,
+  ) async {
+    final api = listApi()..kitchenScope.select(a);
+    await pumpCatalog(t, api, a);
+    await t.tap(find.text('Repas'));
+    await t.pumpAndSettle();
+    expect(find.byType(DishSheet), findsOneWidget);
+    expect(input('Nom de l’article'), findsOneWidget);
+  });
+
+  Future<void> menu(WidgetTester t, String entry) async {
+    await t.tap(find.byTooltip('Actions de l’article'));
+    await t.pumpAndSettle();
+    await t.tap(find.text(entry));
+    await t.pumpAndSettle();
+  }
+
+  testWidgets('Catalogue : « Personnaliser les options » ouvre Options', (
+    t,
+  ) async {
+    final api = listApi()..kitchenScope.select(a);
+    await pumpCatalog(t, api, a);
+    await menu(t, 'Personnaliser les options');
+    expect(find.byType(ConfigurationEditor), findsOneWidget);
+  });
+
+  testWidgets('Catalogue : Réglages et Ruptures ouvrent Publication', (
+    t,
+  ) async {
+    final api = listApi()..kitchenScope.select(a);
+    await pumpCatalog(t, api, a);
+    await menu(t, 'Réglages, publication et historique');
+    expect(find.byType(CatalogPreparationDetail), findsOneWidget);
+  });
+
+  testWidgets('Food Builder : Configurer ouvre la fiche sur Options', (
+    t,
+  ) async {
+    final api = listApi()..kitchenScope.select(a);
+    await pumpHosted(t, CatalogConfigurationPage(api: api));
+    await t.tap(find.text('Configurer / vérifier le prix'));
+    await t.pumpAndSettle();
+    expect(find.byType(DishSheet), findsOneWidget);
     expect(find.byType(ConfigurationEditor), findsOneWidget);
   });
 }
