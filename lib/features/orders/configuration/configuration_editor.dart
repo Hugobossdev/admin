@@ -113,6 +113,49 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
     }, onError: (_) {});
   }
 
+  final groupKeys = <String, GlobalKey>{};
+
+  void scrollTo(dynamic id) {
+    final ctx = groupKeys['$id']?.currentContext;
+    if (ctx != null) {
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 250),
+      );
+    }
+  }
+
+  void addGroup() {
+    final id = 'g-${widget.api.newMutationKey()}';
+    change(
+      () => groups.insert(0, {
+        'id': id,
+        'title': 'Nouveau groupe',
+        'selection': 'single',
+        'step': 1,
+        'min': 0,
+        'max': 1,
+        'options': <dynamic>[],
+      }),
+    );
+    WidgetsBinding.instance.addPostFrameCallback((_) => scrollTo(id));
+  }
+
+  String summary(Map g) {
+    final min = g['min'] as int? ?? 0, max = g['max'] as int? ?? 1;
+    final rule = g['selection'] == 'single'
+        ? '1 choix'
+        : min == 0
+        ? "jusqu'à $max"
+        : '$min à $max';
+    return [
+      g['title'],
+      rule,
+      if (min > 0) 'obligatoire',
+      '${(g['options'] as List).length} option(s)',
+    ].join(' · ');
+  }
+
   Widget allergens(String label, Map row, String fallbackLabel) {
     final reference = allergenReference;
     // Référentiel absent ou vide : la saisie libre reste possible.
@@ -428,8 +471,28 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
               ),
             ),
           ),
+        if (writable)
+          TextButton.icon(
+            onPressed: editing && groups.length < 20 ? addGroup : null,
+            icon: const Icon(Icons.add),
+            label: const Text('Ajouter un groupe'),
+          ),
+        if (groups.length >= 2)
+          Card(
+            child: Column(
+              children: [
+                for (final g in groups)
+                  ListTile(
+                    dense: true,
+                    title: Text(summary(g as Map)),
+                    onTap: () => scrollTo(g['id']),
+                  ),
+              ],
+            ),
+          ),
         for (final g in groups)
           Padding(
+            key: groupKeys.putIfAbsent('${g['id']}', GlobalKey.new),
             padding: const EdgeInsets.only(bottom: 12),
             child: GroupCard(
               key: ValueKey('${g['id']}'),
@@ -442,24 +505,6 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
               newId: widget.api.newMutationKey,
               error: groupErrors[g['id']],
             ),
-          ),
-        if (writable)
-          TextButton.icon(
-            onPressed: editing && groups.length < 20
-                ? () => change(
-                    () => groups.add({
-                      'id': 'g-${widget.api.newMutationKey()}',
-                      'title': 'Nouveau groupe',
-                      'selection': 'single',
-                      'step': 1,
-                      'min': 0,
-                      'max': 1,
-                      'options': <dynamic>[],
-                    }),
-                  )
-                : null,
-            icon: const Icon(Icons.add),
-            label: const Text('Ajouter un groupe'),
           ),
         const SizedBox(height: 12),
         RemovableIngredientsSection(

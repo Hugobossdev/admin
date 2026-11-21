@@ -9,6 +9,7 @@ import 'package:miadounou_admin/features/orders/catalog_advanced.dart';
 import 'package:miadounou_admin/features/orders/catalog_editor.dart';
 import 'package:miadounou_admin/features/orders/catalog_preparation.dart';
 import 'package:miadounou_admin/features/orders/configuration/configuration_editor.dart';
+import 'package:miadounou_admin/features/orders/configuration/group_card.dart';
 
 import 'catalog_editor_test.dart' show apiFor, ok, enter, press, product, p, a;
 import 'support/allergen_reference_stub.dart';
@@ -33,6 +34,61 @@ Future<void> pumpHosted(WidgetTester t, Widget child) async {
     ),
   );
   await t.pumpAndSettle();
+}
+
+Map<String, dynamic> grp(
+  String id,
+  String title,
+  String sel,
+  int min,
+  int max,
+) => {
+  'id': id,
+  'title': title,
+  'selection': sel,
+  'step': 1,
+  'min': min,
+  'max': max,
+  'options': [
+    for (final n in [1, 2])
+      {'id': '$id-$n', 'name': 'Option $n', 'priceDeltaMinor': 0},
+  ],
+};
+
+Future<void> pumpGroups(
+  WidgetTester t,
+  List<Map<String, dynamic>> groups,
+) async {
+  final api =
+      AdminApiClient(
+          baseUrl: 'http://localhost/api/v1',
+          client: MockClient(
+            withEmptyAllergenReference((r) async => ok({'id': 'burger'})),
+          ),
+        )
+        ..accessToken = 'fixture'
+        ..permissions = {'catalog.read', 'catalog.write'};
+  api.kitchenScope.configure([
+    const AdminDashboardKitchen(id: 'k', name: 'K'),
+  ], role: 'ADMIN');
+  await pumpHosted(
+    t,
+    ConfigurationEditor(
+      api: api,
+      product: AdminProductRecord.fromJson({
+        'id': 'burger',
+        'kitchenId': 'k',
+        'name': 'Burger',
+        'version': 3,
+        'basePriceMinor': 3000,
+        'prepMinutes': 15,
+        'variants': [],
+        'allergens': [],
+        'modifierGroups': groups,
+      }),
+      embedded: true,
+    ),
+  );
 }
 
 void main() {
@@ -221,5 +277,50 @@ void main() {
     await t.pumpAndSettle();
     expect(corrected, 'configuration');
     expect(find.text('hôte'), findsOneWidget);
+  });
+
+  final three = [
+    grp('g1', 'Boisson', 'single', 1, 1),
+    grp('g2', 'Sauces', 'multiple', 1, 3),
+    grp('g3', 'Suppléments', 'multiple', 0, 2),
+  ];
+
+  testWidgets('Ajouter un groupe est au-dessus du premier groupe', (t) async {
+    await pumpGroups(t, three);
+    expect(
+      t.getTopLeft(find.text('Ajouter un groupe')).dy,
+      lessThan(t.getTopLeft(find.byType(GroupCard).first).dy),
+    );
+  });
+
+  testWidgets('le sommaire liste les groupes et mène au groupe', (t) async {
+    await pumpGroups(t, three);
+    expect(
+      find.text('Boisson · 1 choix · obligatoire · 2 option(s)'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Sauces · 1 à 3 · obligatoire · 2 option(s)'),
+      findsOneWidget,
+    );
+    await t.tap(find.text("Suppléments · jusqu'à 2 · 2 option(s)"));
+    await t.pumpAndSettle();
+    final card = t.getRect(find.byType(GroupCard).last);
+    expect(card.top, greaterThanOrEqualTo(0));
+    expect(card.top, lessThan(1000));
+  });
+
+  testWidgets('un seul groupe : pas de sommaire', (t) async {
+    await pumpGroups(t, [three.first]);
+    expect(find.textContaining('1 choix · obligatoire'), findsNothing);
+  });
+
+  testWidgets('un nouveau groupe est inséré en tête', (t) async {
+    await pumpGroups(t, three);
+    await t.tap(find.text('Ajouter un groupe'));
+    await t.pumpAndSettle();
+    final cards = t.widgetList<GroupCard>(find.byType(GroupCard)).toList();
+    expect(cards, hasLength(4));
+    expect(cards.first.group['title'], 'Nouveau groupe');
   });
 }
