@@ -19,9 +19,18 @@ class ConfigurationEditor extends StatefulWidget {
     super.key,
     required this.api,
     required this.product,
+    this.embedded = false,
+    this.onSaved,
+    this.onDirtyChanged,
   });
   final AdminApiClient api;
   final AdminProductRecord product;
+
+  /// Intégré dans une fiche : sans barre de titre ni bouton Fermer ; le succès
+  /// est signalé par [onSaved] au lieu de `Navigator.pop`.
+  final bool embedded;
+  final ValueChanged<String>? onSaved;
+  final ValueChanged<bool>? onDirtyChanged;
   @override
   State<ConfigurationEditor> createState() => _ConfigurationEditorState();
 }
@@ -139,13 +148,22 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
   /// Groupes devenus toujours affichés parce que leur déclencheur a été supprimé.
   List<String> conditionsLost = const [];
 
+  void setDirty(bool value) {
+    if (dirty == value) return;
+    dirty = value;
+    // Notifié après le frame : change() peut s'exécuter pendant un build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) widget.onDirtyChanged?.call(value);
+    });
+  }
+
   void change(VoidCallback update) => setState(() {
     final before = {
       for (final g in groups)
         if (g['visibleWhen'] is List) g: [...g['visibleWhen'] as List],
     };
     update();
-    dirty = true;
+    setDirty(true);
     preview = null;
     final ids = {
       for (final g in groups)
@@ -220,7 +238,12 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
           resume: pending != null,
         );
         if (mounted && current) {
-          Navigator.pop(context);
+          if (widget.embedded) {
+            setDirty(false);
+            widget.onSaved?.call(widget.product.id);
+          } else {
+            Navigator.pop(context);
+          }
         }
       } else {
         final result = await widget.api.post(
@@ -265,12 +288,14 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
     child: Form(
       key: form,
       child: Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          title: Text(
-            '${widget.product.name} · version ${widget.product.version}',
-          ),
-        ),
+        appBar: widget.embedded
+            ? null
+            : AppBar(
+                automaticallyImplyLeading: false,
+                title: Text(
+                  '${widget.product.name} · version ${widget.product.version}',
+                ),
+              ),
         body: LayoutBuilder(
           builder: (context, box) {
             if (box.maxWidth >= 900) {
@@ -551,10 +576,11 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
                 child: Wrap(
                   spacing: 8,
                   children: [
-                    TextButton(
-                      onPressed: busy ? null : () => Navigator.pop(context),
-                      child: const Text('Fermer'),
-                    ),
+                    if (!widget.embedded)
+                      TextButton(
+                        onPressed: busy ? null : () => Navigator.pop(context),
+                        child: const Text('Fermer'),
+                      ),
                     if (writable)
                       FilledButton(
                         onPressed: busy || conflict ? null : () => run(true),

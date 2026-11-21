@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import '../shell/operation_actions.dart';
 import '../shell/operation_form.dart';
 import 'allergen_checks.dart';
+import 'embedded_editor.dart';
 import 'record_history.dart';
 
 class CatalogAdvancedDialog extends StatefulWidget {
@@ -11,14 +14,24 @@ class CatalogAdvancedDialog extends StatefulWidget {
     super.key,
     required this.api,
     required this.product,
+    this.embedded = false,
+    this.onSaved,
+    this.onDirtyChanged,
   });
   final AdminApiClient api;
   final Map<String, dynamic> product;
+
+  /// Intégré dans une fiche : sans cadre de dialogue ni bouton Fermer ; la fin
+  /// d'une opération est signalée par [onSaved] au lieu de `Navigator.pop`.
+  final bool embedded;
+  final ValueChanged<String>? onSaved;
+  final ValueChanged<bool>? onDirtyChanged;
   @override
   State<CatalogAdvancedDialog> createState() => _CatalogAdvancedDialogState();
 }
 
-class _CatalogAdvancedDialogState extends State<CatalogAdvancedDialog> {
+class _CatalogAdvancedDialogState extends State<CatalogAdvancedDialog>
+    with DirtyReporter<CatalogAdvancedDialog> {
   final form = GlobalKey<FormState>();
   final inputs = <String, TextEditingController>{};
   late final int scopeRevision, sessionRevision;
@@ -124,6 +137,25 @@ class _CatalogAdvancedDialogState extends State<CatalogAdvancedDialog> {
     super.dispose();
   }
 
+  @override
+  ValueChanged<bool>? get onDirtyChanged => widget.onDirtyChanged;
+
+  @override
+  String get dirtySignature => jsonEncode([
+    for (final c in inputs.values) c.text,
+    cakeEnabled,
+    messageOptionId,
+    decorationGroupId,
+    priceStatus,
+    allergensStatus,
+    compositionStatus,
+    quoteSizes.toList()..sort(),
+  ]);
+
+  void done() => widget.embedded
+      ? widget.onSaved?.call('${widget.product['id']}')
+      : Navigator.pop(context, true);
+
   Future<void> save({bool resume = false}) async {
     if (!writable ||
         busy ||
@@ -173,7 +205,10 @@ class _CatalogAdvancedDialogState extends State<CatalogAdvancedDialog> {
         resume ? pending!.body : body,
         resume: resume,
       );
-      if (mounted && current) Navigator.pop(context, true);
+      if (mounted && current) {
+        markClean();
+        done();
+      }
     } catch (e) {
       if (mounted && current) {
         setState(
@@ -221,7 +256,7 @@ class _CatalogAdvancedDialogState extends State<CatalogAdvancedDialog> {
     );
     if (mounted && current) {
       if (ok == true) {
-        Navigator.pop(context, true);
+        done();
       } else {
         setState(() {});
       }
@@ -302,316 +337,290 @@ class _CatalogAdvancedDialogState extends State<CatalogAdvancedDialog> {
           ),
   );
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !busy,
-    child: AlertDialog(
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      title: Text('${widget.product['name']} · réglages avancés'),
-      content: SizedBox(
-        width: 620,
-        child: !current
-            ? const Text(
-                'Le contexte a changé. Fermez puis rouvrez cet article.',
-              )
-            : SingleChildScrollView(
-                child: Form(
-                  key: form,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Version ${widget.product['version']} · ${widget.product['status'] == 'ACTIVE'
-                            ? 'Publié'
-                            : widget.product['status'] == 'ARCHIVED'
-                            ? 'Archivé'
-                            : 'Brouillon'}',
-                      ),
-                      TextButton.icon(
-                        onPressed: busy
-                            ? null
-                            : () => showDialog<void>(
-                                context: context,
-                                builder: (_) => RecordHistory(
-                                  api: widget.api,
-                                  id: '${widget.product['id']}',
-                                  catalog: true,
-                                ),
-                              ),
-                        icon: const Icon(Icons.history),
-                        label: const Text('Consulter les versions'),
-                      ),
-                      const Text(
-                        'La publication et la disponibilité se règlent séparément. Publier ne rend pas le produit disponible.',
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: inputs['portion'],
-                        readOnly: !editing,
-                        maxLength: 500,
-                        minLines: 1,
-                        maxLines: 3,
-                        decoration: const InputDecoration(
-                          labelText: 'Portion réellement servie',
-                          helperText: 'Description validée par la cuisine ; ne pas estimer les quantités.',
-                          helperMaxLines: 3,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      reviewChoice(
-                        'Validation de la composition',
-                        compositionStatus,
-                        const {
-                          'PROPOSED': 'À valider en cuisine',
-                          'CONFIRMED': 'Composition validée par la cuisine',
-                        },
-                        (v) => compositionStatus = v,
-                      ),
-                      reviewChoice('Validation du prix', priceStatus, const {
-                        '': 'Non renseignée',
-                        'PROPOSED': 'Prix proposé',
-                        'CONFIRMED': 'Prix confirmé',
-                      }, (v) => priceStatus = v),
-                      reviewChoice(
-                        'Vérification des allergènes',
-                        allergensStatus,
-                        const {
-                          '': 'Non renseignée',
-                          'UNVERIFIED': 'À confirmer',
-                          'VERIFIED': 'Vérifiés (tous contrôlés avec source)',
-                        },
-                        (v) => allergensStatus = v,
-                      ),
-                      const Text(
-                        'Une liste d’allergènes vide ne constitue pas une vérification. Contrôlez la composition, les emballages et les étiquettes avec la cuisine, ainsi que les risques de contamination croisée. Le motif et la version sont conservés dans l’historique.',
-                      ),
-                      const SizedBox(height: 8),
-                      OutlinedButton.icon(
-                        icon: const Icon(Icons.fact_check_outlined),
-                        label: const Text(
-                          'Contrôler les allergènes (source, date, auteur)',
-                        ),
-                        onPressed: busy
-                            ? null
-                            : () async {
-                                final changed = await showDialog<bool>(
-                                  context: context,
-                                  barrierDismissible: false,
-                                  builder: (_) => AllergenChecksDialog(
-                                    api: widget.api,
-                                    product: widget.product,
-                                  ),
-                                );
-                                if (changed == true && context.mounted) {
-                                  Navigator.pop(context, true);
-                                }
-                              },
-                      ),
-                      const SizedBox(height: 16),
-                      if (!writable)
-                        const Text('Consultation seule dans ce contexte.'),
-                      if (error != null)
-                        Text(
-                          error!,
-                          style: const TextStyle(color: Color(0xFFD94A55)),
-                        ),
-                      if (pending != null)
-                        const Text(
-                          'Un envoi reste à vérifier. Les valeurs envoyées sont conservées.',
-                        ),
-                      if (pendingPublication != null) ...[
-                        Text(
-                          pendingPublication!.body['action'] == 'publish'
-                              ? 'Une publication reste à vérifier.'
-                              : 'Un retrait de la vente reste à vérifier.',
-                        ),
-                        if (writable)
-                          OutlinedButton(
-                            onPressed: busy
-                                ? null
-                                : () => publication(
-                                    pendingPublication!.body['action'] ==
-                                        'publish',
-                                  ),
-                            child: Text(
-                              pendingPublication!.body['action'] == 'publish'
-                                  ? 'Vérifier la publication'
-                                  : 'Vérifier le retrait',
-                            ),
-                          ),
-                      ],
-                      TextFormField(
-                        controller: inputs['tags'],
-                        readOnly: !editing,
-                        minLines: 2,
-                        maxLines: 5,
-                        decoration: const InputDecoration(
-                          labelText: 'Étiquettes',
-                          helperText: 'Une étiquette par ligne, 50 maximum ; 80 caractères chacune.',
-                          helperMaxLines: 3,
-                        ),
-                        validator: (v) {
-                          final tags = (v ?? '')
-                              .split('\n')
-                              .map((s) => s.trim())
-                              .where((s) => s.isNotEmpty)
-                              .toList();
-                          return tags.length > 50 ||
-                                  tags.toSet().length != tags.length ||
-                                  tags.any((s) => s.length > 80)
-                              ? 'Vérifiez les longueurs, le nombre et les doublons.'
-                              : null;
-                        },
-                      ),
-                      if (!editing)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Personnalisation Cake'),
-                          subtitle: Text(
-                            cakeEnabled ? 'Activée' : 'Désactivée',
-                          ),
-                        )
-                      else
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Personnalisation Cake'),
-                          value: cakeEnabled,
-                          onChanged: editing
-                              ? (v) => setState(() => cakeEnabled = v)
-                              : null,
-                        ),
-                      const Text(
-                        'Les formats, parfums, garnitures et décors se règlent dans les groupes d’options. Les demandes sur mesure passent par une proposition de la cuisine, puis l’accord du client et le paiement intégral.',
-                      ),
-                      if (cakeEnabled) ...[
-                        const SizedBox(height: 12),
-                        number(
-                          'minimumLeadHours',
-                          'Délai minimal (heures)',
-                          4320,
-                        ),
-                        number(
-                          'maximumAdvanceDays',
-                          'Anticipation maximale (jours)',
-                          180,
-                        ),
-                        number(
-                          'messageMaxLength',
-                          'Longueur maximale du message',
-                          1000,
-                        ),
-                        number(
-                          'notesMaxLength',
-                          'Longueur maximale des instructions',
-                          1000,
-                        ),
-                        choice(
-                          'Option permettant le message',
-                          messageOptionId,
-                          options,
-                          (v) => messageOptionId = v,
-                        ),
-                        choice(
-                          'Groupe de décorations',
-                          decorationGroupId,
-                          groups,
-                          (v) => decorationGroupId = v,
-                        ),
-                        number(
-                          'quoteDecorationCount',
-                          'Nombre de décorations nécessitant un devis',
-                          100,
-                        ),
-                        const Text(
-                          'Tailles nécessitant une proposition de la cuisine',
-                        ),
-                        if (!editing)
-                          Text(
-                            quoteSizes.isEmpty
-                                ? 'Aucune taille sur devis.'
-                                : options
-                                      .where(
-                                        (o) => quoteSizes.contains(o['id']),
-                                      )
-                                      .map(
-                                        (o) =>
-                                            '${o['name'] ?? o['label'] ?? o['id']}',
-                                      )
-                                      .join(', '),
-                          )
-                        else
-                          Wrap(
-                            spacing: 6,
-                            children: [
-                              for (final option in options)
-                                FilterChip(
-                                  label: Text(
-                                    '${option['name'] ?? option['label'] ?? option['id']}',
-                                  ),
-                                  selected: quoteSizes.contains(option['id']),
-                                  onSelected: editing
-                                      ? (selected) => setState(() {
-                                          if (selected) {
-                                            quoteSizes.add('${option['id']}');
-                                          } else {
-                                            quoteSizes.remove(option['id']);
-                                          }
-                                        })
-                                      : null,
-                                ),
-                            ],
-                          ),
-                      ],
-                      const SizedBox(height: 16),
-                      if (writable)
-                        TextFormField(
-                          controller: inputs['reason'],
-                          readOnly: !editing,
-                          maxLength: 500,
-                          decoration: const InputDecoration(
-                            label: Text(
-                              'Motif de la modification',
-                              maxLines: 2,
-                            ),
-                          ),
-                          validator: (v) => (v ?? '').trim().length < 3
-                              ? 'Au moins 3 caractères requis.'
-                              : null,
-                        ),
-                      if (writable &&
-                          pending == null &&
-                          pendingPublication == null)
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            OutlinedButton(
-                              onPressed: busy ? null : () => publication(true),
-                              child: const Text('Publier'),
-                            ),
-                            OutlinedButton(
-                              onPressed: busy ? null : () => publication(false),
-                              child: const Text('Retirer de la vente'),
-                            ),
-                          ],
-                        ),
-                      const Text(
-                        'La publication s’applique à la version enregistrée. Enregistrez d’abord vos changements ci-dessus.',
-                      ),
-                    ],
+  Widget build(BuildContext context) {
+    trackDirty();
+    final content = !current
+        ? const Text('Le contexte a changé. Fermez puis rouvrez cet article.')
+        : SingleChildScrollView(
+            child: Form(
+              key: form,
+              onChanged: widget.onDirtyChanged == null
+                  ? null
+                  : () => setState(() {}),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Version ${widget.product['version']} · ${widget.product['status'] == 'ACTIVE'
+                        ? 'Publié'
+                        : widget.product['status'] == 'ARCHIVED'
+                        ? 'Archivé'
+                        : 'Brouillon'}',
                   ),
-                ),
+                  TextButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () => showDialog<void>(
+                            context: context,
+                            builder: (_) => RecordHistory(
+                              api: widget.api,
+                              id: '${widget.product['id']}',
+                              catalog: true,
+                            ),
+                          ),
+                    icon: const Icon(Icons.history),
+                    label: const Text('Consulter les versions'),
+                  ),
+                  const Text(
+                    'La publication et la disponibilité se règlent séparément. Publier ne rend pas le produit disponible.',
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: inputs['portion'],
+                    readOnly: !editing,
+                    maxLength: 500,
+                    minLines: 1,
+                    maxLines: 3,
+                    decoration: const InputDecoration(
+                      labelText: 'Portion réellement servie',
+                      helperText: 'Description validée par la cuisine ; ne pas estimer les quantités.',
+                      helperMaxLines: 3,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  reviewChoice(
+                    'Validation de la composition',
+                    compositionStatus,
+                    const {
+                      'PROPOSED': 'À valider en cuisine',
+                      'CONFIRMED': 'Composition validée par la cuisine',
+                    },
+                    (v) => compositionStatus = v,
+                  ),
+                  reviewChoice('Validation du prix', priceStatus, const {
+                    '': 'Non renseignée',
+                    'PROPOSED': 'Prix proposé',
+                    'CONFIRMED': 'Prix confirmé',
+                  }, (v) => priceStatus = v),
+                  reviewChoice(
+                    'Vérification des allergènes',
+                    allergensStatus,
+                    const {
+                      '': 'Non renseignée',
+                      'UNVERIFIED': 'À confirmer',
+                      'VERIFIED': 'Vérifiés (tous contrôlés avec source)',
+                    },
+                    (v) => allergensStatus = v,
+                  ),
+                  const Text(
+                    'Une liste d’allergènes vide ne constitue pas une vérification. Contrôlez la composition, les emballages et les étiquettes avec la cuisine, ainsi que les risques de contamination croisée. Le motif et la version sont conservés dans l’historique.',
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.fact_check_outlined),
+                    label: const Text(
+                      'Contrôler les allergènes (source, date, auteur)',
+                    ),
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            final changed = await showDialog<bool>(
+                              context: context,
+                              barrierDismissible: false,
+                              builder: (_) => AllergenChecksDialog(
+                                api: widget.api,
+                                product: widget.product,
+                              ),
+                            );
+                            if (changed == true && context.mounted) {
+                              done();
+                            }
+                          },
+                  ),
+                  const SizedBox(height: 16),
+                  if (!writable)
+                    const Text('Consultation seule dans ce contexte.'),
+                  if (error != null)
+                    Text(
+                      error!,
+                      style: const TextStyle(color: Color(0xFFD94A55)),
+                    ),
+                  if (pending != null)
+                    const Text(
+                      'Un envoi reste à vérifier. Les valeurs envoyées sont conservées.',
+                    ),
+                  if (pendingPublication != null) ...[
+                    Text(
+                      pendingPublication!.body['action'] == 'publish'
+                          ? 'Une publication reste à vérifier.'
+                          : 'Un retrait de la vente reste à vérifier.',
+                    ),
+                    if (writable)
+                      OutlinedButton(
+                        onPressed: busy
+                            ? null
+                            : () => publication(
+                                pendingPublication!.body['action'] == 'publish',
+                              ),
+                        child: Text(
+                          pendingPublication!.body['action'] == 'publish'
+                              ? 'Vérifier la publication'
+                              : 'Vérifier le retrait',
+                        ),
+                      ),
+                  ],
+                  TextFormField(
+                    controller: inputs['tags'],
+                    readOnly: !editing,
+                    minLines: 2,
+                    maxLines: 5,
+                    decoration: const InputDecoration(
+                      labelText: 'Étiquettes',
+                      helperText: 'Une étiquette par ligne, 50 maximum ; 80 caractères chacune.',
+                      helperMaxLines: 3,
+                    ),
+                    validator: (v) {
+                      final tags = (v ?? '')
+                          .split('\n')
+                          .map((s) => s.trim())
+                          .where((s) => s.isNotEmpty)
+                          .toList();
+                      return tags.length > 50 ||
+                              tags.toSet().length != tags.length ||
+                              tags.any((s) => s.length > 80)
+                          ? 'Vérifiez les longueurs, le nombre et les doublons.'
+                          : null;
+                    },
+                  ),
+                  if (!editing)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Personnalisation Cake'),
+                      subtitle: Text(cakeEnabled ? 'Activée' : 'Désactivée'),
+                    )
+                  else
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Personnalisation Cake'),
+                      value: cakeEnabled,
+                      onChanged: editing
+                          ? (v) => setState(() => cakeEnabled = v)
+                          : null,
+                    ),
+                  const Text(
+                    'Les formats, parfums, garnitures et décors se règlent dans les groupes d’options. Les demandes sur mesure passent par une proposition de la cuisine, puis l’accord du client et le paiement intégral.',
+                  ),
+                  if (cakeEnabled) ...[
+                    const SizedBox(height: 12),
+                    number('minimumLeadHours', 'Délai minimal (heures)', 4320),
+                    number(
+                      'maximumAdvanceDays',
+                      'Anticipation maximale (jours)',
+                      180,
+                    ),
+                    number(
+                      'messageMaxLength',
+                      'Longueur maximale du message',
+                      1000,
+                    ),
+                    number(
+                      'notesMaxLength',
+                      'Longueur maximale des instructions',
+                      1000,
+                    ),
+                    choice(
+                      'Option permettant le message',
+                      messageOptionId,
+                      options,
+                      (v) => messageOptionId = v,
+                    ),
+                    choice(
+                      'Groupe de décorations',
+                      decorationGroupId,
+                      groups,
+                      (v) => decorationGroupId = v,
+                    ),
+                    number(
+                      'quoteDecorationCount',
+                      'Nombre de décorations nécessitant un devis',
+                      100,
+                    ),
+                    const Text(
+                      'Tailles nécessitant une proposition de la cuisine',
+                    ),
+                    if (!editing)
+                      Text(
+                        quoteSizes.isEmpty
+                            ? 'Aucune taille sur devis.'
+                            : options
+                                  .where((o) => quoteSizes.contains(o['id']))
+                                  .map(
+                                    (o) =>
+                                        '${o['name'] ?? o['label'] ?? o['id']}',
+                                  )
+                                  .join(', '),
+                      )
+                    else
+                      Wrap(
+                        spacing: 6,
+                        children: [
+                          for (final option in options)
+                            FilterChip(
+                              label: Text(
+                                '${option['name'] ?? option['label'] ?? option['id']}',
+                              ),
+                              selected: quoteSizes.contains(option['id']),
+                              onSelected: editing
+                                  ? (selected) => setState(() {
+                                      if (selected) {
+                                        quoteSizes.add('${option['id']}');
+                                      } else {
+                                        quoteSizes.remove(option['id']);
+                                      }
+                                    })
+                                  : null,
+                            ),
+                        ],
+                      ),
+                  ],
+                  const SizedBox(height: 16),
+                  if (writable)
+                    TextFormField(
+                      controller: inputs['reason'],
+                      readOnly: !editing,
+                      maxLength: 500,
+                      decoration: const InputDecoration(
+                        label: Text('Motif de la modification', maxLines: 2),
+                      ),
+                      validator: (v) => (v ?? '').trim().length < 3
+                          ? 'Au moins 3 caractères requis.'
+                          : null,
+                    ),
+                  if (writable && pending == null && pendingPublication == null)
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton(
+                          onPressed: busy ? null : () => publication(true),
+                          child: const Text('Publier'),
+                        ),
+                        OutlinedButton(
+                          onPressed: busy ? null : () => publication(false),
+                          child: const Text('Retirer de la vente'),
+                        ),
+                      ],
+                    ),
+                  const Text(
+                    'La publication s’applique à la version enregistrée. Enregistrez d’abord vos changements ci-dessus.',
+                  ),
+                ],
               ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: busy ? null : () => Navigator.pop(context),
-          child: const Text('Fermer'),
-        ),
-        if (writable && pendingPublication == null)
-          FilledButton(
+            ),
+          );
+    final saveButton = writable && pendingPublication == null
+        ? FilledButton(
             onPressed: busy ? null : () => save(resume: pending != null),
             child: Text(
               busy
@@ -620,8 +629,34 @@ class _CatalogAdvancedDialogState extends State<CatalogAdvancedDialog> {
                   ? 'Vérifier l’envoi initial'
                   : 'Enregistrer',
             ),
+          )
+        : null;
+    if (widget.embedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: content),
+          if (saveButton != null)
+            Align(alignment: Alignment.centerRight, child: saveButton),
+        ],
+      );
+    }
+    return PopScope(
+      canPop: !busy,
+      child: AlertDialog(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text('${widget.product['name']} · réglages avancés'),
+        content: SizedBox(width: 620, child: content),
+        actions: [
+          TextButton(
+            onPressed: busy ? null : () => Navigator.pop(context),
+            child: const Text('Fermer'),
           ),
-      ],
-    ),
-  );
+          ?saveButton,
+        ],
+      ),
+    );
+  }
 }

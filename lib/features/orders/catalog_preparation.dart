@@ -244,9 +244,24 @@ class CatalogPreparationDetail extends StatefulWidget {
     super.key,
     required this.api,
     required this.row,
+    this.embedded = false,
+    this.onSaved,
+    this.onDirtyChanged,
+    this.onCorrect,
   });
   final AdminApiClient api;
   final Map<String, dynamic> row;
+
+  /// Intégré dans une fiche : sans barre de titre. Ce bilan est en lecture
+  /// seule (il n'enregistre rien) : [onSaved] et [onDirtyChanged] n'existent
+  /// que pour l'uniformité des éditeurs ; la correction passe par [onCorrect].
+  final bool embedded;
+  final ValueChanged<String>? onSaved;
+  final ValueChanged<bool>? onDirtyChanged;
+
+  /// Reçoit la cible (`product`, `configuration`, `advanced`, `recipe`…) au
+  /// lieu d'ouvrir le formulaire de correction.
+  final ValueChanged<String>? onCorrect;
   @override
   State<CatalogPreparationDetail> createState() =>
       _CatalogPreparationDetailState();
@@ -322,6 +337,7 @@ class _CatalogPreparationDetailState extends State<CatalogPreparationDetail> {
       );
   Future<void> correct(String target) async {
     if (!canCorrect(target)) return;
+    if (widget.onCorrect != null) return widget.onCorrect!(target);
     setState(() {
       busy = true;
       error = null;
@@ -365,7 +381,7 @@ class _CatalogPreparationDetailState extends State<CatalogPreparationDetail> {
         kitchen = _map(row['kitchen']);
     final blockers = _rows(row['blockers']);
     return Scaffold(
-      appBar: AppBar(title: Text(_text(row['name']))),
+      appBar: widget.embedded ? null : AppBar(title: Text(_text(row['name']))),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'catalog_image.dart';
+import 'embedded_editor.dart';
 import 'product_variants_editor.dart';
 import 'recipe_selection_editor.dart';
 
@@ -25,6 +26,9 @@ class CatalogEditorDialog extends StatefulWidget {
     this.products = const [],
     this.ingredients = const [],
     this.imagePicker = pickCatalogImage,
+    this.embedded = false,
+    this.onSaved,
+    this.onDirtyChanged,
   });
   final AdminApiClient api;
   final CatalogEditorKind kind;
@@ -39,6 +43,12 @@ class CatalogEditorDialog extends StatefulWidget {
   /// Sélection locale d'une photo (remplaçable dans les tests).
   final CatalogImagePicker imagePicker;
 
+  /// Intégré dans une fiche : ni cadre de dialogue ni bouton Fermer ; le succès
+  /// est signalé par [onSaved] (identifiant du plat) au lieu de `Navigator.pop`.
+  final bool embedded;
+  final ValueChanged<String>? onSaved;
+  final ValueChanged<bool>? onDirtyChanged;
+
   @override
   State<CatalogEditorDialog> createState() => _CatalogEditorDialogState();
 }
@@ -50,7 +60,8 @@ class _RecipeLine {
   final TextEditingController quantity;
 }
 
-class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
+class _CatalogEditorDialogState extends State<CatalogEditorDialog>
+    with DirtyReporter<CatalogEditorDialog> {
   final form = GlobalKey<FormState>();
   final inputs = <String, TextEditingController>{};
   final lines = <_RecipeLine>[];
@@ -276,6 +287,23 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
     super.dispose();
   }
 
+  @override
+  ValueChanged<bool>? get onDirtyChanged => widget.onDirtyChanged;
+
+  @override
+  String get dirtySignature => jsonEncode([
+    for (final c in inputs.values) c.text,
+    variants,
+    selectionRules,
+    [
+      for (final l in lines) [l.id, l.quantity.text],
+    ],
+    selectionMode,
+    recipeStatus,
+    categoryId,
+    productId,
+  ]);
+
   String value(String key) => inputs[key]!.text.trim();
   String slug(String name) {
     final result = name
@@ -417,16 +445,28 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
       busy = true;
       error = null;
     });
+    String? saved;
     try {
       switch (widget.kind) {
         case CatalogEditorKind.product:
-          await widget.api.saveProduct(id: id, body: body, resume: resume);
+          saved = (await widget.api.saveProduct(
+            id: id,
+            body: body,
+            resume: resume,
+          )).id;
         case CatalogEditorKind.category:
           await widget.api.saveCategory(id: id, body: body, resume: resume);
         case CatalogEditorKind.recipe:
           await widget.api.saveRecipe(id: id, body: body, resume: resume);
       }
-      if (mounted && current) Navigator.pop(context, true);
+      if (mounted && current) {
+        if (widget.embedded) {
+          markClean();
+          widget.onSaved?.call(saved ?? productId ?? id ?? '');
+        } else {
+          Navigator.pop(context, true);
+        }
+      }
     } catch (exception) {
       if (current) {
         setState(() {
@@ -725,62 +765,84 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
       CatalogEditorKind.category => 'la catégorie',
       CatalogEditorKind.recipe => 'la recette',
     };
+    trackDirty();
     final unresolved = pending != null && !busy;
+    final heading = id == null
+        ? switch (widget.kind) {
+            CatalogEditorKind.product => 'Nouvel article réel',
+            CatalogEditorKind.category => 'Nouvelle catégorie',
+            CatalogEditorKind.recipe => 'Nouvelle recette réelle',
+          }
+        : 'Modifier $noun';
+    final content = SingleChildScrollView(
+      child: Form(
+        key: form,
+        onChanged: widget.onDirtyChanged == null ? null : () => setState(() {}),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (busy) const LinearProgressIndicator(),
+            if (!current)
+              const Text(
+                'La session, la cuisine ou les droits ont changé. Ferme ce formulaire et relis les données.',
+              ),
+            if (error != null)
+              Semantics(
+                liveRegion: true,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(error!),
+                ),
+              ),
+            if (unresolved)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Résultat incertain. Vérifie l’enregistrement initial avant toute nouvelle modification. Les valeurs envoyées sont conservées.',
+                ),
+              ),
+            if (conflict)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Ferme et recharge les données, puis ouvre une nouvelle édition.',
+                ),
+              ),
+            ...fields(),
+          ],
+        ),
+      ),
+    );
+    final save = !conflict && current
+        ? FilledButton(
+            onPressed: busy || pending?.busy == true
+                ? null
+                : () => submit(resume: unresolved),
+            child: Text(
+              unresolved ? 'Vérifier l’enregistrement' : 'Enregistrer',
+            ),
+          )
+        : null;
+    if (widget.embedded) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(child: content),
+          if (save != null)
+            Align(alignment: Alignment.centerRight, child: save),
+        ],
+      );
+    }
     return PopScope(
       canPop: !busy,
       child: AlertDialog(
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
-        title: Text(
-          id == null
-              ? switch (widget.kind) {
-                  CatalogEditorKind.product => 'Nouvel article réel',
-                  CatalogEditorKind.category => 'Nouvelle catégorie',
-                  CatalogEditorKind.recipe => 'Nouvelle recette réelle',
-                }
-              : 'Modifier $noun',
-        ),
+        title: Text(heading),
         content: SizedBox(
           width: widget.kind == CatalogEditorKind.recipe ? 620 : 450,
-          child: SingleChildScrollView(
-            child: Form(
-              key: form,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (busy) const LinearProgressIndicator(),
-                  if (!current)
-                    const Text(
-                      'La session, la cuisine ou les droits ont changé. Ferme ce formulaire et relis les données.',
-                    ),
-                  if (error != null)
-                    Semantics(
-                      liveRegion: true,
-                      child: Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(error!),
-                      ),
-                    ),
-                  if (unresolved)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        'Résultat incertain. Vérifie l’enregistrement initial avant toute nouvelle modification. Les valeurs envoyées sont conservées.',
-                      ),
-                    ),
-                  if (conflict)
-                    const Padding(
-                      padding: EdgeInsets.only(bottom: 12),
-                      child: Text(
-                        'Ferme et recharge les données, puis ouvre une nouvelle édition.',
-                      ),
-                    ),
-                  ...fields(),
-                ],
-              ),
-            ),
-          ),
+          child: content,
         ),
         actions: [
           TextButton(
@@ -793,15 +855,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog> {
                   : 'Annuler',
             ),
           ),
-          if (!conflict && current)
-            FilledButton(
-              onPressed: busy || pending?.busy == true
-                  ? null
-                  : () => submit(resume: unresolved),
-              child: Text(
-                unresolved ? 'Vérifier l’enregistrement' : 'Enregistrer',
-              ),
-            ),
+          ?save,
         ],
       ),
     );
