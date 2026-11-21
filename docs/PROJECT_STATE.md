@@ -7,12 +7,12 @@
 - Objectif du lot : savoir à quelle cuisine appartient une commande (constat du test bout en bout du 21/11 : il fallait essayer les 8 cuisines).
 - Fonctionnalités réellement terminées :
   - `AdminOrderRecord.kitchenId` lu depuis l'API ; `AdminKitchenScope.nameOf` donne le nom, « Cuisine inconnue » ou rien.
-  - Liste : en vue « Toutes les cuisines », la cuisine s'ajoute sous le client (téléphone · zone · cuisine).
+  - Liste : en vue « Toutes les cuisines », la cuisine s'ajoute sous le client (téléphone · zone · cuisine), sans le préfixe « Miadounou Express — » (comme le sélecteur), sinon le nom était coupé avant la partie utile.
   - Fiche : nom de la cuisine toujours affiché ; en vue globale, bouton « Gérer dans <cuisine> » qui rouvre la fiche dans cette cuisine via `/orders/<id>?kitchen=<id>` (actions alors disponibles).
-- Fichiers modifiés : lib/core/admin_api.dart, lib/core/kitchen_scope.dart, lib/features/orders/management/{orders_workspace,order_detail_view}.dart, test/order_kitchen_label_test.dart (nouveau, 9 tests), docs/superpowers/{specs,plans}/2026-11-21-cuisine-visible-commandes*.md.
+- Fichiers modifiés : lib/core/admin_api.dart, lib/core/kitchen_scope.dart, lib/features/orders/management/{orders_workspace,order_detail_view}.dart, test/order_kitchen_label_test.dart (nouveau, 10 tests), docs/superpowers/{specs,plans}/2026-11-21-cuisine-visible-commandes*.md.
 - API / tables / événements modifiés : aucun.
-- Tests effectués et résultats : `flutter test` 337 réussis, 2 ignorés, 0 échec ; `flutter analyze --no-fatal-infos` sans erreur ni warning ; relecture indépendante : aucun défaut bloquant.
-- Tests non effectués : vérification dans le navigateur contre l'API déployée (Admin à redémarrer) ; test du bouton avec la navigation réelle (seul le repli est testé).
+- Tests effectués et résultats : `flutter test` 338 réussis, 2 ignorés, 0 échec ; `flutter analyze --no-fatal-infos` sans erreur ni warning ; relecture indépendante : aucun défaut bloquant. Navigateur contre l'API déployée : nom et bouton affichés sur la fiche #04ED7838 en vue globale ; le bouton choisit Hôtel Tiama et rouvre la fiche avec ses actions.
+- Tests non effectués : liste avec le préfixe retiré non revue à l'écran (vue avant correctif : « Le Plateau · Miadounou… ») ; test automatique du bouton avec la navigation réelle (vérifié seulement à la main).
 - Décisions prises : approche Admin seul (le serveur renvoie déjà `kitchenId`) ; vue globale toujours en lecture seule.
 - Incohérences / risques connus : sur écran étroit, la ligne client peut passer sur deux lignes.
 - Prochaine tâche recommandée : poste de production en liste de choix au lieu d'un texte libre.

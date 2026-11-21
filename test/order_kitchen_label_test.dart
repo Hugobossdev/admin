@@ -151,4 +151,20 @@ void main() {
     expect(find.textContaining('Gérer dans'), findsNothing);
     expect(find.text('Hôtel Tiama'), findsNothing);
   });
+
+  testWidgets('vue globale : la ligne retire le préfixe de marque', (
+    tester,
+  ) async {
+    final api = _api(global: true);
+    api.kitchenScope.configure(const [
+      AdminDashboardKitchen(
+        id: 'kitchen-test',
+        name: 'Miadounou Express — Hôtel Tiama — Plateau',
+      ),
+    ], role: 'ADMIN');
+    api.kitchenScope.select(null);
+    await _pumpList(tester, api);
+    expect(find.textContaining('Hôtel Tiama — Plateau'), findsOneWidget);
+    expect(find.textContaining('Miadounou Express'), findsNothing);
+  });
 }

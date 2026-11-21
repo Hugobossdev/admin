@@ -7,6 +7,7 @@ import 'dart:async' show Timer;
 
 import '../../../core/admin_api.dart';
 import '../../../core/kitchen_realtime.dart';
+import '../../shell/kitchen_selector.dart';
 import '../../../core/money.dart';
 import '../../../core/report_download.dart';
 import '../../shell/pagination_bar.dart';
@@ -616,7 +617,7 @@ class _OrderLine extends StatelessWidget {
           [
             order.customerPhone,
             order.zone,
-            kitchenName ?? '',
+            kitchenShortName(kitchenName ?? ''),
           ].where((v) => v.isNotEmpty).join(' · '),
           style: muted,
           overflow: TextOverflow.ellipsis,
