@@ -477,6 +477,10 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
             _OrderLine(
               order: order,
               compact: compact,
+              // Only the all-kitchens view needs it: one kitchen is already chosen otherwise.
+              kitchenName: widget.api.kitchenScope.selectedId == null
+                  ? widget.api.kitchenScope.nameOf(order.kitchenId)
+                  : null,
               onTap: () => _open(order),
             ),
           if (controller.error != null)
@@ -523,8 +527,10 @@ class _OrderLine extends StatelessWidget {
     required this.order,
     required this.compact,
     required this.onTap,
+    this.kitchenName,
   });
   final AdminOrderRecord order;
+  final String? kitchenName;
   final bool compact;
   final VoidCallback onTap;
 
@@ -610,6 +616,7 @@ class _OrderLine extends StatelessWidget {
           [
             order.customerPhone,
             order.zone,
+            kitchenName ?? '',
           ].where((v) => v.isNotEmpty).join(' · '),
           style: muted,
           overflow: TextOverflow.ellipsis,
