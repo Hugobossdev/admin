@@ -27,10 +27,14 @@ class RecordHistory extends StatefulWidget {
     required this.api,
     required this.id,
     this.catalog = false,
+    this.embedded = false,
   });
   final AdminApiClient api;
   final String id;
   final bool catalog;
+
+  /// Intégré dans une fiche : la liste seule, sans cadre ni bouton Fermer.
+  final bool embedded;
   @override
   State<RecordHistory> createState() => _RecordHistoryState();
 }
@@ -182,7 +186,15 @@ class _RecordHistoryState extends State<RecordHistory> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) {
+    final list = !current
+        ? const Text('Le contexte a changé. Fermez puis rouvrez ce dossier.')
+        : body();
+    if (widget.embedded) return list;
+    return dialog(list);
+  }
+
+  Widget dialog(Widget list) => AlertDialog(
     backgroundColor: Colors.white,
     surfaceTintColor: Colors.transparent,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -192,115 +204,110 @@ class _RecordHistoryState extends State<RecordHistory> {
     content: SizedBox(
       width: 650,
       height: MediaQuery.sizeOf(context).height * .65,
-      child: !current
-          ? const Text('Le contexte a changé. Fermez puis rouvrez ce dossier.')
-          : Column(
-              children: [
-                if (!widget.catalog)
-                  DropdownButtonFormField<String>(
-                    initialValue: section,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Dossier'),
-                    items: [
-                      const DropdownMenuItem(
-                        value: 'events',
-                        child: Text('Chronologie'),
-                      ),
-                      if (widget.api.allows('finance.read')) ...[
-                        const DropdownMenuItem(
-                          value: 'payments',
-                          child: Text('Paiements'),
-                        ),
-                        const DropdownMenuItem(
-                          value: 'refunds',
-                          child: Text('Remboursements'),
-                        ),
-                      ],
-                      if (widget.api.allows('support.read'))
-                        const DropdownMenuItem(
-                          value: 'support',
-                          child: Text('Service client'),
-                        ),
-                    ],
-                    onChanged: busy
-                        ? null
-                        : (value) {
-                            section = value!;
-                            page = 1;
-                            load();
-                          },
-                  ),
-                if (busy) const LinearProgressIndicator(),
-                if (error != null) Text(error!),
-                Expanded(
-                  child: ListView(
-                    children: [
-                      if (data != null && (data!['items'] as List).isEmpty)
-                        const Padding(
-                          padding: EdgeInsets.all(20),
-                          child: Text('Aucun élément dans ce dossier.'),
-                        ),
-                      for (final row
-                          in (data?['items'] as List? ?? []).whereType<Map>())
-                        widget.catalog
-                            ? revision(row)
-                            : ListTile(
-                                contentPadding: EdgeInsets.zero,
-                                title: Text(
-                                  '${historyLabel(row['label'])}${row['status'] == null ? '' : ' · ${dispatchLabel(row['status'])}'}',
-                                ),
-                                subtitle: Text(
-                                  '${row['createdAt']}\n${row['detail'] ?? ''}${row['amount'] == null ? '' : '\n${row['amount']} FCFA'}\n${row['id']}',
-                                ),
-                                trailing: section == 'support'
-                                    ? IconButton(
-                                        tooltip: 'Ouvrir le ticket',
-                                        onPressed: () =>
-                                            support('${row['id']}'),
-                                        icon: const Icon(Icons.open_in_new),
-                                      )
-                                    : null,
-                              ),
-                    ],
-                  ),
-                ),
-                Wrap(
-                  spacing: 8,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text('Page $page · ${data?['total'] ?? '—'} éléments'),
-                    TextButton(
-                      onPressed: busy || page <= 1
-                          ? null
-                          : () {
-                              page--;
-                              load();
-                            },
-                      child: const Text('Précédent'),
-                    ),
-                    TextButton(
-                      onPressed: busy || data?['hasMore'] != true
-                          ? null
-                          : () {
-                              page++;
-                              load();
-                            },
-                      child: const Text('Suivant'),
-                    ),
-                    IconButton(
-                      tooltip: 'Actualiser',
-                      onPressed: busy ? null : load,
-                      icon: const Icon(Icons.refresh),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+      child: list,
     ),
     actions: [
       TextButton(
         onPressed: () => Navigator.pop(context),
         child: const Text('Fermer'),
+      ),
+    ],
+  );
+
+  Widget body() => Column(
+    children: [
+      if (!widget.catalog)
+        DropdownButtonFormField<String>(
+          initialValue: section,
+          isExpanded: true,
+          decoration: const InputDecoration(labelText: 'Dossier'),
+          items: [
+            const DropdownMenuItem(value: 'events', child: Text('Chronologie')),
+            if (widget.api.allows('finance.read')) ...[
+              const DropdownMenuItem(
+                value: 'payments',
+                child: Text('Paiements'),
+              ),
+              const DropdownMenuItem(
+                value: 'refunds',
+                child: Text('Remboursements'),
+              ),
+            ],
+            if (widget.api.allows('support.read'))
+              const DropdownMenuItem(
+                value: 'support',
+                child: Text('Service client'),
+              ),
+          ],
+          onChanged: busy
+              ? null
+              : (value) {
+                  section = value!;
+                  page = 1;
+                  load();
+                },
+        ),
+      if (busy) const LinearProgressIndicator(),
+      if (error != null) Text(error!),
+      Expanded(
+        child: ListView(
+          children: [
+            if (data != null && (data!['items'] as List).isEmpty)
+              const Padding(
+                padding: EdgeInsets.all(20),
+                child: Text('Aucun élément dans ce dossier.'),
+              ),
+            for (final row in (data?['items'] as List? ?? []).whereType<Map>())
+              widget.catalog
+                  ? revision(row)
+                  : ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        '${historyLabel(row['label'])}${row['status'] == null ? '' : ' · ${dispatchLabel(row['status'])}'}',
+                      ),
+                      subtitle: Text(
+                        '${row['createdAt']}\n${row['detail'] ?? ''}${row['amount'] == null ? '' : '\n${row['amount']} FCFA'}\n${row['id']}',
+                      ),
+                      trailing: section == 'support'
+                          ? IconButton(
+                              tooltip: 'Ouvrir le ticket',
+                              onPressed: () => support('${row['id']}'),
+                              icon: const Icon(Icons.open_in_new),
+                            )
+                          : null,
+                    ),
+          ],
+        ),
+      ),
+      Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text('Page $page · ${data?['total'] ?? '—'} éléments'),
+          TextButton(
+            onPressed: busy || page <= 1
+                ? null
+                : () {
+                    page--;
+                    load();
+                  },
+            child: const Text('Précédent'),
+          ),
+          TextButton(
+            onPressed: busy || data?['hasMore'] != true
+                ? null
+                : () {
+                    page++;
+                    load();
+                  },
+            child: const Text('Suivant'),
+          ),
+          IconButton(
+            tooltip: 'Actualiser',
+            onPressed: busy ? null : load,
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
       ),
     ],
   );

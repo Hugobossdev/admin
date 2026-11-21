@@ -2209,6 +2209,23 @@ class AdminApiClient {
     resume: resume,
   );
 
+  /// Copie brouillon, non disponible, dans la même cuisine.
+  Future<AdminProductRecord> duplicateProduct(String id) async {
+    final payload = await post(
+      '/admin/catalog/products/$id/duplicate',
+      authenticated: true,
+      idempotencyKey: newMutationKey(),
+    );
+    if (payload is! Map<String, dynamic> || payload['id'] is! String) {
+      throw const AdminApiException(
+        502,
+        'INVALID_RESPONSE',
+        'Copie non confirmée par le serveur.',
+      );
+    }
+    return AdminProductRecord.fromJson(payload);
+  }
+
   Future<AdminProductRecord> setProductAvailability(
     String id,
     bool available,
@@ -3333,9 +3350,6 @@ class AdminCatalogController extends AdminKitchenController {
 
   Future<bool> setAvailability(String id, bool available) =>
       _mutate(() => api.setProductAvailability(id, available));
-
-  Future<bool> archive(String id, String reason) =>
-      _mutate(() => api.archiveProduct(id, reason));
 
   Future<bool> saveCategory({String? id, required Map<String, dynamic> body}) =>
       _mutate(() => api.saveCategory(id: id, body: body));

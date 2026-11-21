@@ -29,6 +29,7 @@ class CatalogEditorDialog extends StatefulWidget {
     this.embedded = false,
     this.onSaved,
     this.onDirtyChanged,
+    this.readOnly = false,
   });
   final AdminApiClient api;
   final CatalogEditorKind kind;
@@ -48,6 +49,10 @@ class CatalogEditorDialog extends StatefulWidget {
   final bool embedded;
   final ValueChanged<String>? onSaved;
   final ValueChanged<bool>? onDirtyChanged;
+
+  /// Consultation seule (plat archivé, vue globale) : champs figés, sans
+  /// bouton d'enregistrement.
+  final bool readOnly;
 
   @override
   State<CatalogEditorDialog> createState() => _CatalogEditorDialogState();
@@ -191,7 +196,8 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
       widget.api.kitchenScope.revision == revision &&
       widget.api.allows(permission);
   AdminCatalogWrite? get pending => widget.api.pendingCatalogWrite(path);
-  bool get locked => busy || conflict || !current || pending != null;
+  bool get locked =>
+      widget.readOnly || busy || conflict || !current || pending != null;
 
   @override
   void initState() {
@@ -814,7 +820,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
         ),
       ),
     );
-    final save = !conflict && current
+    final save = !widget.readOnly && !conflict && current
         ? FilledButton(
             onPressed: busy || pending?.busy == true
                 ? null

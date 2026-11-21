@@ -10,8 +10,10 @@ import 'package:miadounou_admin/features/orders/catalog_editor.dart';
 import 'package:miadounou_admin/features/orders/catalog_preparation.dart';
 import 'package:miadounou_admin/features/orders/configuration/configuration_editor.dart';
 import 'package:miadounou_admin/features/orders/configuration/group_card.dart';
+import 'package:miadounou_admin/features/orders/dish_sheet.dart';
 
-import 'catalog_editor_test.dart' show apiFor, ok, enter, press, product, p, a;
+import 'catalog_editor_test.dart'
+    show apiFor, ok, enter, press, input, product, p, a;
 import 'support/allergen_reference_stub.dart';
 
 /// Pompe [child] dans un Scaffold hôte qui reste à l'écran si l'éditeur
@@ -322,5 +324,274 @@ void main() {
     final cards = t.widgetList<GroupCard>(find.byType(GroupCard)).toList();
     expect(cards, hasLength(4));
     expect(cards.first.group['title'], 'Nouveau groupe');
+  });
+
+  dishSheetTests();
+}
+
+const copyId = '66666666-6666-4666-8666-666666666666';
+
+Map<String, dynamic> dish({
+  String id = p,
+  String name = 'Repas',
+  String status = 'DRAFT',
+  int version = 4,
+}) => {
+  'id': id,
+  'kitchenId': a,
+  'name': name,
+  'slug': 'repas',
+  'description': 'Description',
+  'status': status,
+  'basePriceMinor': 2000,
+  'prepMinutes': 15,
+  'available': false,
+  'version': version,
+  'allergens': [],
+  'tags': [],
+  'variants': [],
+  'modifierGroups': [],
+  'metadata': {},
+};
+
+Map<String, dynamic> prepRow(String id) => {
+  'id': id,
+  'kitchenId': a,
+  'name': 'Repas',
+  'version': 4,
+  'current': {'status': 'DRAFT', 'stockQuantity': 0},
+  'proposal': {},
+  'blockers': [],
+  'kitchen': {},
+  'zones': [],
+};
+
+/// Faux serveur : les lectures du plat, du bilan et de l'historique sont
+/// servies depuis [dishes] ; les écritures passent par [write].
+AdminApiClient dishApi(
+  Map<String, Map<String, dynamic>> dishes, {
+  Future<http.Response> Function(http.Request)? write,
+}) {
+  final api = apiFor(
+    withEmptyAllergenReference((req) async {
+      final path = req.url.path.replaceFirst('/api/v1', '');
+      final m = RegExp(r'^/admin/catalog/products/([^/]+)(/\w+)?$')
+          .firstMatch(path);
+      if (req.method == 'GET' && m != null) {
+        final id = m.group(1)!;
+        return switch (m.group(2)) {
+          null => ok(dishes[id]),
+          '/preparation' => ok(prepRow(id)),
+          '/history' => ok({'items': [], 'total': 0, 'hasMore': false}),
+          _ => http.Response('{}', 404),
+        };
+      }
+      return write == null ? http.Response('{}', 500) : write(req);
+    }),
+  );
+  return api..permissions = {...?api.permissions, 'catalog.availability'};
+}
+
+Future<bool?> Function() openSheet(
+  WidgetTester t,
+  AdminApiClient api, {
+  String? productId = p,
+  DishTab initialTab = DishTab.infos,
+  Size size = const Size(1280, 1000),
+}) {
+  t.view.devicePixelRatio = 1;
+  t.view.physicalSize = size;
+  addTearDown(t.view.resetPhysicalSize);
+  addTearDown(t.view.resetDevicePixelRatio);
+  bool? result;
+  return () async {
+    await t.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () async => result = await showDishSheet(
+                context,
+                api: api,
+                productId: productId,
+                initialTab: initialTab,
+                kitchenId: a,
+              ),
+              child: const Text('Ouvrir'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.text('Ouvrir'));
+    await t.pumpAndSettle();
+    return result;
+  };
+}
+
+Future<void> tab(WidgetTester t, String label) async {
+  await t.tap(find.text(label).first);
+  await t.pumpAndSettle();
+}
+
+Future<void> fillCreation(WidgetTester t) async {
+  await enter(t, 'Nom de l’article', 'Nouveau plat');
+  await enter(t, 'Prix XOF', '2500');
+  await enter(t, 'Préparation (minutes)', '25');
+  await enter(t, 'Motif obligatoire', 'Création contrôlée');
+}
+
+void dishSheetTests() {
+  testWidgets('création : onglets grisés puis bascule sur Options', (t) async {
+    final api = dishApi(
+      {p: dish()},
+      write: (req) async => req.method == 'POST'
+          ? ok({'id': p, 'version': 1})
+          : http.Response('{}', 500),
+    );
+    await openSheet(t, api, productId: null)();
+    expect(find.text('Enregistre d\'abord les infos du plat'), findsOneWidget);
+    await tab(t, 'Options');
+    expect(find.byType(ConfigurationEditor), findsNothing);
+    expect(input('Nom de l’article'), findsOneWidget);
+    await fillCreation(t);
+    await press(t, 'Enregistrer');
+    expect(find.byType(ConfigurationEditor), findsOneWidget);
+    expect(find.text('Enregistre d\'abord les infos du plat'), findsNothing);
+  });
+
+  testWidgets('création refusée : onglets toujours grisés', (t) async {
+    final api = dishApi(
+      {},
+      write: (req) async => http.Response(
+        jsonEncode({
+          'error': {'code': 'CONFLICT', 'message': 'Nom déjà utilisé.'},
+        }),
+        409,
+      ),
+    );
+    await openSheet(t, api, productId: null)();
+    await fillCreation(t);
+    await press(t, 'Enregistrer');
+    expect(find.text('Enregistre d\'abord les infos du plat'), findsOneWidget);
+    await tab(t, 'Options');
+    expect(find.byType(ConfigurationEditor), findsNothing);
+  });
+
+  testWidgets('modifs non enregistrées : Rester garde la saisie', (t) async {
+    final api = dishApi({p: dish()});
+    await openSheet(t, api)();
+    await enter(t, 'Prix XOF', '2600');
+    await t.pumpAndSettle();
+    await tab(t, 'Options');
+    expect(find.text('Modifications non enregistrées'), findsOneWidget);
+    await t.tap(find.text('Rester'));
+    await t.pumpAndSettle();
+    expect(find.byType(ConfigurationEditor), findsNothing);
+    expect(find.text('2600'), findsOneWidget);
+    await t.tap(find.byTooltip('Fermer'));
+    await t.pumpAndSettle();
+    expect(find.text('Modifications non enregistrées'), findsOneWidget);
+    await t.tap(find.text('Quitter sans enregistrer'));
+    await t.pumpAndSettle();
+    expect(find.byType(DishSheet), findsNothing);
+  });
+
+  testWidgets(
+    'Options puis Infos : la seconde écriture porte la nouvelle version',
+    (t) async {
+      final dishes = {p: dish(version: 4)};
+      Map<String, dynamic>? put;
+      final api = dishApi(
+        dishes,
+        write: (req) async {
+          if (req.method == 'PATCH') {
+            dishes[p] = dish(version: 5);
+            return ok({'id': p, 'version': 5});
+          }
+          put = jsonDecode(req.body) as Map<String, dynamic>;
+          return ok({'id': p, 'version': 6});
+        },
+      );
+      final close = openSheet(t, api, initialTab: DishTab.options);
+      await close();
+      await t.enterText(
+        find.widgetWithText(TextFormField, 'Motif de modification obligatoire'),
+        'Options revues',
+      );
+      await press(t, 'Enregistrer');
+      await tab(t, 'Infos');
+      await enter(t, 'Prix XOF', '2600');
+      await enter(t, 'Motif obligatoire', 'Prix revu');
+      await press(t, 'Enregistrer');
+      expect(put?['expectedVersion'], 5);
+    },
+  );
+
+  testWidgets('plat archivé : lecture seule, Dupliquer ouvre la copie', (
+    t,
+  ) async {
+    final dishes = {
+      p: dish(status: 'ARCHIVED'),
+      copyId: dish(id: copyId, name: 'Repas (copie)'),
+    };
+    String? duplicated;
+    final api = dishApi(
+      dishes,
+      write: (req) async {
+        duplicated = req.url.path;
+        expect(req.headers['Idempotency-Key'], isNotEmpty);
+        return ok(dishes[copyId]);
+      },
+    );
+    await openSheet(t, api)();
+    expect(find.text('Archivé'), findsOneWidget);
+    expect(find.text('Enregistrer'), findsNothing);
+    expect(find.text('Archiver'), findsNothing);
+    await tab(t, 'Options');
+    expect(find.text('Enregistrer'), findsNothing);
+    await tab(t, 'Publication');
+    expect(find.text('Enregistrer'), findsNothing);
+    await tab(t, 'Historique');
+    expect(find.text('Aucun élément dans ce dossier.'), findsOneWidget);
+    await t.tap(find.text('Dupliquer'));
+    await t.pumpAndSettle();
+    expect(duplicated, endsWith('/admin/catalog/products/$p/duplicate'));
+    expect(find.text('Repas (copie)'), findsWidgets);
+    expect(find.text('Brouillon'), findsOneWidget);
+    expect(find.text('Copie créée en brouillon'), findsOneWidget);
+    expect(find.byType(DishSheet), findsOneWidget);
+  });
+
+  testWidgets('vue globale : ni Dupliquer ni Archiver', (t) async {
+    final api = dishApi({p: dish()});
+    api.kitchenScope.select(null);
+    await openSheet(t, api)();
+    expect(find.text('Repas'), findsWidgets);
+    expect(find.text('Dupliquer'), findsNothing);
+    expect(find.text('Archiver'), findsNothing);
+    expect(find.text('Enregistrer'), findsNothing);
+  });
+
+  testWidgets('écran étroit : plein écran sans débordement', (t) async {
+    final api = dishApi({p: dish()});
+    await openSheet(t, api, size: const Size(600, 900))();
+    expect(t.takeException(), isNull);
+    expect(t.getSize(find.byType(Dialog)).width, 600);
+    for (final label in ['Options', 'Publication', 'Historique']) {
+      await tab(t, label);
+      expect(t.takeException(), isNull);
+    }
+    expect(find.text('Aucun élément dans ce dossier.'), findsOneWidget);
+  });
+
+  testWidgets('Corriger « configuration » ouvre l’onglet Options', (t) async {
+    final api = dishApi({p: dish()});
+    await openSheet(t, api, initialTab: DishTab.publication)();
+    expect(find.byType(CatalogPreparationDetail), findsOneWidget);
+    await t.ensureVisible(find.text('Configurer le menu et les options'));
+    await t.tap(find.text('Configurer le menu et les options'));
+    await t.pumpAndSettle();
+    expect(find.byType(ConfigurationEditor), findsOneWidget);
   });
 }

@@ -36,6 +36,7 @@ import 'core/operations_api.dart';
 import 'features/orders/catalog_configuration.dart';
 import 'features/orders/catalog_preparation.dart';
 import 'features/orders/catalog_editor.dart';
+import 'features/orders/dish_sheet.dart';
 import 'features/orders/catalog_image.dart';
 import 'features/orders/option_availability.dart';
 import 'features/orders/management/order_vocabulary.dart';
@@ -5569,37 +5570,9 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
   }
 
   Future<void> _archive(AdminProductRecord product) async {
-    final reason = TextEditingController();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text('Archiver ${product.name} ?'),
-        content: TextField(
-          controller: reason,
-          minLines: 2,
-          maxLines: 4,
-          decoration: const InputDecoration(labelText: 'Motif obligatoire'),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('Annuler'),
-          ),
-          FilledButton(
-            onPressed: () => reason.text.trim().length < 3
-                ? null
-                : Navigator.pop(dialogContext, true),
-            child: const Text('Archiver'),
-          ),
-        ],
-      ),
-    );
-    final reasonValue = reason.text.trim();
-    reason.dispose();
-    if (confirmed != true) return;
-    final ok = await controller.archive(product.id, reasonValue);
-    if (mounted && !ok) {
-      _snack(context, controller.error ?? 'Article non archivé');
+    if (!controller.allowMutation()) return;
+    if (await archiveDish(context, widget.api, product) && mounted) {
+      await controller.load();
     }
   }
 
