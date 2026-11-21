@@ -558,6 +558,7 @@ class AdminOrderRecord {
     this.address = const {},
     this.openIncidents = 0,
     this.delays = const [],
+    this.kitchenId,
   });
 
   /// Incidents ouverts ou en cours sur la commande.
@@ -574,6 +575,7 @@ class AdminOrderRecord {
   final String paymentChannel;
   final String customerPhone;
   final String? driverName;
+  final String? kitchenId;
   final DateTime? estimatedReadyAt;
   final int version;
   final Map<String, dynamic> address;
@@ -598,6 +600,9 @@ class AdminOrderRecord {
     final address = json['address'];
     final driver = json['driver'];
     return AdminOrderRecord(
+      kitchenId: _string(json['kitchenId']).isEmpty
+          ? null
+          : _string(json['kitchenId']),
       operationalStatus: _string(json['operationalStatus']),
       paymentMethod: _string(json['paymentMethod']),
       paymentChannel: _string(json['paymentChannel']),

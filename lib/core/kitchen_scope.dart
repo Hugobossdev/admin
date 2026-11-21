@@ -77,6 +77,15 @@ class AdminKitchenScope extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Name shown next to an order; null when the order names no kitchen.
+  String? nameOf(String? kitchenId) {
+    if (kitchenId == null || kitchenId.isEmpty) return null;
+    for (final kitchen in _kitchens) {
+      if (kitchen.id == kitchenId) return kitchen.name;
+    }
+    return 'Cuisine inconnue';
+  }
+
   void select(String? id) {
     if (!hasAccess ||
         (id == null && !globalAllowed) ||
