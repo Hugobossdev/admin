@@ -563,6 +563,36 @@ void dishSheetTests() {
     expect(find.byType(DishSheet), findsOneWidget);
   });
 
+  testWidgets('modifs non enregistrées : Dupliquer demande confirmation', (
+    t,
+  ) async {
+    var writes = 0;
+    final api = dishApi(
+      {p: dish()},
+      write: (req) async {
+        writes++;
+        return http.Response('{}', 500);
+      },
+    );
+    await openSheet(t, api)();
+    await enter(t, 'Prix XOF', '2600');
+    await t.pumpAndSettle();
+    await t.tap(find.text('Dupliquer'));
+    await t.pumpAndSettle();
+    expect(find.text('Modifications non enregistrées'), findsOneWidget);
+    await t.tap(find.text('Rester'));
+    await t.pumpAndSettle();
+    expect(writes, 0);
+    expect(find.text('2600'), findsOneWidget);
+    await t.tap(find.text('Disponible'));
+    await t.pumpAndSettle();
+    expect(find.text('Modifications non enregistrées'), findsOneWidget);
+    await t.tap(find.text('Rester'));
+    await t.pumpAndSettle();
+    expect(writes, 0);
+    expect(find.text('2600'), findsOneWidget);
+  });
+
   testWidgets('vue globale : ni Dupliquer ni Archiver', (t) async {
     final api = dishApi({p: dish()});
     api.kitchenScope.select(null);

@@ -233,6 +233,7 @@ class _DishSheetState extends State<DishSheet> {
   }
 
   Future<void> duplicate() async {
+    if (!await confirmLeave() || !mounted) return;
     setState(() => busy = true);
     try {
       final copy = await api.duplicateProduct(id!);
@@ -251,6 +252,7 @@ class _DishSheetState extends State<DishSheet> {
   }
 
   Future<void> archive() async {
+    if (!await confirmLeave() || !mounted) return;
     if (await archiveDish(context, api, product!) && mounted) {
       saved = true;
       await reload();
@@ -258,6 +260,7 @@ class _DishSheetState extends State<DishSheet> {
   }
 
   Future<void> setAvailable(bool value) async {
+    if (!await confirmLeave() || !mounted) return;
     setState(() => busy = true);
     try {
       await api.setProductAvailability(id!, value);
@@ -306,6 +309,7 @@ class _DishSheetState extends State<DishSheet> {
   }
 
   Future<void> optionAvailability() async {
+    if (!await confirmLeave() || !mounted) return;
     final changed = await showDialog<bool>(
       context: context,
       builder: (_) => OptionAvailabilityDialog(api: api, product: product!),
