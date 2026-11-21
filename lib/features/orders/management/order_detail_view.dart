@@ -375,8 +375,48 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         'Passée le ${formatDateTime(d.order.createdAt)}',
         style: const TextStyle(color: Color(0xFF667085)),
       ),
+      ?_kitchenLabel(d),
+      ?_manageInKitchen(d),
     ],
   );
+
+  Widget? _kitchenLabel(AdminOrderDetail d) {
+    final name = widget.api.kitchenScope.nameOf(d.order.kitchenId);
+    if (name == null) return null;
+    return Text(name, style: const TextStyle(color: Color(0xFF667085)));
+  }
+
+  /// All-kitchens view is read-only: offer to switch to this order's kitchen.
+  Widget? _manageInKitchen(AdminOrderDetail d) {
+    final scope = widget.api.kitchenScope;
+    final kitchenId = d.order.kitchenId;
+    if (scope.selectedId != null ||
+        kitchenId == null ||
+        !scope.kitchens.any((k) => k.id == kitchenId)) {
+      return null;
+    }
+    return TextButton.icon(
+      icon: const Icon(Icons.storefront_outlined, size: 18),
+      label: Text('Gérer dans ${scope.nameOf(kitchenId)}'),
+      onPressed: () {
+        final navigation = AdminNavigationScope.read(context);
+        final navigator = Navigator.of(context);
+        final shell = navigator.context;
+        navigator.pop();
+        if (navigation == null) {
+          scope.select(kitchenId);
+          return;
+        }
+        // The route selects the kitchen, then reopens this order there.
+        Router.navigate(
+          shell,
+          () => navigation.go(
+            AdminLocation(page: 1, id: d.order.id, kitchen: kitchenId),
+          ),
+        );
+      },
+    );
+  }
 
   Widget _progress(AdminOrderDetail d) {
     final status = d.order.operationalStatus;

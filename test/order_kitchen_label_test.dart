@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:miadounou_admin/core/admin_api.dart';
+import 'package:miadounou_admin/features/orders/management/order_detail_view.dart';
 import 'package:miadounou_admin/main.dart';
 
 import 'order_management_test.dart' show apiFor, ok, orderId, orderJson;
@@ -41,6 +42,28 @@ Future<void> _pumpList(
       ),
     ),
   );
+  await tester.pumpAndSettle();
+}
+
+Future<void> _pumpDetail(WidgetTester tester, AdminApiClient api) async {
+  tester.view.physicalSize = const Size(1440, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: adminTheme(),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () =>
+                showOrderDetail(context, api: api, orderId: orderId),
+            child: const Text('ouvrir'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('ouvrir'));
   await tester.pumpAndSettle();
 }
 
@@ -87,5 +110,45 @@ void main() {
     await _pumpList(tester, _api(global: true), size: const Size(600, 1000));
     expect(find.textContaining('Hôtel Tiama'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fiche : nom de cuisine toujours affiché', (tester) async {
+    await _pumpDetail(tester, _api());
+    expect(find.text('Hôtel Tiama'), findsOneWidget);
+    expect(find.textContaining('Gérer dans'), findsNothing);
+  });
+
+  testWidgets('fiche en vue globale : « Gérer dans » choisit la cuisine', (
+    tester,
+  ) async {
+    final api = _api(global: true);
+    await _pumpDetail(tester, api);
+    await tester.tap(find.text('Gérer dans Hôtel Tiama'));
+    await tester.pumpAndSettle();
+    expect(api.kitchenScope.selectedId, 'kitchen-test');
+    expect(find.byType(OrderDetailView), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('fiche : cuisine inconnue sans bouton', (tester) async {
+    await _pumpDetail(
+      tester,
+      _api(
+        detail: {...orderJson(), 'kitchenId': 'kitchen-absente'},
+        global: true,
+      ),
+    );
+    expect(find.text('Cuisine inconnue'), findsOneWidget);
+    expect(find.textContaining('Gérer dans'), findsNothing);
+  });
+
+  testWidgets('fiche : sans kitchenId, ni nom ni bouton', (tester) async {
+    await _pumpDetail(
+      tester,
+      _api(detail: {...orderJson()}..remove('kitchenId'), global: true),
+    );
+    expect(find.text('Cuisine inconnue'), findsNothing);
+    expect(find.textContaining('Gérer dans'), findsNothing);
+    expect(find.text('Hôtel Tiama'), findsNothing);
   });
 }
