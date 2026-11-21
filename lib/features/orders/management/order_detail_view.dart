@@ -5,6 +5,7 @@ import '../../../core/admin_navigation.dart';
 import '../../../core/money.dart';
 import '../../../core/print_html.dart';
 import '../../dispatch/dispatch_detail.dart';
+import '../../production/ticket_detail.dart';
 import '../preparation_details.dart';
 import '../record_history.dart';
 import 'order_dialogs.dart';
@@ -171,6 +172,15 @@ class _OrderDetailViewState extends State<OrderDetailView> {
           ? widget.api.startKdsTicket(id, expectedVersion: version)
           : widget.api.completeKdsTicket(id, expectedVersion: version),
     );
+  }
+
+  Future<void> _openTicket(String ticketId) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => KdsTicketDetail(api: widget.api, ticketId: ticketId),
+    );
+    widget.onChanged?.call();
+    if (mounted) await _load();
   }
 
   void _openDispatch(AdminOrderDetail d) {
@@ -487,6 +497,25 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         label: const Text('Marquer prête'),
       ),
     );
+    // Prête seulement après le suivi cuisine : on mène au ticket au lieu d'un bouton refusé.
+    final ready = d.action('mark_ready');
+    final ticketId = d.ticket?['id'];
+    if (d.order.productionStatus == 'PREPARING' &&
+        ready != null &&
+        !ready.allowed &&
+        ticketId is String) {
+      buttons.add(
+        Tooltip(
+          message: ready.reason ?? '',
+          child: FilledButton.tonalIcon(
+            key: const Key('order-open-kds-ticket'),
+            onPressed: busy ? null : () => _openTicket(ticketId),
+            icon: const Icon(Icons.soup_kitchen_outlined),
+            label: const Text('Suivi cuisine'),
+          ),
+        ),
+      );
+    }
     for (final dispatch in [
       'assign_driver',
       'reassign_driver',

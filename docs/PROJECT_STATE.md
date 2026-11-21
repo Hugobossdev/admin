@@ -1,5 +1,14 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Fiche commande : bouton « Suivi cuisine » — 2026-11-21
+
+- Date : 2026-11-21.
+- Périmètre : Admin (commandes, production) ; dépend du lot Core API du même jour (`mark_ready` refusé tant que le KDS n'est pas fini).
+- Fonctionnalités réellement terminées : en préparation, si `mark_ready` n'est pas autorisé et qu'un ticket existe, la fiche affiche « Suivi cuisine » (info-bulle = motif serveur) qui ouvre `KdsTicketDetail`, puis recharge la fiche à la fermeture.
+- Fichiers modifiés : `lib/features/orders/management/order_detail_view.dart`, `docs/PROJECT_STATE.md`.
+- Tests effectués et résultats : `flutter analyze` du fichier : 0 erreur (1 info de dépréciation `material.dart`, préexistante).
+- Tests non effectués : test widget dédié, parcours navigateur contre l'API déployée.
+
 # Gestion des livreurs, tâche 5 : modification du dossier — 2026-11-21
 - Fait : bouton « Modifier le dossier » sur la fiche d'un livreur validé ou suspendu (droit `drivers.write`) : formulaire ville, véhicule, immatriculation et motif prérempli depuis le dossier, envoyé par `PATCH /admin/drivers/:id` avec clé d'idempotence ; les refus du serveur (livraison en cours, pièce manquante) s'affichent dans le formulaire. Copie `packages/api-contracts` resynchronisée (openapi et d.ts).
 - Tests : `test/dispatch_detail_test.dart` (formulaire prérempli, appel PATCH, erreur affichée).
