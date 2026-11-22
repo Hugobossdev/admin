@@ -15,7 +15,7 @@ import 'package:miadounou_admin/features/orders/dish_sheet.dart';
 import 'package:miadounou_admin/main.dart' show RemoteCatalogPage;
 
 import 'catalog_editor_test.dart'
-    show apiFor, ok, enter, press, input, product, p, a;
+    show apiFor, ok, enter, press, input, product, p, a, b;
 import 'support/allergen_reference_stub.dart';
 
 /// Pompe [child] dans un Scaffold hôte qui reste à l'écran si l'éditeur
@@ -742,5 +742,43 @@ void entryPointTests() {
     await t.pumpAndSettle();
     expect(find.byType(DishSheet), findsOneWidget);
     expect(find.byType(ConfigurationEditor), findsOneWidget);
+  });
+
+  testWidgets('changer de cuisine ferme la fiche, même sous une boîte', (
+    t,
+  ) async {
+    final api = listApi()..kitchenScope.select(a);
+    await pumpCatalog(t, api, a);
+    await t.tap(find.text('Nouvel article'));
+    await t.pumpAndSettle();
+    expect(find.byType(DishSheet), findsOneWidget);
+    api.kitchenScope.select(b);
+    await t.pumpAndSettle();
+    expect(find.byType(DishSheet), findsNothing);
+
+    await t.tap(find.text('Repas'));
+    await t.pumpAndSettle();
+    await enter(t, 'Prix XOF', '2600');
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Fermer'));
+    await t.pumpAndSettle();
+    expect(find.text('Modifications non enregistrées'), findsOneWidget);
+    api.kitchenScope.select(a);
+    await t.pumpAndSettle();
+    expect(find.text('Modifications non enregistrées'), findsNothing);
+    expect(find.byType(DishSheet), findsNothing);
+  });
+
+  testWidgets('un enregistrement affiche « Plat enregistré »', (t) async {
+    final api = dishApi(
+      {p: dish()},
+      write: (req) async => req.method == 'POST'
+          ? ok({'id': p, 'version': 1})
+          : http.Response('{}', 500),
+    );
+    await openSheet(t, api, productId: null)();
+    await fillCreation(t);
+    await press(t, 'Enregistrer');
+    expect(find.text('Plat enregistré'), findsWidgets);
   });
 }

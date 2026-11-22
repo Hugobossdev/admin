@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
@@ -136,18 +138,33 @@ class _DishSheetState extends State<DishSheet> {
   bool get readOnly => global || raw?['status'] == 'ARCHIVED';
   bool get canWrite => api.allows('catalog.write') && !global;
 
-  late final int revision = api.kitchenScope.revision;
+  late final int revision;
+  Route<dynamic>? route;
 
-  /// Changer de cuisine ferme la fiche : elle ne doit plus écrire ailleurs.
+  /// Changer de cuisine ferme la fiche (et toute boîte ouverte dessus) : elle
+  /// ne doit plus écrire ailleurs.
   void scopeChanged() {
-    if (mounted && api.kitchenScope.revision != revision) {
-      Navigator.of(context).pop(saved);
-    }
+    if (!mounted || api.kitchenScope.revision == revision) return;
+    // Hors de la notification : le navigateur peut être verrouillé ou la fiche
+    // déjà fermée par un autre écouteur.
+    scheduleMicrotask(() {
+      final nav = route?.navigator;
+      if (!mounted || route?.isActive != true || nav == null) return;
+      nav.popUntil((r) => r == route);
+      nav.pop(saved);
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    route ??= ModalRoute.of(context);
   }
 
   @override
   void initState() {
     super.initState();
+    revision = api.kitchenScope.revision;
     api.kitchenScope.addListener(scopeChanged);
     if (id != null) reload();
   }
@@ -206,6 +223,8 @@ class _DishSheetState extends State<DishSheet> {
     saved = true;
     dirty = false;
     id = savedId;
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(const SnackBar(content: Text('Plat enregistré')));
     await reload();
     if (created && mounted && raw != null) {
       setState(() => tab = DishTab.options);
