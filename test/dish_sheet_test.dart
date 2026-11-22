@@ -769,16 +769,78 @@ void entryPointTests() {
     expect(find.byType(DishSheet), findsNothing);
   });
 
-  testWidgets('un enregistrement affiche « Plat enregistré »', (t) async {
+  for (final size in const [Size(1280, 1000), Size(600, 900)]) {
+    testWidgets('« Plat enregistré » visible dans la fiche (${size.width})', (
+      t,
+    ) async {
+      // L'onglet Infos n'a pas de Scaffold propre : rien ne masque le défaut.
+      final api = dishApi({
+        p: dish(),
+      }, write: (req) async => ok({'id': p, 'version': 5}));
+      await openSheet(t, api, size: size)();
+      await enter(t, 'Prix XOF', '2600');
+      await enter(t, 'Motif obligatoire', 'Prix revu');
+      await press(t, 'Enregistrer');
+      expect(inSheet('Plat enregistré').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets(
+      '« Copie créée en brouillon » visible dans la copie (${size.width})',
+      (t) async {
+        final dishes = {
+          p: dish(),
+          copyId: dish(id: copyId, name: 'Repas (copie)'),
+        };
+        final api = dishApi(dishes, write: (req) async => ok(dishes[copyId]));
+        await openSheet(t, api, size: size)();
+        await t.tap(find.text('Dupliquer'));
+        await t.pumpAndSettle();
+        expect(inSheet('Repas (copie)'), findsWidgets);
+        expect(find.text('Copie créée en brouillon'), findsOneWidget);
+        expect(
+          inSheet('Copie créée en brouillon').hitTestable(),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
+  testWidgets('plat illisible : Réessayer recharge la fiche', (t) async {
+    final dishes = <String, Map<String, dynamic>>{};
+    await openSheet(t, dishApi(dishes))();
+    expect(find.text('Plat illisible. Réessayez.'), findsOneWidget);
+    dishes[p] = dish();
+    await press(t, 'Réessayer');
+    expect(find.text('Réessayer'), findsNothing);
+    expect(input('Nom de l’article'), findsOneWidget);
+    expect(find.text('Brouillon'), findsOneWidget);
+  });
+
+  testWidgets('création puis relecture échouée : Réessayer ne recrée pas', (
+    t,
+  ) async {
+    final dishes = <String, Map<String, dynamic>>{};
+    var posts = 0;
     final api = dishApi(
-      {p: dish()},
-      write: (req) async => req.method == 'POST'
-          ? ok({'id': p, 'version': 1})
-          : http.Response('{}', 500),
+      dishes,
+      write: (req) async {
+        posts++;
+        return ok({'id': p, 'version': 1});
+      },
     );
     await openSheet(t, api, productId: null)();
     await fillCreation(t);
     await press(t, 'Enregistrer');
-    expect(find.text('Plat enregistré'), findsWidgets);
+    expect(posts, 1);
+    expect(find.text('Réessayer'), findsOneWidget);
+    expect(input('Nom de l’article'), findsNothing);
+    dishes[p] = dish();
+    await press(t, 'Réessayer');
+    expect(posts, 1);
+    expect(find.text('Brouillon'), findsOneWidget);
+    expect(find.text('Réessayer'), findsNothing);
   });
 }
+
+Finder inSheet(String text) =>
+    find.descendant(of: find.byType(DishSheet), matching: find.text(text));

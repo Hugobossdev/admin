@@ -23,6 +23,7 @@ Future<bool> showDishSheet(
   DishTab initialTab = DishTab.infos,
   required String? kitchenId,
   List<AdminCategoryRecord> categories = const [],
+  String? notice,
 }) async {
   final result = await showDialog<Object>(
     context: context,
@@ -33,19 +34,18 @@ Future<bool> showDishSheet(
       initialTab: initialTab,
       kitchenId: kitchenId,
       categories: categories,
+      notice: notice,
     ),
   );
   // Une chaîne est l'identifiant d'une copie à ouvrir aussitôt.
   if (result is String && context.mounted) {
-    ScaffoldMessenger.maybeOf(
-      context,
-    )?.showSnackBar(const SnackBar(content: Text('Copie créée en brouillon')));
     await showDishSheet(
       context,
       api: api,
       productId: result,
       kitchenId: kitchenId,
       categories: categories,
+      notice: 'Copie créée en brouillon',
     );
     return true;
   }
@@ -111,12 +111,16 @@ class DishSheet extends StatefulWidget {
     this.initialTab = DishTab.infos,
     required this.kitchenId,
     this.categories = const [],
+    this.notice,
   });
   final AdminApiClient api;
   final String? productId;
   final DishTab initialTab;
   final String? kitchenId;
   final List<AdminCategoryRecord> categories;
+
+  /// Message affiché dans la fiche à son ouverture.
+  final String? notice;
   @override
   State<DishSheet> createState() => _DishSheetState();
 }
@@ -127,6 +131,13 @@ class _DishSheetState extends State<DishSheet> {
   Map<String, dynamic>? raw, preparation;
   String? error;
   bool loading = false, dirty = false, saved = false, busy = false;
+
+  /// Messagerie propre à la fiche : celle de la page est cachée sous la boîte.
+  final messenger = GlobalKey<ScaffoldMessengerState>();
+  bool get unloaded => raw == null && id != null;
+
+  void say(String text) =>
+      messenger.currentState?.showSnackBar(SnackBar(content: Text(text)));
 
   /// Change à chaque relecture : les éditeurs repartent de la nouvelle version.
   int generation = 0;
@@ -167,6 +178,10 @@ class _DishSheetState extends State<DishSheet> {
     revision = api.kitchenScope.revision;
     api.kitchenScope.addListener(scopeChanged);
     if (id != null) reload();
+    final notice = widget.notice;
+    if (notice != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => say(notice));
+    }
   }
 
   @override
@@ -223,8 +238,7 @@ class _DishSheetState extends State<DishSheet> {
     saved = true;
     dirty = false;
     id = savedId;
-    ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(const SnackBar(content: Text('Plat enregistré')));
+    say('Plat enregistré');
     await reload();
     if (created && mounted && raw != null) {
       setState(() => tab = DishTab.options);
@@ -257,6 +271,8 @@ class _DishSheetState extends State<DishSheet> {
 
   Future<void> show(DishTab next) async {
     if (next == tab || !await confirmLeave() || !mounted) return;
+    // Le message concernait l'onglet quitté ; il ne doit pas masquer les boutons du suivant.
+    messenger.currentState?.hideCurrentSnackBar();
     setState(() {
       dirty = false;
       tab = next;
@@ -437,7 +453,7 @@ class _DishSheetState extends State<DishSheet> {
             child: Text('Enregistre d\'abord les infos du plat'),
           ),
         if (loading) const LinearProgressIndicator(),
-        if (error != null)
+        if (error != null && !unloaded)
           Semantics(
             liveRegion: true,
             child: Text(
@@ -516,7 +532,26 @@ class _DishSheetState extends State<DishSheet> {
   );
 
   Widget body() {
-    if (raw == null && id != null) return const SizedBox.shrink();
+    if (unloaded) {
+      // Après une création, `id` est déjà celui du plat : Réessayer relit, ne recrée jamais.
+      if (error == null || loading) return const SizedBox.shrink();
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                error!,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: reload, child: const Text('Réessayer')),
+          ],
+        ),
+      );
+    }
     return switch (tab) {
       DishTab.infos => infos(),
       DishTab.options => ConfigurationEditor(
@@ -540,7 +575,7 @@ class _DishSheetState extends State<DishSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final content = Column(
+    final column = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         header(),
@@ -552,6 +587,10 @@ class _DishSheetState extends State<DishSheet> {
           ),
         ),
       ],
+    );
+    final content = ScaffoldMessenger(
+      key: messenger,
+      child: Scaffold(backgroundColor: Colors.transparent, body: column),
     );
     return PopScope(
       canPop: false,
