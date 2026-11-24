@@ -114,14 +114,9 @@ void main() {
         find.text('Composition enregistrée : Accompagnement historique'),
         findsOneWidget,
       );
-      expect(
-        find.text('Allergènes : informations non renseignées'),
-        findsNWidgets(2),
-      );
-      expect(
-        find.text('Allergènes : aucun déclaré dans la commande'),
-        findsOneWidget,
-      );
+      // Rien de déclaré (ou instantané ancien) : aucune mention d'allergène.
+      expect(find.textContaining('llergène'), findsNothing);
+      expect(find.textContaining('trace'), findsNothing);
       expect(find.text('Consignes générales'), findsOneWidget);
       expect(find.text('Quantité non renseignée'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -208,10 +203,7 @@ void main() {
         expect(find.text('Sauces : Sauce à part'), findsOneWidget);
         expect(find.text('Exclusions : Sans oignon'), findsOneWidget);
         expect(find.text('Variante : Grand format'), findsOneWidget);
-        expect(
-          find.text('Allergènes déclarés : Arachides, Lait'),
-          findsOneWidget,
-        );
+        expect(find.text('Allergènes : Arachides, Lait'), findsOneWidget);
         final note = tester.widget<Text>(
           find.text('Note article : ${snapshot()['note']}'),
         );
@@ -314,10 +306,7 @@ void main() {
       expect(find.text('Sauces : Sauce à part'), findsOneWidget);
       expect(find.text('Exclusions : Sans oignon'), findsOneWidget);
       expect(find.text('Note article : ${snapshot()['note']}'), findsOneWidget);
-      expect(
-        find.text('Allergènes déclarés : Arachides, Lait'),
-        findsOneWidget,
-      );
+      expect(find.text('Allergènes : Arachides, Lait'), findsOneWidget);
       expect(find.text('Consigne globale'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

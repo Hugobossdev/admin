@@ -1,5 +1,19 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Allergènes facultatifs — 2026-11-24
+
+- Date : 2026-11-24.
+- Périmètre : Admin (fiche commande, ticket de cuisine, préparation de la mise en vente) ; règle commune AGENTS.md.
+- Objectif du lot : décision du propriétaire du 24/11 — information facultative, aucune mention quand rien n'est déclaré.
+- Fonctionnalités réellement terminées : par article, seule la ligne « Allergènes : … » reste, et seulement si des allergènes sont déclarés ; plus de « Vérification des allergènes : à confirmer avec la cuisine », « aucun déclaré dans la commande », « informations non renseignées » ni « Cuisine partagée : des traces… » (`preparation_details.dart`). La proposition de mise en vente n'affiche « Allergènes à confirmer » que si une liste est proposée. Référentiel, saisie par option, vérification détaillée et compteur du tableau de bord inchangés.
+- Fichiers modifiés : lib/features/orders/preparation_details.dart, lib/features/orders/catalog_preparation.dart, test/preparation_snapshot_test.dart, test/catalog_operations_test.dart, AGENTS.md, ce journal.
+- API / tables / événements modifiés : aucun.
+- Tests effectués et résultats : tests adaptés vus en échec puis verts (`preparation_snapshot_test`, `catalog_operations_test`, `catalog_preparation_test` : 17/17) ; suite complète `flutter test --no-pub` : +369 ~2, tous réussis ; `flutter analyze` sans erreur ni avertissement.
+- Tests non effectués : vérification dans le navigateur.
+- Décisions prises : aucune donnée supprimée ; seules les mentions par défaut disparaissent.
+- Incohérences / risques connus : obligation légale éventuelle non vérifiée pour la Côte d'Ivoire, risque accepté par le propriétaire.
+- Prochaine tâche recommandée : aucune sur ce sujet.
+
 # Fiche plat unique — 2026-11-21
 
 - Date : 2026-11-21.

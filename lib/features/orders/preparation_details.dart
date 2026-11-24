@@ -75,22 +75,12 @@ class PreparationDetails extends StatelessWidget {
             ),
           ),
         const SizedBox(height: 4),
-        if (!items[index].allergensVerified)
-          const Text(
-            'Vérification des allergènes : à confirmer avec la cuisine.',
+        // Information facultative : rien quand aucun allergène n'est déclaré.
+        if (items[index].allergens.isNotEmpty)
+          Text(
+            'Allergènes : ${items[index].allergens.join(', ')}',
+            style: const TextStyle(color: Color(0xFFB42318)),
           ),
-        Text(
-          !items[index].allergensKnown
-              ? 'Allergènes : informations non renseignées'
-              : items[index].allergens.isEmpty
-              ? 'Allergènes : aucun déclaré dans la commande'
-              : 'Allergènes déclarés : ${items[index].allergens.join(', ')}',
-          style: TextStyle(
-            color: items[index].allergens.isNotEmpty
-                ? const Color(0xFFB42318)
-                : const Color(0xFF667085),
-          ),
-        ),
       ],
       if (instructions.isNotEmpty) ...[
         const SizedBox(height: 12),
@@ -99,13 +89,6 @@ class PreparationDetails extends StatelessWidget {
           style: TextStyle(fontWeight: FontWeight.w800),
         ),
         Text(instructions),
-      ],
-      if (items.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        const Text(
-          'Cuisine partagée : des traces d’allergènes peuvent être présentes.',
-          style: TextStyle(fontSize: 11, color: Color(0xFF667085)),
-        ),
       ],
     ],
   );

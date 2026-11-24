@@ -500,9 +500,10 @@ class _CatalogPreparationDetailState extends State<CatalogPreparationDetail> {
                 '${item['name']} — ${item['quantity'] == null ? 'quantité à préciser' : '${item['quantity']} ${item['unit']} proposés'}\n${item['basis']}',
               ),
             ),
-          Text(
-            'Allergènes à confirmer : ${(proposal['allergensToConfirm'] as List? ?? []).isEmpty ? 'informations insuffisantes ; vérifier chaque ingrédient' : (proposal['allergensToConfirm'] as List).join(', ')}',
-          ),
+          if ((proposal['allergensToConfirm'] as List? ?? []).isNotEmpty)
+            Text(
+              'Allergènes à confirmer : ${(proposal['allergensToConfirm'] as List).join(', ')}',
+            ),
           title('Options et suppléments enregistrés'),
           for (final option in _rows(proposal['options']))
             Padding(

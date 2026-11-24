@@ -176,10 +176,15 @@ void main() {
           'Message sur le gâteau : Bonne fête',
           'Proposition acceptée : Décor accepté par le client',
           'Format : Format choisi',
-          'Vérification des allergènes : à confirmer avec la cuisine.',
+          'Allergènes : Lait',
         ]) {
           expect(find.text(text), findsOneWidget);
         }
+        expect(
+          find.textContaining('à confirmer avec la cuisine'),
+          findsNothing,
+        );
+        expect(find.textContaining('trace'), findsNothing);
         expect(t.takeException(), isNull);
         await t.runAsync(
           () => capture(key, 'cake-preparation-${width.toInt()}'),
