@@ -12,6 +12,7 @@
 - Tests non effectués : vérification dans le navigateur.
 - Décisions prises : aucune donnée supprimée ; seules les mentions par défaut disparaissent.
 - Incohérences / risques connus : obligation légale éventuelle non vérifiée pour la Côte d'Ivoire, risque accepté par le propriétaire.
+- Correctif de relecture (24/11) : la page « Préparer la mise en vente » n'affiche plus « Allergènes : non vérifiés » (ligne seulement si vérifiés) ; `catalog_preparation.dart`, `test/catalog_preparation_test.dart` ; `flutter test` +369 ~2 tous réussis, analyze propre. L'Admin garde le libellé de l'alerte `ALLERGENS_UNVERIFIED` tant que l'API hébergée n'est pas redéployée.
 - Prochaine tâche recommandée : aucune sur ce sujet.
 
 # Fiche plat unique — 2026-11-21

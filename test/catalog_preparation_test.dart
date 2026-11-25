@@ -220,6 +220,8 @@ void main() {
         await tester.tap(find.text('Ouvrir'));
         await tester.pumpAndSettle();
         await capture(tester, key, 'detail-${width.toInt()}');
+        // Allergènes facultatifs : aucune mention « non vérifiés ».
+        expect(find.textContaining('non vérifiés'), findsNothing);
         final stock = find.text('Comptage ou variation de stock');
         await tester.ensureVisible(stock);
         await tester.pumpAndSettle();

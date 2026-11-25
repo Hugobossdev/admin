@@ -423,9 +423,8 @@ class _CatalogPreparationDetailState extends State<CatalogPreparationDetail> {
           Text(
             'Composition : ${values['compositionStatus'] == 'CONFIRMED' ? 'validée par la cuisine' : 'à valider'}',
           ),
-          Text(
-            'Allergènes : ${values['allergensStatus'] == 'VERIFIED' ? 'vérification déclarée par la cuisine' : 'non vérifiés'}',
-          ),
+          if (values['allergensStatus'] == 'VERIFIED')
+            const Text('Allergènes : vérification déclarée par la cuisine'),
           Text('Portion : ${_text(values['portion'])}'),
           Text('Préparation : ${_text(values['prepMinutes'])} min'),
           Text(_text(values['description'])),
