@@ -1,9 +1,7 @@
 name: Miadounou Admin Flutter Web
 on:
   push:
-    paths: ['admin/**', 'packages/**', 'backend/**', 'AGENTS.md', '.github/workflows/admin.yml']
   pull_request:
-    paths: ['admin/**', 'packages/**', 'backend/**', 'AGENTS.md', '.github/workflows/admin.yml']
 permissions:
   contents: read
 jobs:
@@ -17,12 +15,8 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-        working-directory: admin
       # test_live requires the multi-repository workspace and disposable Core API.
       # The standalone job analyzes every production source and unit/widget test.
       - run: flutter analyze --no-pub --no-fatal-infos lib test
-        working-directory: admin
       - run: flutter test --no-pub --concurrency=2
-        working-directory: admin
       - run: flutter build web --no-pub --no-wasm-dry-run
-        working-directory: admin
