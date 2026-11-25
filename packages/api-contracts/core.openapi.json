@@ -1487,7 +1487,7 @@
             }
           }
         },
-        "summary": "Confirm an owned PayDunya invoice server-side; never starts a payment",
+        "summary": "Confirm an owned SasPay payment server-side; never starts a payment",
         "tags": [
           "Commerce"
         ]
@@ -1604,121 +1604,54 @@
         ]
       }
     },
-    "/api/v1/payments/webhooks/paydunya": {
+    "/api/v1/payments/webhooks/saspay": {
       "post": {
-        "operationId": "PaymentWebhookController_paydunya",
-        "parameters": [],
+        "operationId": "PaymentWebhookController_saspay",
+        "parameters": [
+          {
+            "name": "x-webhook-signature",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "x-webhook-timestamp",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
-            "application/x-www-form-urlencoded": {
-              "schema": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "required": [
-                      "data"
-                    ],
-                    "properties": {
-                      "data": {
-                        "type": "object",
-                        "required": [
-                          "hash",
-                          "invoice"
-                        ],
-                        "properties": {
-                          "hash": {
-                            "type": "string"
-                          },
-                          "invoice": {
-                            "type": "object",
-                            "required": [
-                              "token"
-                            ],
-                            "properties": {
-                              "token": {
-                                "type": "string"
-                              }
-                            },
-                            "additionalProperties": true
-                          }
-                        },
-                        "additionalProperties": true
-                      }
-                    }
-                  },
-                  {
-                    "type": "object",
-                    "required": [
-                      "data[hash]",
-                      "data[invoice][token]"
-                    ],
-                    "properties": {
-                      "data[hash]": {
-                        "type": "string"
-                      },
-                      "data[invoice][token]": {
-                        "type": "string"
-                      }
-                    },
-                    "additionalProperties": true
-                  }
-                ]
-              }
-            },
             "application/json": {
               "schema": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "required": [
-                      "data"
-                    ],
-                    "properties": {
-                      "data": {
-                        "type": "object",
-                        "required": [
-                          "hash",
-                          "invoice"
-                        ],
-                        "properties": {
-                          "hash": {
-                            "type": "string"
-                          },
-                          "invoice": {
-                            "type": "object",
-                            "required": [
-                              "token"
-                            ],
-                            "properties": {
-                              "token": {
-                                "type": "string"
-                              }
-                            },
-                            "additionalProperties": true
-                          }
-                        },
-                        "additionalProperties": true
-                      }
-                    }
+                "type": "object",
+                "required": [
+                  "event",
+                  "data"
+                ],
+                "properties": {
+                  "event": {
+                    "type": "string"
                   },
-                  {
+                  "data": {
                     "type": "object",
                     "required": [
-                      "data[hash]",
-                      "data[invoice][token]"
+                      "id"
                     ],
                     "properties": {
-                      "data[hash]": {
-                        "type": "string"
-                      },
-                      "data[invoice][token]": {
+                      "id": {
                         "type": "string"
                       }
                     },
                     "additionalProperties": true
                   }
-                ]
+                }
               }
             }
           }
@@ -1728,7 +1661,7 @@
             "description": ""
           }
         },
-        "summary": "PayDunya IPN: authenticate account hash, confirm invoice server-side, settle idempotently",
+        "summary": "SasPay webhook: verify HMAC of the raw body, re-verify the payment server-side, settle idempotently",
         "tags": [
           "PaymentWebhook"
         ]
@@ -4303,7 +4236,7 @@
               "type": "string",
               "enum": [
                 "mock",
-                "paydunya",
+                "saspay",
                 "cash"
               ]
             }
@@ -15234,7 +15167,7 @@
           "paymentMethod": {
             "type": "string",
             "enum": [
-              "paydunya",
+              "saspay",
               "mock"
             ]
           }
@@ -15705,7 +15638,7 @@
             "type": "string",
             "enum": [
               "mock",
-              "paydunya",
+              "saspay",
               "unavailable"
             ]
           },
@@ -15730,7 +15663,7 @@
             "description": "Paiement à la livraison (espèces) autorisé par la configuration serveur."
           },
           "channels": {
-            "description": "Canaux réellement servis, dans l’ordre d’affichage. En sandbox PayDunya : carte (page PayDunya) uniquement.",
+            "description": "Canaux réellement servis, dans l’ordre d’affichage. Liste SASPAY_CHANNELS (carte désactivée par défaut).",
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PaymentChannelDto"
@@ -21068,7 +21001,7 @@
             "type": "string",
             "minLength": 3,
             "maxLength": 120,
-            "description": "Référence de l'opération externe (transfert PayDunya, Mobile Money)."
+            "description": "Référence de l'opération externe (transfert SasPay, Mobile Money)."
           },
           "note": {
             "type": "string",

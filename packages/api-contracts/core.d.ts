@@ -4,6 +4,10 @@
  */
 
 export interface paths {
+    /* SASPAY PATH START */
+    "/api/v1/payments/webhooks/saspay": { parameters: { query?: never; header: { "x-webhook-signature": string; "x-webhook-timestamp": string; }; path?: never; cookie?: never; }; post: operations["PaymentWebhookController_saspay"]; };
+    "/api/v1/orders/{id}/payment/refresh": { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; post: operations["CommerceController_refreshPayment"]; };
+    /* SASPAY PATH END */
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -720,7 +724,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Confirm an owned PayDunya invoice server-side; never starts a payment */
+        /** Confirm an owned SasPay payment server-side; never starts a payment */
         post: operations["CommerceController_refreshPayment"];
         delete?: never;
         options?: never;
@@ -770,23 +774,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["PaymentWebhookController_webhook"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/payments/webhooks/paydunya": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** PayDunya IPN: authenticate account hash, confirm invoice server-side, settle idempotently */
-        post: operations["PaymentWebhookController_paydunya"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4787,8 +4774,7 @@ export interface components {
         };
         CakeAcceptDto: {
             version: number;
-            /** @enum {string} */
-            paymentMethod: "paydunya" | "mock";
+            paymentMethod: "saspay" | "mock";
         };
         CakeDecisionDto: {
             version: number;
@@ -4908,19 +4894,11 @@ export interface components {
             ussd?: string;
         };
         PaymentOptionsDto: {
-            /** @enum {string} */
-            provider: "mock" | "paydunya" | "unavailable";
-            /** @enum {string} */
+            provider: "mock" | "saspay" | "unavailable";
             mode: "simulation" | "redirect" | "unavailable";
-            /**
-             * @description Provider environment, verified from server configuration.
-             * @enum {string}
-             */
             environment?: "test" | "live";
-            /** @description Paiement à la livraison (espèces) autorisé par la configuration serveur. */
             cashOnDelivery?: boolean;
-            /** @description Canaux réellement servis, dans l’ordre d’affichage. En sandbox PayDunya : carte (page PayDunya) uniquement. */
-            channels?: components["schemas"]["PaymentChannelDto"][];
+            channels?: (components["schemas"]["PaymentChannelDto"])[];
         };
         PaymentAttemptDto: {
             id: string;
@@ -4934,9 +4912,7 @@ export interface components {
             orderStatus?: string;
             orderPaymentStatus?: string;
             attempt?: components["schemas"]["PaymentAttemptDto"];
-            /** @enum {string} */
             paymentStatus: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "REFUNDED" | "PARTIALLY_REFUNDED";
-            /** @enum {string} */
             environment?: "test" | "live";
         };
         SimulatePaymentDto: {
@@ -6245,7 +6221,7 @@ export interface components {
             password?: string;
         };
         ManualRefundDto: {
-            /** @description Référence de l'opération externe (transfert PayDunya, Mobile Money). */
+            /** @description Référence de l'opération externe (transfert SasPay, Mobile Money). */
             externalReference: string;
             note: string;
         };
@@ -7042,6 +7018,10 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    /* SASPAY OPERATION START */
+    PaymentWebhookController_saspay: { parameters: { query?: never; header: { "x-webhook-signature": string; "x-webhook-timestamp": string; }; path?: never; cookie?: never; }; requestBody: { content: { "application/json": { "event": string; "data": { "id": string; [key: string]: unknown; }; }; } }; responses: { 200: { headers: { [name: string]: unknown; }; content?: never; }; }; };
+    CommerceController_refreshPayment: { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; requestBody?: never; responses: { 200: { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PaymentRefreshDto"]; }; }; }; };
+    /* SASPAY OPERATION END */
     HealthController_live: {
         parameters: {
             query?: never;
@@ -8151,60 +8131,6 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    PaymentWebhookController_paydunya: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/x-www-form-urlencoded": {
-                    data: {
-                        hash: string;
-                        invoice: {
-                            token: string;
-                        } & {
-                            [key: string]: unknown;
-                        };
-                    } & {
-                        [key: string]: unknown;
-                    };
-                } | ({
-                    "data[hash]": string;
-                    "data[invoice][token]": string;
-                } & {
-                    [key: string]: unknown;
-                });
-                "application/json": {
-                    data: {
-                        hash: string;
-                        invoice: {
-                            token: string;
-                        } & {
-                            [key: string]: unknown;
-                        };
-                    } & {
-                        [key: string]: unknown;
-                    };
-                } | ({
-                    "data[hash]": string;
-                    "data[invoice][token]": string;
-                } & {
-                    [key: string]: unknown;
-                });
-            };
-        };
         responses: {
             200: {
                 headers: {
@@ -9449,7 +9375,7 @@ export interface operations {
                 status?: "CREATED" | "CONFIRMED" | "FULFILLING" | "COMPLETED" | "CANCELED";
                 productionStatus?: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
                 paymentStatus?: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "PARTIALLY_REFUNDED" | "REFUNDED";
-                paymentMethod?: "mock" | "paydunya" | "cash";
+                paymentMethod?: "mock" | "saspay" | "cash";
                 /** @description Livreur affecté à la livraison. */
                 driverId?: string;
                 sort?: "created_desc" | "created_asc" | "total_desc" | "total_asc";
