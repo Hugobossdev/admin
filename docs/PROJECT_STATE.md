@@ -1,5 +1,19 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Unslop de l'écran Opérations — 2026-11-26
+
+- Date : 2026-11-26.
+- Périmètre : Admin, `OperationsPage` (écran générique des modules Livreurs, Achats, Fournisseurs, Coupons, Campagnes, Clients, Personnel, Audit, Missions). Aucun changement d'API.
+- Objectif du lot : passe « unslop » visuelle dans le design system AGENTS §6 (corail, Manrope, fond #F7F8FA), sans toucher aux sections, filtres, actions ni permissions.
+- Fonctionnalités réellement terminées : les enregistrements ne sont plus des lignes « Label : valeur » empilées dans des cartes collées ; ils forment un registre dans une seule carte, une ligne par enregistrement, cellules alignées (label gris au-dessus, valeur sélectionnable dessous, chiffres tabulaires), actions en bout de ligne (sous les cellules sous 720 px), séparateurs fins. Point de statut coloré (succès/avertissement/erreur/neutre) devant Dossier, Disponibilité, Statut et Actif — affichage seulement, aucun enum ajouté. En-tête : titre à gauche, Actualiser et action principale à droite, onglets sur leur propre ligne. Bouton principal et boutons de ligne au rayon 10 (plus de pilule). Recherche « Rechercher » limitée à 420 px sans compteur 0/100 ; filtre livreurs « Nom ou ville » (indice « 2 lettres minimum ») et disponibilité en champ encadré (option « Toutes »), qui ne déborde plus. Compteur « dossiers à examiner » en corail quand il est non nul. Espacements ramenés à la grille de 4.
+- Fichiers modifiés : lib/features/shell/operations_page.dart, test/driver_queue_test.dart, test/crm_l08_test.dart (assertions adaptées au format cellule), ce journal.
+- API / tables / événements modifiés : aucun.
+- Tests effectués et résultats : `driver_queue_test`, `crm_l08_test`, `operations_connection_test`, `dispatch_realtime_test`, `audit_fixes_test` : 29/29 ; suite complète `flutter test --no-pub` : +369 ~2, tous réussis ; `flutter analyze` sur les fichiers touchés : aucune erreur ni avertissement (infos préexistantes seulement). Capture avant/après rendue par un test widget temporaire (données de test via MockClient, supprimé ensuite).
+- Tests non effectués : vérification dans le navigateur contre l'API hébergée (connexion réelle requise) ; vue Audit avec des valeurs Avant/Après longues.
+- Décisions prises : le style de bouton (rayon 10) reste local à cet écran ; le généraliser passerait par `adminTheme()`.
+- Incohérences / risques connus : les montants XOF passent toujours par `displayValue` (« 1500 », sans séparateur de milliers) ; `AdminPaginationBar` n'est pas réutilisée car cette page n'a pas de total.
+- Prochaine tâche recommandée : vérifier Audit et Missions dans le navigateur, puis décider si le rayon 10 des boutons va dans `adminTheme()`.
+
 # Allergènes facultatifs — 2026-11-24
 
 - Date : 2026-11-24.
