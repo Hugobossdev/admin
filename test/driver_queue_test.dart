@@ -63,8 +63,9 @@ void main() {
     final lists = await pump(tester, 3);
     expect(lists.single.queryParameters['status'], 'SUBMITTED');
     expect(find.text('3 dossiers à examiner'), findsOneWidget);
-    expect(find.textContaining('Dernière activité : jamais'), findsOneWidget);
-    expect(find.textContaining("Dernière activité : 20/11"), findsOneWidget);
+    expect(find.text('Dernière activité'), findsNWidgets(2));
+    expect(find.text('jamais'), findsOneWidget);
+    expect(find.textContaining('20/11'), findsOneWidget);
   });
 
   testWidgets('sans dossier à examiner : Tous, puis filtres envoyés', (

@@ -345,10 +345,10 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Nom : Masqué pour ce profil'), findsOneWidget);
-      expect(find.text('Email : Masqué pour ce profil'), findsOneWidget);
-      expect(find.text('Téléphone : Masqué pour ce profil'), findsOneWidget);
-      expect(find.text('Identifiant : ${shortenIds(f.c)}'), findsOneWidget);
+      // Nom, Email et Téléphone : chaque cellule dit « masqué », jamais « vide ».
+      expect(find.text('Masqué pour ce profil'), findsNWidgets(3));
+      expect(find.text('Identifiant'), findsOneWidget);
+      expect(find.text(shortenIds(f.c)), findsOneWidget);
     },
   );
   for (final kind in ['note', 'points', 'tags', 'support']) {
