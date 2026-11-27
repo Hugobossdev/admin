@@ -386,7 +386,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
       if (period == _Period.custom && filters.from != null)
         Text(
           'Du ${formatDateTime(filters.from).split(' ').first} au ${formatDateTime(filters.to).split(' ').first}',
-          style: const TextStyle(color: Color(0xFF667085)),
+          style: const TextStyle(color: Color(0xFF705D55)),
         ),
     ],
   );
@@ -462,7 +462,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
               Text(
                 'Aucune commande dans ce périmètre ou pour ces filtres',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF667085)),
+                style: TextStyle(color: Color(0xFF705D55)),
               ),
             ],
           ),
@@ -499,7 +499,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
 }
 
 const _headerStyle = TextStyle(
-  color: Color(0xFF667085),
+  color: Color(0xFF705D55),
   fontSize: 12,
   fontWeight: FontWeight.w700,
 );
@@ -537,7 +537,7 @@ class _OrderLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = TextStyle(color: Color(0xFF667085), fontSize: 12);
+    const muted = TextStyle(color: Color(0xFF705D55), fontSize: 12);
     final payment = Text(
       '${paymentMethodLabel(order.paymentMethod, channel: order.paymentChannel)}\n'
       '${paymentStatusLabel(order.paymentStatus, method: order.paymentMethod)}',

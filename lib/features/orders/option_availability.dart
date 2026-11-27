@@ -70,7 +70,7 @@ class _OptionAvailabilityDialogState extends State<OptionAvailabilityDialog> {
           children: [
             const Text(
               'Une option désactivée n’est plus proposée aux clients. Une option par défaut perd ce statut pendant la rupture et le retrouve à sa remise en vente si la configuration le permet encore.',
-              style: TextStyle(color: Color(0xFF667085)),
+              style: TextStyle(color: Color(0xFF705D55)),
             ),
             if (error != null)
               Padding(

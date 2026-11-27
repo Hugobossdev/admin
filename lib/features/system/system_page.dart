@@ -197,7 +197,7 @@ class _SystemPageState extends State<SystemPage> {
           child: Text(
             right,
             textAlign: TextAlign.end,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
           ),
         ),
       ],
@@ -255,7 +255,7 @@ class _SystemPageState extends State<SystemPage> {
           const SizedBox(height: 6),
           Text(
             'Relevé du ${date(status?['generatedAt'])}. Les clés et secrets ne sont jamais transmis à cet écran.',
-            style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+            style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
           ),
           const SizedBox(height: 14),
           if (error != null)

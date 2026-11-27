@@ -373,7 +373,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       OperationalStatusBadge(status: d.order.operationalStatus),
       Text(
         'Passée le ${formatDateTime(d.order.createdAt)}',
-        style: const TextStyle(color: Color(0xFF667085)),
+        style: const TextStyle(color: Color(0xFF705D55)),
       ),
       ?_kitchenLabel(d),
       ?_manageInKitchen(d),
@@ -383,7 +383,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
   Widget? _kitchenLabel(AdminOrderDetail d) {
     final name = widget.api.kitchenScope.nameOf(d.order.kitchenId);
     if (name == null) return null;
-    return Text(name, style: const TextStyle(color: Color(0xFF667085)));
+    return Text(name, style: const TextStyle(color: Color(0xFF705D55)));
   }
 
   /// All-kitchens view is read-only: offer to switch to this order's kitchen.
@@ -471,7 +471,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                 ),
                 decoration: BoxDecoration(
                   color: i == current
-                      ? const Color(0xFFF45D3B)
+                      ? const Color(0xFFF45116)
                       : i < current
                       ? const Color(0xFF16865D).withValues(alpha: .1)
                       : const Color(0xFFF2F4F7),
@@ -486,7 +486,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                         ? Colors.white
                         : i < current
                         ? const Color(0xFF16865D)
-                        : const Color(0xFF667085),
+                        : const Color(0xFF705D55),
                   ),
                 ),
               ),
@@ -632,7 +632,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               'Annulation : ${blockedCancel.reason}',
-              style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+              style: const TextStyle(color: Color(0xFF705D55), fontSize: 12),
             ),
           ),
       ],
@@ -648,7 +648,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: const Color(0xFFF45D3B)),
+              Icon(icon, size: 18, color: const Color(0xFFF45116)),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -673,7 +673,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       children: [
         SizedBox(
           width: 150,
-          child: Text(label, style: const TextStyle(color: Color(0xFF667085))),
+          child: Text(label, style: const TextStyle(color: Color(0xFF705D55))),
         ),
         Expanded(child: SelectableText(value.isEmpty ? '—' : value)),
       ],
@@ -739,7 +739,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                 const SizedBox(width: 8),
                 Text(
                   formatDateTime(DateTime.tryParse(_string(o['createdAt']))),
-                  style: const TextStyle(color: Color(0xFF667085)),
+                  style: const TextStyle(color: Color(0xFF705D55)),
                 ),
                 const Spacer(),
                 Text(formatXof(o['total'] is int ? o['total'] as int : 0)),
@@ -770,7 +770,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                   if (item.unitPrice != null)
                     Text(
                       '${formatXof(item.unitPrice!)} / u · ',
-                      style: const TextStyle(color: Color(0xFF667085)),
+                      style: const TextStyle(color: Color(0xFF705D55)),
                     ),
                   Text(
                     formatXof(item.lineTotal!),
@@ -824,7 +824,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         children: [
           const SizedBox(
             width: 150,
-            child: Text('Statut', style: TextStyle(color: Color(0xFF667085))),
+            child: Text('Statut', style: TextStyle(color: Color(0xFF705D55))),
           ),
           Text(
             paymentStatusLabel(d.order.paymentStatus, method: d.paymentMethod),
@@ -929,7 +929,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       if (events.isEmpty)
         const Text(
           'Aucun événement enregistré.',
-          style: TextStyle(color: Color(0xFF667085)),
+          style: TextStyle(color: Color(0xFF705D55)),
         ),
       for (final event in events)
         Padding(
@@ -953,7 +953,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                     DateTime.tryParse(_string(event['createdAt'])),
                   ),
                   style: const TextStyle(
-                    color: Color(0xFF667085),
+                    color: Color(0xFF705D55),
                     fontSize: 12,
                   ),
                 ),
@@ -970,7 +970,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                       Text(
                         _eventDetail(event),
                         style: const TextStyle(
-                          color: Color(0xFF667085),
+                          color: Color(0xFF705D55),
                           fontSize: 12,
                         ),
                       ),

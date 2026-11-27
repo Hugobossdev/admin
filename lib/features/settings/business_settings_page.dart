@@ -151,7 +151,7 @@ class _BusinessSettingsPanelState extends State<BusinessSettingsPanel> {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+              style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
             ),
           ],
           const SizedBox(height: 14),
@@ -215,7 +215,7 @@ class _BusinessSettingsPanelState extends State<BusinessSettingsPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Text(label, style: const TextStyle(color: Color(0xFF667085))),
+          child: Text(label, style: const TextStyle(color: Color(0xFF705D55))),
         ),
         const SizedBox(width: 12),
         Expanded(

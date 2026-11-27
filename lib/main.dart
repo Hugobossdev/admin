@@ -76,14 +76,14 @@ String _initials(String name) {
 
 // Jetons AGENTS.md §6. fromSeed seul teintait toutes les surfaces en rose et
 // rendait l'action principale marron : chaque rôle est donc fixé explicitement.
-const _brandCoral = Color(0xFFF45D3B);
-// Corail approfondi pour le texte et les fonds d'action : 4,9:1 avec du blanc (le corail pur : 3,2:1).
-const _actionCoral = Color(0xFFC8442A);
-const _ink = Color(0xFF1D2430);
-const _muted = Color(0xFF667085);
+const _brandCoral = Color(0xFFF45116);
+// Orange encre (Design 02) pour le texte et les fonds d'action : 5,9:1 avec du blanc (l'orange pur : 3,5:1).
+const _actionCoral = Color(0xFFB8360F);
+const _ink = Color(0xFF24211F);
+const _muted = Color(0xFF705D55);
 const _hairline = Color(0xFFE4E7EC);
 const _canvas = Color(0xFFF7F8FA);
-const _softCoral = Color(0xFFFFF1E8);
+const _softCoral = Color(0xFFFFE5D8);
 
 ThemeData adminTheme() {
   final scheme = ColorScheme.fromSeed(seedColor: _brandCoral).copyWith(
@@ -346,7 +346,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                   children: [
                     const CircleAvatar(
                       radius: 26,
-                      backgroundColor: Color(0xFFF45D3B),
+                      backgroundColor: Color(0xFFF45116),
                       child: Icon(Icons.auto_awesome, color: Colors.white),
                     ),
                     const SizedBox(height: 18),
@@ -446,7 +446,7 @@ extension OrderStatusLabels on OrderStatus {
     OrderStatus.preparing => const Color(0xFFF59E0B),
     OrderStatus.ready => const Color(0xFF16865D),
     OrderStatus.delivering => const Color(0xFF2583D8),
-    OrderStatus.delivered => const Color(0xFF667085),
+    OrderStatus.delivered => const Color(0xFF705D55),
     OrderStatus.cancelled => const Color(0xFFD94A55),
   };
 }
@@ -465,7 +465,7 @@ extension PaymentStatusLabels on PaymentStatus {
     PaymentStatus.pending => const Color(0xFFEAA238),
     PaymentStatus.confirmed => const Color(0xFF16865D),
     PaymentStatus.failed => const Color(0xFFD94A55),
-    PaymentStatus.refunded => const Color(0xFF667085),
+    PaymentStatus.refunded => const Color(0xFF705D55),
   };
 }
 
@@ -618,7 +618,7 @@ extension FinanceOperationStatusLabels on FinanceOperationStatus {
     FinanceOperationStatus.pending => const Color(0xFFEAA238),
     FinanceOperationStatus.confirmed => const Color(0xFF16865D),
     FinanceOperationStatus.paid => const Color(0xFF2583D8),
-    FinanceOperationStatus.refunded => const Color(0xFF667085),
+    FinanceOperationStatus.refunded => const Color(0xFF705D55),
   };
 }
 
@@ -2024,7 +2024,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF45D3B),
+                      color: const Color(0xFFF45116),
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: const Icon(Icons.auto_awesome, color: Colors.white),
@@ -2080,7 +2080,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                       children: [
                         CircleAvatar(
                           radius: 18,
-                          backgroundColor: Color(0xFFF45D3B),
+                          backgroundColor: Color(0xFFF45116),
                           child: Text(
                             _initials(
                               widget.user?.displayName ??
@@ -2109,7 +2109,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                                 widget.user?.role ?? 'Administrateur',
                                 style: TextStyle(
                                   fontSize: 11,
-                                  color: Color(0xFF667085),
+                                  color: Color(0xFF705D55),
                                 ),
                               ),
                             ],
@@ -2162,7 +2162,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                     size: 21,
                     color: selected
                         ? const Color(0xFFAD351E)
-                        : const Color(0xFF667085),
+                        : const Color(0xFF705D55),
                   ),
                   if (showLabel) ...[
                     const SizedBox(width: 12),
@@ -2297,7 +2297,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                     ? 'DÉMO LOCALE'
                     : (selectedPage != 15 ? 'API CORE' : 'NON RACCORDÉ'),
                 style: TextStyle(
-                  color: Color(0xFFF45D3B),
+                  color: Color(0xFFF45116),
                   fontSize: 10,
                   fontWeight: FontWeight.w900,
                   letterSpacing: .5,
@@ -2681,7 +2681,7 @@ class PageFrame extends StatelessWidget {
               ?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 5),
-        Text(subtitle, style: const TextStyle(color: Color(0xFF667085))),
+        Text(subtitle, style: const TextStyle(color: Color(0xFF705D55))),
       ],
     );
     return SingleChildScrollView(
@@ -2874,7 +2874,7 @@ class DashboardPage extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 reportSync(remote.generatedAt),
-                style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+                style: const TextStyle(color: Color(0xFF705D55), fontSize: 12),
               ),
             ),
           GridView.count(
@@ -2907,7 +2907,7 @@ class DashboardPage extends StatelessWidget {
                 label: 'Panier moyen',
                 value: remote == null ? '—' : formatXof(remote.averageBasket),
                 icon: Icons.shopping_cart_outlined,
-                color: const Color(0xFFF45D3B),
+                color: const Color(0xFFF45116),
                 trend: remote == null
                     ? 'En attente du Core API'
                     : 'Période affichée',
@@ -2977,7 +2977,7 @@ class DashboardPage extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 '${remote.paidOrders ?? '—'} commande(s) payée(s) · panier moyen ${formatXof(remote.averageBasket)}',
-                style: const TextStyle(color: Color(0xFF667085)),
+                style: const TextStyle(color: Color(0xFF705D55)),
               ),
               if (remote.daily.length > 1) ...[
                 const SizedBox(height: 18),
@@ -3021,7 +3021,7 @@ class DashboardPage extends StatelessWidget {
                 ),
                 Text(
                   '01–07 oct. 2026',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                  style: TextStyle(fontSize: 12, color: Color(0xFF705D55)),
                 ),
               ],
             ),
@@ -3049,7 +3049,7 @@ class DashboardPage extends StatelessWidget {
                               child: Container(
                                 width: 26,
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFFF45D3B),
+                                  color: Color(0xFFF45116),
                                   borderRadius: BorderRadius.vertical(
                                     top: Radius.circular(7),
                                   ),
@@ -3217,7 +3217,7 @@ class DashboardPage extends StatelessWidget {
               Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
               Text(
                 detail,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
               ),
             ],
           ),
@@ -3308,7 +3308,7 @@ class OrderRow extends StatelessWidget {
                 child: Text(
                   order.customer.substring(0, 1),
                   style: const TextStyle(
-                    color: Color(0xFFF45D3B),
+                    color: Color(0xFFF45116),
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -3330,7 +3330,7 @@ class OrderRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF667085),
+                        color: Color(0xFF705D55),
                       ),
                     ),
                   ],
@@ -3349,7 +3349,7 @@ class OrderRow extends StatelessWidget {
                     order.zone,
                     style: const TextStyle(
                       fontSize: 13,
-                      color: Color(0xFF667085),
+                      color: Color(0xFF705D55),
                     ),
                   ),
                 ),
@@ -3395,7 +3395,7 @@ class StatusPill extends StatelessWidget {
       status.label,
       style: TextStyle(
         // Teinte du statut foncée vers l'encre : lisible (≥4,5:1) sur le fond pâle.
-        color: Color.lerp(status.color, const Color(0xFF1D2430), .45),
+        color: Color.lerp(status.color, const Color(0xFF24211F), .45),
         fontWeight: FontWeight.w800,
         fontSize: 11,
       ),
@@ -3418,7 +3418,7 @@ class LabelPill extends StatelessWidget {
     child: Text(
       label,
       style: TextStyle(
-        color: Color.lerp(color, const Color(0xFF1D2430), .45),
+        color: Color.lerp(color, const Color(0xFF24211F), .45),
         fontWeight: FontWeight.w800,
         fontSize: 11,
       ),
@@ -3444,7 +3444,7 @@ class EmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF667085)),
+              style: const TextStyle(color: Color(0xFF705D55)),
             ),
           ],
         ),
@@ -3489,7 +3489,7 @@ class ErrorState extends StatelessWidget {
                 Text(
                   detail,
                   style: const TextStyle(
-                    color: Color(0xFF667085),
+                    color: Color(0xFF705D55),
                     fontSize: 12,
                   ),
                 ),
@@ -3529,7 +3529,7 @@ class PermissionState extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 detail,
-                style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+                style: const TextStyle(color: Color(0xFF705D55), fontSize: 12),
               ),
             ],
           ),
@@ -3661,7 +3661,7 @@ class _OrdersPageState extends State<OrdersPage> {
                           Text(
                             'Aucune commande ne correspond aux filtres',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Color(0xFF667085)),
+                            style: TextStyle(color: Color(0xFF705D55)),
                           ),
                         ],
                       ),
@@ -3702,7 +3702,7 @@ class _OrdersPageState extends State<OrdersPage> {
                   order.customization,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF667085),
+                    color: Color(0xFF705D55),
                   ),
                 ),
                 if (order.allergens.isNotEmpty) ...[
@@ -3769,7 +3769,7 @@ class _OrdersPageState extends State<OrdersPage> {
                     leading: const Icon(
                       Icons.timeline_rounded,
                       size: 18,
-                      color: Color(0xFFF45D3B),
+                      color: Color(0xFFF45116),
                     ),
                     title: Text(
                       event.label,
@@ -4058,7 +4058,7 @@ class KitchenPage extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Color(0xFF667085),
+                                      color: Color(0xFF705D55),
                                       fontSize: 11,
                                     ),
                                   ),
@@ -4092,7 +4092,7 @@ class KitchenPage extends StatelessWidget {
                                     order.customer,
                                     style: const TextStyle(
                                       fontSize: 11,
-                                      color: Color(0xFF667085),
+                                      color: Color(0xFF705D55),
                                     ),
                                   ),
                                   const SizedBox(height: 8),
@@ -4267,7 +4267,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                   size: 8,
                   color: _connected
                       ? const Color(0xFF16865D)
-                      : const Color(0xFF667085),
+                      : const Color(0xFF705D55),
                 ),
                 SizedBox(width: 7),
                 Flexible(
@@ -4278,7 +4278,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                     style: TextStyle(
                       color: _connected
                           ? const Color(0xFF16865D)
-                          : const Color(0xFF667085),
+                          : const Color(0xFF705D55),
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -4356,7 +4356,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
             ),
             const Text(
               'Postes, blocages et compteurs : page affichée. Relecture de secours toutes les 30 s.',
-              style: TextStyle(color: Color(0xFF667085), fontSize: 12),
+              style: TextStyle(color: Color(0xFF705D55), fontSize: 12),
             ),
             const SizedBox(height: 12),
             controller.busy && controller.items.isEmpty
@@ -4497,7 +4497,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   'Aucun ticket',
-                  style: TextStyle(color: Color(0xFF667085)),
+                  style: TextStyle(color: Color(0xFF705D55)),
                 ),
               ),
             for (final ticket in tickets)
@@ -4511,7 +4511,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                   ? const Center(
                       child: Text(
                         'Aucun ticket',
-                        style: TextStyle(color: Color(0xFF667085)),
+                        style: TextStyle(color: Color(0xFF705D55)),
                       ),
                     )
                   : ListView(
@@ -4547,7 +4547,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
               ),
               Text(
                 ticket.createdAt?.toLocal().toString().substring(0, 16) ?? '—',
-                style: const TextStyle(color: Color(0xFF667085), fontSize: 10),
+                style: const TextStyle(color: Color(0xFF705D55), fontSize: 10),
               ),
             ],
           ),
@@ -4705,7 +4705,7 @@ class _CatalogPageState extends State<CatalogPage> {
           ),
           child: Icon(
             Icons.restaurant,
-            color: product.available ? const Color(0xFFF45D3B) : Colors.grey,
+            color: product.available ? const Color(0xFFF45116) : Colors.grey,
           ),
         ),
         const SizedBox(width: 13),
@@ -4722,7 +4722,7 @@ class _CatalogPageState extends State<CatalogPage> {
                 product.description,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
               ),
               const SizedBox(height: 4),
               Text(
@@ -4922,7 +4922,7 @@ Color _stockStateColor(String? state) => switch (state) {
   'DISPONIBLE' => const Color(0xFF16865D),
   'FAIBLE' => const Color(0xFFB7791F),
   'RUPTURE' => const Color(0xFFD94A55),
-  _ => const Color(0xFF667085),
+  _ => const Color(0xFF705D55),
 };
 
 String _stockAction(Object? action) => switch (action) {
@@ -5402,7 +5402,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                 ? Icon(
                     Icons.restaurant,
                     color: product.available
-                        ? const Color(0xFFF45D3B)
+                        ? const Color(0xFFF45116)
                         : const Color(0xFF98A2B3),
                   )
                 : CatalogImage(
@@ -5433,7 +5433,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF667085),
+                    color: Color(0xFF705D55),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -5441,7 +5441,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                   '${product.categoryName} · ${_productStatusLabel(product.status)}${product.slug.isEmpty ? '' : ' · ${product.slug}'}',
                   style: const TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF667085),
+                    color: Color(0xFF705D55),
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -5839,7 +5839,7 @@ class InventoryPage extends StatelessWidget {
                       Text(
                         '${store.recipes.length} recettes actives',
                         style: const TextStyle(
-                          color: Color(0xFF667085),
+                          color: Color(0xFF705D55),
                           fontSize: 11,
                         ),
                       ),
@@ -6135,7 +6135,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                               'Quantité disponible = stock - réservé',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF667085),
+                                color: Color(0xFF705D55),
                               ),
                             ),
                           ),
@@ -6199,7 +6199,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                 Text(
                   '${controller.recipesQuery.total} recettes',
                   style: const TextStyle(
-                    color: Color(0xFF667085),
+                    color: Color(0xFF705D55),
                     fontSize: 11,
                   ),
                 ),
@@ -6509,7 +6509,7 @@ class NetworkPage extends StatelessWidget {
                     ),
                     child: const Icon(
                       Icons.storefront_outlined,
-                      color: Color(0xFFF45D3B),
+                      color: Color(0xFFF45116),
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -6528,7 +6528,7 @@ class NetworkPage extends StatelessWidget {
                         Text(
                           kitchen.city,
                           style: const TextStyle(
-                            color: Color(0xFF667085),
+                            color: Color(0xFF705D55),
                             fontSize: 12,
                           ),
                         ),
@@ -6568,7 +6568,7 @@ class NetworkPage extends StatelessWidget {
                       style: TextStyle(
                         color: kitchen.open
                             ? const Color(0xFF16865D)
-                            : const Color(0xFF667085),
+                            : const Color(0xFF705D55),
                         fontWeight: FontWeight.bold,
                         fontSize: 11,
                       ),
@@ -6685,7 +6685,7 @@ class DispatchPage extends StatelessWidget {
                       child: Text(
                         driver.initials,
                         style: const TextStyle(
-                          color: Color(0xFFF45D3B),
+                          color: Color(0xFFF45116),
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -6922,7 +6922,7 @@ class DriversPage extends StatelessWidget {
         ? const Color(0xFF2583D8)
         : driver.status == 'En attente'
         ? const Color(0xFFEAA238)
-        : const Color(0xFF667085);
+        : const Color(0xFF705D55);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
@@ -6938,7 +6938,7 @@ class DriversPage extends StatelessWidget {
               child: Text(
                 driver.initials,
                 style: const TextStyle(
-                  color: Color(0xFFF45D3B),
+                  color: Color(0xFFF45116),
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -6957,7 +6957,7 @@ class DriversPage extends StatelessWidget {
                     '${driver.vehicle} · ${driver.phone}',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF667085),
+                      color: Color(0xFF705D55),
                     ),
                   ),
                 ],
@@ -6987,7 +6987,7 @@ class DriversPage extends StatelessWidget {
                   '${driver.deliveries} courses · ${formatXof(driver.earnings)}',
                   style: const TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF667085),
+                    color: Color(0xFF705D55),
                   ),
                 ),
               ],
@@ -7144,7 +7144,7 @@ class FinancePage extends StatelessWidget {
                       Text(
                         'Cette semaine',
                         style: TextStyle(
-                          color: Color(0xFF667085),
+                          color: Color(0xFF705D55),
                           fontSize: 12,
                         ),
                       ),
@@ -7307,28 +7307,28 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         'Hors totaux : paiements simulés (test) ${formatXof(summary.simulatedCollected)}, remboursements simulés ${formatXof(summary.simulatedRefunded)}. Ce n’est pas de l’argent reçu.',
-                        style: const TextStyle(color: Color(0xFF667085)),
+                        style: const TextStyle(color: Color(0xFF705D55)),
                       ),
                     ),
                   const SizedBox(height: 8),
                   Text(
                     summary?.period?.label ?? 'Période serveur indisponible',
                     style: const TextStyle(
-                      color: Color(0xFF667085),
+                      color: Color(0xFF705D55),
                       fontSize: 12,
                     ),
                   ),
                   Text(
                     reportSync(summary?.generatedAt),
                     style: const TextStyle(
-                      color: Color(0xFF667085),
+                      color: Color(0xFF705D55),
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
                     'Encaissements et remboursements : date de confirmation au registre. Les listes ci-dessous utilisent la date de création des tentatives/demandes.',
-                    style: TextStyle(color: Color(0xFF667085), fontSize: 12),
+                    style: TextStyle(color: Color(0xFF705D55), fontSize: 12),
                   ),
                   const SizedBox(height: 18),
                   _reconciliationCard(),
@@ -7654,7 +7654,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                 if (detail.refunds.isEmpty)
                   const Text(
                     'Aucun remboursement.',
-                    style: TextStyle(color: Color(0xFF667085)),
+                    style: TextStyle(color: Color(0xFF705D55)),
                   ),
                 for (final refund in detail.refunds)
                   ListTile(
@@ -7818,7 +7818,7 @@ class _ClientsPageState extends State<ClientsPage> {
                       Text(
                         '${customers.length} résultat(s)',
                         style: const TextStyle(
-                          color: Color(0xFF667085),
+                          color: Color(0xFF705D55),
                           fontSize: 12,
                         ),
                       ),
@@ -7851,7 +7851,7 @@ class _ClientsPageState extends State<ClientsPage> {
           child: Text(
             customer.name.substring(0, 1),
             style: const TextStyle(
-              color: Color(0xFFF45D3B),
+              color: Color(0xFFF45116),
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -7933,7 +7933,7 @@ class MarketingPage extends StatelessWidget {
               label: 'Campagnes actives',
               value: '${store.activeCampaigns}',
               icon: Icons.campaign_outlined,
-              color: const Color(0xFFF45D3B),
+              color: const Color(0xFFF45116),
             ),
             StatCard(
               label: 'Audience cumulée',
@@ -7963,7 +7963,7 @@ class MarketingPage extends StatelessWidget {
                     backgroundColor: Color(0xFFFFE9E3),
                     child: Icon(
                       Icons.campaign_outlined,
-                      color: Color(0xFFF45D3B),
+                      color: Color(0xFFF45116),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -7980,7 +7980,7 @@ class MarketingPage extends StatelessWidget {
                           '${campaign.channel} · ${campaign.audience} · ${campaign.reach} destinataires',
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF667085),
+                            color: Color(0xFF705D55),
                           ),
                         ),
                       ],
@@ -8143,7 +8143,7 @@ class PersonnelPage extends StatelessWidget {
                     '${member.role} · ${member.scope}',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF667085),
+                      color: Color(0xFF705D55),
                     ),
                   ),
                 ],
@@ -8284,7 +8284,7 @@ class ReportsPage extends StatelessWidget {
                                     ? 0
                                     : kitchen.orders / maxOrders,
                                 minHeight: 12,
-                                color: const Color(0xFFF45D3B),
+                                color: const Color(0xFFF45116),
                                 backgroundColor: const Color(0xFFFFE9E3),
                               ),
                             ),
@@ -8337,7 +8337,7 @@ class ReportsPage extends StatelessWidget {
     String title,
     String subtitle,
   ) => ListTile(
-    leading: Icon(icon, color: const Color(0xFFF45D3B)),
+    leading: Icon(icon, color: const Color(0xFFF45116)),
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
     subtitle: Text(subtitle),
     trailing: IconButton(
@@ -8413,7 +8413,7 @@ class _AiPageState extends State<AiPage> {
                       onPressed: _send,
                       icon: const Icon(
                         Icons.send_rounded,
-                        color: Color(0xFFF45D3B),
+                        color: Color(0xFFF45116),
                       ),
                     ),
                   ],
@@ -8557,7 +8557,7 @@ class AuditPage extends StatelessWidget {
         subtitle: Text('${event.detail} · ${event.actor} · ${event.scope}'),
         trailing: Text(
           event.time,
-          style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
+          style: const TextStyle(fontSize: 11, color: Color(0xFF705D55)),
         ),
       ),
     );

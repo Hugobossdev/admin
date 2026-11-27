@@ -313,7 +313,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
         if (overview?['period'] is Map)
           Text(
             '${(overview!['period'] as Map)['label'] ?? ''} · étapes en cours et « En livraison » : toutes dates',
-            style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+            style: const TextStyle(color: Color(0xFF705D55), fontSize: 12),
           ),
         if (_error != null)
           Padding(
@@ -449,7 +449,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
           ),
           const Text(
             'Les textes sont versionnés dans le code ; leur modification passe par une livraison.',
-            style: TextStyle(color: Color(0xFF667085), fontSize: 12),
+            style: TextStyle(color: Color(0xFF705D55), fontSize: 12),
           ),
           for (final raw in _templates)
             if (raw is Map<String, dynamic>)
@@ -465,7 +465,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
                   '${raw['event']}',
                   style: const TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF667085),
+                    color: Color(0xFF705D55),
                   ),
                 ),
               ),
@@ -478,7 +478,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
           ),
           const Text(
             'Espèces encaissées à la livraison et pas encore remises par le livreur ; elles sont déduites de ses versements.',
-            style: TextStyle(color: Color(0xFF667085), fontSize: 12),
+            style: TextStyle(color: Color(0xFF705D55), fontSize: 12),
           ),
           if (_cash.isEmpty)
             const Padding(
@@ -576,7 +576,7 @@ class _Metric extends StatelessWidget {
             ),
             Text(
               label,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+              style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
             ),
           ],
         ),

@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 /// opérationnels calculés par le serveur (jamais recalculés ici), motifs
 /// d'annulation, moyens de paiement et événements de chronologie.
 
-const _ink = Color(0xFF1D2430);
-const _muted = Color(0xFF667085);
-const _coral = Color(0xFFF45D3B);
+const _ink = Color(0xFF24211F);
+const _muted = Color(0xFF705D55);
+const _coral = Color(0xFFF45116);
 const _success = Color(0xFF16865D);
 const _warning = Color(0xFFB7791F);
 const _danger = Color(0xFFD94A55);

@@ -177,7 +177,7 @@ class _PayoutsPanelState extends State<PayoutsPanel> {
             const SizedBox(height: 4),
             const Text(
               'Toutes les cuisines · les versements sont confirmés par le prestataire.',
-              style: TextStyle(color: Color(0xFF667085)),
+              style: TextStyle(color: Color(0xFF705D55)),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -238,7 +238,7 @@ class _PayoutsPanelState extends State<PayoutsPanel> {
                 padding: const EdgeInsets.only(top: 14),
                 child: Text(
                   '${provider['unavailableReason'] ?? 'Versements non activés.'}',
-                  style: const TextStyle(color: Color(0xFF667085)),
+                  style: const TextStyle(color: Color(0xFF705D55)),
                 ),
               ),
             if (d != null)
