@@ -58,7 +58,7 @@ class OrderIncidentsPanel extends StatelessWidget {
                 const Icon(
                   Icons.report_problem_outlined,
                   size: 18,
-                  color: Color(0xFFF45D3B),
+                  color: Color(0xFFF45116),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -83,7 +83,7 @@ class OrderIncidentsPanel extends StatelessWidget {
             if (incidents.isEmpty)
               const Text(
                 'Aucun incident sur cette commande.',
-                style: TextStyle(color: Color(0xFF667085)),
+                style: TextStyle(color: Color(0xFF705D55)),
               ),
             for (final incident in incidents) ...[
               const Divider(height: 18),
@@ -216,7 +216,7 @@ class _IncidentTile extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           meta,
-          style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+          style: const TextStyle(color: Color(0xFF705D55), fontSize: 12),
         ),
         if (incident.correctiveAction != null) ...[
           const SizedBox(height: 4),
@@ -503,7 +503,7 @@ class _IncidentsBoardState extends State<IncidentsBoard> {
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Text(
               'Aucun incident pour ce filtre.',
-              style: TextStyle(color: Color(0xFF667085)),
+              style: TextStyle(color: Color(0xFF705D55)),
             ),
           ),
         for (final incident in p?.items ?? const <AdminOrderIncident>[]) ...[

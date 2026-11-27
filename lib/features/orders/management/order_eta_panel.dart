@@ -81,7 +81,7 @@ class _OrderEtaPanelState extends State<OrderEtaPanel> {
       children: [
         SizedBox(
           width: 150,
-          child: Text(label, style: const TextStyle(color: Color(0xFF667085))),
+          child: Text(label, style: const TextStyle(color: Color(0xFF705D55))),
         ),
         Expanded(child: Text(value)),
       ],

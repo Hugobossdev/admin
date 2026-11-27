@@ -100,7 +100,7 @@ class AllergenPicker extends StatelessWidget {
           if (options.isEmpty)
             const Text(
               'Aucun allergène actif dans le référentiel.',
-              style: TextStyle(color: Color(0xFF667085)),
+              style: TextStyle(color: Color(0xFF705D55)),
             ),
           Wrap(
             spacing: 6,

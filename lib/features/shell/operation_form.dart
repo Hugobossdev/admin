@@ -500,7 +500,7 @@ class _OperationDialogState extends State<OperationDialog> {
                                     enabledBorder: cakeForm || stockForm
                                         ? const OutlineInputBorder(
                                             borderSide: BorderSide(
-                                              color: Color(0xFF667085),
+                                              color: Color(0xFF705D55),
                                             ),
                                           )
                                         : null,

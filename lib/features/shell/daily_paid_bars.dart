@@ -50,7 +50,7 @@ class DailyPaidBars extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: day.paidOrderValue == 0
                                   ? const Color(0xFFE4E7EC)
-                                  : const Color(0xFFF45D3B),
+                                  : const Color(0xFFF45116),
                               borderRadius: const BorderRadius.vertical(
                                 top: Radius.circular(4),
                               ),
@@ -69,11 +69,11 @@ class DailyPaidBars extends StatelessWidget {
             children: [
               Text(
                 _short(days.first.date),
-                style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF705D55)),
               ),
               Text(
                 _short(days.last.date),
-                style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF705D55)),
               ),
             ],
           ),

@@ -187,7 +187,7 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
             const SizedBox(height: 6),
             Text(
               '${d['kitchenName']}',
-              style: const TextStyle(color: Color(0xFF667085)),
+              style: const TextStyle(color: Color(0xFF705D55)),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -209,22 +209,22 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
             const SizedBox(height: 10),
             Text(
               'Ouvert par ${d['createdByName'] ?? 'inconnu'} le ${inventoryDate(d['createdAt'])}',
-              style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+              style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
             ),
             if (d['submittedAt'] != null)
               Text(
                 'Soumis par ${d['submittedByName'] ?? 'inconnu'} le ${inventoryDate(d['submittedAt'])}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
               ),
             if (d['validatedAt'] != null)
               Text(
                 'Validé par ${d['validatedByName'] ?? 'inconnu'} le ${inventoryDate(d['validatedAt'])} : ${d['validationReason']}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
               ),
             if (d['canceledAt'] != null)
               Text(
                 'Annulé par ${d['canceledByName'] ?? 'inconnu'} le ${inventoryDate(d['canceledAt'])} : ${d['cancelReason']}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
               ),
             const SizedBox(height: 12),
             Wrap(
@@ -333,7 +333,7 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
               children: [
                 InventoryPill(
                   'Avant : ${stockStatusLabel(line['stockStatusAtOpen'])}',
-                  const Color(0xFF667085),
+                  const Color(0xFF705D55),
                 ),
                 InventoryPill(varianceLabel(variance), varianceColor(variance)),
                 if (line['blocked'] == true)
@@ -352,7 +352,7 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
               ),
               Text(
                 'Par ${line['countedByName'] ?? 'inconnu'} le ${inventoryDate(line['countedAt'])}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: Color(0xFF705D55)),
               ),
             ],
             if (moved != 0 && line['appliedAt'] == null)

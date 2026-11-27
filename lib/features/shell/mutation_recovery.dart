@@ -47,7 +47,7 @@ class MutationRecoveryBanner extends StatelessWidget {
         return const SizedBox.shrink();
       }
       return Material(
-        color: const Color(0xFFFFF1E8),
+        color: const Color(0xFFFFE5D8),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           child: Wrap(
@@ -159,7 +159,7 @@ class MutationRecoveryBanner extends StatelessWidget {
                                   'Lancée par vous le ${displayValue(item.createdAt!.toIso8601String())}'
                                   '${item.updatedAt == null || item.updatedAt == item.createdAt ? '' : ' · dernier état le ${displayValue(item.updatedAt!.toIso8601String())}'}',
                                   style: const TextStyle(
-                                    color: Color(0xFF667085),
+                                    color: Color(0xFF705D55),
                                     fontSize: 12,
                                   ),
                                 ),
