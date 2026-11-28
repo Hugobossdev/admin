@@ -108,10 +108,41 @@ void main() {
     expect(issued, 0);
     await press(tester, 'Émettre le code de retrait');
     expect(find.text('123 456'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pickup-qr')), findsOneWidget);
     api.kitchenScope.select('b');
     await tester.pump();
     expect(find.text('123 456'), findsNothing);
     expect(find.textContaining('Le périmètre ou la session'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+  testWidgets('a handover photo opens through a short private link', (
+    tester,
+  ) async {
+    final paths = <String>[];
+    final api = client((r) async {
+      paths.add(r.url.path);
+      if (r.url.path.endsWith('/offers')) return ok([]);
+      if (r.url.path.endsWith('/proof-photo')) {
+        return ok({
+          'url': 'https://files.example.test/p.jpg',
+          'expiresIn': 120,
+        });
+      }
+      final data = job(status: 'DELIVERED');
+      data['delivery']['hasProofPhoto'] = true;
+      return ok(data);
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: DispatchDetail(api: api, id: 'job'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await press(tester, 'Voir la photo de remise');
+    expect(paths, contains('/api/v1/admin/dispatch/jobs/job/proof-photo'));
+    expect(find.text('Ouvrir la photo'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
   testWidgets('pending sensitive response cannot survive a session change', (

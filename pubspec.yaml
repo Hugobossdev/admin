@@ -17,6 +17,7 @@ dependencies:
   flutter_map: ^8.3.2
   latlong2: ^0.10.1
   socket_io_client: ^3.1.6
+  qr_flutter: ^4.1.0
 
 dev_dependencies:
   flutter_test:

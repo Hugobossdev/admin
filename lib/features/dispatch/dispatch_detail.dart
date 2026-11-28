@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../core/admin_api.dart';
 import '../../core/maps/google_tile_map.dart';
@@ -311,12 +312,20 @@ class _DispatchDetailState extends State<DispatchDetail>
       mapExpiry = expiry;
     });
   });
-  Future<void> document(Map doc) => sensitive((gen) async {
+  Future<void> document(Map doc) => privateLink(
+    '/admin/drivers/${widget.id}/documents/${doc['fileId']}/download-url',
+    dispatchLabel(doc['kind']),
+  );
+  static const proofPhotoKind = 'Photo de remise';
+  Future<void> proofPhoto() => privateLink(
+    '/admin/dispatch/jobs/${widget.id}/proof-photo',
+    proofPhotoKind,
+  );
+
+  /// Short-lived private link (driver document or handover photo).
+  Future<void> privateLink(String path, String kind) => sensitive((gen) async {
     final started = DateTime.now();
-    final result = await api.get(
-      '/admin/drivers/${widget.id}/documents/${doc['fileId']}/download-url',
-      authenticated: true,
-    );
+    final result = await api.get(path, authenticated: true);
     if (!current || gen != generation) return;
     final uri = Uri.tryParse('${result['url']}');
     final seconds = result['expiresIn'];
@@ -336,7 +345,7 @@ class _DispatchDetailState extends State<DispatchDetail>
     setState(() {
       downloadUrl = uri.toString();
       downloadExpiry = expiry;
-      downloadKind = dispatchLabel(doc['kind']);
+      downloadKind = kind;
     });
   });
   Future<void> act(OperationAction action, Map<String, dynamic> row) async {
@@ -446,25 +455,7 @@ class _DispatchDetailState extends State<DispatchDetail>
             ],
           ),
         ),
-      if (downloadUrl != null) ...[
-        Text(
-          '$downloadKind — lien privé valable encore ${downloadExpiry!.difference(DateTime.now()).inSeconds} s.',
-        ),
-        FilledButton.icon(
-          onPressed: () {
-            try {
-              openPrivateDownload(downloadUrl!);
-            } catch (e) {
-              setState(() => error = '$e');
-            }
-          },
-          icon: const Icon(Icons.download_outlined),
-          label: const Text('Télécharger la pièce'),
-        ),
-        const Text(
-          'Si le navigateur bloque l’ouverture, autorise les téléchargements pour ce site.',
-        ),
-      ],
+      ...privateLinkBlock(),
       heading('Historique des missions'),
       if (history.isEmpty) const Text('Aucune mission dans ce périmètre.'),
       for (final job in history.take(12)) mission(job),
@@ -499,6 +490,32 @@ class _DispatchDetailState extends State<DispatchDetail>
       ],
     ),
   );
+  List<Widget> privateLinkBlock() => [
+    if (downloadUrl != null) ...[
+      Text(
+        '$downloadKind — lien privé valable encore ${downloadExpiry!.difference(DateTime.now()).inSeconds} s.',
+      ),
+      FilledButton.icon(
+        onPressed: () {
+          try {
+            openPrivateDownload(downloadUrl!);
+          } catch (e) {
+            setState(() => error = '$e');
+          }
+        },
+        icon: const Icon(Icons.download_outlined),
+        label: Text(
+          downloadKind == proofPhotoKind
+              ? 'Ouvrir la photo'
+              : 'Télécharger la pièce',
+        ),
+      ),
+      const Text(
+        'Si le navigateur bloque l’ouverture, autorise les téléchargements pour ce site.',
+      ),
+    ],
+  ];
+
   List<Widget> jobBody() {
     final d = Map<String, dynamic>.from(data!['delivery']);
     final pickup = data!['pickup'] as Map? ?? {};
@@ -532,6 +549,16 @@ class _DispatchDetailState extends State<DispatchDetail>
       ),
       if (api.kitchenScope.selectedId == null)
         const Text('Sélectionne une cuisine pour effectuer une action.'),
+      if (d['hasProofPhoto'] == true) ...[
+        heading('Remise'),
+        OutlinedButton.icon(
+          key: const ValueKey('proof-photo'),
+          onPressed: busy ? null : proofPhoto,
+          icon: const Icon(Icons.photo_outlined),
+          label: const Text('Voir la photo de remise'),
+        ),
+        ...privateLinkBlock(),
+      ],
       heading('Retrait en cuisine'),
       pair('Code', pickup['state']),
       if (pickup['expiresAt'] != null)
@@ -563,6 +590,16 @@ class _DispatchDetailState extends State<DispatchDetail>
             fontSize: 40,
             fontWeight: FontWeight.w800,
             letterSpacing: 4,
+          ),
+        ),
+        // Same code as a QR: Dely scans it instead of typing the figures.
+        Semantics(
+          label: 'QR du code de retrait',
+          child: QrImageView(
+            key: const ValueKey('pickup-qr'),
+            data: code!,
+            size: 180,
+            backgroundColor: Colors.white,
           ),
         ),
         Text(

@@ -1744,6 +1744,21 @@
         ]
       }
     },
+    "/api/v1/payments/return/{orderId}": {
+      "get": {
+        "operationId": "PaymentReturnController_page",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Page de retour après une page de paiement SasPay (texte statique, aucune donnée de commande)",
+        "tags": [
+          "PaymentReturn"
+        ]
+      }
+    },
     "/api/v1/admin/incidents": {
       "get": {
         "operationId": "OrderIncidentsController_list",

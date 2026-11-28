@@ -52,11 +52,13 @@ class LiveNotificationsDialog extends StatefulWidget {
   const LiveNotificationsDialog({
     required this.api,
     required this.onOrder,
+    required this.onDrivers,
     required this.onChanged,
     super.key,
   });
   final AdminApiClient api;
   final Future<void> Function(String) onOrder;
+  final VoidCallback onDrivers;
   final VoidCallback onChanged;
   @override
   State<LiveNotificationsDialog> createState() =>
@@ -125,6 +127,30 @@ class _LiveNotificationsDialogState extends State<LiveNotificationsDialog> {
       if (item['entityType'].toString().toLowerCase() == 'order' &&
           item['entityId'] is String) {
         await widget.onOrder(item['entityId'] as String);
+      } else if (item['action'] == 'OPEN_DRIVERS') {
+        widget.onDrivers();
+      }
+    } catch (e) {
+      if (mounted) {
+        error = e is AdminApiException ? e.message : 'Lecture impossible.';
+      }
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> readAll() async {
+    setState(() => loading = true);
+    try {
+      await widget.api.request(
+        'PATCH',
+        '/notifications/read-all',
+        authenticated: true,
+      );
+      widget.onChanged();
+      if (!mounted) return;
+      for (final item in items) {
+        item['isRead'] = true;
       }
     } catch (e) {
       if (mounted) {
@@ -174,6 +200,13 @@ class _LiveNotificationsDialogState extends State<LiveNotificationsDialog> {
                 TextButton(
                   onPressed: loading ? null : load,
                   child: const Text('Réessayer / actualiser'),
+                ),
+                TextButton(
+                  onPressed:
+                      loading || !items.any((item) => item['isRead'] != true)
+                      ? null
+                      : readAll,
+                  child: const Text('Tout marquer comme lu'),
                 ),
                 TextButton(
                   onPressed: loading || history.length < 2

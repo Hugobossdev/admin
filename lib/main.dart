@@ -1800,6 +1800,12 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     _live?.setForeground(state == AppLifecycleState.resumed);
   }
 
+  void _openDrivers() {
+    if (AdminNavigationScope.open(context, 8)) return;
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    setState(() => selectedPage = 8);
+  }
+
   Future<void> _openLiveOrder(String id) async {
     try {
       final rows = await widget.api!.fetchOrders(search: id, page: 1, limit: 1);
@@ -2576,6 +2582,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         builder: (_) => LiveNotificationsDialog(
           api: widget.api!,
           onOrder: _openLiveOrder,
+          onDrivers: _openDrivers,
           onChanged: () => _live?.refresh(),
         ),
       );
