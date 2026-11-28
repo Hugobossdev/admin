@@ -130,6 +130,7 @@ void main() {
     (tester) async {
       final seen = <String>[];
       var changed = 0;
+      var drivers = 0;
       final api = client((r) async {
         seen.add('${r.method} ${r.url.path}');
         if (r.method == 'PATCH') return ok({});
@@ -141,6 +142,14 @@ void main() {
               'body': 'Contenu serveur',
               'isRead': false,
               'entityType': 'event',
+            },
+            {
+              'id': 'notice-2',
+              'title': 'Nouveau dossier livreur',
+              'body': 'À examiner',
+              'isRead': false,
+              'entityType': 'event',
+              'action': 'OPEN_DRIVERS',
             },
           ],
           'nextCursor': r.url.queryParameters['cursor'] == null
@@ -154,6 +163,7 @@ void main() {
             body: LiveNotificationsDialog(
               api: api,
               onOrder: (_) async {},
+              onDrivers: () => drivers++,
               onChanged: () => changed++,
             ),
           ),
@@ -166,6 +176,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(changed, 1);
       expect(seen, contains('PATCH /api/v1/notifications/notice-1/read'));
+      await tester.tap(find.text('Tout marquer comme lu'));
+      await tester.pumpAndSettle();
+      expect(seen, contains('PATCH /api/v1/notifications/read-all'));
+      expect(drivers, 0);
+      await tester.tap(find.text('Nouveau dossier livreur'));
+      await tester.pumpAndSettle();
+      expect(drivers, 1);
+      expect(changed, 3);
       await tester.tap(find.text('Suivant'));
       await tester.pumpAndSettle();
       expect(find.text('Contenu serveur'), findsOneWidget);
