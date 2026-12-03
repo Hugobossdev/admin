@@ -24,6 +24,7 @@ import 'operation_actions.dart';
 import 'operation_form.dart';
 import 'operation_records.dart';
 import 'support_conversation.dart';
+import '../../ui/admin_tokens.dart';
 
 class OperationsPage extends StatefulWidget {
   const OperationsPage({
@@ -722,7 +723,9 @@ class _OperationsPageState extends State<OperationsPage> {
   }
 
   String _value(String key, Map<String, dynamic> row) =>
-      resource.path == '/admin/drivers' && key == 'lastSeenAt'
+      resource.path == '/admin/dispatch/jobs'
+      ? missionValue(key, row, DateTime.now())
+      : resource.path == '/admin/drivers' && key == 'lastSeenAt'
       ? (row['lastSeenAt'] == null ? 'jamais' : displayValue(row['lastSeenAt']))
       : widget.page == 7 || widget.page == 8
       ? dispatchLabel(row[key])
@@ -871,12 +874,12 @@ class _StatusDot extends StatelessWidget {
     decoration: BoxDecoration(
       shape: BoxShape.circle,
       color: _success.contains(value)
-          ? const Color(0xFF16865D)
+          ? AdminColors.success
           : _warning.contains(value)
-          ? const Color(0xFFEAA238)
+          ? AdminColors.warning
           : _error.contains(value)
-          ? const Color(0xFFD94A55)
-          : const Color(0xFF98A2B3),
+          ? AdminColors.error
+          : AdminColors.subtle,
     ),
   );
 }

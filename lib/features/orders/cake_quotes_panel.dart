@@ -6,6 +6,7 @@ import '../dispatch/dispatch_labels.dart';
 import '../kitchens/kitchen_widgets.dart';
 import '../shell/operation_actions.dart';
 import '../shell/operation_form.dart';
+import '../../ui/admin_tokens.dart';
 
 String cakeAdminDate(dynamic raw) {
   final d = DateTime.tryParse('$raw')?.toLocal();
@@ -141,7 +142,7 @@ class _CakeQuotesPanelState extends State<CakeQuotesPanel> {
             '${nextDeadline == null ? '' : ' · prochaine échéance ${cakeAdminDate(nextDeadline!.toIso8601String())} (${cakeDeadline(nextDeadline!.toIso8601String(), DateTime.now()).text})'}',
             key: const ValueKey('cake-to-quote'),
             style: const TextStyle(
-              color: Color(0xFFB42318),
+              color: AdminColors.errorText,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -162,7 +163,7 @@ class _CakeQuotesPanelState extends State<CakeQuotesPanel> {
             style:
                 row['status'] == 'REQUESTED' &&
                     cakeDeadline(row['requestedAt'], DateTime.now()).urgent
-                ? const TextStyle(color: Color(0xFFB42318))
+                ? const TextStyle(color: AdminColors.errorText)
                 : null,
           ),
           isThreeLine: true,
@@ -522,4 +523,3 @@ Future<void> showCakeReferencePhoto(
     ],
   ),
 );
-

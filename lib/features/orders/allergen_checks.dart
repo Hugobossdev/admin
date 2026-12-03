@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../../ui/admin_tokens.dart';
 
 /// Vérification traçable des allergènes d'un produit : chaque confirmation
 /// exige une source, est datée et attribuée à l'administrateur connecté.
@@ -127,10 +128,10 @@ class _AllergenChecksDialogState extends State<AllergenChecksDialog> {
   };
 
   Color tone(String s) => switch (s) {
-    'CONFIRMED_PRESENT' => const Color(0xFFB45309),
-    'CONFIRMED_ABSENT' => const Color(0xFF15803D),
-    'STALE' => const Color(0xFFD94A55),
-    _ => const Color(0xFF6B7280),
+    'CONFIRMED_PRESENT' => AdminColors.warningText,
+    'CONFIRMED_ABSENT' => AdminColors.success,
+    'STALE' => AdminColors.error,
+    _ => AdminColors.muted,
   };
 
   @override
@@ -159,7 +160,7 @@ class _AllergenChecksDialogState extends State<AllergenChecksDialog> {
                 if (error != null)
                   Text(
                     error!,
-                    style: const TextStyle(color: Color(0xFFD94A55)),
+                    style: const TextStyle(color: AdminColors.error),
                   ),
                 if (data != null && items.isEmpty)
                   const Text(

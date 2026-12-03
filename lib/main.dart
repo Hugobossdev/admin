@@ -14,6 +14,7 @@ import 'features/finance/payouts_panel.dart';
 import 'dart:async';
 
 import 'core/kitchen_realtime.dart';
+import 'features/production/kitchen_mode.dart';
 import 'features/production/ticket_detail.dart';
 import 'features/identity/enrollment.dart';
 
@@ -23,6 +24,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/admin_api.dart';
 import 'core/money.dart';
 export 'core/money.dart';
+import 'ui/admin_tokens.dart';
+import 'ui/admin_theme.dart';
+export 'ui/admin_theme.dart';
+export 'ui/admin_tokens.dart';
+export 'ui/components.dart';
+import 'ui/components.dart';
+import 'ui/admin_nav.dart';
+import 'features/dashboard/attention_items.dart';
+export 'ui/admin_nav.dart';
 import 'core/app_environment.dart';
 import 'core/live_sync.dart';
 import 'features/shell/live_panels.dart';
@@ -72,91 +82,6 @@ String _initials(String name) {
   if (values.length == 1) return values.first.substring(0, 1).toUpperCase();
   return '${values.first.substring(0, 1)}${values.last.substring(0, 1)}'
       .toUpperCase();
-}
-
-// Jetons AGENTS.md §6. fromSeed seul teintait toutes les surfaces en rose et
-// rendait l'action principale marron : chaque rôle est donc fixé explicitement.
-const _brandCoral = Color(0xFFF45D3B);
-// Corail approfondi pour le texte et les fonds d'action : 4,9:1 avec du blanc (le corail pur : 3,2:1).
-const _actionCoral = Color(0xFFC8442A);
-const _ink = Color(0xFF1D2430);
-const _muted = Color(0xFF667085);
-const _hairline = Color(0xFFE4E7EC);
-const _canvas = Color(0xFFF7F8FA);
-const _softCoral = Color(0xFFFFF1E8);
-
-ThemeData adminTheme() {
-  final scheme = ColorScheme.fromSeed(seedColor: _brandCoral).copyWith(
-    primary: _actionCoral,
-    onPrimary: Colors.white,
-    primaryContainer: _softCoral,
-    onPrimaryContainer: const Color(0xFF8A2E1B),
-    secondary: _muted,
-    onSecondary: Colors.white,
-    secondaryContainer: _softCoral,
-    onSecondaryContainer: const Color(0xFF8A2E1B),
-    // Erreur AGENTS #D94A55 approfondie pour rester lisible en texte (5,3:1).
-    error: const Color(0xFFC23A45),
-    surface: Colors.white,
-    onSurface: _ink,
-    onSurfaceVariant: _muted,
-    surfaceContainerLowest: Colors.white,
-    surfaceContainerLow: Colors.white,
-    surfaceContainer: _canvas,
-    surfaceContainerHigh: const Color(0xFFF2F4F7),
-    surfaceContainerHighest: const Color(0xFFEAECF0),
-    outline: const Color(0xFFD0D5DD),
-    outlineVariant: _hairline,
-    surfaceTint: Colors.transparent,
-  );
-  final radius12 = BorderRadius.circular(12);
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: scheme,
-    scaffoldBackgroundColor: _canvas,
-    fontFamily: 'Manrope',
-    dividerTheme: const DividerThemeData(color: _hairline, space: 1),
-    cardTheme: CardThemeData(
-      color: Colors.white,
-      elevation: 0,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: _hairline),
-      ),
-    ),
-    inputDecorationTheme: InputDecorationTheme(
-      filled: true,
-      fillColor: Colors.white,
-      border: OutlineInputBorder(
-        borderRadius: radius12,
-        borderSide: const BorderSide(color: _hairline),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: radius12,
-        borderSide: const BorderSide(color: _hairline),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: radius12,
-        borderSide: const BorderSide(color: _actionCoral, width: 1.5),
-      ),
-    ),
-    chipTheme: ChipThemeData(
-      backgroundColor: Colors.white,
-      selectedColor: _softCoral,
-      side: const BorderSide(color: _hairline),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-    ),
-    textSelectionTheme: TextSelectionThemeData(
-      cursorColor: _actionCoral,
-      selectionColor: _brandCoral.withValues(alpha: 0.25),
-      selectionHandleColor: _actionCoral,
-    ),
-    dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
-    popupMenuTheme: const PopupMenuThemeData(color: Colors.white),
-    drawerTheme: const DrawerThemeData(backgroundColor: Colors.white),
-    snackBarTheme: const SnackBarThemeData(backgroundColor: _ink),
-  );
 }
 
 class MiadounouAdminApp extends StatefulWidget {
@@ -330,7 +255,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: const Color(0xFFF7F8FA),
+    backgroundColor: AdminColors.canvas,
     body: SafeArea(
       child: Center(
         child: SingleChildScrollView(
@@ -346,7 +271,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                   children: [
                     const CircleAvatar(
                       radius: 26,
-                      backgroundColor: Color(0xFFF45D3B),
+                      backgroundColor: AdminColors.brand,
                       child: Icon(Icons.auto_awesome, color: Colors.white),
                     ),
                     const SizedBox(height: 18),
@@ -442,12 +367,12 @@ extension OrderStatusLabels on OrderStatus {
   };
 
   Color get color => switch (this) {
-    OrderStatus.newOrder => const Color(0xFF6D5CE7),
-    OrderStatus.preparing => const Color(0xFFF59E0B),
-    OrderStatus.ready => const Color(0xFF16865D),
-    OrderStatus.delivering => const Color(0xFF2583D8),
-    OrderStatus.delivered => const Color(0xFF667085),
-    OrderStatus.cancelled => const Color(0xFFD94A55),
+    OrderStatus.newOrder => AdminColors.info,
+    OrderStatus.preparing => AdminColors.warning,
+    OrderStatus.ready => AdminColors.success,
+    OrderStatus.delivering => AdminColors.info,
+    OrderStatus.delivered => AdminColors.muted,
+    OrderStatus.cancelled => AdminColors.error,
   };
 }
 
@@ -462,10 +387,10 @@ extension PaymentStatusLabels on PaymentStatus {
   };
 
   Color get color => switch (this) {
-    PaymentStatus.pending => const Color(0xFFEAA238),
-    PaymentStatus.confirmed => const Color(0xFF16865D),
-    PaymentStatus.failed => const Color(0xFFD94A55),
-    PaymentStatus.refunded => const Color(0xFF667085),
+    PaymentStatus.pending => AdminColors.warning,
+    PaymentStatus.confirmed => AdminColors.success,
+    PaymentStatus.failed => AdminColors.error,
+    PaymentStatus.refunded => AdminColors.muted,
   };
 }
 
@@ -481,11 +406,11 @@ extension ProductionStageLabels on ProductionStage {
   };
 
   Color get color => switch (this) {
-    ProductionStage.newOrder => const Color(0xFF6D5CE7),
-    ProductionStage.queued => const Color(0xFF2583D8),
-    ProductionStage.preparing => const Color(0xFFEAA238),
-    ProductionStage.ready => const Color(0xFF16865D),
-    ProductionStage.issue => const Color(0xFFD94A55),
+    ProductionStage.newOrder => AdminColors.info,
+    ProductionStage.queued => AdminColors.info,
+    ProductionStage.preparing => AdminColors.warning,
+    ProductionStage.ready => AdminColors.success,
+    ProductionStage.issue => AdminColors.error,
   };
 }
 
@@ -514,6 +439,7 @@ class AdminOrder {
     this.paymentStatus = PaymentStatus.confirmed,
     this.productionStage = ProductionStage.queued,
     this.driver,
+    this.operational,
     List<AdminOrderEvent>? history,
   }) : history = history ?? [];
   final String id;
@@ -529,6 +455,9 @@ class AdminOrder {
   String? driver;
   final List<AdminOrderEvent> history;
   OrderStatus status;
+
+  /// Statut serveur (commandes réelles) ; prioritaire sur [status] à l'affichage.
+  final OperationalStatusStyle? operational;
 }
 
 class AdminProduct {
@@ -615,10 +544,10 @@ extension FinanceOperationStatusLabels on FinanceOperationStatus {
   };
 
   Color get color => switch (this) {
-    FinanceOperationStatus.pending => const Color(0xFFEAA238),
-    FinanceOperationStatus.confirmed => const Color(0xFF16865D),
-    FinanceOperationStatus.paid => const Color(0xFF2583D8),
-    FinanceOperationStatus.refunded => const Color(0xFF667085),
+    FinanceOperationStatus.pending => AdminColors.warning,
+    FinanceOperationStatus.confirmed => AdminColors.success,
+    FinanceOperationStatus.paid => AdminColors.info,
+    FinanceOperationStatus.refunded => AdminColors.muted,
   };
 }
 
@@ -1568,13 +1497,6 @@ class AdminStore extends ChangeNotifier {
   }
 }
 
-class NavEntry {
-  const NavEntry(this.label, this.icon, this.page);
-  final String label;
-  final IconData icon;
-  final int page;
-}
-
 class AdminShell extends StatefulWidget {
   const AdminShell({
     required this.store,
@@ -1902,30 +1824,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     }
   }
 
-  final nav = const [
-    NavEntry('Tableau de bord', Icons.dashboard_outlined, 0),
-    NavEntry('Commandes', Icons.shopping_bag_outlined, 1),
-    NavEntry('Poste de cuisine', Icons.soup_kitchen_outlined, 2),
-    NavEntry('Catalogue', Icons.restaurant_menu_outlined, 3),
-    NavEntry('Food Builder', Icons.tune_outlined, 4),
-    NavEntry('Stocks & recettes', Icons.inventory_2_outlined, 5),
-    NavEntry('Inventaire', Icons.fact_check_outlined, 20),
-    NavEntry('Cuisines & réseau', Icons.storefront_outlined, 6),
-    NavEntry('Dispatch', Icons.route_outlined, 7),
-    NavEntry('Livreurs', Icons.delivery_dining_outlined, 8),
-    NavEntry('Finances', Icons.account_balance_wallet_outlined, 9),
-    NavEntry('Clients', Icons.people_outline, 10),
-    NavEntry('Marketing', Icons.campaign_outlined, 11),
-    NavEntry('Personnel', Icons.badge_outlined, 12),
-    NavEntry('Rapports', Icons.bar_chart_outlined, 13),
-    NavEntry('Audit & sécurité', Icons.policy_outlined, 14),
-    NavEntry('Assistant IA', Icons.auto_awesome_outlined, 15),
-    NavEntry('Paramètres', Icons.settings_outlined, 16),
-    NavEntry('Assistance', Icons.support_agent_outlined, 17),
-    NavEntry('Devis gâteau', Icons.cake_outlined, 18),
-    NavEntry('Supervision API', Icons.monitor_heart_outlined, 19),
-    NavEntry('Supervision EXPRESS', Icons.local_shipping_outlined, 21),
-  ];
+  final nav = [for (final s in adminNavSections) ...s.entries];
 
   @override
   void dispose() {
@@ -1942,6 +1841,12 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
 
   void goTo(int page) {
     if (!_pageAllowed(page)) return;
+    // Fermer le tiroir avant tout : la navigation par lien sort plus bas sans
+    // y repasser, et le tiroir restait ouvert sur la nouvelle page.
+    if (Navigator.of(context).canPop() &&
+        MediaQuery.sizeOf(context).width < 980) {
+      Navigator.pop(context);
+    }
     if (AdminNavigationScope.open(
       context,
       page,
@@ -1955,10 +1860,6 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       _routeError = null;
     });
     if (page == 0 && widget.api != null) _refreshDashboard();
-    if (Navigator.of(context).canPop() &&
-        MediaQuery.sizeOf(context).width < 980) {
-      Navigator.pop(context);
-    }
   }
 
   String? get _defaultKitchenId {
@@ -1985,9 +1886,6 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                     builder: (scaffoldContext) =>
                         _buildTopbar(isCompact, scaffoldContext),
                   ),
-                  if (_live != null) LiveSyncBar(sync: _live!),
-                  if (widget.api != null)
-                    MutationRecoveryBanner(api: widget.api!),
                   Expanded(
                     child: KeyedSubtree(
                       key: ValueKey(
@@ -2013,38 +1911,61 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   }
 
   Widget _buildSidebar({bool compact = false}) {
-    final width = compact ? 280.0 : (sidebarExpanded ? 258.0 : 82.0);
+    final width = compact ? 280.0 : (sidebarExpanded ? 258.0 : 76.0);
+    final showLabels = compact || sidebarExpanded;
+    final name =
+        widget.user?.displayName ??
+        (widget.demoMode ? 'Jean Dossou' : 'Compte Admin');
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       width: width,
-      color: Colors.white,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(right: BorderSide(color: AdminColors.hairline)),
+      ),
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 16, 28),
+              padding: EdgeInsets.fromLTRB(showLabels ? 18 : 18, 18, 10, 14),
               child: Row(
                 children: [
                   Container(
-                    width: 40,
-                    height: 40,
+                    width: 36,
+                    height: 36,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF45D3B),
-                      borderRadius: BorderRadius.circular(13),
+                      color: AdminColors.brand,
+                      borderRadius: BorderRadius.circular(AdminRadius.control),
                     ),
-                    child: const Icon(Icons.auto_awesome, color: Colors.white),
+                    child: const Icon(
+                      Icons.restaurant_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
                   ),
-                  if (compact || sidebarExpanded) ...[
-                    const SizedBox(width: 12),
+                  if (showLabels) ...[
+                    const SizedBox(width: AdminSpace.m),
                     const Expanded(
-                      child: Text(
-                        'MIADOUNOU\nADMIN',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w900,
-                          height: 1.05,
-                          letterSpacing: 0.8,
-                        ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Miadounou',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 15,
+                              letterSpacing: -0.2,
+                            ),
+                          ),
+                          Text(
+                            'Centre de pilotage',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: AdminColors.muted,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -2057,80 +1978,101 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                           setState(() => sidebarExpanded = !sidebarExpanded),
                       icon: Icon(
                         sidebarExpanded
-                            ? Icons.chevron_left
-                            : Icons.chevron_right,
+                            ? Icons.keyboard_double_arrow_left
+                            : Icons.keyboard_double_arrow_right,
+                        size: 18,
+                        color: AdminColors.muted,
                       ),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 10),
             Expanded(
+              // cacheExtent large : les 22 entrées restent construites (clavier, liens).
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                cacheExtent: 1500,
+                padding: const EdgeInsets.fromLTRB(10, 4, 10, 12),
                 children: [
-                  for (final item in nav)
-                    if (_pageAllowed(item.page))
-                      _navItem(item, compact || sidebarExpanded),
+                  for (final section in adminNavSections)
+                    if (section.entries.any((e) => _pageAllowed(e.page))) ...[
+                      if (showLabels)
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(12, 14, 12, 6),
+                          child: Semantics(
+                            header: true,
+                            child: Text(
+                              section.title,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: .3,
+                                color: AdminColors.subtle,
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 8),
+                          child: Divider(indent: 14, endIndent: 14),
+                        ),
+                      for (final item in section.entries)
+                        if (_pageAllowed(item.page)) _navItem(item, showLabels),
+                    ],
                 ],
               ),
             ),
-            if (compact || sidebarExpanded)
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Card(
-                  color: const Color(0xFFFFF2EE),
-                  child: Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 18,
-                          backgroundColor: Color(0xFFF45D3B),
-                          child: Text(
-                            _initials(
-                              widget.user?.displayName ??
-                                  (widget.demoMode ? 'Jean Dossou' : 'Admin'),
-                            ),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                widget.user?.displayName ??
-                                    (widget.demoMode
-                                        ? 'Jean Dossou'
-                                        : 'Compte Admin'),
-                                style: TextStyle(fontWeight: FontWeight.bold),
-                              ),
-                              Text(
-                                widget.user?.role ?? 'Administrateur',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Color(0xFF667085),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Paramètres du compte',
-                          onPressed: () => goTo(16),
-                          icon: const Icon(Icons.more_horiz, size: 20),
-                        ),
-                      ],
+            const Divider(),
+            Padding(
+              padding: const EdgeInsets.all(AdminSpace.m),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 17,
+                    backgroundColor: AdminColors.softBrand,
+                    child: Text(
+                      _initials(
+                        widget.user?.displayName ??
+                            (widget.demoMode ? 'Jean Dossou' : 'Admin'),
+                      ),
+                      style: const TextStyle(
+                        color: AdminColors.onSoftBrand,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                ),
+                  if (showLabels) ...[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                          Text(
+                            widget.user?.role ?? 'Administrateur',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              color: AdminColors.muted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Paramètres du compte',
+                      onPressed: () => goTo(16),
+                      icon: const Icon(Icons.more_horiz, size: 20),
+                    ),
+                  ],
+                ],
               ),
+            ),
           ],
         ),
       ),
@@ -2139,8 +2081,9 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
 
   Widget _navItem(NavEntry item, bool showLabel) {
     final selected = selectedPage == item.page;
+    final color = selected ? AdminColors.action : const Color(0xFF4D4440);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 4),
+      padding: const EdgeInsets.only(bottom: 2),
       child: Semantics(
         button: true,
         selected: selected,
@@ -2149,39 +2092,46 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
           message: showLabel ? '' : item.label,
           excludeFromSemantics: true,
           child: InkWell(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(AdminRadius.control),
             onTap: () => goTo(item.page),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
+              constraints: const BoxConstraints(minHeight: 40),
               padding: EdgeInsets.symmetric(
-                horizontal: showLabel ? 12 : 17,
-                vertical: 12,
+                horizontal: showLabel ? 6 : 16,
+                vertical: 8,
               ),
               decoration: BoxDecoration(
-                color: selected ? const Color(0xFFFFE9E3) : Colors.transparent,
-                borderRadius: BorderRadius.circular(12),
+                color: selected ? AdminColors.softBrand : Colors.transparent,
+                borderRadius: BorderRadius.circular(AdminRadius.control),
               ),
               child: Row(
                 children: [
-                  Icon(
-                    item.icon,
-                    size: 21,
-                    color: selected
-                        ? const Color(0xFFAD351E)
-                        : const Color(0xFF667085),
-                  ),
+                  if (showLabel) ...[
+                    Container(
+                      width: 3,
+                      height: 18,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? AdminColors.brand
+                            : Colors.transparent,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                    const SizedBox(width: 9),
+                  ],
+                  Icon(item.icon, size: 20, color: color),
                   if (showLabel) ...[
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         item.label,
                         style: TextStyle(
+                          fontSize: 14,
                           fontWeight: selected
-                              ? FontWeight.w800
+                              ? FontWeight.w700
                               : FontWeight.w600,
-                          color: selected
-                              ? const Color(0xFFAD351E)
-                              : const Color(0xFF475467),
+                          color: color,
                         ),
                       ),
                     ),
@@ -2198,22 +2148,42 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   Widget _buildTopbar(bool compact, BuildContext scaffoldContext) {
     // Sur téléphone, le menu, la cuisine et la déconnexion doivent rester visibles.
     final phone = MediaQuery.sizeOf(context).width < 480;
+    final entry = navEntryOf(selectedPage);
+    final section = sectionOf(selectedPage);
     return Container(
-      height: 76,
-      padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 30),
+      height: 64,
+      padding: EdgeInsets.symmetric(horizontal: compact ? 12 : 24),
       decoration: const BoxDecoration(
         color: Colors.white,
-        border: Border(bottom: BorderSide(color: Color(0xFFEFF1F4))),
+        border: Border(bottom: BorderSide(color: AdminColors.hairline)),
       ),
       child: Row(
         children: [
-          if (!phone) const CopyAdminLink(),
           if (compact)
             IconButton(
               onPressed: () => Scaffold.of(scaffoldContext).openDrawer(),
               tooltip: 'Ouvrir la navigation',
               icon: const Icon(Icons.menu_rounded),
             ),
+          if (!compact && entry != null && section != null) ...[
+            // Un seul texte : le libellé du module reste unique dans l'arbre.
+            // Priorité 3:2 sur la recherche : à parts égales il se tronquait
+            // (« Pilotage › Tableau d… ») ; il reste compressible en largeur moyenne.
+            Flexible(
+              flex: 3,
+              child: Text(
+                '${section.title} › ${entry.label}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: AdminColors.ink,
+                ),
+              ),
+            ),
+            const SizedBox(width: AdminSpace.l),
+          ],
+          if (!phone) const CopyAdminLink(),
           if (phone)
             IconButton(
               tooltip: 'Rechercher une commande',
@@ -2222,17 +2192,24 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
             )
           else
             Expanded(
-              child: SizedBox(
-                height: 42,
-                child: TextField(
-                  controller: searchController,
-                  onSubmitted: (value) {
-                    if (value.trim().isNotEmpty) _showSearch(value.trim());
-                  },
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.search, size: 20),
-                    hintText: 'Rechercher une commande dans le périmètre…',
-                    contentPadding: EdgeInsets.symmetric(vertical: 10),
+              flex: 2,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: SizedBox(
+                    height: 40,
+                    child: TextField(
+                      controller: searchController,
+                      onSubmitted: (value) {
+                        if (value.trim().isNotEmpty) _showSearch(value.trim());
+                      },
+                      decoration: const InputDecoration(
+                        prefixIcon: Icon(Icons.search, size: 20),
+                        hintText: 'Rechercher une commande dans le périmètre…',
+                        contentPadding: EdgeInsets.symmetric(vertical: 10),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -2257,16 +2234,16 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                 height: 42,
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F8FA),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFE5E7EB)),
+                  color: AdminColors.canvas,
+                  borderRadius: BorderRadius.circular(AdminRadius.control),
+                  border: Border.all(color: AdminColors.hairline),
                 ),
                 child: DropdownButtonHideUnderline(
                   child: DropdownButton<String>(
                     value: selectedKitchen,
                     icon: const Icon(Icons.expand_more, size: 18),
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xFF344054),
+                      color: AdminColors.ink,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -2289,30 +2266,17 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-            const SizedBox(width: 10),
-            Container(
-              height: 30,
-              padding: const EdgeInsets.symmetric(horizontal: 9),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF2EE),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                widget.demoMode
-                    ? 'DÉMO LOCALE'
-                    : (selectedPage != 15 ? 'API CORE' : 'NON RACCORDÉ'),
-                style: TextStyle(
-                  color: Color(0xFFF45D3B),
-                  fontSize: 10,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: .5,
-                ),
-              ),
-            ),
+            // Seule la démo est signalée : en session réelle, tout vient du Core API.
+            if (widget.demoMode) ...[
+              const SizedBox(width: 10),
+              const LabelPill(label: 'DÉMO LOCALE', color: AdminColors.action),
+            ],
           ],
           if (!phone) const SizedBox(width: 14),
+          if (_live != null) LiveSyncIndicator(sync: _live!, iconOnly: compact),
+          if (widget.api != null) MutationRecoveryButton(api: widget.api!),
           IconButton(
+            tooltip: 'Notifications',
             onPressed: () => _showNotifications(),
             icon: Badge(
               isLabelVisible: widget.demoMode || (_live?.unread ?? 0) > 0,
@@ -2330,28 +2294,22 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
             const SizedBox(width: 8),
             CircleAvatar(
               radius: 18,
-              backgroundColor: Color(0xFFFFDAD0),
+              backgroundColor: AdminColors.softBrand,
               child: Text(
                 _initials(
                   widget.user?.displayName ??
                       (widget.demoMode ? 'Jean Dossou' : 'Admin'),
                 ),
-                style: TextStyle(
+                style: const TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF9A321E),
+                  color: AdminColors.onSoftBrand,
                 ),
               ),
             ),
           ],
-          if (!compact) ...[
-            const SizedBox(width: 9),
-            Text(
-              widget.user?.displayName ??
-                  (widget.demoMode ? 'Jean Dossou' : 'Compte Admin'),
-              style: TextStyle(fontWeight: FontWeight.w700),
-            ),
-          ],
+          // Le nom complet reste en pied de barre latérale (toujours visible
+          // hors mode compact) : le répéter ici écrasait la recherche.
         ],
       ),
     );
@@ -2361,6 +2319,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     0 => DashboardPage(
       store: widget.store,
       goTo: goTo,
+      canOpen: _pageAllowed,
       dashboard: _dashboard,
       demoMode: widget.demoMode,
       onRefresh: widget.api == null ? null : _refreshDashboard,
@@ -2561,11 +2520,8 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         [0, 1, 2, 3, 5, 9].contains(page)) {
       return Column(
         children: [
-          const Padding(
-            padding: EdgeInsets.all(10),
-            child: Text(
-              'Vue globale : consultation uniquement. Choisis une cuisine pour modifier ses données.',
-            ),
+          const InfoBanner(
+            text: 'Vue globale : consultation uniquement. Choisis une cuisine pour modifier ses données.',
           ),
           Expanded(child: _pageFor(page)),
         ],
@@ -2663,148 +2619,6 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   }
 }
 
-class PageFrame extends StatelessWidget {
-  const PageFrame({
-    required this.title,
-    required this.subtitle,
-    required this.child,
-    this.actions = const [],
-    super.key,
-  });
-  final String title;
-  final String subtitle;
-  final Widget child;
-  final List<Widget> actions;
-
-  @override
-  Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 720;
-    final titleBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w800),
-        ),
-        const SizedBox(height: 5),
-        Text(subtitle, style: const TextStyle(color: Color(0xFF667085))),
-      ],
-    );
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: MediaQuery.sizeOf(context).width < 700 ? 16 : 30,
-        vertical: 26,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (compact) ...[
-            titleBlock,
-            if (actions.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Wrap(spacing: 8, runSpacing: 8, children: actions),
-            ],
-          ] else
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: titleBlock),
-                if (actions.isNotEmpty)
-                  Flexible(
-                    child: Align(
-                      alignment: Alignment.topRight,
-                      child: Wrap(
-                        alignment: WrapAlignment.end,
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: actions,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          const SizedBox(height: 24),
-          child,
-        ],
-      ),
-    );
-  }
-}
-
-class StatCard extends StatelessWidget {
-  const StatCard({
-    required this.label,
-    required this.value,
-    required this.icon,
-    required this.color,
-    this.trend,
-    super.key,
-  });
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-  final String? trend;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: .12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: color),
-              ),
-              const SizedBox(width: 13),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    label,
-                    style: TextStyle(
-                      color: Colors.blueGrey.shade500,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  Text(
-                    value,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w900,
-                      fontSize: 22,
-                    ),
-                  ),
-                  if (trend != null)
-                    Text(
-                      trend!,
-                      style: TextStyle(
-                        color: color,
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class DashboardPage extends StatelessWidget {
   const DashboardPage({
     required this.store,
@@ -2816,10 +2630,14 @@ class DashboardPage extends StatelessWidget {
     this.error,
     this.periodPreset = 'today',
     this.onPeriodChanged,
+    this.canOpen,
     super.key,
   });
   final AdminStore store;
   final ValueChanged<int> goTo;
+
+  /// Page autorisée pour le rôle (le shell passe `_pageAllowed`) ; null en démo.
+  final bool Function(int page)? canOpen;
   final AdminDashboardSnapshot? dashboard;
   final bool demoMode;
   final Future<void> Function()? onRefresh;
@@ -2873,7 +2691,7 @@ class DashboardPage extends StatelessWidget {
           if (error != null)
             Text(
               'Données non actualisées : $error',
-              style: const TextStyle(color: Color(0xFFD94A55)),
+              style: const TextStyle(color: AdminColors.error),
             ),
           if (refreshing) const LinearProgressIndicator(),
           if (remote != null)
@@ -2881,22 +2699,24 @@ class DashboardPage extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 reportSync(remote.generatedAt),
-                style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+                style: const TextStyle(color: AdminColors.muted, fontSize: 12),
               ),
             ),
-          GridView.count(
-            crossAxisCount: narrow ? 2 : 4,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
+          GridView(
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: narrow ? 2 : 4,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 14,
+              mainAxisExtent: narrow ? 104 : 112,
+            ),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: narrow ? 1.35 : 1.55,
             children: [
               StatCard(
                 label: 'Valeur commandes payées',
                 value: remote == null ? '—' : formatXof(remote.grossRevenue),
                 icon: Icons.payments_outlined,
-                color: const Color(0xFF16865D),
+                color: AdminColors.success,
                 trend: remote == null
                     ? 'En attente du Core API'
                     : 'Avant remboursements',
@@ -2905,7 +2725,7 @@ class DashboardPage extends StatelessWidget {
                 label: 'Commandes créées',
                 value: remote == null ? '—' : '${remote.orders}',
                 icon: Icons.shopping_bag_outlined,
-                color: const Color(0xFF6D5CE7),
+                color: AdminColors.info,
                 trend: remote == null
                     ? 'En attente du Core API'
                     : 'Période affichée',
@@ -2914,7 +2734,7 @@ class DashboardPage extends StatelessWidget {
                 label: 'Panier moyen',
                 value: remote == null ? '—' : formatXof(remote.averageBasket),
                 icon: Icons.shopping_cart_outlined,
-                color: const Color(0xFFF45D3B),
+                color: AdminColors.brand,
                 trend: remote == null
                     ? 'En attente du Core API'
                     : 'Période affichée',
@@ -2923,7 +2743,7 @@ class DashboardPage extends StatelessWidget {
                 label: 'Production en cours',
                 value: remote == null ? '—' : '${remote.pendingProduction}',
                 icon: Icons.timer_outlined,
-                color: const Color(0xFFF59E0B),
+                color: AdminColors.warning,
                 trend: remote == null
                     ? 'En attente du Core API'
                     : 'Tickets KDS',
@@ -2931,28 +2751,9 @@ class DashboardPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          LayoutBuilder(
-            builder: (context, constraints) => Flex(
-              direction: constraints.maxWidth > 980
-                  ? Axis.horizontal
-                  : Axis.vertical,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: constraints.maxWidth > 980 ? 3 : 0,
-                  child: _revenueCard(context),
-                ),
-                if (constraints.maxWidth > 980)
-                  const SizedBox(width: 18)
-                else
-                  const SizedBox(height: 18),
-                Expanded(
-                  flex: constraints.maxWidth > 980 ? 2 : 0,
-                  child: _incidentsCard(context),
-                ),
-              ],
-            ),
-          ),
+          _pair(_attentionCard(), _activityCard()),
+          const SizedBox(height: 18),
+          _revenueCard(context),
           const SizedBox(height: 18),
           _recentOrders(context),
         ],
@@ -2984,7 +2785,7 @@ class DashboardPage extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 '${remote.paidOrders ?? '—'} commande(s) payée(s) · panier moyen ${formatXof(remote.averageBasket)}',
-                style: const TextStyle(color: Color(0xFF667085)),
+                style: const TextStyle(color: AdminColors.muted),
               ),
               if (remote.daily.length > 1) ...[
                 const SizedBox(height: 18),
@@ -2995,7 +2796,7 @@ class DashboardPage extends StatelessWidget {
               const SizedBox(height: 10),
               const Text(
                 'Valeur des commandes créées sur la période, payées et non annulées, avant remboursements. Ce montant n’est pas un encaissement.',
-                style: TextStyle(fontSize: 12, color: Color(0xFF98A2B3)),
+                style: TextStyle(fontSize: 12, color: AdminColors.subtle),
               ),
             ],
           ),
@@ -3028,7 +2829,7 @@ class DashboardPage extends StatelessWidget {
                 ),
                 Text(
                   '01–07 oct. 2026',
-                  style: TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                  style: TextStyle(fontSize: 12, color: AdminColors.muted),
                 ),
               ],
             ),
@@ -3056,7 +2857,7 @@ class DashboardPage extends StatelessWidget {
                               child: Container(
                                 width: 26,
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFFF45D3B),
+                                  color: AdminColors.brand,
                                   borderRadius: BorderRadius.vertical(
                                     top: Radius.circular(7),
                                   ),
@@ -3070,7 +2871,7 @@ class DashboardPage extends StatelessWidget {
                           labels[index],
                           style: const TextStyle(
                             fontSize: 11,
-                            color: Color(0xFF98A2B3),
+                            color: AdminColors.subtle,
                           ),
                         ),
                       ],
@@ -3084,103 +2885,148 @@ class DashboardPage extends StatelessWidget {
     );
   }
 
-  Widget _incidentsCard(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(22),
-      child: Column(
+  bool _allowed(int page) => canOpen?.call(page) ?? true;
+
+  Widget _pair(Widget first, Widget second) => LayoutBuilder(
+    builder: (context, constraints) {
+      final wide = constraints.maxWidth > 980;
+      return Flex(
+        direction: wide ? Axis.horizontal : Axis.vertical,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'À surveiller',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-          ),
-          const SizedBox(height: 15),
-          _incident(
-            Icons.inventory_2_outlined,
-            'Stock faible',
-            dashboard == null
-                ? 'Données indisponibles'
-                : '${dashboard!.lowStock} ingrédient(s) à réapprovisionner',
-            const Color(0xFFF59E0B),
-          ),
-          _incident(
-            Icons.soup_kitchen_outlined,
-            'Production',
-            dashboard == null
-                ? 'Données indisponibles'
-                : '${dashboard!.pendingProduction} ticket(s) en cours',
-            const Color(0xFF6D5CE7),
-          ),
-          if (dashboard?.catalog != null) ...[
-            for (final alert in dashboard!.catalog!.alerts)
-              _incident(
-                alert.severity == 'warning'
-                    ? Icons.warning_amber_outlined
-                    : Icons.info_outline,
-                alert.code == 'CAKE_QUOTES_TO_QUOTE'
-                    ? 'Devis gâteau'
-                    : 'Catalogue',
-                alert.label,
-                alert.severity == 'warning'
-                    ? const Color(0xFFF59E0B)
-                    : const Color(0xFF6D5CE7),
-              ),
-            _incident(
-              Icons.receipt_long_outlined,
-              'Commandes de la période',
-              _operationalSummary(dashboard!),
-              const Color(0xFF2583D8),
+          Expanded(flex: wide ? 3 : 0, child: first),
+          if (wide) const SizedBox(width: 18) else const SizedBox(height: 18),
+          Expanded(flex: wide ? 2 : 0, child: second),
+        ],
+      );
+    },
+  );
+
+  Widget _attentionCard() {
+    final remote = dashboard;
+    final entries = remote == null
+        ? const <AttentionEntry>[]
+        : attentionEntries(remote);
+    return SectionCard(
+      title: 'Attention requise',
+      subtitle: remote == null ? null : 'Compteurs calculés par le Core API',
+      child: remote == null
+          ? const EmptyState(
+              icon: Icons.cloud_off_outlined,
+              message: 'Aucune donnée chargée depuis le Core API.',
+              framed: false,
+            )
+          : entries.isEmpty
+          ? const EmptyState(
+              icon: Icons.check_circle_outline,
+              message: 'Rien à traiter pour cette période',
+              framed: false,
+            )
+          : Column(
+              children: [
+                for (final entry in entries)
+                  AttentionItem(
+                    icon: entry.icon,
+                    title: entry.title,
+                    detail: entry.detail,
+                    tone: entry.tone,
+                    onOpen: _allowed(entry.page)
+                        ? () => goTo(entry.page)
+                        : null,
+                  ),
+              ],
             ),
-            _incident(
-              Icons.sync_outlined,
-              'Dernière synchronisation',
-              dashboard!.lastSyncAt == null
-                  ? 'Aucun événement publié'
-                  : _dashboardDate(dashboard!.lastSyncAt!),
-              const Color(0xFF16865D),
-            ),
-            _incident(
-              Icons.restaurant_menu_outlined,
-              'Catalogue',
-              '${dashboard!.catalog!.total} produits · ${dashboard!.catalog!.categories} catégories · ${dashboard!.catalog!.active} actifs · ${dashboard!.catalog!.availableNow} disponibles · ${dashboard!.catalog!.configurable} configurables · ${dashboard!.catalog!.draft} brouillons · ${dashboard!.catalog!.archived} archivés · ${dashboard!.catalog!.categories} catégories',
-              const Color(0xFF16865D),
-            ),
-            if (dashboard!.catalog!.stockStates.isNotEmpty)
-              _incident(
-                Icons.inventory_outlined,
-                'Stock produits',
-                dashboard!.catalog!.stockStates.entries
-                    .map(
-                      (e) =>
-                          '${e.value} ${stockStateLabel(e.key).toLowerCase()}',
-                    )
-                    .join(' · '),
-                const Color(0xFF16865D),
-              ),
-            _incident(
-              Icons.health_and_safety_outlined,
-              'Allergènes',
-              '${dashboard!.catalog!.allergensVerified} vérifiés · ${dashboard!.catalog!.allergensUnverified} non vérifiés (produits actifs)',
-              const Color(0xFF16865D),
-            ),
-          ],
-          if (dashboard == null)
-            _incident(
-              Icons.cloud_off_outlined,
-              'Core API',
-              'Aucune donnée chargée',
-              const Color(0xFFD94A55),
-            ),
-          const SizedBox(height: 6),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
+    );
+  }
+
+  Widget _activityCard() {
+    final d = dashboard;
+    final catalog = d?.catalog;
+    return SectionCard(
+      title: 'Activité',
+      action: _allowed(5)
+          ? TextButton(
               onPressed: () => goTo(5),
               child: const Text('Ouvrir les stocks'),
+            )
+          : null,
+      child: d == null
+          ? const Text(
+              'Données indisponibles',
+              style: TextStyle(color: AdminColors.muted),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _fact(
+                  Icons.receipt_long_outlined,
+                  'Commandes de la période',
+                  _operationalSummary(d),
+                ),
+                if (catalog != null) ...[
+                  _fact(
+                    Icons.restaurant_menu_outlined,
+                    'Catalogue',
+                    '${catalog.total} produits · ${catalog.categories} catégories · ${catalog.active} actifs · ${catalog.availableNow} disponibles · ${catalog.configurable} configurables · ${catalog.draft} brouillons · ${catalog.archived} archivés',
+                  ),
+                  if (catalog.stockStates.isNotEmpty)
+                    _fact(
+                      Icons.inventory_outlined,
+                      'Stock produits',
+                      catalog.stockStates.entries
+                          .map(
+                            (e) =>
+                                '${e.value} ${stockStateLabel(e.key).toLowerCase()}',
+                          )
+                          .join(' · '),
+                    ),
+                  _fact(
+                    Icons.health_and_safety_outlined,
+                    'Allergènes',
+                    '${catalog.allergensVerified} vérifiés · ${catalog.allergensUnverified} non vérifiés (produits actifs)',
+                  ),
+                  for (final alert in catalog.alerts)
+                    if (alert.severity != 'warning')
+                      _fact(Icons.info_outline, 'Information', alert.label),
+                ],
+                _fact(
+                  Icons.sync_outlined,
+                  'Dernière synchronisation',
+                  d.lastSyncAt == null
+                      ? 'Aucun événement publié'
+                      : _dashboardDate(d.lastSyncAt!),
+                ),
+              ],
             ),
+    );
+  }
+
+  Widget _fact(IconData icon, String title, String detail) => Padding(
+    padding: const EdgeInsets.only(bottom: 12),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 18, color: AdminColors.subtle),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                ),
+              ),
+              Text(
+                detail,
+                style: const TextStyle(fontSize: 12, color: AdminColors.muted),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     ),
   );
 
@@ -3198,40 +3044,6 @@ class DashboardPage extends StatelessWidget {
     ];
     return parts.isEmpty ? 'Aucune commande' : parts.join(' · ');
   }
-
-  Widget _incident(
-    IconData icon,
-    String title,
-    String detail,
-    Color color,
-  ) => Padding(
-    padding: const EdgeInsets.only(bottom: 15),
-    child: Row(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(9),
-          decoration: BoxDecoration(
-            color: color.withValues(alpha: .12),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, size: 18, color: color),
-        ),
-        const SizedBox(width: 11),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-              Text(
-                detail,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
 
   Widget _recentOrders(BuildContext context) {
     return Card(
@@ -3299,7 +3111,10 @@ class OrderRow extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          StatusPill(status: order.status),
+          if (order.operational case final op?)
+            LabelPill(label: op.label, color: op.color)
+          else
+            StatusPill(status: order.status),
         ],
       );
       return InkWell(
@@ -3311,11 +3126,11 @@ class OrderRow extends StatelessWidget {
             children: [
               CircleAvatar(
                 radius: 19,
-                backgroundColor: const Color(0xFFFFE9E3),
+                backgroundColor: AdminColors.softBrand,
                 child: Text(
                   order.customer.substring(0, 1),
                   style: const TextStyle(
-                    color: Color(0xFFF45D3B),
+                    color: AdminColors.brand,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -3337,7 +3152,7 @@ class OrderRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 12,
-                        color: Color(0xFF667085),
+                        color: AdminColors.muted,
                       ),
                     ),
                   ],
@@ -3356,14 +3171,14 @@ class OrderRow extends StatelessWidget {
                     order.zone,
                     style: const TextStyle(
                       fontSize: 13,
-                      color: Color(0xFF667085),
+                      color: AdminColors.muted,
                     ),
                   ),
                 ),
               // Largeur fixe : sinon les colonnes souples se décalent d'une ligne à l'autre.
               if (wide) SizedBox(width: 128, child: total) else total,
               const SizedBox(width: 8),
-              const Icon(Icons.chevron_right, color: Color(0xFF98A2B3)),
+              const Icon(Icons.chevron_right, color: AdminColors.subtle),
             ],
           ),
         ),
@@ -3373,178 +3188,24 @@ class OrderRow extends StatelessWidget {
 }
 
 AdminOrder _toAdminOrder(AdminDashboardOrder order) => AdminOrder(
-  id: order.id,
+  id: shortOrderId(order.id),
   customer: order.customer,
   items: order.items,
   total: order.total.toDouble(),
-  time: order.createdAt?.toLocal().toString().substring(0, 16) ?? '—',
-  status: switch (order.status) {
-    'COMPLETED' => OrderStatus.delivered,
-    'CANCELED' => OrderStatus.cancelled,
-    'FULFILLING' => OrderStatus.delivering,
-    'CONFIRMED' => OrderStatus.preparing,
-    _ => OrderStatus.newOrder,
-  },
-  zone: 'Cuisine assignée',
+  time: formatDateTime(order.createdAt),
+  // Le statut commercial seul ne dit pas où en est la commande : seul le
+  // statut opérationnel du serveur est affiché (« Statut inconnu » s'il manque).
+  status: OrderStatus.newOrder,
+  operational: operationalStyle(order.operationalStatus),
+  zone: '',
 );
 
 class StatusPill extends StatelessWidget {
   const StatusPill({required this.status, super.key});
   final OrderStatus status;
   @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-    decoration: BoxDecoration(
-      color: status.color.withValues(alpha: .11),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      status.label,
-      style: TextStyle(
-        // Teinte du statut foncée vers l'encre : lisible (≥4,5:1) sur le fond pâle.
-        color: Color.lerp(status.color, const Color(0xFF1D2430), .45),
-        fontWeight: FontWeight.w800,
-        fontSize: 11,
-      ),
-    ),
-  );
-}
-
-class LabelPill extends StatelessWidget {
-  const LabelPill({required this.label, required this.color, super.key});
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-    decoration: BoxDecoration(
-      color: color.withValues(alpha: .11),
-      borderRadius: BorderRadius.circular(20),
-    ),
-    child: Text(
-      label,
-      style: TextStyle(
-        color: Color.lerp(color, const Color(0xFF1D2430), .45),
-        fontWeight: FontWeight.w800,
-        fontSize: 11,
-      ),
-    ),
-  );
-}
-
-class EmptyState extends StatelessWidget {
-  const EmptyState({required this.icon, required this.message, super.key});
-  final IconData icon;
-  final String message;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(36),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 32, color: const Color(0xFF98A2B3)),
-            const SizedBox(height: 10),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Color(0xFF667085)),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class ErrorState extends StatelessWidget {
-  const ErrorState({
-    required this.title,
-    required this.detail,
-    this.onRetry,
-    super.key,
-  });
-  final String title;
-  final String detail;
-  final VoidCallback? onRetry;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    color: const Color(0xFFFFF7ED),
-    child: Padding(
-      padding: const EdgeInsets.all(22),
-      child: Row(
-        children: [
-          const Icon(
-            Icons.cloud_off_outlined,
-            color: Color(0xFFD97706),
-            size: 30,
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  detail,
-                  style: const TextStyle(
-                    color: Color(0xFF667085),
-                    fontSize: 12,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (onRetry != null)
-            OutlinedButton(onPressed: onRetry, child: const Text('Réessayer')),
-        ],
-      ),
-    ),
-  );
-}
-
-class PermissionState extends StatelessWidget {
-  const PermissionState({required this.title, required this.detail, super.key});
-  final String title;
-  final String detail;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: const Color(0xFFF8FAFC),
-      borderRadius: BorderRadius.circular(14),
-      border: Border.all(color: const Color(0xFFE5E7EB)),
-    ),
-    child: Row(
-      children: [
-        const Icon(Icons.lock_outline, color: Color(0xFF98A2B3)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 3),
-              Text(
-                detail,
-                style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
-              ),
-            ],
-          ),
-        ),
-        const LabelPill(label: 'Accès limité', color: Color(0xFF98A2B3)),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) =>
+      LabelPill(label: status.label, color: status.color);
 }
 
 class OrdersPage extends StatefulWidget {
@@ -3662,13 +3323,13 @@ class _OrdersPageState extends State<OrdersPage> {
                           Icon(
                             Icons.search_off_rounded,
                             size: 30,
-                            color: Color(0xFF98A2B3),
+                            color: AdminColors.subtle,
                           ),
                           SizedBox(height: 8),
                           Text(
                             'Aucune commande ne correspond aux filtres',
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Color(0xFF667085)),
+                            style: TextStyle(color: AdminColors.muted),
                           ),
                         ],
                       ),
@@ -3709,7 +3370,7 @@ class _OrdersPageState extends State<OrdersPage> {
                   order.customization,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF667085),
+                    color: AdminColors.muted,
                   ),
                 ),
                 if (order.allergens.isNotEmpty) ...[
@@ -3717,7 +3378,7 @@ class _OrdersPageState extends State<OrdersPage> {
                   Text(
                     'Allergènes connus : ${order.allergens.join(' · ')}',
                     style: const TextStyle(
-                      color: Color(0xFFD94A55),
+                      color: AdminColors.error,
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -3776,7 +3437,7 @@ class _OrdersPageState extends State<OrdersPage> {
                     leading: const Icon(
                       Icons.timeline_rounded,
                       size: 18,
-                      color: Color(0xFFF45D3B),
+                      color: AdminColors.brand,
                     ),
                     title: Text(
                       event.label,
@@ -3789,7 +3450,7 @@ class _OrdersPageState extends State<OrdersPage> {
                     trailing: Text(
                       event.time,
                       style: const TextStyle(
-                        color: Color(0xFF98A2B3),
+                        color: AdminColors.subtle,
                         fontSize: 10,
                       ),
                     ),
@@ -3927,12 +3588,12 @@ class KitchenPage extends StatelessWidget {
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.circle, size: 8, color: Color(0xFF16865D)),
+              Icon(Icons.circle, size: 8, color: AdminColors.success),
               SizedBox(width: 7),
               Text(
                 'Cuisine ouverte',
                 style: TextStyle(
-                  color: Color(0xFF16865D),
+                  color: AdminColors.success,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
@@ -4020,7 +3681,7 @@ class KitchenPage extends StatelessWidget {
                   ? const Center(
                       child: Text(
                         'Aucune commande',
-                        style: TextStyle(color: Color(0xFF98A2B3)),
+                        style: TextStyle(color: AdminColors.subtle),
                       ),
                     )
                   : ListView(
@@ -4046,7 +3707,7 @@ class KitchenPage extends StatelessWidget {
                                       Text(
                                         order.time,
                                         style: const TextStyle(
-                                          color: Color(0xFF98A2B3),
+                                          color: AdminColors.subtle,
                                           fontSize: 10,
                                         ),
                                       ),
@@ -4065,7 +3726,7 @@ class KitchenPage extends StatelessWidget {
                                     maxLines: 2,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Color(0xFF667085),
+                                      color: AdminColors.muted,
                                       fontSize: 11,
                                     ),
                                   ),
@@ -4076,7 +3737,7 @@ class KitchenPage extends StatelessWidget {
                                         const Icon(
                                           Icons.warning_amber_rounded,
                                           size: 14,
-                                          color: Color(0xFFD94A55),
+                                          color: AdminColors.error,
                                         ),
                                         const SizedBox(width: 4),
                                         Expanded(
@@ -4085,7 +3746,7 @@ class KitchenPage extends StatelessWidget {
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
                                             style: const TextStyle(
-                                              color: Color(0xFFD94A55),
+                                              color: AdminColors.error,
                                               fontSize: 10,
                                               fontWeight: FontWeight.w700,
                                             ),
@@ -4099,7 +3760,7 @@ class KitchenPage extends StatelessWidget {
                                     order.customer,
                                     style: const TextStyle(
                                       fontSize: 11,
-                                      color: Color(0xFF667085),
+                                      color: AdminColors.muted,
                                     ),
                                   ),
                                   const SizedBox(height: 8),
@@ -4131,7 +3792,7 @@ class KitchenPage extends StatelessWidget {
                                         icon: const Icon(
                                           Icons.report_problem_outlined,
                                           size: 18,
-                                          color: Color(0xFFD94A55),
+                                          color: AdminColors.error,
                                         ),
                                       ),
                                     ),
@@ -4171,6 +3832,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
   late final KitchenRealtime realtime;
   Timer? _poll, _invalidate;
   bool _connected = false, _foreground = true;
+  final _connection = ValueNotifier<bool>(false);
   String _station = '';
   bool _blockedOnly = false;
   void _refresh() {
@@ -4198,6 +3860,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
         _invalidate = Timer(const Duration(milliseconds: 250), _refresh);
       },
       onConnection: (value) {
+        _connection.value = value;
         if (mounted) {
           setState(() {
             _connected = value;
@@ -4214,6 +3877,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
     _poll?.cancel();
     _invalidate?.cancel();
     realtime.dispose();
+    _connection.dispose();
     WidgetsBinding.instance.removeObserver(this);
     controller.dispose();
     super.dispose();
@@ -4223,11 +3887,11 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: controller,
     builder: (context, _) {
-      final grouped = <String, List<AdminKdsTicket>>{
-        'QUEUED': [],
-        'PREPARING': [],
-        'READY': [],
-      };
+      final grouped = groupKdsTickets(
+        controller.items,
+        station: _station,
+        blockedOnly: _blockedOnly,
+      );
       final stations =
           controller.items
               .expand((t) => t.lines)
@@ -4236,22 +3900,29 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
               .toSet()
               .toList()
             ..sort();
-      for (final ticket in controller.items) {
-        if (_station.isNotEmpty &&
-            !ticket.lines.any((l) => l['station'] == _station)) {
-          continue;
-        }
-        if (_blockedOnly && !ticket.lines.any((l) => l['state'] == 'BLOCKED')) {
-          continue;
-        }
-        grouped[ticket.status]?.add(ticket);
-      }
       return PageFrame(
         title: 'Poste de cuisine',
         subtitle: controller.busy
             ? 'Chargement du KDS…'
             : '${controller.total} ticket${controller.total > 1 ? 's' : ''} · suivi de préparation',
         actions: [
+          FilledButton.icon(
+            key: const Key('kitchen-mode-open'),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                fullscreenDialog: true,
+                builder: (_) => KitchenModeScreen(
+                  api: widget.api,
+                  controller: controller,
+                  connected: _connection,
+                  station: _station,
+                  blockedOnly: _blockedOnly,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.fullscreen, size: 18),
+            label: const Text('Mode cuisine'),
+          ),
           OutlinedButton.icon(
             onPressed: controller.busy ? null : controller.load,
             icon: const Icon(Icons.refresh, size: 18),
@@ -4272,9 +3943,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                 Icon(
                   Icons.circle,
                   size: 8,
-                  color: _connected
-                      ? const Color(0xFF16865D)
-                      : const Color(0xFF667085),
+                  color: _connected ? AdminColors.success : AdminColors.muted,
                 ),
                 SizedBox(width: 7),
                 Flexible(
@@ -4284,8 +3953,8 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                         : 'Actualisation périodique',
                     style: TextStyle(
                       color: _connected
-                          ? const Color(0xFF16865D)
-                          : const Color(0xFF667085),
+                          ? AdminColors.success
+                          : AdminColors.muted,
                       fontWeight: FontWeight.bold,
                       fontSize: 12,
                     ),
@@ -4363,7 +4032,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
             ),
             const Text(
               'Postes, blocages et compteurs : page affichée. Relecture de secours toutes les 30 s.',
-              style: TextStyle(color: Color(0xFF667085), fontSize: 12),
+              style: TextStyle(color: AdminColors.muted, fontSize: 12),
             ),
             const SizedBox(height: 12),
             controller.busy && controller.items.isEmpty
@@ -4394,7 +4063,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                               child: Text(
                                 controller.error!,
                                 style: const TextStyle(
-                                  color: Color(0xFFD94A55),
+                                  color: AdminColors.error,
                                 ),
                               ),
                             ),
@@ -4411,10 +4080,10 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                                   entry.key,
                                   entry.value,
                                   entry.key == 'QUEUED'
-                                      ? const Color(0xFF1769A6)
+                                      ? AdminColors.info
                                       : entry.key == 'PREPARING'
-                                      ? const Color(0xFF956000)
-                                      : const Color(0xFF16865D),
+                                      ? AdminColors.warningText
+                                      : AdminColors.success,
                                   grouped[entry.key]!,
                                   compact: true,
                                 ),
@@ -4434,21 +4103,21 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                                   context,
                                   'QUEUED',
                                   'À préparer',
-                                  const Color(0xFF1769A6),
+                                  AdminColors.info,
                                   grouped['QUEUED']!,
                                 ),
                                 _column(
                                   context,
                                   'PREPARING',
                                   'En préparation',
-                                  const Color(0xFF956000),
+                                  AdminColors.warningText,
                                   grouped['PREPARING']!,
                                 ),
                                 _column(
                                   context,
                                   'READY',
                                   'Prêtes',
-                                  const Color(0xFF16865D),
+                                  AdminColors.success,
                                   grouped['READY']!,
                                 ),
                               ],
@@ -4504,7 +4173,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   'Aucun ticket',
-                  style: TextStyle(color: Color(0xFF667085)),
+                  style: TextStyle(color: AdminColors.muted),
                 ),
               ),
             for (final ticket in tickets)
@@ -4518,7 +4187,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                   ? const Center(
                       child: Text(
                         'Aucun ticket',
-                        style: TextStyle(color: Color(0xFF667085)),
+                        style: TextStyle(color: AdminColors.muted),
                       ),
                     )
                   : ListView(
@@ -4553,8 +4222,8 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                 ),
               ),
               Text(
-                ticket.createdAt?.toLocal().toString().substring(0, 16) ?? '—',
-                style: const TextStyle(color: Color(0xFF667085), fontSize: 10),
+                formatDateTime(ticket.createdAt),
+                style: const TextStyle(color: AdminColors.muted, fontSize: 10),
               ),
             ],
           ),
@@ -4571,7 +4240,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
             const Text(
               'Article bloqué',
               style: TextStyle(
-                color: Color(0xFFB42318),
+                color: AdminColors.errorText,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -4579,7 +4248,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
             Text(
               timing.late ? 'En retard · ${timing.text}' : timing.text,
               style: TextStyle(
-                color: timing.late ? const Color(0xFFB42318) : null,
+                color: timing.late ? AdminColors.errorText : null,
                 fontWeight: timing.late ? FontWeight.bold : null,
               ),
             )
@@ -4588,7 +4257,7 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
           if (ticket.preparationIssue != null)
             Text(
               ticket.preparationIssue!,
-              style: const TextStyle(color: Color(0xFFB42318)),
+              style: const TextStyle(color: AdminColors.errorText),
             ),
           if (ticket.status == 'READY')
             Text(
@@ -4707,12 +4376,12 @@ class _CatalogPageState extends State<CatalogPage> {
           width: 50,
           height: 50,
           decoration: BoxDecoration(
-            color: const Color(0xFFFFE9E3),
+            color: AdminColors.softBrand,
             borderRadius: BorderRadius.circular(13),
           ),
           child: Icon(
             Icons.restaurant,
-            color: product.available ? const Color(0xFFF45D3B) : Colors.grey,
+            color: product.available ? AdminColors.brand : Colors.grey,
           ),
         ),
         const SizedBox(width: 13),
@@ -4729,12 +4398,12 @@ class _CatalogPageState extends State<CatalogPage> {
                 product.description,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: AdminColors.muted),
               ),
               const SizedBox(height: 4),
               Text(
                 product.category,
-                style: const TextStyle(fontSize: 11, color: Color(0xFF98A2B3)),
+                style: const TextStyle(fontSize: 11, color: AdminColors.subtle),
               ),
             ],
           ),
@@ -4926,10 +4595,10 @@ String _productStatusLabel(String status) => switch (status) {
 };
 
 Color _stockStateColor(String? state) => switch (state) {
-  'DISPONIBLE' => const Color(0xFF16865D),
-  'FAIBLE' => const Color(0xFFB7791F),
-  'RUPTURE' => const Color(0xFFD94A55),
-  _ => const Color(0xFF667085),
+  'DISPONIBLE' => AdminColors.success,
+  'FAIBLE' => AdminColors.warning,
+  'RUPTURE' => AdminColors.error,
+  _ => AdminColors.muted,
 };
 
 String _stockAction(Object? action) => switch (action) {
@@ -5170,7 +4839,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
                   controller.error!,
-                  style: const TextStyle(color: Color(0xFFD94A55)),
+                  style: const TextStyle(color: AdminColors.error),
                 ),
               ),
           ],
@@ -5401,7 +5070,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
             width: 50,
             height: 50,
             decoration: BoxDecoration(
-              color: const Color(0xFFFFE9E3),
+              color: AdminColors.softBrand,
               borderRadius: BorderRadius.circular(13),
             ),
             clipBehavior: Clip.antiAlias,
@@ -5409,8 +5078,8 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                 ? Icon(
                     Icons.restaurant,
                     color: product.available
-                        ? const Color(0xFFF45D3B)
-                        : const Color(0xFF98A2B3),
+                        ? AdminColors.brand
+                        : AdminColors.subtle,
                   )
                 : CatalogImage(
                     api: widget.api,
@@ -5418,7 +5087,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                     size: 50,
                     fallback: const Icon(
                       Icons.restaurant,
-                      color: Color(0xFF98A2B3),
+                      color: AdminColors.subtle,
                     ),
                   ),
           ),
@@ -5440,7 +5109,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF667085),
+                    color: AdminColors.muted,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -5448,7 +5117,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                   '${product.categoryName} · ${_productStatusLabel(product.status)}${product.slug.isEmpty ? '' : ' · ${product.slug}'}',
                   style: const TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF667085),
+                    color: AdminColors.muted,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -5463,7 +5132,7 @@ class _RemoteCatalogPageState extends State<RemoteCatalogPage> {
                     if (product.stockStale)
                       const LabelPill(
                         label: 'Comptage obsolète',
-                        color: Color(0xFFB7791F),
+                        color: AdminColors.warning,
                       ),
                   ],
                 ),
@@ -5768,7 +5437,7 @@ class InventoryPage extends StatelessWidget {
                   label: 'Articles suivis',
                   value: '${store.ingredients.length}',
                   icon: Icons.inventory_2_outlined,
-                  color: const Color(0xFF6D5CE7),
+                  color: AdminColors.info,
                 ),
               ),
               SizedBox(
@@ -5777,7 +5446,7 @@ class InventoryPage extends StatelessWidget {
                   label: 'Stock faible',
                   value: '${store.lowStock}',
                   icon: Icons.warning_amber_outlined,
-                  color: const Color(0xFFF59E0B),
+                  color: AdminColors.warning,
                 ),
               ),
               SizedBox(
@@ -5787,7 +5456,7 @@ class InventoryPage extends StatelessWidget {
                   value:
                       '${store.recipes.where((recipe) => recipe.active).length}',
                   icon: Icons.menu_book_outlined,
-                  color: const Color(0xFF16865D),
+                  color: AdminColors.success,
                 ),
               ),
             ],
@@ -5813,7 +5482,7 @@ class InventoryPage extends StatelessWidget {
                         'Dernière synchronisation : maintenant',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF98A2B3),
+                          color: AdminColors.subtle,
                         ),
                       ),
                     ],
@@ -5846,7 +5515,7 @@ class InventoryPage extends StatelessWidget {
                       Text(
                         '${store.recipes.length} recettes actives',
                         style: const TextStyle(
-                          color: Color(0xFF667085),
+                          color: AdminColors.muted,
                           fontSize: 11,
                         ),
                       ),
@@ -5860,7 +5529,7 @@ class InventoryPage extends StatelessWidget {
                         backgroundColor: Color(0xFFE8F7EF),
                         child: Icon(
                           Icons.menu_book_outlined,
-                          color: Color(0xFF16865D),
+                          color: AdminColors.success,
                         ),
                       ),
                       title: Text(
@@ -5905,8 +5574,8 @@ class InventoryPage extends StatelessWidget {
                             ? Icons.arrow_upward_rounded
                             : Icons.arrow_downward_rounded,
                         color: movement.type == 'Sortie'
-                            ? const Color(0xFFEAA238)
-                            : const Color(0xFF16865D),
+                            ? AdminColors.warning
+                            : AdminColors.success,
                       ),
                       title: Text(
                         movement.ingredient,
@@ -5940,13 +5609,13 @@ class InventoryPage extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: (low ? const Color(0xFFF59E0B) : const Color(0xFF16865D))
+              color: (low ? AdminColors.warning : AdminColors.success)
                   .withValues(alpha: .11),
               borderRadius: BorderRadius.circular(10),
             ),
             child: Icon(
               Icons.grain,
-              color: low ? const Color(0xFFF59E0B) : const Color(0xFF16865D),
+              color: low ? AdminColors.warning : AdminColors.success,
               size: 19,
             ),
           ),
@@ -5964,8 +5633,8 @@ class InventoryPage extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: ratio,
                 minHeight: 9,
-                color: low ? const Color(0xFFF59E0B) : const Color(0xFF16865D),
-                backgroundColor: const Color(0xFFEFF1F4),
+                color: low ? AdminColors.warning : AdminColors.success,
+                backgroundColor: AdminColors.hairline,
               ),
             ),
           ),
@@ -5976,7 +5645,7 @@ class InventoryPage extends StatelessWidget {
               '${ingredient.quantity.toStringAsFixed(ingredient.quantity % 1 == 0 ? 0 : 1)} ${ingredient.unit}',
               style: TextStyle(
                 fontWeight: FontWeight.bold,
-                color: low ? const Color(0xFFD97706) : const Color(0xFF344054),
+                color: low ? AdminColors.warning : AdminColors.ink,
               ),
             ),
           ),
@@ -6083,19 +5752,19 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                   label: 'Articles suivis',
                   value: '${controller.total}',
                   icon: Icons.inventory_2_outlined,
-                  color: const Color(0xFF6D5CE7),
+                  color: AdminColors.info,
                 ),
                 StatCard(
                   label: 'Stock faible (page)',
                   value: '$lowStock',
                   icon: Icons.warning_amber_outlined,
-                  color: const Color(0xFFEAA238),
+                  color: AdminColors.warning,
                 ),
                 StatCard(
                   label: 'Mouvements (30 jours)',
                   value: '${controller.movementsQuery.total}',
                   icon: Icons.swap_vert_outlined,
-                  color: const Color(0xFF16865D),
+                  color: AdminColors.success,
                 ),
               ],
             ),
@@ -6142,7 +5811,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                               'Quantité disponible = stock - réservé',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF667085),
+                                color: AdminColors.muted,
                               ),
                             ),
                           ),
@@ -6176,7 +5845,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                 padding: const EdgeInsets.only(top: 10),
                 child: Text(
                   controller.error!,
-                  style: const TextStyle(color: Color(0xFFD94A55)),
+                  style: const TextStyle(color: AdminColors.error),
                 ),
               ),
           ],
@@ -6206,7 +5875,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                 Text(
                   '${controller.recipesQuery.total} recettes',
                   style: const TextStyle(
-                    color: Color(0xFF667085),
+                    color: AdminColors.muted,
                     fontSize: 11,
                   ),
                 ),
@@ -6241,7 +5910,7 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                   backgroundColor: Color(0xFFE8F7EF),
                   child: Icon(
                     Icons.menu_book_outlined,
-                    color: Color(0xFF16865D),
+                    color: AdminColors.success,
                   ),
                 ),
                 title: Text(
@@ -6307,8 +5976,8 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
             'Disponible : ${ingredient.availableQuantity} ${ingredient.unit} · seuil : ${ingredient.threshold} ${ingredient.unit}',
             style: TextStyle(
               color: ingredient.lowStock
-                  ? const Color(0xFF985B05)
-                  : const Color(0xFF16865D),
+                  ? AdminColors.warningText
+                  : AdminColors.success,
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -6377,15 +6046,15 @@ class _RemoteInventoryPageState extends State<RemoteInventoryPage> {
                       ? Icons.arrow_upward_rounded
                       : Icons.arrow_downward_rounded,
                   color: movement.quantity < 0
-                      ? const Color(0xFFEAA238)
-                      : const Color(0xFF16865D),
+                      ? AdminColors.warning
+                      : AdminColors.success,
                 ),
                 title: Text(
                   names[movement.ingredientId] ?? movement.ingredientId,
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
                 subtitle: Text(
-                  '${movementKind(movement.kind)} · ${movement.reason} · ${movement.createdAt?.toLocal().toString().substring(0, 16) ?? '—'}',
+                  '${movementKind(movement.kind)} · ${movement.reason} · ${formatDateTime(movement.createdAt)}',
                 ),
                 trailing: Text(
                   '${movement.quantity > 0 ? '+' : ''}${movement.quantity}',
@@ -6511,12 +6180,12 @@ class NetworkPage extends StatelessWidget {
                     width: 52,
                     height: 52,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFE9E3),
+                      color: AdminColors.softBrand,
                       borderRadius: BorderRadius.circular(15),
                     ),
                     child: const Icon(
                       Icons.storefront_outlined,
-                      color: Color(0xFFF45D3B),
+                      color: AdminColors.brand,
                     ),
                   ),
                   const SizedBox(width: 14),
@@ -6535,7 +6204,7 @@ class NetworkPage extends StatelessWidget {
                         Text(
                           kitchen.city,
                           style: const TextStyle(
-                            color: Color(0xFF667085),
+                            color: AdminColors.muted,
                             fontSize: 12,
                           ),
                         ),
@@ -6574,8 +6243,8 @@ class NetworkPage extends StatelessWidget {
                       kitchen.open ? 'Ouverte' : 'Fermée',
                       style: TextStyle(
                         color: kitchen.open
-                            ? const Color(0xFF16865D)
-                            : const Color(0xFF667085),
+                            ? AdminColors.success
+                            : AdminColors.muted,
                         fontWeight: FontWeight.bold,
                         fontSize: 11,
                       ),
@@ -6647,8 +6316,8 @@ class DispatchPage extends StatelessWidget {
                       LabelPill(
                         label: '${toAssign.length} en attente',
                         color: toAssign.isEmpty
-                            ? const Color(0xFF16865D)
-                            : const Color(0xFFEAA238),
+                            ? AdminColors.success
+                            : AdminColors.warning,
                       ),
                     ],
                   ),
@@ -6688,11 +6357,11 @@ class DispatchPage extends StatelessWidget {
                 for (final driver in store.drivers)
                   ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: const Color(0xFFFFE9E3),
+                      backgroundColor: AdminColors.softBrand,
                       child: Text(
                         driver.initials,
                         style: const TextStyle(
-                          color: Color(0xFFF45D3B),
+                          color: AdminColors.brand,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),
@@ -6713,9 +6382,9 @@ class DispatchPage extends StatelessWidget {
                           height: 8,
                           decoration: BoxDecoration(
                             color: driver.status == 'En course'
-                                ? const Color(0xFF2583D8)
+                                ? AdminColors.info
                                 : driver.status == 'En ligne'
-                                ? const Color(0xFF16865D)
+                                ? AdminColors.success
                                 : Colors.grey,
                             shape: BoxShape.circle,
                           ),
@@ -6758,10 +6427,10 @@ class DispatchPage extends StatelessWidget {
       leading: CircleAvatar(
         backgroundColor: pending
             ? const Color(0xFFFFF4D8)
-            : const Color(0xFFE8F1FF),
+            : const Color(0xFFF1F3F5),
         child: Icon(
           Icons.two_wheeler,
-          color: pending ? const Color(0xFFD97706) : Colors.blue.shade700,
+          color: pending ? AdminColors.warning : AdminColors.info,
         ),
       ),
       title: Text(
@@ -6774,7 +6443,7 @@ class DispatchPage extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
           if (driver != null)
-            LabelPill(label: driver.name, color: const Color(0xFF2583D8)),
+            LabelPill(label: driver.name, color: AdminColors.info),
           OutlinedButton(
             onPressed: () => _assignDialog(context, order),
             child: Text(pending ? 'Affecter' : 'Réaffecter'),
@@ -6874,28 +6543,26 @@ class DriversPage extends StatelessWidget {
                 label: 'Livreurs actifs',
                 value: '$online',
                 icon: Icons.two_wheeler,
-                color: const Color(0xFF16865D),
+                color: AdminColors.success,
               ),
               StatCard(
                 label: 'En course',
                 value:
                     '${store.drivers.where((driver) => driver.status == 'En course').length}',
                 icon: Icons.route_outlined,
-                color: const Color(0xFF2583D8),
+                color: AdminColors.info,
               ),
               StatCard(
                 label: 'Documents à vérifier',
                 value: '$pending',
                 icon: Icons.verified_user_outlined,
-                color: pending == 0
-                    ? const Color(0xFF16865D)
-                    : const Color(0xFFEAA238),
+                color: pending == 0 ? AdminColors.success : AdminColors.warning,
               ),
               StatCard(
                 label: 'Gains à verser',
                 value: formatXof(store.amountToPay),
                 icon: Icons.payments_outlined,
-                color: const Color(0xFF6D5CE7),
+                color: AdminColors.info,
               ),
             ],
           ),
@@ -6924,12 +6591,12 @@ class DriversPage extends StatelessWidget {
 
   Widget _driverRow(BuildContext context, AdminDriver driver) {
     final statusColor = driver.status == 'En ligne'
-        ? const Color(0xFF16865D)
+        ? AdminColors.success
         : driver.status == 'En course'
-        ? const Color(0xFF2583D8)
+        ? AdminColors.info
         : driver.status == 'En attente'
-        ? const Color(0xFFEAA238)
-        : const Color(0xFF667085);
+        ? AdminColors.warning
+        : AdminColors.muted;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Container(
@@ -6941,11 +6608,11 @@ class DriversPage extends StatelessWidget {
         child: Row(
           children: [
             CircleAvatar(
-              backgroundColor: const Color(0xFFFFE9E3),
+              backgroundColor: AdminColors.softBrand,
               child: Text(
                 driver.initials,
                 style: const TextStyle(
-                  color: Color(0xFFF45D3B),
+                  color: AdminColors.brand,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -6964,7 +6631,7 @@ class DriversPage extends StatelessWidget {
                     '${driver.vehicle} · ${driver.phone}',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF667085),
+                      color: AdminColors.muted,
                     ),
                   ),
                 ],
@@ -6975,8 +6642,8 @@ class DriversPage extends StatelessWidget {
                   ? 'Documents validés'
                   : 'Documents à vérifier',
               color: driver.documentsVerified
-                  ? const Color(0xFF16865D)
-                  : const Color(0xFFEAA238),
+                  ? AdminColors.success
+                  : AdminColors.warning,
             ),
             const SizedBox(width: 10),
             Column(
@@ -6994,7 +6661,7 @@ class DriversPage extends StatelessWidget {
                   '${driver.deliveries} courses · ${formatXof(driver.earnings)}',
                   style: const TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF667085),
+                    color: AdminColors.muted,
                   ),
                 ),
               ],
@@ -7109,25 +6776,25 @@ class FinancePage extends StatelessWidget {
                 label: 'CA brut',
                 value: formatXof(gross),
                 icon: Icons.trending_up,
-                color: const Color(0xFF16865D),
+                color: AdminColors.success,
               ),
               StatCard(
                 label: 'Net encaissé',
                 value: formatXof(net),
                 icon: Icons.account_balance,
-                color: const Color(0xFF6D5CE7),
+                color: AdminColors.info,
               ),
               StatCard(
                 label: 'Remboursements',
                 value: formatXof(refunds),
                 icon: Icons.currency_exchange,
-                color: const Color(0xFFD94A55),
+                color: AdminColors.error,
               ),
               StatCard(
                 label: 'À verser',
                 value: formatXof(store.amountToPay),
                 icon: Icons.payments_outlined,
-                color: const Color(0xFFF59E0B),
+                color: AdminColors.warning,
               ),
             ],
           ),
@@ -7151,7 +6818,7 @@ class FinancePage extends StatelessWidget {
                       Text(
                         'Cette semaine',
                         style: TextStyle(
-                          color: Color(0xFF667085),
+                          color: AdminColors.muted,
                           fontSize: 12,
                         ),
                       ),
@@ -7178,16 +6845,14 @@ class FinancePage extends StatelessWidget {
         : transaction.type == 'Achat stock'
         ? Icons.inventory_2_outlined
         : Icons.payments_outlined;
-    final iconColor = isRefund
-        ? const Color(0xFFD94A55)
-        : const Color(0xFFD97706);
+    final iconColor = isRefund ? AdminColors.error : AdminColors.warning;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         contentPadding: EdgeInsets.zero,
         leading: CircleAvatar(
           backgroundColor: isRefund
-              ? const Color(0xFFFFE9E3)
+              ? AdminColors.softBrand
               : const Color(0xFFFFF4D8),
           child: Icon(icon, color: iconColor),
         ),
@@ -7314,28 +6979,28 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                       padding: const EdgeInsets.only(top: 8),
                       child: Text(
                         'Hors totaux : paiements simulés (test) ${formatXof(summary.simulatedCollected)}, remboursements simulés ${formatXof(summary.simulatedRefunded)}. Ce n’est pas de l’argent reçu.',
-                        style: const TextStyle(color: Color(0xFF667085)),
+                        style: const TextStyle(color: AdminColors.muted),
                       ),
                     ),
                   const SizedBox(height: 8),
                   Text(
                     summary?.period?.label ?? 'Période serveur indisponible',
                     style: const TextStyle(
-                      color: Color(0xFF667085),
+                      color: AdminColors.muted,
                       fontSize: 12,
                     ),
                   ),
                   Text(
                     reportSync(summary?.generatedAt),
                     style: const TextStyle(
-                      color: Color(0xFF667085),
+                      color: AdminColors.muted,
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 8),
                   const Text(
                     'Encaissements et remboursements : date de confirmation au registre. Les listes ci-dessous utilisent la date de création des tentatives/demandes.',
-                    style: TextStyle(color: Color(0xFF667085), fontSize: 12),
+                    style: TextStyle(color: AdminColors.muted, fontSize: 12),
                   ),
                   const SizedBox(height: 18),
                   _reconciliationCard(),
@@ -7350,7 +7015,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                       padding: const EdgeInsets.only(top: 10),
                       child: Text(
                         controller.error!,
-                        style: const TextStyle(color: Color(0xFFD94A55)),
+                        style: const TextStyle(color: AdminColors.error),
                       ),
                     ),
                 ],
@@ -7372,26 +7037,26 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
         value: formatXof(summary.grossCollected),
         trend: 'Hors paiements simulés',
         icon: Icons.trending_up,
-        color: const Color(0xFF16865D),
+        color: AdminColors.success,
       ),
       StatCard(
         label: 'Net de la période',
         value: formatXof(summary.netCollected),
         icon: Icons.account_balance,
-        color: const Color(0xFF6D5CE7),
+        color: AdminColors.info,
       ),
       StatCard(
         label: 'Remboursements confirmés',
         value: formatXof(summary.refunded),
         icon: Icons.currency_exchange,
-        color: const Color(0xFFD94A55),
+        color: AdminColors.error,
       ),
       StatCard(
         label: 'Demandes en attente',
         value: formatXof(summary.pendingRefundAmount),
         trend: 'Demandes créées sur la période',
         icon: Icons.schedule,
-        color: const Color(0xFFEAA238),
+        color: AdminColors.warning,
       ),
     ],
   );
@@ -7418,8 +7083,8 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                   '${issues.length} anomalie(s) sur cette page',
                   style: TextStyle(
                     color: issues.isEmpty
-                        ? const Color(0xFF16865D)
-                        : const Color(0xFFD94A55),
+                        ? AdminColors.success
+                        : AdminColors.error,
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
                   ),
@@ -7455,7 +7120,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(
                   Icons.verified_outlined,
-                  color: Color(0xFF16865D),
+                  color: AdminColors.success,
                 ),
                 title: Text('Aucune anomalie détectée sur cette page'),
                 subtitle: Text(
@@ -7467,7 +7132,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(
                   Icons.warning_amber_outlined,
-                  color: Color(0xFFD94A55),
+                  color: AdminColors.error,
                 ),
                 title: Text(
                   '${item.payment.id} · ${formatXof(item.payment.amount)}',
@@ -7476,7 +7141,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                 subtitle: Text(item.issues.join(' · ')),
                 trailing: LabelPill(
                   label: item.payment.status,
-                  color: const Color(0xFFD94A55),
+                  color: AdminColors.error,
                 ),
               ),
           ],
@@ -7497,18 +7162,18 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
           onTap: () => _openOrder(payment.orderId),
           leading: const Icon(
             Icons.payments_outlined,
-            color: Color(0xFF16865D),
+            color: AdminColors.muted,
           ),
           title: Text(
             '${formatXof(payment.amount)} · ${payment.providerLabel}',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           subtitle: Text(
-            '${shortenIds(payment.orderId)} · ${payment.createdAt?.toLocal().toString().substring(0, 16) ?? '—'}',
+            '${shortenIds(payment.orderId)} · ${formatDateTime(payment.createdAt)}',
           ),
           trailing: LabelPill(
-            label: payment.status,
-            color: const Color(0xFF16865D),
+            label: paymentStatusLabel(payment.status, method: payment.provider),
+            color: paymentStatusColor(payment.status),
           ),
         ),
     ],
@@ -7526,7 +7191,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
           onTap: () => _openOrder(refund.orderId),
           leading: const Icon(
             Icons.currency_exchange,
-            color: Color(0xFFD94A55),
+            color: AdminColors.error,
           ),
           title: Text(
             '${formatXof(refund.amount)} · ${refundStatusLabel(refund.status)}',
@@ -7547,7 +7212,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                   message: refund.lastError,
                   child: const Icon(
                     Icons.error_outline,
-                    color: Color(0xFFD94A55),
+                    color: AdminColors.error,
                   ),
                 ),
         ),
@@ -7661,7 +7326,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                 if (detail.refunds.isEmpty)
                   const Text(
                     'Aucun remboursement.',
-                    style: TextStyle(color: Color(0xFF667085)),
+                    style: TextStyle(color: AdminColors.muted),
                   ),
                 for (final refund in detail.refunds)
                   ListTile(
@@ -7773,27 +7438,27 @@ class _ClientsPageState extends State<ClientsPage> {
                 label: 'Clients actifs',
                 value: '${widget.store.activeCustomers}',
                 icon: Icons.people_outline,
-                color: const Color(0xFF16865D),
+                color: AdminColors.success,
               ),
               StatCard(
                 label: 'À relancer',
                 value: '${widget.store.pendingFollowUps}',
                 icon: Icons.mark_email_unread_outlined,
-                color: const Color(0xFFEAA238),
+                color: AdminColors.warning,
               ),
               StatCard(
                 label: 'Commandes clients',
                 value:
                     '${widget.store.customers.fold(0, (total, customer) => total + customer.orders)}',
                 icon: Icons.shopping_bag_outlined,
-                color: const Color(0xFF2583D8),
+                color: AdminColors.info,
               ),
               StatCard(
                 label: 'Consentements marketing',
                 value:
                     '${widget.store.customers.where((customer) => customer.marketingOptIn).length}',
                 icon: Icons.campaign_outlined,
-                color: const Color(0xFF6D5CE7),
+                color: AdminColors.info,
               ),
             ],
           ),
@@ -7825,7 +7490,7 @@ class _ClientsPageState extends State<ClientsPage> {
                       Text(
                         '${customers.length} résultat(s)',
                         style: const TextStyle(
-                          color: Color(0xFF667085),
+                          color: AdminColors.muted,
                           fontSize: 12,
                         ),
                       ),
@@ -7845,20 +7510,20 @@ class _ClientsPageState extends State<ClientsPage> {
 
   Widget _customerRow(BuildContext context, AdminCustomer customer) {
     final color = customer.segment == 'VIP'
-        ? const Color(0xFF6D5CE7)
+        ? AdminColors.info
         : customer.segment == 'À relancer'
-        ? const Color(0xFFEAA238)
-        : const Color(0xFF16865D);
+        ? AdminColors.warning
+        : AdminColors.success;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: ListTile(
         contentPadding: EdgeInsets.zero,
         leading: CircleAvatar(
-          backgroundColor: const Color(0xFFFFE9E3),
+          backgroundColor: AdminColors.softBrand,
           child: Text(
             customer.name.substring(0, 1),
             style: const TextStyle(
-              color: Color(0xFFF45D3B),
+              color: AdminColors.brand,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -7940,21 +7605,21 @@ class MarketingPage extends StatelessWidget {
               label: 'Campagnes actives',
               value: '${store.activeCampaigns}',
               icon: Icons.campaign_outlined,
-              color: const Color(0xFFF45D3B),
+              color: AdminColors.brand,
             ),
             StatCard(
               label: 'Audience cumulée',
               value:
                   '${store.campaigns.fold(0, (total, campaign) => total + campaign.reach)}',
               icon: Icons.groups_outlined,
-              color: const Color(0xFF2583D8),
+              color: AdminColors.info,
             ),
             StatCard(
               label: 'Conversions',
               value:
                   '${store.campaigns.fold(0, (total, campaign) => total + campaign.conversions)}',
               icon: Icons.insights_outlined,
-              color: const Color(0xFF16865D),
+              color: AdminColors.success,
             ),
           ],
         ),
@@ -7967,10 +7632,10 @@ class MarketingPage extends StatelessWidget {
               child: Row(
                 children: [
                   const CircleAvatar(
-                    backgroundColor: Color(0xFFFFE9E3),
+                    backgroundColor: AdminColors.softBrand,
                     child: Icon(
                       Icons.campaign_outlined,
-                      color: Color(0xFFF45D3B),
+                      color: AdminColors.brand,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -7987,7 +7652,7 @@ class MarketingPage extends StatelessWidget {
                           '${campaign.channel} · ${campaign.audience} · ${campaign.reach} destinataires',
                           style: const TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF667085),
+                            color: AdminColors.muted,
                           ),
                         ),
                       ],
@@ -7999,8 +7664,8 @@ class MarketingPage extends StatelessWidget {
                       LabelPill(
                         label: campaign.status,
                         color: campaign.status == 'Active'
-                            ? const Color(0xFF16865D)
-                            : const Color(0xFFEAA238),
+                            ? AdminColors.success
+                            : AdminColors.warning,
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -8075,20 +7740,20 @@ class PersonnelPage extends StatelessWidget {
               value:
                   '${store.staffMembers.where((member) => member.status == 'Actif').length}',
               icon: Icons.groups_outlined,
-              color: const Color(0xFF16865D),
+              color: AdminColors.success,
             ),
             StatCard(
               label: 'Invitations en attente',
               value: '${store.pendingStaffInvites}',
               icon: Icons.mail_outline,
-              color: const Color(0xFFEAA238),
+              color: AdminColors.warning,
             ),
             StatCard(
               label: 'Rôles configurés',
               value:
                   '${store.staffMembers.map((member) => member.role).toSet().length}',
               icon: Icons.admin_panel_settings_outlined,
-              color: const Color(0xFF6D5CE7),
+              color: AdminColors.info,
             ),
           ],
         ),
@@ -8127,11 +7792,11 @@ class PersonnelPage extends StatelessWidget {
         child: Row(
           children: [
             CircleAvatar(
-              backgroundColor: const Color(0xFFE8F1FF),
+              backgroundColor: const Color(0xFFF1F3F5),
               child: Text(
                 member.initials,
                 style: const TextStyle(
-                  color: Color(0xFF2583D8),
+                  color: AdminColors.info,
                   fontWeight: FontWeight.bold,
                   fontSize: 11,
                 ),
@@ -8150,7 +7815,7 @@ class PersonnelPage extends StatelessWidget {
                     '${member.role} · ${member.scope}',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF667085),
+                      color: AdminColors.muted,
                     ),
                   ),
                 ],
@@ -8159,10 +7824,10 @@ class PersonnelPage extends StatelessWidget {
             LabelPill(
               label: member.status,
               color: pending
-                  ? const Color(0xFFEAA238)
+                  ? AdminColors.warning
                   : member.status == 'Actif'
-                  ? const Color(0xFF16865D)
-                  : const Color(0xFFD94A55),
+                  ? AdminColors.success
+                  : AdminColors.error,
             ),
             const SizedBox(width: 8),
             if (pending)
@@ -8235,27 +7900,27 @@ class ReportsPage extends StatelessWidget {
                 label: 'Commandes suivies',
                 value: '${store.orders.length}',
                 icon: Icons.shopping_bag_outlined,
-                color: const Color(0xFF2583D8),
+                color: AdminColors.info,
               ),
               StatCard(
                 label: 'CA des cuisines',
                 value: formatXof(totalRevenue),
                 icon: Icons.trending_up,
-                color: const Color(0xFF16865D),
+                color: AdminColors.success,
               ),
               StatCard(
                 label: 'Livraisons',
                 value: '$deliveryCount',
                 icon: Icons.route_outlined,
-                color: const Color(0xFF6D5CE7),
+                color: AdminColors.info,
               ),
               StatCard(
                 label: 'Incidents production',
                 value: '$issueCount',
                 icon: Icons.warning_amber_outlined,
                 color: issueCount == 0
-                    ? const Color(0xFF16865D)
-                    : const Color(0xFFEAA238),
+                    ? AdminColors.success
+                    : AdminColors.warning,
               ),
             ],
           ),
@@ -8291,8 +7956,8 @@ class ReportsPage extends StatelessWidget {
                                     ? 0
                                     : kitchen.orders / maxOrders,
                                 minHeight: 12,
-                                color: const Color(0xFFF45D3B),
-                                backgroundColor: const Color(0xFFFFE9E3),
+                                color: AdminColors.brand,
+                                backgroundColor: AdminColors.softBrand,
                               ),
                             ),
                           ),
@@ -8344,7 +8009,7 @@ class ReportsPage extends StatelessWidget {
     String title,
     String subtitle,
   ) => ListTile(
-    leading: Icon(icon, color: const Color(0xFFF45D3B)),
+    leading: Icon(icon, color: AdminColors.brand),
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
     subtitle: Text(subtitle),
     trailing: IconButton(
@@ -8393,7 +8058,7 @@ class _AiPageState extends State<AiPage> {
                             decoration: BoxDecoration(
                               color: message == messages.first
                                   ? const Color(0xFFF2F4F7)
-                                  : const Color(0xFFFFE9E3),
+                                  : AdminColors.softBrand,
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Text(message),
@@ -8420,7 +8085,7 @@ class _AiPageState extends State<AiPage> {
                       onPressed: _send,
                       icon: const Icon(
                         Icons.send_rounded,
-                        color: Color(0xFFF45D3B),
+                        color: AdminColors.brand,
                       ),
                     ),
                   ],
@@ -8486,21 +8151,21 @@ class AuditPage extends StatelessWidget {
                 label: 'Événements tracés',
                 value: '${store.auditLogs.length}',
                 icon: Icons.fact_check_outlined,
-                color: const Color(0xFF2583D8),
+                color: AdminColors.info,
               ),
               StatCard(
                 label: 'Alertes à examiner',
                 value: '$warnings',
                 icon: Icons.warning_amber_outlined,
                 color: warnings == 0
-                    ? const Color(0xFF16865D)
-                    : const Color(0xFFEAA238),
+                    ? AdminColors.success
+                    : AdminColors.warning,
               ),
               StatCard(
                 label: 'Rôle courant',
                 value: store.currentRole,
                 icon: Icons.admin_panel_settings_outlined,
-                color: const Color(0xFF6D5CE7),
+                color: AdminColors.info,
               ),
             ],
           ),
@@ -8540,10 +8205,10 @@ class AuditPage extends StatelessWidget {
 
   Widget _auditRow(AdminAuditEvent event) {
     final color = event.severity == AuditSeverity.critical
-        ? const Color(0xFFD94A55)
+        ? AdminColors.error
         : event.severity == AuditSeverity.warning
-        ? const Color(0xFFEAA238)
-        : const Color(0xFF2583D8);
+        ? AdminColors.warning
+        : AdminColors.info;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: ListTile(
@@ -8564,7 +8229,7 @@ class AuditPage extends StatelessWidget {
         subtitle: Text('${event.detail} · ${event.actor} · ${event.scope}'),
         trailing: Text(
           event.time,
-          style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
+          style: const TextStyle(fontSize: 11, color: AdminColors.muted),
         ),
       ),
     );
@@ -8660,7 +8325,7 @@ class SettingsPage extends StatelessWidget {
                     backgroundColor: Color(0xFFE8F7EF),
                     child: Icon(
                       Icons.verified_user_outlined,
-                      color: Color(0xFF16865D),
+                      color: AdminColors.success,
                     ),
                   ),
                   title: Text(
@@ -8670,7 +8335,7 @@ class SettingsPage extends StatelessWidget {
                   subtitle: Text(store.currentScope),
                   trailing: const LabelPill(
                     label: 'Accès complet',
-                    color: Color(0xFF16865D),
+                    color: AdminColors.success,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -8710,20 +8375,6 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
       ],
-    ),
-  );
-}
-
-class StatusText extends StatelessWidget {
-  const StatusText({required this.text, super.key});
-  final String text;
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: const TextStyle(
-      color: Color(0xFF16865D),
-      fontWeight: FontWeight.bold,
-      fontSize: 12,
     ),
   );
 }

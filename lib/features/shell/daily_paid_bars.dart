@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import '../../core/money.dart';
+import '../../ui/admin_tokens.dart';
 
 /// Histogramme de la valeur payée par jour civil (série du Core API, sans trou).
 class DailyPaidBars extends StatelessWidget {
@@ -49,8 +50,8 @@ class DailyPaidBars extends StatelessWidget {
                           child: Container(
                             decoration: BoxDecoration(
                               color: day.paidOrderValue == 0
-                                  ? const Color(0xFFE4E7EC)
-                                  : const Color(0xFFF45D3B),
+                                  ? AdminColors.hairline
+                                  : AdminColors.brand,
                               borderRadius: const BorderRadius.vertical(
                                 top: Radius.circular(4),
                               ),
@@ -69,11 +70,11 @@ class DailyPaidBars extends StatelessWidget {
             children: [
               Text(
                 _short(days.first.date),
-                style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 11, color: AdminColors.muted),
               ),
               Text(
                 _short(days.last.date),
-                style: const TextStyle(fontSize: 11, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 11, color: AdminColors.muted),
               ),
             ],
           ),

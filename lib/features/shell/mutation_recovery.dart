@@ -5,6 +5,8 @@ import 'pagination_bar.dart';
 
 import 'package:miadounou_admin/features/shell/operation_records.dart';
 
+import '../../ui/admin_tokens.dart';
+
 const mutationLabels = {
   'order.cancel': 'Annulation de commande',
   'order.accept': 'Confirmation de commande',
@@ -34,8 +36,10 @@ const mutationStates = {
   'FAILED': 'Refusée / abandonnée',
 };
 
-class MutationRecoveryBanner extends StatelessWidget {
-  const MutationRecoveryBanner({required this.api, super.key});
+/// Opérations à reprendre : icône avec compteur dans la barre du haut, à la
+/// place d'un bandeau permanent qui finissait par ne plus être lu.
+class MutationRecoveryButton extends StatelessWidget {
+  const MutationRecoveryButton({required this.api, super.key});
   final AdminApiClient api;
 
   @override
@@ -46,28 +50,20 @@ class MutationRecoveryBanner extends StatelessWidget {
       if (store.items.isEmpty && store.error == null) {
         return const SizedBox.shrink();
       }
-      return Material(
-        color: const Color(0xFFFFF1E8),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          child: Wrap(
-            spacing: 12,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              Text(
-                store.error == null
-                    ? 'Des opérations restent à vérifier ou classer.'
-                    : 'Le suivi des reprises doit être vérifié.',
-              ),
-              TextButton.icon(
-                key: const ValueKey('mutation-recovery'),
-                onPressed: () => _open(context),
-                icon: const Icon(Icons.history),
-                label: const Text('Opérations à reprendre'),
-              ),
-            ],
-          ),
+      final count = store.query.total > 0
+          ? store.query.total
+          : store.items.length;
+      return IconButton(
+        key: const ValueKey('mutation-recovery'),
+        tooltip: store.error == null
+            ? 'Opérations à reprendre ($count) : à vérifier ou classer'
+            : 'Le suivi des reprises doit être vérifié',
+        onPressed: () => _open(context),
+        icon: Badge(
+          backgroundColor: AdminColors.warning,
+          textColor: AdminColors.ink,
+          label: Text(store.error == null ? '$count' : '!'),
+          child: const Icon(Icons.history),
         ),
       );
     },
@@ -115,7 +111,7 @@ class MutationRecoveryBanner extends StatelessWidget {
                     if (store.error != null)
                       Text(
                         store.error!,
-                        style: const TextStyle(color: Color(0xFFD94A55)),
+                        style: const TextStyle(color: AdminColors.error),
                       ),
                     AdminPaginationBar(
                       query: store.query,
@@ -151,7 +147,7 @@ class MutationRecoveryBanner extends StatelessWidget {
                                 Text(
                                   'Motif du refus : ${item.failureReason}',
                                   style: const TextStyle(
-                                    color: Color(0xFFB42318),
+                                    color: AdminColors.errorText,
                                   ),
                                 ),
                               if (item.createdAt != null)
@@ -159,7 +155,7 @@ class MutationRecoveryBanner extends StatelessWidget {
                                   'Lancée par vous le ${displayValue(item.createdAt!.toIso8601String())}'
                                   '${item.updatedAt == null || item.updatedAt == item.createdAt ? '' : ' · dernier état le ${displayValue(item.updatedAt!.toIso8601String())}'}',
                                   style: const TextStyle(
-                                    color: Color(0xFF667085),
+                                    color: AdminColors.muted,
                                     fontSize: 12,
                                   ),
                                 ),

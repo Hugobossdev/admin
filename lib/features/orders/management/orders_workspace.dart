@@ -15,6 +15,7 @@ import '../../shell/text_prompt_dialog.dart';
 import 'order_detail_view.dart';
 import 'order_incidents_panel.dart';
 import 'order_vocabulary.dart';
+import '../../../ui/admin_tokens.dart';
 
 typedef PageFrameBuilder = Widget Function({
   required String title,
@@ -287,7 +288,12 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
           const SizedBox(height: 12),
           _statusChips(),
           const SizedBox(height: 10),
-          _filterBar(),
+          // Sur téléphone, les 4 listes déroulantes repoussaient la première
+          // commande sous la ligne de flottaison : elles passent dans une feuille.
+          if (MediaQuery.sizeOf(context).width < 600)
+            _filtersButton(context)
+          else
+            _filterBar(),
           if (exportNotice != null)
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -386,10 +392,62 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
       if (period == _Period.custom && filters.from != null)
         Text(
           'Du ${formatDateTime(filters.from).split(' ').first} au ${formatDateTime(filters.to).split(' ').first}',
-          style: const TextStyle(color: Color(0xFF667085)),
+          style: const TextStyle(color: AdminColors.muted),
         ),
     ],
   );
+
+  Widget _filtersButton(BuildContext context) {
+    final count = [
+      period != _Period.all,
+      filters.paymentMethod.isNotEmpty,
+      filters.driverId.isNotEmpty,
+      filters.sort != sortLabels.keys.first,
+    ].where((on) => on).length;
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: OutlinedButton.icon(
+        key: const Key('orders-filters'),
+        onPressed: () => showModalBottomSheet<void>(
+          context: context,
+          isScrollControlled: true,
+          showDragHandle: true,
+          builder: (sheet) => AnimatedBuilder(
+            animation: controller,
+            builder: (sheet, _) => SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Text(
+                      'Filtres',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    _filterBar(),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(sheet),
+                      child: Text(
+                        'Voir ${controller.total} commande${controller.total > 1 ? 's' : ''}',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        icon: const Icon(Icons.tune, size: 18),
+        label: Text(count == 0 ? 'Filtres' : 'Filtres ($count)'),
+      ),
+    );
+  }
 
   Widget _dropdown<T>({
     required String label,
@@ -428,7 +486,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
           padding: const EdgeInsets.all(24),
           child: Column(
             children: [
-              const Icon(Icons.wifi_off_rounded, color: Color(0xFFD94A55)),
+              const Icon(Icons.wifi_off_rounded, color: AdminColors.error),
               const SizedBox(height: 8),
               const Text(
                 'Commandes indisponibles',
@@ -456,13 +514,13 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
               Icon(
                 Icons.search_off_rounded,
                 size: 30,
-                color: Color(0xFF98A2B3),
+                color: AdminColors.subtle,
               ),
               SizedBox(height: 8),
               Text(
                 'Aucune commande dans ce périmètre ou pour ces filtres',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Color(0xFF667085)),
+                style: TextStyle(color: AdminColors.muted),
               ),
             ],
           ),
@@ -489,7 +547,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
               padding: const EdgeInsets.all(10),
               child: Text(
                 controller.error!,
-                style: const TextStyle(color: Color(0xFFD94A55)),
+                style: const TextStyle(color: AdminColors.error),
               ),
             ),
         ],
@@ -499,7 +557,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
 }
 
 const _headerStyle = TextStyle(
-  color: Color(0xFF667085),
+  color: AdminColors.muted,
   fontSize: 12,
   fontWeight: FontWeight.w700,
 );
@@ -537,7 +595,7 @@ class _OrderLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const muted = TextStyle(color: Color(0xFF667085), fontSize: 12);
+    const muted = TextStyle(color: AdminColors.muted, fontSize: 12);
     final payment = Text(
       '${paymentMethodLabel(order.paymentMethod, channel: order.paymentChannel)}\n'
       '${paymentStatusLabel(order.paymentStatus, method: order.paymentMethod)}',
@@ -571,13 +629,13 @@ class _OrderLine extends StatelessWidget {
                           const Icon(
                             Icons.report_problem_outlined,
                             size: 14,
-                            color: Color(0xFFD94A55),
+                            color: AdminColors.error,
                           ),
                           Text(
                             ' ${order.openIncidents}',
                             style: const TextStyle(
                               fontSize: 11,
-                              color: Color(0xFFD94A55),
+                              color: AdminColors.error,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -597,7 +655,7 @@ class _OrderLine extends StatelessWidget {
                       child: const Icon(
                         Icons.schedule,
                         size: 14,
-                        color: Color(0xFFB7791F),
+                        color: AdminColors.warning,
                       ),
                     ),
                   ),

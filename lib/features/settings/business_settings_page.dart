@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../../ui/admin_tokens.dart';
 
 /// Paramètres de l'établissement. Chaque valeur vient du Core API ; rien n'est conservé localement.
 class BusinessSettingsPanel extends StatefulWidget {
@@ -151,7 +152,7 @@ class _BusinessSettingsPanelState extends State<BusinessSettingsPanel> {
             const SizedBox(height: 4),
             Text(
               subtitle,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+              style: const TextStyle(fontSize: 12, color: AdminColors.muted),
             ),
           ],
           const SizedBox(height: 14),
@@ -215,7 +216,7 @@ class _BusinessSettingsPanelState extends State<BusinessSettingsPanel> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Text(label, style: const TextStyle(color: Color(0xFF667085))),
+          child: Text(label, style: const TextStyle(color: AdminColors.muted)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -241,7 +242,7 @@ class _BusinessSettingsPanelState extends State<BusinessSettingsPanel> {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Text(error!, style: const TextStyle(color: Color(0xFFD94A55))),
+            Text(error!, style: const TextStyle(color: AdminColors.error)),
             TextButton(onPressed: load, child: const Text('Réessayer')),
           ],
         ),
@@ -380,7 +381,7 @@ class _BusinessSettingsPanelState extends State<BusinessSettingsPanel> {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Text(
                         error!,
-                        style: const TextStyle(color: Color(0xFFD94A55)),
+                        style: const TextStyle(color: AdminColors.error),
                       ),
                     ),
                   FilledButton(

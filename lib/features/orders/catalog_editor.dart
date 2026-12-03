@@ -8,6 +8,7 @@ import 'recipe_selection_editor.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../../ui/admin_tokens.dart';
 
 enum CatalogEditorKind { product, category, recipe }
 
@@ -169,7 +170,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
     ),
     if (uploading) const LinearProgressIndicator(),
     if (uploadError != null)
-      Text(uploadError!, style: const TextStyle(color: Color(0xFFB42318))),
+      Text(uploadError!, style: const TextStyle(color: AdminColors.errorText)),
     if (previewImage != null && previewImage!.isNotEmpty)
       CatalogImage(
         api: widget.api,

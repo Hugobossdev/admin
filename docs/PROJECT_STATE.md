@@ -1,5 +1,51 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Lot 3 de la critique : mode cuisine plein écran et lignes Dispatch — 2026-12-03
+
+- Date : 2026-12-03.
+- Périmètre : ADMIN (Poste de cuisine, Dispatch › Missions) ; BACKEND (réponse `GET /admin/dispatch/jobs`, ajout additif).
+- Objectif du lot : rendre le KDS utilisable sur une tablette tactile au poste et la liste des missions lisible sans ouvrir chaque mission (décisions du propriétaire : tactile avec actions, trois colonnes, filtre de poste conservé).
+- Fonctionnalités réellement terminées :
+  - Bouton « Mode cuisine » sur Poste de cuisine : écran plein écran par-dessus l'Admin (même session en mémoire, même contrôleur rafraîchi par le temps réel), sans barre latérale ni barre du haut ; en-tête poste/heure/état du flux, « Quitter » ou Échap. Trois colonnes, gros numéro de commande, chrono qui avance seul (20 s), carte rouge en retard, détail de préparation agrandi ×1,4 (exclusions, allergènes, consignes). Une action par carte : « Démarrer » (QUEUED), « Marquer prête » seulement si lignes terminées et contrôle qualité/emballage enregistré, sinon « Lignes et contrôle » / « Ouvrir le suivi » (fenêtre existante). Lecture seule expliquée en vue globale ou sans `production.write`. Le regroupement par colonne est partagé avec la page (`groupKdsTickets`).
+  - Missions : colonnes Commande, Livraison, Cuisine (état du ticket + « vers HH:MM »), En attente (« 22 min · depuis 12:08 », au-delà d'un jour « 15 j · depuis le 17/11 »), Zone, Livreur (nom). La rémunération reste dans la mission. Repli sans les nouveaux champs : ID court ou « — ».
+- Fichiers modifiés : lib/features/production/kitchen_mode.dart (nouveau), lib/main.dart, lib/core/operations_api.dart, lib/features/shell/operations_page.dart, lib/features/dispatch/dispatch_labels.dart, test/kitchen_mode_test.dart (nouveau), test/dispatch_detail_test.dart ; backend/src/modules/drivers/drivers.service.ts, backend/src/modules/drivers/drivers.contracts.ts, backend/test/drivers.test.cjs ; ce journal.
+- API / tables / événements modifiés : `GET /admin/dispatch/jobs` — chaque mission gagne `driverName`, `district`, `productionStatus`, `estimatedReadyAt` (contrat `DispatchJobContract`). Ajout additif, aucune table ni événement.
+- Tests effectués et résultats : `flutter analyze` sans erreur ni avertissement ; `kitchen_mode_test` (2), `dispatch_detail_test`, `dispatch_realtime_test` : 17/17 ; backend `drivers.test.cjs` 74 réussis, 0 échec ; `tsc` sans erreur. Navigateur (API hébergée) : mode cuisine ouvert sur de vrais tickets en vue globale (lecture seule), lignes Missions avec repli.
+- Tests non effectués : actions Démarrer / Marquer prête contre l'API réelle (vérifiées seulement par test widget, pour ne pas modifier de vraies commandes) ; suites complètes Flutter et backend ; affichage tablette physique.
+- Décisions prises : pas d'API plein écran du navigateur (F11 suffit) ; le message « Carte indisponible. Réessayer » existait déjà, la critique se trompait sur ce point.
+- Incohérences / risques connus : sans redéploiement du Core API, les missions n'affichent ni nom de livreur, ni zone, ni état cuisine ; une session rechargée sur la tablette est déconnectée (session en mémoire).
+- Prochaine tâche recommandée : redéployer le Core API, tester le mode cuisine sur une tablette réelle, puis les P2 de la critique (jargon, formats, contrastes `error`/`subtle`).
+
+# Critique Impeccable et lots 1–2 (statuts, barre du haut) — 2026-12-03
+
+- Date : 2026-12-02 (critique, lot 1) et 2026-12-03 (lot 2).
+- Périmètre : ADMIN (tableau de bord, Finances, barre du haut, Commandes mobile) ; BACKEND (réponse `GET /admin/dashboard`, ajout additif).
+- Objectif du lot : critique de design (22/40, rapport dans `.impeccable/critique/`), puis corriger les statuts faux (lot 1) et réduire les bandeaux fixes (lot 2).
+- Fonctionnalités réellement terminées :
+  - Lot 1 — Tableau de bord « Commandes récentes » : affiche le statut opérationnel calculé par le serveur (`operationalStyle`), plus « CONFIRMED → En préparation » (fusion interdite des machines à états, §4) ; ID court `#XXXXXXXX`, date `formatDateTime`, zone codée en dur retirée. « Statut inconnu » tant que l'API ne renvoie pas `operationalStatus`. Finances › Paiements : libellé et couleur via `paymentStatusLabel`/`paymentStatusColor` (un paiement échoué n'est plus vert), date française. Dates ISO tronquées remplacées par `formatDateTime` (tickets cuisine, mouvements de stock, suspension Express).
+  - Lot 2 — Barre de synchronisation pleine largeur remplacée par `LiveSyncIndicator` dans la barre du haut (« À jour · HH:MM », menu : détail, actualisation automatique, actualiser maintenant ; icône seule en mode compact). Bandeau « Des opérations restent à vérifier » remplacé par `MutationRecoveryButton` (icône + badge, même fenêtre de reprise). Commandes < 600 px : filtres dans une feuille « Filtres (n) ». Fil d'Ariane à largeur réservée (ne se tronque plus), nom de l'utilisateur retiré de la barre du haut (déjà en pied de barre latérale). Le tiroir se ferme désormais avant la navigation par lien (il restait ouvert).
+- Fichiers modifiés : lib/main.dart, lib/core/admin_api.dart, lib/features/shell/live_panels.dart, lib/features/shell/mutation_recovery.dart, lib/features/orders/management/orders_workspace.dart, lib/features/express/express_supervision_page.dart, test/dashboard_attention_test.dart, test/admin_api_test.dart, test/audit_fixes_test.dart, test/mutation_session_test.dart, test/order_management_test.dart ; backend/src/modules/admin/admin.service.ts, backend/src/modules/admin/test/admin.test.cjs ; ce journal.
+- API / tables / événements modifiés : `GET /admin/dashboard` — chaque élément de `recentOrders` gagne `operationalStatus` (dérivé par `operationalStatus()`) et `customer: { displayName }` ; la relation Prisma brute n'est pas exposée. Ajout additif, aucune table ni événement.
+- Tests effectués et résultats : `flutter analyze` sans erreur ni avertissement ; tests Flutter ciblés verts (dashboard, admin_api, finances/rapports, reprises, Commandes dont un test 390 px de la feuille de filtres, navigation) ; backend `admin.test.cjs` 35/35 et `tsc` sans erreur. Vérification navigateur (API hébergée) : pastilles de paiement Confirmé/Échoué, ID court au tableau de bord, indicateur et menu de synchro, fil d'Ariane, tiroir refermé après navigation.
+- Tests non effectués : suite Flutter complète ; suite backend complète ; feuille de filtres vue dans le navigateur (émulation mobile du panneau non fiable) ; statut opérationnel réel au tableau de bord (le backend hébergé n'a pas encore le changement).
+- Décisions prises : préférer « Statut inconnu » à un statut recalculé côté Admin ; ne pas toucher au bandeau « Vue globale » (règle de modification par cuisine).
+- Incohérences / risques connus : tant que le backend n'est pas redéployé, « Commandes récentes » affiche « Statut inconnu » et « Client ».
+- Prochaine tâche recommandée : redéployer le Core API, puis lot 3 de la critique (mode plein écran du Poste de cuisine, lignes Dispatch).
+
+# Inspection du projet Admin — 2026-12-01
+
+- Date : 2026-12-01.
+- Périmètre : ADMIN, inspection statique du dépôt, de sa documentation et de son état Git.
+- Objectif du lot : présenter l’architecture, les capacités visibles, les limites connues et les points de suivi sans modifier le code fonctionnel.
+- Fonctionnalités réellement terminées : aucune nouvelle fonctionnalité déclarée par cette inspection. Le journal existant et les sources décrivent les parcours Admin déjà présents ; le statut de production n’a pas été requalifié.
+- Fichiers modifiés : `docs/PROJECT_STATE.md` uniquement, pour consigner cette inspection.
+- API / tables / événements modifiés : aucun.
+- Tests effectués et résultats : aucun test exécuté ; inspection de fichiers, historique Git et configuration CI seulement.
+- Tests non effectués : `flutter analyze`, `flutter test`, build Web, recette navigateur et vérification contre le Core API réel.
+- Décisions prises : aucune décision produit ou technique nouvelle.
+- Incohérences / risques connus : la branche `chore/contrat-api-sync` est trois commits devant `main` (commits du 28 novembre) ; `wrangler.jsonc` et `.wrangler/cache/wrangler-account.json` sont non suivis par Git ; `lib/main.dart` (8 740 lignes) et `lib/core/admin_api.dart` (3 816 lignes) concentrent encore beaucoup de code ; des passages de `docs/ADMIN_IMPLEMENTATION_PLAN.md`, `docs/FLUTTER_TOOLCHAIN.md` et `docs/api/ADMIN_LIVE_SYNC.md` décrivent encore une cible Next.js ou des modules comme non raccordés, à réconcilier avec ADR 0002, le code et les lots plus récents.
+- Prochaine tâche recommandée : réconcilier ces documents historiques avec la cible Flutter Web et l’état actuel des modules ; vérifier si la configuration Wrangler doit être versionnée ; faire la recette navigateur/API des changements de la branche avant intégration à `main`.
+
 # Unslop de l'écran Opérations — 2026-11-26
 
 - Date : 2026-11-26.
@@ -1976,3 +2022,7 @@ Prochaine tâche recommandée : après connexion utilisateur, tester dashboard, 
 - Tests : `flutter test` 319 réussis, 2 ignorés ; nouveau `test/access_token_renewal_test.dart`. Carte du Dispatch : non reproduite (voir `docs/audits/AUDIT_COMPLET_20261118.md`). Non commité.
 - 2026-11-18 (suite) : conversation d'assistance : l'auteur s'affiche « Livreur » ou « Client » selon `customer.role` (tickets ouverts depuis Dely). Tests support/CRM 20 réussis.
 - 2026-11-19 : devis gâteau : bouton « Voir la photo de référence » (lien de 120 s via `admin/cake-quotes/:id/reference-image`) ; fiche de préparation : « Photo de référence jointe ». Tests : 320 réussis, 2 ignorés. En production, le stockage doit autoriser l'origine de l'Admin (CORS) pour afficher l'image.
+
+## 2026-12-01 — Refonte UI (socle Design 02, shell en sections, tableau de bord)
+
+- Détail : entrée du 1er décembre 2026 dans `../docs/PROJECT_STATE.md`. Spec et plan dans `docs/superpowers/`. Nouveau dossier `lib/ui/` ; `lib/features/dashboard/attention_items.dart`. Non commité.

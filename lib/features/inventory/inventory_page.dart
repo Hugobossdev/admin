@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/admin_api.dart';
 import 'inventory_labels.dart';
 import 'inventory_session_page.dart';
+import '../../ui/admin_tokens.dart';
 
 export 'inventory_session_page.dart' show showProductStockHistory;
 
@@ -20,11 +21,11 @@ class StockTakePage extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 4),
           child: Text(
             'Inventaire',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+            style: Theme.of(context).textTheme.headlineSmall,
           ),
         ),
         const TabBar(
@@ -116,7 +117,7 @@ mixin _PagedList<T extends StatefulWidget> on State<T> {
     children: [
       Text(
         '${data?['total'] ?? 0} résultat(s) · page $page',
-        style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+        style: const TextStyle(fontSize: 12, color: AdminColors.muted),
       ),
       TextButton(
         onPressed: page > 1 && !loading ? () => goToPage(page - 1) : null,
@@ -148,7 +149,7 @@ mixin _PagedList<T extends StatefulWidget> on State<T> {
               child: Text(
                 error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Color(0xFFD94A55)),
+                style: const TextStyle(color: AdminColors.error),
               ),
             ),
             TextButton(onPressed: load, child: const Text('Réessayer')),
@@ -167,7 +168,7 @@ mixin _PagedList<T extends StatefulWidget> on State<T> {
               padding: const EdgeInsets.only(bottom: 8),
               child: Text(
                 error!,
-                style: const TextStyle(color: Color(0xFFD94A55)),
+                style: const TextStyle(color: AdminColors.error),
               ),
             ),
           if (items.isEmpty)
@@ -309,9 +310,7 @@ class _ToCountTabState extends State<_ToCountTab>
         for (final e in values.entries)
           InventoryPill(
             '${e.value} · ${e.key == 'STALE' ? 'Comptage obsolète' : stockStatusLabel(e.key == 'ABSENT' ? null : e.key)}',
-            e.key == 'STALE'
-                ? const Color(0xFFB7791F)
-                : const Color(0xFF667085),
+            e.key == 'STALE' ? AdminColors.warning : AdminColors.muted,
           ),
       ],
     );
@@ -342,7 +341,7 @@ class _ToCountTabState extends State<_ToCountTab>
                     '${item['category'] is Map ? (item['category'] as Map)['name'] : 'Sans catégorie'} · valeur enregistrée, non comptée : ${item['stockQuantity']}',
                     style: const TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF667085),
+                      color: AdminColors.muted,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -354,15 +353,15 @@ class _ToCountTabState extends State<_ToCountTab>
                             ? 'Comptage obsolète'
                             : stockStatusLabel(item['stockStatus']),
                         item['reason'] == 'STALE'
-                            ? const Color(0xFFB7791F)
-                            : const Color(0xFF667085),
+                            ? AdminColors.warning
+                            : AdminColors.muted,
                       ),
                       if (item['available'] != true)
-                        const InventoryPill('Indisponible', Color(0xFF667085)),
+                        const InventoryPill('Indisponible', AdminColors.muted),
                       if (inSession)
                         const InventoryPill(
                           'Inventaire en cours',
-                          Color(0xFF2583D8),
+                          AdminColors.info,
                         ),
                     ],
                   ),
@@ -401,7 +400,7 @@ class _ToCountTabState extends State<_ToCountTab>
       [
         const Text(
           'Produits sans comptage réel ou au comptage trop ancien. Ces valeurs ne sont pas du stock réel : seul un inventaire validé les rend fiables.',
-          style: TextStyle(fontSize: 13, color: Color(0xFF667085)),
+          style: TextStyle(fontSize: 13, color: AdminColors.muted),
         ),
         const SizedBox(height: 12),
         if (widget.kitchenId == null)

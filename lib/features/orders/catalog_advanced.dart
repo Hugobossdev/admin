@@ -8,6 +8,7 @@ import '../shell/operation_form.dart';
 import 'allergen_checks.dart';
 import 'embedded_editor.dart';
 import 'record_history.dart';
+import '../../ui/admin_tokens.dart';
 
 class CatalogAdvancedDialog extends StatefulWidget {
   const CatalogAdvancedDialog({
@@ -444,7 +445,7 @@ class _CatalogAdvancedDialogState extends State<CatalogAdvancedDialog>
                   if (error != null)
                     Text(
                       error!,
-                      style: const TextStyle(color: Color(0xFFD94A55)),
+                      style: const TextStyle(color: AdminColors.error),
                     ),
                   if (pending != null)
                     const Text(
