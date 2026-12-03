@@ -4,6 +4,7 @@ import '../../core/admin_api.dart';
 import '../../core/csv_download.dart';
 import '../shell/operation_actions.dart';
 import '../shell/operation_form.dart';
+import '../../ui/admin_tokens.dart';
 
 const payoutLabels = {
   'REQUESTED': 'À valider',
@@ -177,7 +178,7 @@ class _PayoutsPanelState extends State<PayoutsPanel> {
             const SizedBox(height: 4),
             const Text(
               'Toutes les cuisines · les versements sont confirmés par le prestataire.',
-              style: TextStyle(color: Color(0xFF667085)),
+              style: TextStyle(color: AdminColors.muted),
             ),
             const SizedBox(height: 16),
             Wrap(
@@ -238,7 +239,7 @@ class _PayoutsPanelState extends State<PayoutsPanel> {
                 padding: const EdgeInsets.only(top: 14),
                 child: Text(
                   '${provider['unavailableReason'] ?? 'Versements non activés.'}',
-                  style: const TextStyle(color: Color(0xFF667085)),
+                  style: const TextStyle(color: AdminColors.muted),
                 ),
               ),
             if (d != null)
@@ -260,7 +261,7 @@ class _PayoutsPanelState extends State<PayoutsPanel> {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 child: Text(
                   error,
-                  style: const TextStyle(color: Color(0xFFD94A55)),
+                  style: const TextStyle(color: AdminColors.error),
                 ),
               ),
             if (!loading && error.isEmpty && rows.isEmpty)
@@ -295,7 +296,7 @@ class _PayoutsPanelState extends State<PayoutsPanel> {
                       if ((row['ledgerIssues'] as List?)?.isNotEmpty == true)
                         const Text(
                           'Écart au registre à vérifier',
-                          style: TextStyle(color: Color(0xFFD94A55)),
+                          style: TextStyle(color: AdminColors.error),
                         ),
                       const SizedBox(height: 4),
                       const Text(
@@ -476,7 +477,7 @@ class _PayoutDetailState extends State<PayoutDetail> {
             children: [
               if (loading) const LinearProgressIndicator(),
               if (error.isNotEmpty)
-                Text(error, style: const TextStyle(color: Color(0xFFD94A55))),
+                Text(error, style: const TextStyle(color: AdminColors.error)),
               if (p != null) ...[
                 Text(
                   '${p['driverName']} · ${_money(p['amount'])}',
@@ -528,7 +529,7 @@ class _PayoutDetailState extends State<PayoutDetail> {
                     padding: const EdgeInsets.only(top: 8),
                     child: Text(
                       '$issue',
-                      style: const TextStyle(color: Color(0xFFD94A55)),
+                      style: const TextStyle(color: AdminColors.error),
                     ),
                   ),
                 const Divider(height: 32),

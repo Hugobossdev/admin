@@ -13,6 +13,7 @@ import 'order_eta_panel.dart';
 import 'order_incidents_panel.dart';
 import 'order_receipt.dart';
 import 'order_vocabulary.dart';
+import '../../../ui/admin_tokens.dart';
 
 /// Fiche détaillée d'une commande : client, articles, finances, livraison,
 /// chronologie. Les boutons d'action viennent de la liste `actions` calculée
@@ -318,15 +319,16 @@ class _OrderDetailViewState extends State<OrderDetailView> {
   Widget _message(String text, bool error) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: (error ? const Color(0xFFD94A55) : const Color(0xFF16865D))
-          .withValues(alpha: .08),
+      color: (error ? AdminColors.error : AdminColors.success).withValues(
+        alpha: .08,
+      ),
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
       children: [
         Icon(
           error ? Icons.error_outline : Icons.check_circle_outline,
-          color: error ? const Color(0xFFD94A55) : const Color(0xFF16865D),
+          color: error ? AdminColors.error : AdminColors.success,
           size: 18,
         ),
         const SizedBox(width: 8),
@@ -338,13 +340,13 @@ class _OrderDetailViewState extends State<OrderDetailView> {
   Widget _delays(AdminOrderDetail d) => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: const Color(0xFFEAA238).withValues(alpha: .12),
+      color: AdminColors.warning.withValues(alpha: .12),
       borderRadius: BorderRadius.circular(10),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Icon(Icons.schedule, color: Color(0xFFB7791F), size: 18),
+        const Icon(Icons.schedule, color: AdminColors.warning, size: 18),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -373,7 +375,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       OperationalStatusBadge(status: d.order.operationalStatus),
       Text(
         'Passée le ${formatDateTime(d.order.createdAt)}',
-        style: const TextStyle(color: Color(0xFF667085)),
+        style: const TextStyle(color: AdminColors.muted),
       ),
       ?_kitchenLabel(d),
       ?_manageInKitchen(d),
@@ -383,7 +385,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
   Widget? _kitchenLabel(AdminOrderDetail d) {
     final name = widget.api.kitchenScope.nameOf(d.order.kitchenId);
     if (name == null) return null;
-    return Text(name, style: const TextStyle(color: Color(0xFF667085)));
+    return Text(name, style: const TextStyle(color: AdminColors.muted));
   }
 
   /// All-kitchens view is read-only: offer to switch to this order's kitchen.
@@ -454,8 +456,8 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                 width: 18,
                 height: 2,
                 color: i <= current
-                    ? const Color(0xFF16865D)
-                    : const Color(0xFFE4E7EC),
+                    ? AdminColors.success
+                    : AdminColors.hairline,
               ),
             Semantics(
               label:
@@ -471,9 +473,9 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                 ),
                 decoration: BoxDecoration(
                   color: i == current
-                      ? const Color(0xFFF45D3B)
+                      ? AdminColors.brand
                       : i < current
-                      ? const Color(0xFF16865D).withValues(alpha: .1)
+                      ? AdminColors.success.withValues(alpha: .1)
                       : const Color(0xFFF2F4F7),
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -485,8 +487,8 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                     color: i == current
                         ? Colors.white
                         : i < current
-                        ? const Color(0xFF16865D)
-                        : const Color(0xFF667085),
+                        ? AdminColors.success
+                        : AdminColors.muted,
                   ),
                 ),
               ),
@@ -594,7 +596,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     add(
       'cancel',
       (on) => TextButton.icon(
-        style: TextButton.styleFrom(foregroundColor: const Color(0xFFD94A55)),
+        style: TextButton.styleFrom(foregroundColor: AdminColors.error),
         onPressed: on ? () => _cancel(d) : null,
         icon: const Icon(Icons.block),
         label: const Text('Annuler la commande'),
@@ -632,7 +634,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
             padding: const EdgeInsets.only(top: 6),
             child: Text(
               'Annulation : ${blockedCancel.reason}',
-              style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+              style: const TextStyle(color: AdminColors.muted, fontSize: 12),
             ),
           ),
       ],
@@ -648,7 +650,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: const Color(0xFFF45D3B)),
+              Icon(icon, size: 18, color: AdminColors.brand),
               const SizedBox(width: 8),
               Text(
                 title,
@@ -673,7 +675,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       children: [
         SizedBox(
           width: 150,
-          child: Text(label, style: const TextStyle(color: Color(0xFF667085))),
+          child: Text(label, style: const TextStyle(color: AdminColors.muted)),
         ),
         Expanded(child: SelectableText(value.isEmpty ? '—' : value)),
       ],
@@ -739,7 +741,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                 const SizedBox(width: 8),
                 Text(
                   formatDateTime(DateTime.tryParse(_string(o['createdAt']))),
-                  style: const TextStyle(color: Color(0xFF667085)),
+                  style: const TextStyle(color: AdminColors.muted),
                 ),
                 const Spacer(),
                 Text(formatXof(o['total'] is int ? o['total'] as int : 0)),
@@ -770,7 +772,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                   if (item.unitPrice != null)
                     Text(
                       '${formatXof(item.unitPrice!)} / u · ',
-                      style: const TextStyle(color: Color(0xFF667085)),
+                      style: const TextStyle(color: AdminColors.muted),
                     ),
                   Text(
                     formatXof(item.lineTotal!),
@@ -824,7 +826,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         children: [
           const SizedBox(
             width: 150,
-            child: Text('Statut', style: TextStyle(color: Color(0xFF667085))),
+            child: Text('Statut', style: TextStyle(color: AdminColors.muted)),
           ),
           Text(
             paymentStatusLabel(d.order.paymentStatus, method: d.paymentMethod),
@@ -929,7 +931,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       if (events.isEmpty)
         const Text(
           'Aucun événement enregistré.',
-          style: TextStyle(color: Color(0xFF667085)),
+          style: TextStyle(color: AdminColors.muted),
         ),
       for (final event in events)
         Padding(
@@ -953,7 +955,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                     DateTime.tryParse(_string(event['createdAt'])),
                   ),
                   style: const TextStyle(
-                    color: Color(0xFF667085),
+                    color: AdminColors.muted,
                     fontSize: 12,
                   ),
                 ),
@@ -970,7 +972,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
                       Text(
                         _eventDetail(event),
                         style: const TextStyle(
-                          color: Color(0xFF667085),
+                          color: AdminColors.muted,
                           fontSize: 12,
                         ),
                       ),

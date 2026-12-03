@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../orders/management/order_vocabulary.dart' show formatDateTime;
 import '../shell/text_prompt_dialog.dart';
 
 import 'package:miadounou_admin/features/shell/operation_records.dart';
+
+import '../../ui/admin_tokens.dart';
 
 const expressStatusLabels = {
   'pending_payment': 'En attente de paiement',
@@ -280,10 +283,10 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
       children: [
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Supervision EXPRESS',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w800),
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
             ),
             DropdownButton<String>(
@@ -313,14 +316,14 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
         if (overview?['period'] is Map)
           Text(
             '${(overview!['period'] as Map)['label'] ?? ''} · étapes en cours et « En livraison » : toutes dates',
-            style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+            style: const TextStyle(color: AdminColors.muted, fontSize: 12),
           ),
         if (_error != null)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
               _error!,
-              style: const TextStyle(color: Color(0xFFD94A55)),
+              style: const TextStyle(color: AdminColors.error),
             ),
           ),
         if (_loading && overview == null)
@@ -449,7 +452,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
           ),
           const Text(
             'Les textes sont versionnés dans le code ; leur modification passe par une livraison.',
-            style: TextStyle(color: Color(0xFF667085), fontSize: 12),
+            style: TextStyle(color: AdminColors.muted, fontSize: 12),
           ),
           for (final raw in _templates)
             if (raw is Map<String, dynamic>)
@@ -465,7 +468,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
                   '${raw['event']}',
                   style: const TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF667085),
+                    color: AdminColors.muted,
                   ),
                 ),
               ),
@@ -478,7 +481,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
           ),
           const Text(
             'Espèces encaissées à la livraison et pas encore remises par le livreur ; elles sont déduites de ses versements.',
-            style: TextStyle(color: Color(0xFF667085), fontSize: 12),
+            style: TextStyle(color: AdminColors.muted, fontSize: 12),
           ),
           if (_cash.isEmpty)
             const Padding(
@@ -522,7 +525,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
                     '${(raw['fullName'] ?? '').toString().isEmpty ? raw['customerId'] : raw['fullName']}',
                   ),
                   subtitle: Text(
-                    'Suspendu depuis ${DateTime.tryParse('${raw['suspendedAt']}')?.toLocal().toString().substring(0, 16) ?? '—'}',
+                    'Suspendu depuis ${formatDateTime(DateTime.tryParse('${raw['suspendedAt']}'))}',
                   ),
                   trailing: _canReactivate
                       ? TextButton(
@@ -563,7 +566,7 @@ class _Metric extends StatelessWidget {
             Icon(
               icon,
               size: 18,
-              color: alert ? const Color(0xFFD94A55) : const Color(0xFF6D5CE7),
+              color: alert ? AdminColors.error : AdminColors.info,
             ),
             const SizedBox(height: 8),
             Text(
@@ -571,12 +574,12 @@ class _Metric extends StatelessWidget {
               style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w800,
-                color: alert ? const Color(0xFFD94A55) : null,
+                color: alert ? AdminColors.error : null,
               ),
             ),
             Text(
               label,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+              style: const TextStyle(fontSize: 12, color: AdminColors.muted),
             ),
           ],
         ),

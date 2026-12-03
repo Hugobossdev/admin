@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../../core/admin_api.dart';
 import '../shell/operation_records.dart';
 import '../shell/text_prompt_dialog.dart';
+import '../../ui/admin_tokens.dart';
 
 /// Supervision technique. Tout provient de /admin/system/* ; aucune clé ni secret n'y transite.
 class SystemPage extends StatefulWidget {
@@ -142,7 +143,7 @@ class _SystemPageState extends State<SystemPage> {
       Icon(
         ok ? Icons.check_circle : Icons.error,
         size: 16,
-        color: ok ? const Color(0xFF16865D) : const Color(0xFFD94A55),
+        color: ok ? AdminColors.success : AdminColors.error,
       ),
       const SizedBox(width: 6),
       Flexible(
@@ -197,7 +198,7 @@ class _SystemPageState extends State<SystemPage> {
           child: Text(
             right,
             textAlign: TextAlign.end,
-            style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+            style: const TextStyle(fontSize: 12, color: AdminColors.muted),
           ),
         ),
       ],
@@ -214,7 +215,7 @@ class _SystemPageState extends State<SystemPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(error!, style: const TextStyle(color: Color(0xFFD94A55))),
+            Text(error!, style: const TextStyle(color: AdminColors.error)),
             TextButton(onPressed: load, child: const Text('Réessayer')),
           ],
         ),
@@ -233,9 +234,9 @@ class _SystemPageState extends State<SystemPage> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Text(
+              Text(
                 'Supervision API',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+                style: Theme.of(context).textTheme.headlineSmall,
               ),
               OutlinedButton.icon(
                 onPressed: loading ? null : load,
@@ -255,7 +256,7 @@ class _SystemPageState extends State<SystemPage> {
           const SizedBox(height: 6),
           Text(
             'Relevé du ${date(status?['generatedAt'])}. Les clés et secrets ne sont jamais transmis à cet écran.',
-            style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+            style: const TextStyle(fontSize: 12, color: AdminColors.muted),
           ),
           const SizedBox(height: 14),
           if (error != null)
@@ -263,7 +264,7 @@ class _SystemPageState extends State<SystemPage> {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 error!,
-                style: const TextStyle(color: Color(0xFFD94A55)),
+                style: const TextStyle(color: AdminColors.error),
               ),
             ),
           block('Connexions', [

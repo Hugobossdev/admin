@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/money.dart';
 import 'order_vocabulary.dart';
+import '../../../ui/admin_tokens.dart';
 
 /// Motif normalisé + texte libre (obligatoire pour « Autre »).
 class OrderReasonDraft {
@@ -190,7 +191,7 @@ class _OrderReasonDialogState extends State<_OrderReasonDialog> {
             ],
             if (error != null) ...[
               const SizedBox(height: 10),
-              Text(error!, style: const TextStyle(color: Color(0xFFD94A55))),
+              Text(error!, style: const TextStyle(color: AdminColors.error)),
             ],
           ],
         ),
@@ -202,7 +203,7 @@ class _OrderReasonDialogState extends State<_OrderReasonDialog> {
         child: const Text('Retour'),
       ),
       FilledButton(
-        style: FilledButton.styleFrom(backgroundColor: const Color(0xFFD94A55)),
+        style: FilledButton.styleFrom(backgroundColor: AdminColors.error),
         onPressed: _submit,
         child: Text(widget.confirmLabel),
       ),
@@ -262,7 +263,7 @@ class _RefundDialogState extends State<_RefundDialog> {
           ),
           if (error != null) ...[
             const SizedBox(height: 10),
-            Text(error!, style: const TextStyle(color: Color(0xFFD94A55))),
+            Text(error!, style: const TextStyle(color: AdminColors.error)),
           ],
         ],
       ),

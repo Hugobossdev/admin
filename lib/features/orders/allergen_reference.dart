@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../../ui/admin_tokens.dart';
 
 /// Allergène du référentiel Core API (`GET /admin/allergens`).
 /// Les produits et options déclarent les allergènes par leur nom.
@@ -100,7 +101,7 @@ class AllergenPicker extends StatelessWidget {
           if (options.isEmpty)
             const Text(
               'Aucun allergène actif dans le référentiel.',
-              style: TextStyle(color: Color(0xFF667085)),
+              style: TextStyle(color: AdminColors.muted),
             ),
           Wrap(
             spacing: 6,
@@ -218,7 +219,7 @@ class _AllergenReferenceDialogState extends State<AllergenReferenceDialog> {
         children: [
           if (busy) const LinearProgressIndicator(),
           if (error != null)
-            Text(error!, style: const TextStyle(color: Color(0xFFB42318))),
+            Text(error!, style: const TextStyle(color: AdminColors.errorText)),
           if (items != null && items!.isEmpty)
             const Text('Aucun allergène enregistré.'),
           if (items != null)

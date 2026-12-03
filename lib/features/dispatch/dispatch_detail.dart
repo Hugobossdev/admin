@@ -14,6 +14,7 @@ import '../shell/operation_actions.dart';
 import '../shell/operation_form.dart';
 import 'dispatch_labels.dart';
 import 'driver_file_sections.dart';
+import '../../ui/admin_tokens.dart';
 
 /// Private operational details live only in this route and expire while visible.
 /// Affiche le code de retrait par groupes de 3 chiffres : « 123 456 ».
@@ -734,7 +735,7 @@ class _DispatchDetailState extends State<DispatchDetail>
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     error!,
-                    style: const TextStyle(color: Color(0xFFB42318)),
+                    style: const TextStyle(color: AdminColors.errorText),
                   ),
                 ),
               if (data != null) ...(widget.driver ? driverBody() : jobBody()),

@@ -7,44 +7,119 @@ import '../../core/live_sync.dart';
 
 import 'package:miadounou_admin/features/shell/operation_records.dart';
 
-class LiveSyncBar extends StatelessWidget {
-  const LiveSyncBar({required this.sync, super.key});
+import '../../ui/admin_tokens.dart';
+
+/// État de synchronisation replié dans la barre du haut : une seule ligne
+/// d'état, les réglages s'ouvrent au clic (ils occupaient une bande pleine
+/// largeur au-dessus de chaque page).
+class LiveSyncIndicator extends StatelessWidget {
+  const LiveSyncIndicator({
+    required this.sync,
+    this.iconOnly = false,
+    super.key,
+  });
   final AdminLiveSync sync;
+  final bool iconOnly;
+
+  static String _time(DateTime value) {
+    final local = value.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${two(local.hour)}:${two(local.minute)}';
+  }
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: sync,
-    builder: (context, _) => Material(
-      color: const Color(0xFFF7F8FA),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-        child: Wrap(
-          spacing: 12,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Text(
-              sync.error != null
-                  ? 'Données anciennes · ${sync.error}'
-                  : sync.syncedAt == null
-                  ? 'Connexion non vérifiée'
-                  : 'Dernière lecture vérifiée : ${sync.syncedAt!.toLocal().toString().substring(11, 19)}',
+    builder: (context, _) {
+      final syncedAt = sync.syncedAt;
+      final (IconData icon, Color color, String label) = sync.error != null
+          ? (
+              Icons.cloud_off_outlined,
+              AdminColors.warningText,
+              'Données anciennes',
+            )
+          : syncedAt == null
+          ? (Icons.sync, AdminColors.muted, 'Connexion…')
+          : !sync.enabled
+          ? (
+              Icons.sync_disabled,
+              AdminColors.muted,
+              'Manuel · ${_time(syncedAt)}',
+            )
+          : (
+              Icons.cloud_done_outlined,
+              AdminColors.success,
+              'À jour · ${_time(syncedAt)}',
+            );
+      final detail = sync.error != null
+          ? 'Données anciennes · ${sync.error}'
+          : syncedAt == null
+          ? 'Connexion en cours de vérification'
+          : 'Dernière lecture vérifiée : ${_time(syncedAt)}';
+      return MenuAnchor(
+        alignmentOffset: const Offset(0, 6),
+        menuChildren: [
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    detail,
+                    style: const TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'Relecture toutes les 60 s · commandes et cuisine en temps réel',
+                    style: TextStyle(fontSize: 13, color: AdminColors.muted),
+                  ),
+                ],
+              ),
             ),
-            const Text(
-              'Relecture toutes les 60 s · commandes et cuisine en temps réel',
-            ),
-            Switch(value: sync.enabled, onChanged: sync.setEnabled),
-            Text(
-              sync.enabled
-                  ? 'Actualisation automatique'
-                  : 'Actualisation manuelle',
-            ),
-            TextButton(
-              onPressed: sync.running ? null : sync.refresh,
-              child: const Text('Actualiser les données'),
-            ),
-          ],
-        ),
-      ),
-    ),
+          ),
+          CheckboxMenuButton(
+            value: sync.enabled,
+            onChanged: (value) => sync.setEnabled(value ?? false),
+            child: const Text('Actualisation automatique'),
+          ),
+          MenuItemButton(
+            leadingIcon: const Icon(Icons.refresh, size: 20),
+            onPressed: sync.running ? null : sync.refresh,
+            child: const Text('Actualiser maintenant'),
+          ),
+        ],
+        builder: (context, menu, _) {
+          void toggle() => menu.isOpen ? menu.close() : menu.open();
+          final iconWidget = Icon(icon, size: 20, color: color);
+          return Tooltip(
+            message: detail,
+            child: iconOnly
+                ? IconButton(
+                    key: const ValueKey('live-sync'),
+                    onPressed: toggle,
+                    icon: iconWidget,
+                  )
+                : TextButton.icon(
+                    key: const ValueKey('live-sync'),
+                    onPressed: toggle,
+                    icon: iconWidget,
+                    label: Text(
+                      label,
+                      style: TextStyle(
+                        color: sync.error != null
+                            ? AdminColors.ink
+                            : AdminColors.muted,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+          );
+        },
+      );
+    },
   );
 }
 

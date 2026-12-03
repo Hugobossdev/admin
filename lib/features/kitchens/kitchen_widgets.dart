@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../../ui/admin_tokens.dart';
 
 String kitchenError(Object e) => e is AdminApiException
     ? e.message
@@ -23,7 +24,10 @@ Widget kitchenErrorText(String? error) => error == null
         padding: const EdgeInsets.symmetric(vertical: 12),
         child: Semantics(
           liveRegion: true,
-          child: Text(error, style: const TextStyle(color: Color(0xFFB42318))),
+          child: Text(
+            error,
+            style: const TextStyle(color: AdminColors.errorText),
+          ),
         ),
       );
 Widget kitchenGrid(List<Widget> children) => LayoutBuilder(

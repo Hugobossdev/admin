@@ -305,7 +305,7 @@ void main() {
       );
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(body: MutationRecoveryBanner(api: api)),
+          home: Scaffold(body: MutationRecoveryButton(api: api)),
         ),
       );
       await tester.tap(find.byKey(const ValueKey('mutation-recovery')));
@@ -343,7 +343,7 @@ void main() {
       await api.mutations.load();
       await tester.pumpWidget(
         MaterialApp(
-          home: Scaffold(body: MutationRecoveryBanner(api: api)),
+          home: Scaffold(body: MutationRecoveryButton(api: api)),
         ),
       );
       await tester.tap(find.byKey(const ValueKey('mutation-recovery')));

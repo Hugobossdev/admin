@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/admin_api.dart';
 import 'order_detail_view.dart';
 import 'order_vocabulary.dart';
+import '../../../ui/admin_tokens.dart';
 
 /// Incidents d'une commande : liste, déclaration, prise en charge, résolution
 /// (action corrective obligatoire), clôture. Les droits et le cycle de vie sont
@@ -58,7 +59,7 @@ class OrderIncidentsPanel extends StatelessWidget {
                 const Icon(
                   Icons.report_problem_outlined,
                   size: 18,
-                  color: Color(0xFFF45D3B),
+                  color: AdminColors.brand,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -83,7 +84,7 @@ class OrderIncidentsPanel extends StatelessWidget {
             if (incidents.isEmpty)
               const Text(
                 'Aucun incident sur cette commande.',
-                style: TextStyle(color: Color(0xFF667085)),
+                style: TextStyle(color: AdminColors.muted),
               ),
             for (final incident in incidents) ...[
               const Divider(height: 18),
@@ -216,7 +217,7 @@ class _IncidentTile extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           meta,
-          style: const TextStyle(color: Color(0xFF667085), fontSize: 12),
+          style: const TextStyle(color: AdminColors.muted, fontSize: 12),
         ),
         if (incident.correctiveAction != null) ...[
           const SizedBox(height: 4),
@@ -296,7 +297,7 @@ class _DeclareIncidentDialogState extends State<_DeclareIncidentDialog> {
             decoration: const InputDecoration(labelText: 'Description'),
           ),
           if (error != null)
-            Text(error!, style: const TextStyle(color: Color(0xFFD94A55))),
+            Text(error!, style: const TextStyle(color: AdminColors.error)),
         ],
       ),
     ),
@@ -353,7 +354,7 @@ class _ResolveIncidentDialogState extends State<_ResolveIncidentDialog> {
             ),
           ),
           if (error != null)
-            Text(error!, style: const TextStyle(color: Color(0xFFD94A55))),
+            Text(error!, style: const TextStyle(color: AdminColors.error)),
         ],
       ),
     ),
@@ -495,7 +496,7 @@ class _IncidentsBoardState extends State<IncidentsBoard> {
             padding: const EdgeInsets.only(top: 8),
             child: Text(
               error!,
-              style: const TextStyle(color: Color(0xFFD94A55)),
+              style: const TextStyle(color: AdminColors.error),
             ),
           ),
         if (p != null && p.items.isEmpty && !loading)
@@ -503,7 +504,7 @@ class _IncidentsBoardState extends State<IncidentsBoard> {
             padding: EdgeInsets.symmetric(vertical: 24),
             child: Text(
               'Aucun incident pour ce filtre.',
-              style: TextStyle(color: Color(0xFF667085)),
+              style: TextStyle(color: AdminColors.muted),
             ),
           ),
         for (final incident in p?.items ?? const <AdminOrderIncident>[]) ...[

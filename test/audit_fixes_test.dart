@@ -135,9 +135,13 @@ void main() {
     addTearDown(sync.dispose);
     await tester.pumpWidget(
       MaterialApp(
-        home: Scaffold(body: LiveSyncBar(sync: sync)),
+        home: Scaffold(
+          body: Center(child: LiveSyncIndicator(sync: sync)),
+        ),
       ),
     );
+    await tester.tap(find.byKey(const ValueKey('live-sync')));
+    await tester.pumpAndSettle();
     expect(find.textContaining('sans abonnement WebSocket'), findsNothing);
     expect(find.textContaining('60 s'), findsOneWidget);
   });

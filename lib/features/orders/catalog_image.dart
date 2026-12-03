@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../../ui/admin_tokens.dart';
 
 /// Taille maximale acceptée par le Core API (`CatalogUploadDto`).
 const catalogImageMaxBytes = 5242880;
@@ -208,7 +209,7 @@ class _CatalogImageState extends State<CatalogImage> {
   Widget build(BuildContext context) {
     final fallback =
         widget.fallback ??
-        const Icon(Icons.broken_image_outlined, color: Color(0xFF98A2B3));
+        const Icon(Icons.broken_image_outlined, color: AdminColors.subtle);
     return SizedBox(
       width: widget.size ?? double.infinity,
       height: widget.height ?? widget.size,

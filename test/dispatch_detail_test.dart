@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/features/dispatch/dispatch_detail.dart';
+import 'package:miadounou_admin/features/dispatch/dispatch_labels.dart';
 import 'package:miadounou_admin/features/orders/management/order_vocabulary.dart'
     show formatDateTime;
 import 'package:miadounou_admin/features/shell/operation_actions.dart';
@@ -510,6 +511,44 @@ void main() {
         isNotEmpty,
       );
       await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  test(
+    'ligne de mission : livreur nommé, attente, cuisine, repli sans champs',
+    () {
+      final now = DateTime(2026, 12, 3, 12, 30);
+      final row = {
+        'orderId': 'fbd188d7-0000-4000-8000-000000000001',
+        'status': 'OFFERED',
+        'driverId': '3c379e3f-0000-4000-8000-000000000002',
+        'driverName': 'Koffi A.',
+        'district': 'Cocody',
+        'productionStatus': 'PREPARING',
+        'estimatedReadyAt': DateTime(2026, 12, 3, 12, 45).toIso8601String(),
+        'createdAt': DateTime(2026, 12, 3, 12, 8).toIso8601String(),
+      };
+      expect(missionValue('driverId', row, now), 'Koffi A.');
+      expect(missionValue('district', row, now), 'Cocody');
+      expect(
+        missionValue('productionStatus', row, now),
+        'En préparation · vers 12:45',
+      );
+      expect(missionValue('createdAt', row, now), '22 min · depuis 12:08');
+      expect(missionValue('orderId', row, now), '#FBD188D7');
+      expect(
+        missionValue('createdAt', {
+          ...row,
+          'createdAt': DateTime(2026, 11, 17, 20, 58).toIso8601String(),
+        }, now),
+        '15 j · depuis le 17/11',
+      );
+      // API pas encore à jour : identifiant court, tirets, jamais d'erreur.
+      final old = {'driverId': null, 'status': 'UNASSIGNED', 'createdAt': 'x'};
+      expect(missionValue('driverId', old, now), 'Non attribuée');
+      expect(missionValue('district', old, now), '—');
+      expect(missionValue('productionStatus', old, now), '—');
+      expect(missionValue('createdAt', old, now), '—');
     },
   );
 }

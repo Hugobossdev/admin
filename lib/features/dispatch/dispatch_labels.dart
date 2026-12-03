@@ -83,3 +83,45 @@ String candidateReason(Map<String, dynamic> row, {bool offer = false}) {
       ? ' · ${row['city'] ?? ''}'
       : ' · ${reasons.join(', ')}';
 }
+
+/// Cellule d'une ligne de mission : nom du livreur, état cuisine et attente
+/// lisibles sans ouvrir la mission. Les anciennes réponses (sans ces champs)
+/// retombent sur l'identifiant ou « — ».
+String missionValue(String key, Map<String, dynamic> row, DateTime now) {
+  String time(DateTime t) =>
+      '${t.toLocal().hour.toString().padLeft(2, '0')}:${t.toLocal().minute.toString().padLeft(2, '0')}';
+  switch (key) {
+    case 'driverId':
+      return row['driverName'] is String
+          ? row['driverName'] as String
+          : row['driverId'] == null
+          ? 'Non attribuée'
+          : dispatchLabel(row['driverId']);
+    case 'district':
+      return row['district'] is String && (row['district'] as String).isNotEmpty
+          ? row['district'] as String
+          : '—';
+    case 'productionStatus':
+      final status = row['productionStatus'];
+      if (status == null) return '—';
+      final eta = DateTime.tryParse('${row['estimatedReadyAt']}');
+      return ['QUEUED', 'PREPARING'].contains(status) && eta != null
+          ? '${dispatchLabel(status)} · vers ${time(eta)}'
+          : dispatchLabel(status);
+    case 'createdAt':
+      final created = DateTime.tryParse('${row['createdAt']}');
+      if (created == null) return '—';
+      if (['DELIVERED', 'FAILED'].contains(row['status'])) return time(created);
+      final minutes = now.difference(created).inMinutes;
+      if (minutes >= 24 * 60) {
+        // Au-delà d'un jour, l'heure seule tromperait : on donne la date.
+        final local = created.toLocal();
+        return '${minutes ~/ (24 * 60)} j · depuis le ${local.day.toString().padLeft(2, '0')}/${local.month.toString().padLeft(2, '0')}';
+      }
+      final wait = minutes < 60
+          ? '$minutes min'
+          : '${minutes ~/ 60} h ${(minutes % 60).toString().padLeft(2, '0')}';
+      return '$wait · depuis ${time(created)}';
+  }
+  return dispatchLabel(row[key]);
+}

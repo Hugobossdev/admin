@@ -55,6 +55,7 @@ class AdminDashboardOrder {
     required this.total,
     required this.createdAt,
     required this.status,
+    this.operationalStatus = '',
   });
 
   final String id;
@@ -63,6 +64,9 @@ class AdminDashboardOrder {
   final int total;
   final DateTime? createdAt;
   final String status;
+
+  /// Statut opérationnel calculé par le serveur ; vide si l'API ne l'envoie pas.
+  final String operationalStatus;
 
   factory AdminDashboardOrder.fromJson(Map<String, dynamic> json) {
     final customerJson = json['customer'];
@@ -76,6 +80,7 @@ class AdminDashboardOrder {
       total: _int(json['total']),
       createdAt: DateTime.tryParse(_string(json['createdAt'])),
       status: _string(json['status'], fallback: 'CREATED'),
+      operationalStatus: _string(json['operationalStatus']),
     );
   }
 }

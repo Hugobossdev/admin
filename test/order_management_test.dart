@@ -753,6 +753,43 @@ void main() {
     },
   );
 
+  testWidgets('téléphone : les filtres passent dans une feuille « Filtres »', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final api = apiFor((request) async {
+      if (request.url.path.endsWith('/admin/orders/drivers')) {
+        return ok({'items': []});
+      }
+      return ok({
+        'items': [orderJson(operational: 'pending_confirmation')],
+        'total': 1,
+      });
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: adminTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(child: RemoteOrdersPage(api: api)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Période'), findsNothing);
+    expect(find.text('Client Test'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('orders-filters')));
+    await tester.pumpAndSettle();
+    expect(find.text('Période'), findsOneWidget);
+    expect(find.text('Voir 1 commande'), findsOneWidget);
+    await tester.tap(find.text('Voir 1 commande'));
+    await tester.pumpAndSettle();
+    expect(find.text('Période'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   test('ETA parsing keeps planned times apart from the live estimate', () {
     final eta = AdminOrderEta.fromJson({
       'planned': {

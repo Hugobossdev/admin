@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:miadounou_admin/core/kitchen_scope.dart';
 
+import '../../ui/admin_tokens.dart';
+
 /// Nom sans le préfixe de marque commun (« Miadounou Express — Hôtel Kanty » → « Hôtel Kanty ») :
 /// les noms complets se ressemblaient et devenaient indistinguables une fois tronqués.
 String kitchenShortName(String name) => name
@@ -43,7 +45,7 @@ class KitchenSelector extends StatelessWidget {
               hint: const Text('Choisir la cuisine'),
               style: const TextStyle(
                 fontSize: 12,
-                color: Color(0xFF344054),
+                color: AdminColors.ink,
                 fontWeight: FontWeight.w700,
               ),
               items: [

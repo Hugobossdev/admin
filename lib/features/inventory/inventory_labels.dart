@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../ui/admin_tokens.dart';
+
 String inventoryStatusLabel(Object? status) => switch (status) {
   'OPEN' => 'En comptage',
   'SUBMITTED' => 'À valider',
@@ -9,10 +11,10 @@ String inventoryStatusLabel(Object? status) => switch (status) {
 };
 
 Color inventoryStatusColor(Object? status) => switch (status) {
-  'OPEN' => const Color(0xFF2583D8),
-  'SUBMITTED' => const Color(0xFFB7791F),
-  'VALIDATED' => const Color(0xFF16865D),
-  _ => const Color(0xFF667085),
+  'OPEN' => AdminColors.info,
+  'SUBMITTED' => AdminColors.warning,
+  'VALIDATED' => AdminColors.success,
+  _ => AdminColors.muted,
 };
 
 String inventoryScopeLabel(Object? scope) => switch (scope) {
@@ -54,8 +56,8 @@ String varianceLabel(int? variance) {
 }
 
 Color varianceColor(int? variance) {
-  if (variance == null || variance == 0) return const Color(0xFF667085);
-  return variance < 0 ? const Color(0xFFD94A55) : const Color(0xFF2583D8);
+  if (variance == null || variance == 0) return AdminColors.muted;
+  return variance < 0 ? AdminColors.error : AdminColors.info;
 }
 
 String inventoryDate(Object? value) {
@@ -82,7 +84,7 @@ class InventoryPill extends StatelessWidget {
       style: TextStyle(
         fontSize: 11,
         fontWeight: FontWeight.w700,
-        color: Color.lerp(color, const Color(0xFF1D2430), .45),
+        color: Color.lerp(color, AdminColors.ink, .45),
       ),
     ),
   );

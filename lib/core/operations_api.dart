@@ -47,11 +47,14 @@ const operationResources = <int, List<AdminResource>>{
       'Missions',
       '/admin/dispatch/jobs',
       'dispatch.read',
+      // Ce qu'un répartiteur trie d'un coup d'œil ; la rémunération reste dans la mission.
       {
         'orderId': 'Commande',
         'status': 'Livraison',
+        'productionStatus': 'Cuisine',
+        'createdAt': 'En attente',
+        'district': 'Zone',
         'driverId': 'Livreur',
-        'fee': 'Rémunération prévue (XOF)',
       },
       offset: true,
       search: false,

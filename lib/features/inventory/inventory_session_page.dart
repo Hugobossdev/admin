@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../../core/admin_api.dart';
 import '../shell/text_prompt_dialog.dart';
 import 'inventory_labels.dart';
+import '../../ui/admin_tokens.dart';
 
 /// Détail d'un inventaire : saisie, écarts, soumission et validation.
 class InventorySessionPage extends StatefulWidget {
@@ -187,7 +188,7 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
             const SizedBox(height: 6),
             Text(
               '${d['kitchenName']}',
-              style: const TextStyle(color: Color(0xFF667085)),
+              style: const TextStyle(color: AdminColors.muted),
             ),
             const SizedBox(height: 10),
             Wrap(
@@ -198,33 +199,33 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
                 Text('Écarts : ${progress['withVariance']}'),
                 Text(
                   'Manque : ${progress['shortage']}',
-                  style: const TextStyle(color: Color(0xFFD94A55)),
+                  style: const TextStyle(color: AdminColors.error),
                 ),
                 Text(
                   'Surplus : ${progress['surplus']}',
-                  style: const TextStyle(color: Color(0xFF2583D8)),
+                  style: const TextStyle(color: AdminColors.info),
                 ),
               ],
             ),
             const SizedBox(height: 10),
             Text(
               'Ouvert par ${d['createdByName'] ?? 'inconnu'} le ${inventoryDate(d['createdAt'])}',
-              style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+              style: const TextStyle(fontSize: 12, color: AdminColors.muted),
             ),
             if (d['submittedAt'] != null)
               Text(
                 'Soumis par ${d['submittedByName'] ?? 'inconnu'} le ${inventoryDate(d['submittedAt'])}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: AdminColors.muted),
               ),
             if (d['validatedAt'] != null)
               Text(
                 'Validé par ${d['validatedByName'] ?? 'inconnu'} le ${inventoryDate(d['validatedAt'])} : ${d['validationReason']}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: AdminColors.muted),
               ),
             if (d['canceledAt'] != null)
               Text(
                 'Annulé par ${d['canceledByName'] ?? 'inconnu'} le ${inventoryDate(d['canceledAt'])} : ${d['cancelReason']}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: AdminColors.muted),
               ),
             const SizedBox(height: 12),
             Wrap(
@@ -333,13 +334,13 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
               children: [
                 InventoryPill(
                   'Avant : ${stockStatusLabel(line['stockStatusAtOpen'])}',
-                  const Color(0xFF667085),
+                  AdminColors.muted,
                 ),
                 InventoryPill(varianceLabel(variance), varianceColor(variance)),
                 if (line['blocked'] == true)
                   const InventoryPill(
                     'Inférieur au réservé',
-                    Color(0xFFD94A55),
+                    AdminColors.error,
                   ),
               ],
             ),
@@ -352,13 +353,16 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
               ),
               Text(
                 'Par ${line['countedByName'] ?? 'inconnu'} le ${inventoryDate(line['countedAt'])}',
-                style: const TextStyle(fontSize: 12, color: Color(0xFF667085)),
+                style: const TextStyle(fontSize: 12, color: AdminColors.muted),
               ),
             ],
             if (moved != 0 && line['appliedAt'] == null)
               Text(
                 'Le stock a bougé de $moved depuis le comptage (commandes) : ce mouvement sera conservé. Stock après validation : ${line['projectedStock']}.',
-                style: const TextStyle(fontSize: 12, color: Color(0xFFB7791F)),
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: AdminColors.warning,
+                ),
               ),
             if (line['appliedAt'] != null)
               Text(
@@ -366,7 +370,7 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF16865D),
+                  color: AdminColors.success,
                 ),
               ),
             if (canCount) ...[
@@ -426,7 +430,7 @@ class _InventorySessionPageState extends State<InventorySessionPage> {
                       children: [
                         Text(
                           error ?? 'Inventaire indisponible.',
-                          style: const TextStyle(color: Color(0xFFD94A55)),
+                          style: const TextStyle(color: AdminColors.error),
                         ),
                         TextButton(
                           onPressed: load,
@@ -502,7 +506,7 @@ class StockMovementTile extends StatelessWidget {
         children: [
           InventoryPill(
             movementKindLabel(item['kind']),
-            attributed ? const Color(0xFF2583D8) : const Color(0xFFD94A55),
+            attributed ? AdminColors.info : AdminColors.error,
           ),
           if (showProduct)
             Text(

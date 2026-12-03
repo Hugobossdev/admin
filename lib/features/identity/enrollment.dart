@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/admin_api.dart';
 import '../../core/admin_security_api.dart';
+import '../../ui/admin_tokens.dart';
 
 String securityError(Object error) => error is AdminApiException
     ? error.message
@@ -209,7 +210,7 @@ class _AdminEnrollmentPageState extends State<AdminEnrollmentPage> {
                         const Icon(
                           Icons.check_circle_outline,
                           size: 40,
-                          color: Color(0xFF16865D),
+                          color: AdminColors.success,
                         ),
                         const SizedBox(height: 16),
                         const Text(

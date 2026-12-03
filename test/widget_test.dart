@@ -141,6 +141,9 @@ void main() {
     expect(assignedOrder.driver, 'Kossi Amouzou');
     expect(assignedOrder.status, OrderStatus.delivering);
 
+    // Entrée sous la ligne de flottaison depuis la sidebar en sections.
+    await tester.ensureVisible(find.text('Livreurs', skipOffstage: false));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Livreurs'));
     await tester.pumpAndSettle();
     expect(find.text('Livreurs & conformité'), findsOneWidget);
@@ -158,6 +161,9 @@ void main() {
       isTrue,
     );
 
+    // Entrée sous la ligne de flottaison depuis la sidebar en sections.
+    await tester.ensureVisible(find.text('Finances', skipOffstage: false));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Finances'));
     await tester.pumpAndSettle();
     expect(find.text('Opérations à traiter'), findsOneWidget);
@@ -191,6 +197,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      // Entrée sous la ligne de flottaison depuis la sidebar en sections.
+      await tester.ensureVisible(find.text('Clients', skipOffstage: false));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Clients'));
       await tester.pumpAndSettle();
       expect(find.text('Clients & CRM'), findsOneWidget);
@@ -202,6 +211,9 @@ void main() {
 
       // Le menu est paresseux : il faut le faire défiler pour construire cette entrée.
       await tester.drag(find.byType(ListView).first, const Offset(0, -120));
+      await tester.pumpAndSettle();
+      // Entrée sous la ligne de flottaison depuis la sidebar en sections.
+      await tester.ensureVisible(find.text('Marketing', skipOffstage: false));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Marketing'));
       await tester.pumpAndSettle();
@@ -216,7 +228,7 @@ void main() {
 
       await tester.drag(find.byType(ListView).first, const Offset(0, -500));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Personnel'));
+      await tester.ensureVisible(find.text('Personnel', skipOffstage: false));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Personnel'));
       await tester.pumpAndSettle();
@@ -225,7 +237,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(store.pendingStaffInvites, 0);
 
-      await tester.ensureVisible(find.text('Rapports'));
+      await tester.ensureVisible(find.text('Rapports', skipOffstage: false));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Rapports'));
       await tester.pumpAndSettle();
@@ -254,6 +266,11 @@ void main() {
 
     await tester.drag(find.byType(ListView).first, const Offset(0, -500));
     await tester.pumpAndSettle();
+    // Entrée sous la ligne de flottaison depuis la sidebar en sections.
+    await tester.ensureVisible(
+      find.text('Audit & sécurité', skipOffstage: false),
+    );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Audit & sécurité'));
     await tester.pumpAndSettle();
     expect(find.text('Audit & sécurité'), findsAtLeastNWidgets(1));
@@ -264,6 +281,9 @@ void main() {
     expect(store.auditLogs.length, beforeAudit + 1);
     expect(find.text('Notifications modifiées'), findsOneWidget);
 
+    // Entrée sous la ligne de flottaison depuis la sidebar en sections.
+    await tester.ensureVisible(find.text('Paramètres', skipOffstage: false));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Paramètres'));
     await tester.pumpAndSettle();
     expect(find.text('Accès et périmètre'), findsOneWidget);

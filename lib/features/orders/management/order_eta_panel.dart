@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/admin_api.dart';
 import 'order_vocabulary.dart';
+import '../../../ui/admin_tokens.dart';
 
 /// Heures prévues (cuisine + délai de zone) et arrivée en direct.
 /// L'arrivée en direct n'est calculée qu'à la demande : elle consomme un appel
@@ -81,7 +82,7 @@ class _OrderEtaPanelState extends State<OrderEtaPanel> {
       children: [
         SizedBox(
           width: 150,
-          child: Text(label, style: const TextStyle(color: Color(0xFF667085))),
+          child: Text(label, style: const TextStyle(color: AdminColors.muted)),
         ),
         Expanded(child: Text(value)),
       ],

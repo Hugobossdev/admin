@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../../ui/admin_tokens.dart';
 
 /// Ruptures d'options pour la cuisine (permission `catalog.availability`) :
 /// seule la disponibilité de chaque option change. Le serveur refuse une
@@ -70,14 +71,14 @@ class _OptionAvailabilityDialogState extends State<OptionAvailabilityDialog> {
           children: [
             const Text(
               'Une option désactivée n’est plus proposée aux clients. Une option par défaut perd ce statut pendant la rupture et le retrouve à sa remise en vente si la configuration le permet encore.',
-              style: TextStyle(color: Color(0xFF667085)),
+              style: TextStyle(color: AdminColors.muted),
             ),
             if (error != null)
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Text(
                   error!,
-                  style: const TextStyle(color: Color(0xFFB42318)),
+                  style: const TextStyle(color: AdminColors.errorText),
                 ),
               ),
             if (groups.isEmpty)

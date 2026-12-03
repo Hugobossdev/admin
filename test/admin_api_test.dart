@@ -62,6 +62,7 @@ void main() {
               'id': 'order-1',
               'createdAt': '2026-10-13T10:30:00.000Z',
               'status': 'FULFILLING',
+              'operationalStatus': 'in_delivery',
               'total': 8500,
               'items': [
                 {'name': 'Poulet braisé', 'quantity': 1},
@@ -79,6 +80,7 @@ void main() {
     expect(dashboard.grossRevenue, 85000);
     expect(dashboard.recentOrders.single.customer, 'Afi Kossi');
     expect(dashboard.recentOrders.single.items, 'Poulet braisé × 1');
+    expect(dashboard.recentOrders.single.operationalStatus, 'in_delivery');
   });
 
   test('sends the administrative login contract', () async {

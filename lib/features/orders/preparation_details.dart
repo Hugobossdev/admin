@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:miadounou_admin/core/money.dart';
 import 'package:miadounou_admin/core/order_snapshot.dart';
 
+import '../../ui/admin_tokens.dart';
+
 /// Shared by order detail and the real KDS. Text remains fully accessible.
 class PreparationDetails extends StatelessWidget {
   const PreparationDetails({
@@ -79,7 +81,7 @@ class PreparationDetails extends StatelessWidget {
         if (items[index].allergens.isNotEmpty)
           Text(
             'Allergènes : ${items[index].allergens.join(', ')}',
-            style: const TextStyle(color: Color(0xFFB42318)),
+            style: const TextStyle(color: AdminColors.errorText),
           ),
       ],
       if (instructions.isNotEmpty) ...[

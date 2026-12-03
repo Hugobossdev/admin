@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 
+import '../../../ui/admin_tokens.dart';
+
 /// Vocabulaire de la gestion des commandes : libellés et couleurs des statuts
 /// opérationnels calculés par le serveur (jamais recalculés ici), motifs
 /// d'annulation, moyens de paiement et événements de chronologie.
 
-const _ink = Color(0xFF1D2430);
-const _muted = Color(0xFF667085);
-const _coral = Color(0xFFF45D3B);
-const _success = Color(0xFF16865D);
-const _warning = Color(0xFFB7791F);
-const _danger = Color(0xFFD94A55);
-const _violet = Color(0xFF6D5CE7);
-const _blue = Color(0xFF2F6FDE);
+const _ink = AdminColors.ink;
+const _muted = AdminColors.muted;
+const _coral = AdminColors.brand;
+const _success = AdminColors.success;
+const _warning = AdminColors.warning;
+const _danger = AdminColors.error;
+const _violet = AdminColors.info;
+const _blue = AdminColors.info;
 
 class OperationalStatusStyle {
   const OperationalStatusStyle(this.label, this.color, this.icon);

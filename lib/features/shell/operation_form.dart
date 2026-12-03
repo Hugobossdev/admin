@@ -6,6 +6,7 @@ import '../../core/admin_api.dart';
 import '../../core/operations_api.dart';
 import 'operation_actions.dart';
 import '../dispatch/dispatch_labels.dart';
+import '../../ui/admin_tokens.dart';
 
 /// French operator input, always interpreted in the explicitly displayed UTC zone.
 DateTime? parseFrenchOperationDate(String value) {
@@ -383,7 +384,7 @@ class _OperationDialogState extends State<OperationDialog> {
                                         helperText: field.helperText,
                                         helperMaxLines: 5,
                                         filled: true,
-                                        fillColor: const Color(0xFFF7F8FA),
+                                        fillColor: AdminColors.canvas,
                                         border: const OutlineInputBorder(),
                                       ),
                                       items: [
@@ -491,7 +492,7 @@ class _OperationDialogState extends State<OperationDialog> {
                                         : null,
                                     fillColor:
                                         marketingForm || cakeForm || stockForm
-                                        ? const Color(0xFFF7F8FA)
+                                        ? AdminColors.canvas
                                         : null,
                                     border:
                                         marketingForm || cakeForm || stockForm
@@ -500,14 +501,14 @@ class _OperationDialogState extends State<OperationDialog> {
                                     enabledBorder: cakeForm || stockForm
                                         ? const OutlineInputBorder(
                                             borderSide: BorderSide(
-                                              color: Color(0xFF667085),
+                                              color: AdminColors.muted,
                                             ),
                                           )
                                         : null,
                                     focusedBorder: cakeForm || stockForm
                                         ? const OutlineInputBorder(
                                             borderSide: BorderSide(
-                                              color: Color(0xFFAD351E),
+                                              color: AdminColors.action,
                                               width: 2,
                                             ),
                                           )
