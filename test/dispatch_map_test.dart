@@ -3,6 +3,18 @@ import 'package:miadounou_admin/core/maps/google_tile_map.dart';
 import 'package:miadounou_admin/features/dispatch/dispatch_map_panel.dart';
 
 void main() {
+  test(
+    'negative polyline steps stay valid coordinates (web-safe decoding)',
+    () {
+      // Real 45 m route in Abidjan (west longitudes); the old ~ decoding gave
+      // ~42 950° on the web.
+      final points = decodePolyline('{bn_@hbpWZ?Cr@');
+      expect(points.first.latitude, closeTo(5.3203, 1e-6));
+      expect(points.first.longitude, closeTo(-4.01973, 1e-6));
+      expect(points.last.longitude, closeTo(-4.01999, 1e-6));
+    },
+  );
+
   test('dispatch map keeps valid points and drops malformed ones', () {
     final data = DispatchMapData.fromJson({
       'kitchens': [
