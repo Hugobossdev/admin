@@ -843,7 +843,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     final balance = d.order.total - paid;
     final references = d.payments
         .map((p) => _string(p['providerReference']))
-        .where((r) => r.isNotEmpty && !r.startsWith('paydunya_creating_'))
+        .where((r) => !isTechnicalPaymentReference(r))
         .toSet();
     return _section('Paiement et montants', Icons.payments_outlined, [
       _amount('Sous-total', d.subtotal),
