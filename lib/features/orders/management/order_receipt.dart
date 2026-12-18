@@ -56,7 +56,7 @@ String orderReceiptHtml(AdminOrderDetail detail, {DateTime? printedAt}) {
   final references = detail.payments
       .map((p) => p['providerReference'])
       .whereType<String>()
-      .where((r) => r.isNotEmpty && !r.startsWith('paydunya_creating_'))
+      .where((r) => !isTechnicalPaymentReference(r))
       .toSet()
       .join(', ');
   final status = operationalStyle(order.operationalStatus).label;

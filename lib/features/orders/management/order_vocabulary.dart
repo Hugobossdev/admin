@@ -112,6 +112,14 @@ const paymentMethodLabels = {
   'mock': 'Simulation (test)',
 };
 
+/// Référence technique posée à la création d'une tentative (pas encore celle
+/// du prestataire) : à ne pas montrer à l'opérateur. Les préfixes PayDunya
+/// restent reconnus pour les paiements historiques.
+bool isTechnicalPaymentReference(String reference) =>
+    reference.isEmpty ||
+    reference.startsWith('saspay_creating_') ||
+    reference.startsWith('paydunya_creating_');
+
 const paymentChannelLabels = {
   'orange-money-ci': 'Orange Money',
   'mtn-ci': 'MTN MoMo',
