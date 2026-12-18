@@ -261,4 +261,62 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('finance lists the payment alerts to refund or check (PAY-02)', (
+    tester,
+  ) async {
+    addTearDown(() => tester.pumpWidget(const SizedBox.shrink()));
+    final api = client((request) async {
+      if (request.url.path.endsWith('/finance')) {
+        return ok(reportFixture(request.url));
+      }
+      if (request.url.path.endsWith('/finance/payment-alerts')) {
+        return ok({
+          'items': [
+            {
+              'id': 'a7f0c1d2-0000-4000-8000-000000000001',
+              'type': 'payment.orphan_paid',
+              'orderId': 'a1b2c3d4-0000-4000-8000-000000000000',
+              'paymentIntentId': 'b1b2c3d4-0000-4000-8000-000000000000',
+              'amount': 2300,
+              'environment': 'live',
+              'createdAt': '2026-12-18T10:00:00.000Z',
+            },
+            {
+              'id': 'a7f0c1d2-0000-4000-8000-000000000002',
+              'type': 'payment.reconciliation_required',
+              'orderId': 'c1b2c3d4-0000-4000-8000-000000000000',
+              'paymentIntentId': 'd1b2c3d4-0000-4000-8000-000000000000',
+              'amount': 4100,
+              'createdAt': '2026-12-18T11:00:00.000Z',
+            },
+          ],
+          'total': 2,
+          'page': 1,
+        });
+      }
+      return ok({'items': [], 'total': 0});
+    });
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: RemoteFinancePage(api: api)),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Paiements à rembourser ou à vérifier'), findsOneWidget);
+    expect(find.text('2 alerte(s) sur la période'), findsOneWidget);
+    expect(
+      find.textContaining('Paiement reçu après clôture : à rembourser'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('Paiement non vérifié : à contrôler dans SasPay'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('tentative d1b2c3d4-0000-4000-8000-000000000000'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }

@@ -184,6 +184,9 @@ const timelineLabels = {
   'payment.refund_pending': 'Remboursement demandé',
   'payment.refund_manual_confirmed': 'Remboursement confirmé manuellement',
   'payment.refunded': 'Remboursement effectué',
+  'payment.orphan_paid': 'Paiement reçu après clôture : à rembourser',
+  'payment.reconciliation_required':
+      'Paiement non vérifié : à contrôler dans SasPay',
   'delivery.return_required': 'Retour en cuisine demandé',
   'delivery.returned': 'Colis revenu en cuisine',
   'order.acceptance_late': 'Alerte : confirmation en retard',

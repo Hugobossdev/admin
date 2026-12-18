@@ -1117,6 +1117,39 @@ class AdminReconciliationPage {
       );
 }
 
+/// Argent en jeu signalé par le serveur : paiement reçu sur une tentative
+/// close (à rembourser) ou paiement SasPay invérifiable (à contrôler).
+class AdminPaymentAlert {
+  const AdminPaymentAlert({
+    required this.id,
+    required this.type,
+    required this.orderId,
+    required this.paymentIntentId,
+    required this.amount,
+    required this.createdAt,
+    this.isSandbox = false,
+  });
+
+  final String id;
+  final String type;
+  final String orderId;
+  final String paymentIntentId;
+  final int amount;
+  final DateTime? createdAt;
+  final bool isSandbox;
+
+  factory AdminPaymentAlert.fromJson(Map<String, dynamic> json) =>
+      AdminPaymentAlert(
+        id: _string(json['id']),
+        type: _string(json['type']),
+        orderId: _string(json['orderId']),
+        paymentIntentId: _string(json['paymentIntentId']),
+        amount: _int(json['amount']),
+        createdAt: DateTime.tryParse(_string(json['createdAt'])),
+        isSandbox: json['environment'] == 'test',
+      );
+}
+
 class AdminCategoryRecord {
   const AdminCategoryRecord({
     required this.id,
@@ -2075,6 +2108,29 @@ class AdminApiClient {
     return AdminReconciliationPage.fromJson(payload);
   }
 
+  /// Toutes les alertes paiement de la période (pages collectées).
+  Future<List<AdminPaymentAlert>> fetchPaymentAlerts({
+    String? kitchenId,
+    String? from,
+    String? to,
+  }) async {
+    final payload = await _collection(
+      _withQuery(
+        '/admin/finance/payment-alerts',
+        _periodQuery(kitchenId: kitchenId, from: from, to: to),
+      ),
+      authenticated: true,
+    );
+    if (payload is! Map<String, dynamic>) {
+      throw const AdminApiException(
+        502,
+        'INVALID_RESPONSE',
+        'Alertes paiement invalides.',
+      );
+    }
+    return _mapItems(payload['items'], AdminPaymentAlert.fromJson);
+  }
+
   Future<AdminKdsPage> fetchKdsTickets({
     String? status,
     String? search,
@@ -3023,6 +3079,7 @@ class AdminFinanceController extends AdminKitchenController {
   List<AdminPaymentRecord> payments = const [];
   List<AdminRefundRecord> refunds = const [];
   List<AdminReconciliationRecord> reconciliation = const [];
+  List<AdminPaymentAlert> paymentAlerts = const [];
   @override
   bool loading = false;
   String? error;
@@ -3043,6 +3100,7 @@ class AdminFinanceController extends AdminKitchenController {
     payments = const [];
     refunds = const [];
     reconciliation = const [];
+    paymentAlerts = const [];
   }
 
   Future<void> goToPage(AdminListQuery query, int page) async {
@@ -3131,6 +3189,11 @@ class AdminFinanceController extends AdminKitchenController {
           from: retainedFrom,
           to: retainedTo,
         ),
+        api.fetchPaymentAlerts(
+          kitchenId: kitchenId,
+          from: retainedFrom,
+          to: retainedTo,
+        ),
       ]);
       if (!isCurrentLoad(loadId) || selection.revision != periodRevision) {
         return;
@@ -3151,6 +3214,7 @@ class AdminFinanceController extends AdminKitchenController {
       payments = (result[0] as AdminPaymentsPage).items;
       refunds = (result[1] as AdminRefundsPage).items;
       reconciliation = (result[2] as AdminReconciliationPage).items;
+      paymentAlerts = result[3] as List<AdminPaymentAlert>;
     } catch (exception) {
       if (!isCurrentLoad(loadId) || selection.revision != periodRevision) {
         return;
@@ -3699,6 +3763,7 @@ bool _acceptsKitchenFilter(String path) {
     'refunds',
     'finance',
     'finance/reconciliation',
+    'finance/payment-alerts',
     'dispatch/jobs',
     'incidents',
     'purchase-orders',
