@@ -174,6 +174,14 @@ void main() {
     );
   });
 
+  test('téléphone masqué ou absent (profil sans customers.pii) : lu sans plantage', () {
+    final masked = orderJson()..['customer'] = {'displayName': 'Client Test', 'phone': '••••••01'};
+    expect(AdminOrderDetail.fromJson(masked).customerPhone, '••••••01');
+    final absent = orderJson()..['customer'] = {'displayName': 'Client Test', 'phone': null};
+    expect(AdminOrderDetail.fromJson(absent).customerPhone, '');
+    expect(AdminOrderRecord.fromJson(absent).customerPhone, '');
+  });
+
   test('detail exposes server-computed actions without recomputing them', () {
     final detail = AdminOrderDetail.fromJson(orderJson());
     expect(detail.can('accept'), true);
