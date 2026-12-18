@@ -17933,6 +17933,14 @@
           "instructions": {
             "type": "string",
             "nullable": true
+          },
+          "paymentEnvironment": {
+            "type": "string",
+            "enum": [
+              "test",
+              "live"
+            ],
+            "description": "Environnement SasPay du paiement ; test = aucun débit réel."
           }
         },
         "required": [

@@ -820,7 +820,11 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       const SizedBox(height: 8),
       _field(
         'Moyen',
-        paymentMethodLabel(d.paymentMethod, channel: d.order.paymentChannel),
+        paymentMethodLabel(
+          d.paymentMethod,
+          channel: d.order.paymentChannel,
+          sandbox: d.order.isSandbox,
+        ),
       ),
       Row(
         children: [

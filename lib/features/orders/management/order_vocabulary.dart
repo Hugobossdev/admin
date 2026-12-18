@@ -107,6 +107,7 @@ const cancelReasons = {
 
 const paymentMethodLabels = {
   'paydunya': 'Mobile Money · PayDunya',
+  'saspay': 'Mobile Money · SasPay',
   'cash': 'Paiement à la livraison',
   'mock': 'Simulation (test)',
 };
@@ -119,13 +120,19 @@ const paymentChannelLabels = {
   'card': 'Carte bancaire',
 };
 
-/// « Orange Money · PayDunya » quand le client a choisi un canal ; sinon le moyen seul.
-String paymentMethodLabel(String method, {String channel = ''}) {
+/// « Orange Money · SasPay » quand le client a choisi un canal ; sinon le moyen seul.
+/// `sandbox` ajoute « (test) » : paiement de test, aucun débit réel.
+String paymentMethodLabel(
+  String method, {
+  String channel = '',
+  bool sandbox = false,
+}) {
   final channelLabel = paymentChannelLabels[channel];
-  if (method == 'paydunya' && channelLabel != null) {
-    return '$channelLabel · PayDunya';
-  }
-  return paymentMethodLabels[method] ?? (method.isEmpty ? '—' : method);
+  final base =
+      channelLabel != null && (method == 'paydunya' || method == 'saspay')
+      ? '$channelLabel · ${method == 'saspay' ? 'SasPay' : 'PayDunya'}'
+      : paymentMethodLabels[method] ?? (method.isEmpty ? '—' : method);
+  return sandbox ? '$base (test)' : base;
 }
 
 const paymentStatusLabels = {

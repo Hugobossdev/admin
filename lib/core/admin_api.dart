@@ -556,6 +556,7 @@ class AdminOrderRecord {
     this.operationalStatus = '',
     this.paymentMethod = '',
     this.paymentChannel = '',
+    this.isSandbox = false,
     this.customerPhone = '',
     this.driverName,
     this.estimatedReadyAt,
@@ -578,6 +579,9 @@ class AdminOrderRecord {
 
   /// Dernier canal tenté (orange-money-ci, mtn-ci, moov-ci, wave-ci, card), affichage.
   final String paymentChannel;
+
+  /// Paiement de test (SasPay sandbox) : aucun argent réel, signalé par le serveur.
+  final bool isSandbox;
   final String customerPhone;
   final String? driverName;
   final String? kitchenId;
@@ -611,6 +615,7 @@ class AdminOrderRecord {
       operationalStatus: _string(json['operationalStatus']),
       paymentMethod: _string(json['paymentMethod']),
       paymentChannel: _string(json['paymentChannel']),
+      isSandbox: json['paymentEnvironment'] == 'test',
       customerPhone: customerJson is Map<String, dynamic>
           ? _string(customerJson['phone'])
           : '',
@@ -966,7 +971,7 @@ class AdminPaymentRecord {
         providerReference: _string(json['providerReference']),
         createdAt: DateTime.tryParse(_string(json['createdAt'])),
         isSandbox:
-            json['provider'] == 'paydunya' &&
+            ['paydunya', 'saspay'].contains(json['provider']) &&
             json['providerPayload'] is Map &&
             (json['providerPayload'] as Map)['mode'] == 'test',
       );
@@ -1285,6 +1290,7 @@ class AdminKdsTicket {
     required this.items,
     required this.instructions,
     required this.productionStatus,
+    this.isSandbox = false,
     this.orderedItems = const [],
     this.version = 1,
     this.priority = 0,
@@ -1325,6 +1331,9 @@ class AdminKdsTicket {
   final String items;
   final String instructions;
   final String productionStatus;
+
+  /// Commande réglée en sandbox : à préparer pour un test, pas pour un client payant.
+  final bool isSandbox;
   final List<AdminOrderedItem> orderedItems;
 
   factory AdminKdsTicket.fromJson(Map<String, dynamic> json) {
@@ -1347,6 +1356,7 @@ class AdminKdsTicket {
       items: _formatItems(orderJson['items']),
       orderedItems: orderedSnapshot(orderJson['items']),
       instructions: _string(orderJson['instructions']),
+      isSandbox: orderJson['paymentEnvironment'] == 'test',
       productionStatus: _string(
         orderJson['productionStatus'],
         fallback: 'QUEUED',
