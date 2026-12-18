@@ -1982,6 +1982,55 @@
         ]
       }
     },
+    "/api/v1/admin/orders/{id}/reset-delivery-proof": {
+      "post": {
+        "operationId": "OrderIncidentsController_resetDeliveryProof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnReceivedDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OrderIncidents"
+        ]
+      }
+    },
     "/api/v1/admin/express/overview": {
       "get": {
         "operationId": "ExpressAdminController_overview",

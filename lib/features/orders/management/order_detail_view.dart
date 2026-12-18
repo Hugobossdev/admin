@@ -230,6 +230,35 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     );
   }
 
+  Future<void> _resetProof() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Réinitialiser le code de remise'),
+        content: const Text(
+          'Remet à zéro les essais du livreur. Le code actuel du client '
+          'reste valable ; le client peut aussi en demander un nouveau.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('reset-proof-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Réinitialiser'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _run(
+      'Essais du code de remise remis à zéro.',
+      () => widget.api.resetDeliveryProof(widget.orderId),
+    );
+  }
+
   void _print(AdminOrderDetail d) {
     final printed = printHtml(orderReceiptHtml(d));
     if (!printed) {
@@ -583,6 +612,15 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         onPressed: on ? () => _returnReceived(d) : null,
         icon: const Icon(Icons.assignment_return_outlined),
         label: const Text('Colis revenu en cuisine'),
+      ),
+    );
+    add(
+      'reset_proof',
+      (on) => OutlinedButton.icon(
+        key: const Key('order-reset-proof'),
+        onPressed: on ? _resetProof : null,
+        icon: const Icon(Icons.lock_reset_outlined),
+        label: const Text('Réinitialiser le code de remise'),
       ),
     );
     add(
