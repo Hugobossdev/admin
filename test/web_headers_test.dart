@@ -9,5 +9,10 @@ void main() {
     expect(headers, contains('X-Frame-Options: DENY'));
     expect(headers, contains("default-src 'self'"));
     expect(headers, contains("'wasm-unsafe-eval'"));
+    // index.html n'a aucun script en ligne (flutter_bootstrap.js est un fichier).
+    final script = RegExp(r"script-src ([^;]*)").firstMatch(headers)!.group(1)!;
+    expect(script, isNot(contains("'unsafe-inline'")));
+    // Une clé de tuiles restreinte par référent doit rester utilisable.
+    expect(headers, contains('Referrer-Policy: strict-origin-when-cross-origin'));
   });
 }
