@@ -24022,6 +24022,17 @@
           "confirmationAvailable": {
             "type": "boolean"
           },
+          "deletionScheduledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Anonymisation automatique planifiée (demande + 30 jours) ; null une fois faite ou pour une demande antérieure."
+          },
+          "anonymizedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "reviewedAt": {
             "type": "string",
             "nullable": true
@@ -24031,6 +24042,8 @@
           "stage",
           "effectiveDeletion",
           "confirmationAvailable",
+          "deletionScheduledAt",
+          "anonymizedAt",
           "reviewedAt"
         ]
       },
