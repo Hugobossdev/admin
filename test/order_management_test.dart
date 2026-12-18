@@ -174,6 +174,14 @@ void main() {
     );
   });
 
+  test('téléphone masqué ou absent (profil sans customers.pii) : lu sans plantage', () {
+    final masked = orderJson()..['customer'] = {'displayName': 'Client Test', 'phone': '••••••01'};
+    expect(AdminOrderDetail.fromJson(masked).customerPhone, '••••••01');
+    final absent = orderJson()..['customer'] = {'displayName': 'Client Test', 'phone': null};
+    expect(AdminOrderDetail.fromJson(absent).customerPhone, '');
+    expect(AdminOrderRecord.fromJson(absent).customerPhone, '');
+  });
+
   test('detail exposes server-computed actions without recomputing them', () {
     final detail = AdminOrderDetail.fromJson(orderJson());
     expect(detail.can('accept'), true);
@@ -749,6 +757,69 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('order-return-received')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'ORD-04 : « Réinitialiser le code de remise » n\'apparaît que si le serveur l\'autorise et appelle la route dédiée',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var reset = false;
+      final api = apiFor((request) async {
+        final path = request.url.path;
+        if (request.method == 'POST' &&
+            path.endsWith('/reset-delivery-proof')) {
+          reset = true;
+          return ok({'orderId': orderId, 'attemptsRemaining': 5});
+        }
+        if (path.endsWith('/admin/orders/drivers')) return ok({'items': []});
+        if (path.endsWith('/admin/orders/$orderId')) {
+          return ok({
+            ...orderJson(
+              operational: 'delivery',
+              actions: [
+                {'action': 'reset_proof', 'allowed': true},
+              ],
+            ),
+            'status': 'FULFILLING',
+            'deliveryStatus': 'ARRIVED',
+          });
+        }
+        if (path.endsWith('/eta')) {
+          return ok({
+            'planned': {},
+            'live': {'state': 'NOT_IN_DELIVERY'},
+          });
+        }
+        return ok({
+          'items': [orderJson(operational: 'delivery')],
+          'total': 1,
+        });
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: adminTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(child: RemoteOrdersPage(api: api)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Client Test'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('order-reset-proof')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('reset-proof-confirm')));
+      await tester.pumpAndSettle();
+      expect(reset, true);
+      expect(
+        find.text('Essais du code de remise remis à zéro.'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     },
   );

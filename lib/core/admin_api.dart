@@ -1974,6 +1974,15 @@ class AdminApiClient {
     idempotencyKey: newMutationKey(),
   );
 
+  /// Support : remet à zéro les essais du code de remise (verrou après 5 essais).
+  Future<dynamic> resetDeliveryProof(String orderId, {String note = ''}) =>
+      post(
+        '/admin/orders/$orderId/reset-delivery-proof',
+        body: {if (note.trim().isNotEmpty) 'note': note.trim()},
+        authenticated: true,
+        idempotencyKey: newMutationKey(),
+      );
+
   Future<AdminOrderEta> fetchOrderEta(
     String orderId, {
     bool live = false,
