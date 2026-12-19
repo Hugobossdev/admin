@@ -7003,6 +7003,8 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                     style: TextStyle(color: AdminColors.muted, fontSize: 12),
                   ),
                   const SizedBox(height: 18),
+                  _paymentAlertsCard(),
+                  const SizedBox(height: 18),
                   _reconciliationCard(),
                   const SizedBox(height: 18),
                   _paymentsCard(),
@@ -7060,6 +7062,65 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
       ),
     ],
   );
+
+  /// Argent en jeu signalé par le serveur : à rembourser ou à contrôler.
+  Widget _paymentAlertsCard() {
+    final alerts = controller.paymentAlerts;
+    return Card(
+      key: const ValueKey('finance-payment-alerts'),
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Paiements à rembourser ou à vérifier',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                  ),
+                ),
+                Text(
+                  '${alerts.length} alerte(s) sur la période',
+                  style: TextStyle(
+                    color: alerts.isEmpty
+                        ? AdminColors.success
+                        : AdminColors.error,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            if (alerts.isEmpty)
+              const EmptyState(
+                icon: Icons.verified_outlined,
+                message: 'Aucun paiement à rembourser ou à vérifier.',
+              ),
+            for (final alert in alerts)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                onTap: () => _openOrder(alert.orderId),
+                leading: const Icon(
+                  Icons.warning_amber_outlined,
+                  color: AdminColors.error,
+                ),
+                title: Text(
+                  '${formatXof(alert.amount)} · ${timelineLabels[alert.type] ?? alert.type}',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                // L'identifiant complet de la tentative se retrouve dans SasPay (metadata.paymentIntentId).
+                subtitle: Text(
+                  '${shortenIds(alert.orderId)} · tentative ${alert.paymentIntentId} · ${formatDateTime(alert.createdAt)}'
+                  '${alert.isSandbox ? ' · test (aucun débit réel)' : ''}',
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 
   Widget _reconciliationCard() {
     final issues = controller.reconciliation

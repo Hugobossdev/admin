@@ -556,6 +556,7 @@ class AdminOrderRecord {
     this.operationalStatus = '',
     this.paymentMethod = '',
     this.paymentChannel = '',
+    this.isSandbox = false,
     this.customerPhone = '',
     this.driverName,
     this.estimatedReadyAt,
@@ -578,6 +579,9 @@ class AdminOrderRecord {
 
   /// Dernier canal tenté (orange-money-ci, mtn-ci, moov-ci, wave-ci, card), affichage.
   final String paymentChannel;
+
+  /// Paiement de test (SasPay sandbox) : aucun argent réel, signalé par le serveur.
+  final bool isSandbox;
   final String customerPhone;
   final String? driverName;
   final String? kitchenId;
@@ -611,6 +615,7 @@ class AdminOrderRecord {
       operationalStatus: _string(json['operationalStatus']),
       paymentMethod: _string(json['paymentMethod']),
       paymentChannel: _string(json['paymentChannel']),
+      isSandbox: json['paymentEnvironment'] == 'test',
       customerPhone: customerJson is Map<String, dynamic>
           ? _string(customerJson['phone'])
           : '',
@@ -966,7 +971,7 @@ class AdminPaymentRecord {
         providerReference: _string(json['providerReference']),
         createdAt: DateTime.tryParse(_string(json['createdAt'])),
         isSandbox:
-            json['provider'] == 'paydunya' &&
+            ['paydunya', 'saspay'].contains(json['provider']) &&
             json['providerPayload'] is Map &&
             (json['providerPayload'] as Map)['mode'] == 'test',
       );
@@ -1117,6 +1122,39 @@ class AdminReconciliationPage {
       );
 }
 
+/// Argent en jeu signalé par le serveur : paiement reçu sur une tentative
+/// close (à rembourser) ou paiement SasPay invérifiable (à contrôler).
+class AdminPaymentAlert {
+  const AdminPaymentAlert({
+    required this.id,
+    required this.type,
+    required this.orderId,
+    required this.paymentIntentId,
+    required this.amount,
+    required this.createdAt,
+    this.isSandbox = false,
+  });
+
+  final String id;
+  final String type;
+  final String orderId;
+  final String paymentIntentId;
+  final int amount;
+  final DateTime? createdAt;
+  final bool isSandbox;
+
+  factory AdminPaymentAlert.fromJson(Map<String, dynamic> json) =>
+      AdminPaymentAlert(
+        id: _string(json['id']),
+        type: _string(json['type']),
+        orderId: _string(json['orderId']),
+        paymentIntentId: _string(json['paymentIntentId']),
+        amount: _int(json['amount']),
+        createdAt: DateTime.tryParse(_string(json['createdAt'])),
+        isSandbox: json['environment'] == 'test',
+      );
+}
+
 class AdminCategoryRecord {
   const AdminCategoryRecord({
     required this.id,
@@ -1252,6 +1290,7 @@ class AdminKdsTicket {
     required this.items,
     required this.instructions,
     required this.productionStatus,
+    this.isSandbox = false,
     this.orderedItems = const [],
     this.version = 1,
     this.priority = 0,
@@ -1292,6 +1331,9 @@ class AdminKdsTicket {
   final String items;
   final String instructions;
   final String productionStatus;
+
+  /// Commande réglée en sandbox : à préparer pour un test, pas pour un client payant.
+  final bool isSandbox;
   final List<AdminOrderedItem> orderedItems;
 
   factory AdminKdsTicket.fromJson(Map<String, dynamic> json) {
@@ -1314,6 +1356,7 @@ class AdminKdsTicket {
       items: _formatItems(orderJson['items']),
       orderedItems: orderedSnapshot(orderJson['items']),
       instructions: _string(orderJson['instructions']),
+      isSandbox: orderJson['paymentEnvironment'] == 'test',
       productionStatus: _string(
         orderJson['productionStatus'],
         fallback: 'QUEUED',
@@ -1931,6 +1974,15 @@ class AdminApiClient {
     idempotencyKey: newMutationKey(),
   );
 
+  /// Support : remet à zéro les essais du code de remise (verrou après 5 essais).
+  Future<dynamic> resetDeliveryProof(String orderId, {String note = ''}) =>
+      post(
+        '/admin/orders/$orderId/reset-delivery-proof',
+        body: {if (note.trim().isNotEmpty) 'note': note.trim()},
+        authenticated: true,
+        idempotencyKey: newMutationKey(),
+      );
+
   Future<AdminOrderEta> fetchOrderEta(
     String orderId, {
     bool live = false,
@@ -2073,6 +2125,29 @@ class AdminApiClient {
       );
     }
     return AdminReconciliationPage.fromJson(payload);
+  }
+
+  /// Toutes les alertes paiement de la période (pages collectées).
+  Future<List<AdminPaymentAlert>> fetchPaymentAlerts({
+    String? kitchenId,
+    String? from,
+    String? to,
+  }) async {
+    final payload = await _collection(
+      _withQuery(
+        '/admin/finance/payment-alerts',
+        _periodQuery(kitchenId: kitchenId, from: from, to: to),
+      ),
+      authenticated: true,
+    );
+    if (payload is! Map<String, dynamic>) {
+      throw const AdminApiException(
+        502,
+        'INVALID_RESPONSE',
+        'Alertes paiement invalides.',
+      );
+    }
+    return _mapItems(payload['items'], AdminPaymentAlert.fromJson);
   }
 
   Future<AdminKdsPage> fetchKdsTickets({
@@ -3023,6 +3098,7 @@ class AdminFinanceController extends AdminKitchenController {
   List<AdminPaymentRecord> payments = const [];
   List<AdminRefundRecord> refunds = const [];
   List<AdminReconciliationRecord> reconciliation = const [];
+  List<AdminPaymentAlert> paymentAlerts = const [];
   @override
   bool loading = false;
   String? error;
@@ -3043,6 +3119,7 @@ class AdminFinanceController extends AdminKitchenController {
     payments = const [];
     refunds = const [];
     reconciliation = const [];
+    paymentAlerts = const [];
   }
 
   Future<void> goToPage(AdminListQuery query, int page) async {
@@ -3131,6 +3208,11 @@ class AdminFinanceController extends AdminKitchenController {
           from: retainedFrom,
           to: retainedTo,
         ),
+        api.fetchPaymentAlerts(
+          kitchenId: kitchenId,
+          from: retainedFrom,
+          to: retainedTo,
+        ),
       ]);
       if (!isCurrentLoad(loadId) || selection.revision != periodRevision) {
         return;
@@ -3151,6 +3233,7 @@ class AdminFinanceController extends AdminKitchenController {
       payments = (result[0] as AdminPaymentsPage).items;
       refunds = (result[1] as AdminRefundsPage).items;
       reconciliation = (result[2] as AdminReconciliationPage).items;
+      paymentAlerts = result[3] as List<AdminPaymentAlert>;
     } catch (exception) {
       if (!isCurrentLoad(loadId) || selection.revision != periodRevision) {
         return;
@@ -3699,6 +3782,7 @@ bool _acceptsKitchenFilter(String path) {
     'refunds',
     'finance',
     'finance/reconciliation',
+    'finance/payment-alerts',
     'dispatch/jobs',
     'incidents',
     'purchase-orders',

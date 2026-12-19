@@ -63,6 +63,9 @@ void main() {
           if (request.url.path.endsWith('/finance')) {
             return ok(reportFixture(request.url));
           }
+          if (request.url.path.endsWith('/payment-alerts')) {
+            return ok({'items': [], 'total': 0});
+          }
           final data = pageFor(request.url);
           data['items'] = (data['items'] as List)
               .map((row) => {...row, 'orderId': 'order-${row['id']}'})
@@ -329,6 +332,9 @@ void main() {
         if (request.url.path.endsWith('/finance')) {
           return ok(reportFixture(request.url));
         }
+        if (request.url.path.endsWith('/payment-alerts')) {
+          return ok({'items': [], 'total': 0});
+        }
         final data = pageFor(request.url);
         if (request.url.path.endsWith('/reconciliation')) {
           data['items'] = (data['items'] as List)
@@ -347,7 +353,8 @@ void main() {
       controller.reconciliationQuery.search = 'SUCCEEDED';
       await controller.load();
       expect(controller.error, isNull);
-      final last = requests.sublist(requests.length - 4);
+      // Synthèse, paiements, remboursements, réconciliation puis alertes paiement.
+      final last = requests.sublist(requests.length - 5);
       expect(
         last.every((u) => u.queryParameters['from'] == '2026-10-01T00:00:00Z'),
         true,

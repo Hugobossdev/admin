@@ -291,6 +291,7 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
     final done = t.lines.where((l) => l['state'] == 'DONE').length;
     final alerts = [
       if (t.priority > 0) t.priority >= 2 ? 'URGENTE' : 'Priorité haute',
+      if (t.isSandbox) 'Paiement test (aucun débit réel)',
       if (blocked) 'Article bloqué',
       if (t.preparationIssue != null) t.preparationIssue!,
     ];

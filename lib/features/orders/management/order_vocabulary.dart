@@ -107,9 +107,18 @@ const cancelReasons = {
 
 const paymentMethodLabels = {
   'paydunya': 'Mobile Money · PayDunya',
+  'saspay': 'Mobile Money · SasPay',
   'cash': 'Paiement à la livraison',
   'mock': 'Simulation (test)',
 };
+
+/// Référence technique posée à la création d'une tentative (pas encore celle
+/// du prestataire) : à ne pas montrer à l'opérateur. Les préfixes PayDunya
+/// restent reconnus pour les paiements historiques.
+bool isTechnicalPaymentReference(String reference) =>
+    reference.isEmpty ||
+    reference.startsWith('saspay_creating_') ||
+    reference.startsWith('paydunya_creating_');
 
 const paymentChannelLabels = {
   'orange-money-ci': 'Orange Money',
@@ -119,13 +128,19 @@ const paymentChannelLabels = {
   'card': 'Carte bancaire',
 };
 
-/// « Orange Money · PayDunya » quand le client a choisi un canal ; sinon le moyen seul.
-String paymentMethodLabel(String method, {String channel = ''}) {
+/// « Orange Money · SasPay » quand le client a choisi un canal ; sinon le moyen seul.
+/// `sandbox` ajoute « (test) » : paiement de test, aucun débit réel.
+String paymentMethodLabel(
+  String method, {
+  String channel = '',
+  bool sandbox = false,
+}) {
   final channelLabel = paymentChannelLabels[channel];
-  if (method == 'paydunya' && channelLabel != null) {
-    return '$channelLabel · PayDunya';
-  }
-  return paymentMethodLabels[method] ?? (method.isEmpty ? '—' : method);
+  final base =
+      channelLabel != null && (method == 'paydunya' || method == 'saspay')
+      ? '$channelLabel · ${method == 'saspay' ? 'SasPay' : 'PayDunya'}'
+      : paymentMethodLabels[method] ?? (method.isEmpty ? '—' : method);
+  return sandbox ? '$base (test)' : base;
 }
 
 const paymentStatusLabels = {
@@ -184,6 +199,9 @@ const timelineLabels = {
   'payment.refund_pending': 'Remboursement demandé',
   'payment.refund_manual_confirmed': 'Remboursement confirmé manuellement',
   'payment.refunded': 'Remboursement effectué',
+  'payment.orphan_paid': 'Paiement reçu après clôture : à rembourser',
+  'payment.reconciliation_required':
+      'Paiement non vérifié : à contrôler dans SasPay',
   'delivery.return_required': 'Retour en cuisine demandé',
   'delivery.returned': 'Colis revenu en cuisine',
   'order.acceptance_late': 'Alerte : confirmation en retard',
