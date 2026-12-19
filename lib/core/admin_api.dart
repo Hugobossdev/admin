@@ -3266,6 +3266,9 @@ class AdminKdsController extends AdminKitchenController {
   String? error;
 
   final query = AdminListQuery();
+
+  /// Mode cuisine : toutes les pages sont lues, aucun ticket actif n'est tronqué.
+  bool all = false;
   void searchChanged(String value) {
     query.reset(search: value);
     items = const [];
@@ -3299,7 +3302,7 @@ class AdminKdsController extends AdminKitchenController {
       final page = await api.fetchKdsTickets(
         status: query.filter,
         search: query.search,
-        page: query.page,
+        page: all ? null : query.page,
         limit: query.limit,
       );
       if (!isCurrentLoad(loadId)) return;

@@ -1536,6 +1536,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   String? _routeError;
   bool _applyingRoute = false;
   int _routeGeneration = 0;
+  int _recordsClosed = 0;
 
   @override
   void didChangeDependencies() {
@@ -1604,7 +1605,15 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
           isAdmin: widget.user?.role == 'ADMIN',
         ),
       );
-      if (!mounted || generation != _routeGeneration) return;
+      if (!mounted) return;
+      // La liste derrière la fiche reflète ce qui y a été modifié
+      // (y compris quand la fiche est fermée par le retour du navigateur).
+      widget.api!.liveVersion.value++;
+      // Assistance et devis Cake n'écoutent pas liveVersion : leur page est recréée à la fermeture.
+      if (location.page == 17 || location.page == 18) {
+        setState(() => _recordsClosed++);
+      }
+      if (generation != _routeGeneration) return;
       // Closing a dossier replaces its URL; browser Back still returns to the prior module.
       Router.neglect(
         context,
@@ -1889,7 +1898,8 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                   Expanded(
                     child: KeyedSubtree(
                       key: ValueKey(
-                        '$selectedPage:${_scope?.revision ?? 0}:${_orderSearch ?? ''}:${_navigation?.location.id ?? ''}',
+                        // Sans l'identifiant du dossier ouvert : la page garde onglet, page et filtres.
+                        '$selectedPage:${_scope?.revision ?? 0}:${_orderSearch ?? ''}:$_recordsClosed',
                       ),
                       child: _routeError != null
                           ? PermissionState(

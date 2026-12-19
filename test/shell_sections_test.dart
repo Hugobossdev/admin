@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
+import 'package:miadounou_admin/core/admin_navigation.dart';
+import 'package:miadounou_admin/features/shell/linked_record.dart';
+import 'package:miadounou_admin/features/shell/operations_page.dart';
 import 'package:miadounou_admin/main.dart';
 
 const _kitchen = '11111111-1111-4111-8111-111111111111';
@@ -90,4 +93,69 @@ void main() {
     expect(find.text('API CORE'), findsNothing);
     expect(find.text('NON RACCORDÉ'), findsNothing);
   });
+
+  testWidgets(
+    'ouvrir puis fermer une fiche par la route ne recrée pas la page de la section',
+    (tester) async {
+      _desktop(tester);
+      var lists = 0;
+      final api = AdminApiClient(
+        baseUrl: 'https://api.example.test/api/v1',
+        client: MockClient((request) async {
+          if (request.url.path.endsWith('/admin/customers')) lists++;
+          return http.Response(
+            jsonEncode({
+              'data': {'items': [], 'total': 0, 'orders': 0, 'hasMore': false},
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }),
+      )..accessToken = 'test';
+      api.permissions = {'dashboard.read', 'customers.read'};
+      api.kitchenScope.configure(const [
+        AdminDashboardKitchen(id: _kitchen, name: 'Cuisine Nord'),
+      ], role: 'ADMIN');
+      final navigation = AdminNavigation(
+        builder: (_) => AdminShell(
+          store: AdminStore(),
+          api: api,
+          user: const AdminUser(
+            displayName: 'Opératrice',
+            email: '',
+            role: 'ADMIN',
+          ),
+        ),
+      );
+      await tester.pumpWidget(
+        MaterialApp.router(
+          theme: adminTheme(),
+          routerDelegate: navigation,
+          routeInformationParser: const AdminRouteParser(),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      navigation.go(const AdminLocation(page: 10));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      final page = tester.state(find.byType(OperationsPage));
+      final loaded = lists;
+      expect(loaded, greaterThan(0));
+
+      navigation.go(const AdminLocation(page: 10, id: _kitchen));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(LinkedRecord), findsOneWidget);
+      expect(tester.state(find.byType(OperationsPage)), same(page));
+
+      Navigator.of(tester.element(find.byType(LinkedRecord))).pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(LinkedRecord), findsNothing);
+      expect(navigation.location.id, isNull);
+      expect(tester.state(find.byType(OperationsPage)), same(page));
+      // La liste est relue à la fermeture (silencieusement), la fiche a pu la modifier.
+      expect(lists, loaded + 1);
+    },
+  );
 }

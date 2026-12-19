@@ -901,4 +901,94 @@ void main() {
     });
     expect(order.paymentChannel, 'mtn-ci');
   });
+
+  Future<void> pumpOrders(WidgetTester tester, AdminApiClient api) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: adminTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(child: RemoteOrdersPage(api: api)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'période glissante : borne basse seule, les rechargements voient les nouvelles commandes',
+    (tester) async {
+      final queries = <Map<String, String>>[];
+      final api = apiFor((request) async {
+        if (request.url.path.endsWith('/admin/orders/drivers')) {
+          return ok({'items': []});
+        }
+        queries.add(request.url.queryParameters);
+        return ok({
+          'items': [orderJson()],
+          'total': 1,
+        });
+      });
+      await pumpOrders(tester, api);
+      await tester.tap(find.text('Toutes les dates'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Aujourd’hui').last);
+      await tester.pumpAndSettle();
+      expect(queries.last.containsKey('from'), isTrue);
+      expect(queries.last.containsKey('to'), isFalse);
+      // Rafraîchissement périodique : toujours sans borne haute figée.
+      api.liveVersion.value++;
+      await tester.pumpAndSettle();
+      expect(queries.last.containsKey('to'), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'export : cuisine sélectionnée envoyée, dialogue exact sur le périmètre exporté',
+    (tester) async {
+      Map<String, dynamic>? body;
+      final api = apiFor((request) async {
+        if (request.url.path.endsWith('/admin/reports/export')) {
+          body = jsonDecode(request.body) as Map<String, dynamic>;
+          return ok({
+            'filename': 'commandes.csv',
+            'mimeType': 'text/csv',
+            'contentBase64': '',
+            'rowCount': 0,
+          });
+        }
+        if (request.url.path.endsWith('/admin/orders/drivers')) {
+          return ok({'items': []});
+        }
+        return ok({
+          'items': [orderJson()],
+          'total': 1,
+        });
+      });
+      api.permissions = {...?api.permissions, 'reports.export'};
+      api.kitchenScope.select('kitchen-test');
+      await pumpOrders(tester, api);
+      await tester.tap(find.text('Exporter'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('30 derniers jours (aucune période choisie)'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('cuisine Test'), findsOneWidget);
+      expect(find.textContaining('ne s’appliquent pas'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'Contrôle interne');
+      await tester.tap(find.widgetWithText(FilledButton, 'Exporter'));
+      await tester.pumpAndSettle();
+      expect(body, {
+        'dataset': 'orders',
+        'format': 'csv',
+        'reason': 'Contrôle interne',
+        'kitchenId': 'kitchen-test',
+      });
+    },
+  );
 }

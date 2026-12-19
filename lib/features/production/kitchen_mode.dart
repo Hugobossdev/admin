@@ -71,11 +71,25 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
       const Duration(seconds: 20),
       (_) => setState(() => now = DateTime.now()),
     );
+    // La liste de la page est paginée (25) : ici, tous les tickets actifs.
+    // Hors du build : le contrôleur notifie la page restée dessous.
+    final controller = widget.controller;
+    scheduleMicrotask(
+      () => controller
+        ..all = true
+        ..load(),
+    );
   }
 
   @override
   void dispose() {
     _tick?.cancel();
+    final controller = widget.controller;
+    scheduleMicrotask(
+      () => controller
+        ..all = false
+        ..load(),
+    );
     super.dispose();
   }
 
