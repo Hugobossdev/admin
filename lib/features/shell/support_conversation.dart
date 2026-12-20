@@ -259,9 +259,7 @@ class _SupportConversationState extends State<SupportConversation> {
             label: const Text('Préparer l’anonymisation'),
           ),
 
-        const Text(
-          'La revue est consignée. Aucune suppression effective n’est exécutée par ce parcours.',
-        ),
+        Text(accountDeletionLabel(account)),
       ],
       Wrap(
         spacing: 8,

@@ -174,6 +174,14 @@ void main() {
     );
   });
 
+  test('téléphone masqué ou absent (profil sans customers.pii) : lu sans plantage', () {
+    final masked = orderJson()..['customer'] = {'displayName': 'Client Test', 'phone': '••••••01'};
+    expect(AdminOrderDetail.fromJson(masked).customerPhone, '••••••01');
+    final absent = orderJson()..['customer'] = {'displayName': 'Client Test', 'phone': null};
+    expect(AdminOrderDetail.fromJson(absent).customerPhone, '');
+    expect(AdminOrderRecord.fromJson(absent).customerPhone, '');
+  });
+
   test('detail exposes server-computed actions without recomputing them', () {
     final detail = AdminOrderDetail.fromJson(orderJson());
     expect(detail.can('accept'), true);
@@ -753,6 +761,69 @@ void main() {
     },
   );
 
+  testWidgets(
+    'ORD-04 : « Réinitialiser le code de remise » n\'apparaît que si le serveur l\'autorise et appelle la route dédiée',
+    (tester) async {
+      tester.view.physicalSize = const Size(1440, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      var reset = false;
+      final api = apiFor((request) async {
+        final path = request.url.path;
+        if (request.method == 'POST' &&
+            path.endsWith('/reset-delivery-proof')) {
+          reset = true;
+          return ok({'orderId': orderId, 'attemptsRemaining': 5});
+        }
+        if (path.endsWith('/admin/orders/drivers')) return ok({'items': []});
+        if (path.endsWith('/admin/orders/$orderId')) {
+          return ok({
+            ...orderJson(
+              operational: 'delivery',
+              actions: [
+                {'action': 'reset_proof', 'allowed': true},
+              ],
+            ),
+            'status': 'FULFILLING',
+            'deliveryStatus': 'ARRIVED',
+          });
+        }
+        if (path.endsWith('/eta')) {
+          return ok({
+            'planned': {},
+            'live': {'state': 'NOT_IN_DELIVERY'},
+          });
+        }
+        return ok({
+          'items': [orderJson(operational: 'delivery')],
+          'total': 1,
+        });
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: adminTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(child: RemoteOrdersPage(api: api)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Client Test'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('order-reset-proof')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('reset-proof-confirm')));
+      await tester.pumpAndSettle();
+      expect(reset, true);
+      expect(
+        find.text('Essais du code de remise remis à zéro.'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets('téléphone : les filtres passent dans une feuille « Filtres »', (
     tester,
   ) async {
@@ -830,4 +901,94 @@ void main() {
     });
     expect(order.paymentChannel, 'mtn-ci');
   });
+
+  Future<void> pumpOrders(WidgetTester tester, AdminApiClient api) async {
+    tester.view.physicalSize = const Size(1440, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: adminTheme(),
+        home: Scaffold(
+          body: SingleChildScrollView(child: RemoteOrdersPage(api: api)),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets(
+    'période glissante : borne basse seule, les rechargements voient les nouvelles commandes',
+    (tester) async {
+      final queries = <Map<String, String>>[];
+      final api = apiFor((request) async {
+        if (request.url.path.endsWith('/admin/orders/drivers')) {
+          return ok({'items': []});
+        }
+        queries.add(request.url.queryParameters);
+        return ok({
+          'items': [orderJson()],
+          'total': 1,
+        });
+      });
+      await pumpOrders(tester, api);
+      await tester.tap(find.text('Toutes les dates'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Aujourd’hui').last);
+      await tester.pumpAndSettle();
+      expect(queries.last.containsKey('from'), isTrue);
+      expect(queries.last.containsKey('to'), isFalse);
+      // Rafraîchissement périodique : toujours sans borne haute figée.
+      api.liveVersion.value++;
+      await tester.pumpAndSettle();
+      expect(queries.last.containsKey('to'), isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'export : cuisine sélectionnée envoyée, dialogue exact sur le périmètre exporté',
+    (tester) async {
+      Map<String, dynamic>? body;
+      final api = apiFor((request) async {
+        if (request.url.path.endsWith('/admin/reports/export')) {
+          body = jsonDecode(request.body) as Map<String, dynamic>;
+          return ok({
+            'filename': 'commandes.csv',
+            'mimeType': 'text/csv',
+            'contentBase64': '',
+            'rowCount': 0,
+          });
+        }
+        if (request.url.path.endsWith('/admin/orders/drivers')) {
+          return ok({'items': []});
+        }
+        return ok({
+          'items': [orderJson()],
+          'total': 1,
+        });
+      });
+      api.permissions = {...?api.permissions, 'reports.export'};
+      api.kitchenScope.select('kitchen-test');
+      await pumpOrders(tester, api);
+      await tester.tap(find.text('Exporter'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('30 derniers jours (aucune période choisie)'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('cuisine Test'), findsOneWidget);
+      expect(find.textContaining('ne s’appliquent pas'), findsOneWidget);
+      await tester.enterText(find.byType(TextField).last, 'Contrôle interne');
+      await tester.tap(find.widgetWithText(FilledButton, 'Exporter'));
+      await tester.pumpAndSettle();
+      expect(body, {
+        'dataset': 'orders',
+        'format': 'csv',
+        'reason': 'Contrôle interne',
+        'kitchenId': 'kitchen-test',
+      });
+    },
+  );
 }

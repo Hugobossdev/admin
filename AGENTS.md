@@ -166,11 +166,20 @@ Les libellés exacts et transitions sont définis par les contrats API réelleme
 
 **Style commun : clair, lumineux, propre, professionnel, premium**, jamais un thème sombre par défaut.
 
-- Orange corail : `#F45D3B`.
-- Fond client : `#FFF9F5` ; fond Admin : `#F7F8FA`.
-- Surface : `#FFFFFF` ; surface secondaire : `#FFF1E8`.
-- Texte principal : `#1D2430` ; secondaire : `#667085`.
+**Palette « Design 02 orange clair », décision du propriétaire du 27 novembre 2026** (remplace l'ancien corail `#F45D3B`) :
+- Orange principal : `#F45116` (remplissages, icônes, marque ; jamais sous du petit texte blanc) ; orange profond : `#D93D12` (dégradés sous texte blanc large).
+- Encre d'action : `#B8360F` (texte, liens, boutons pleins et états actifs : 5,9:1 avec le blanc, 5,5:1 sur crème).
+- Fond client : `#FFF7F2` (crème chaude) ; fond Admin : `#F7F8FA`.
+- Surface : `#FFFEFC` (blanc cassé) ; surface secondaire : `#FFE5D8` (pêche pâle).
+- Texte principal : `#24211F` ; secondaire : `#705D55`.
 - Succès : `#16865D` ; avertissement : `#EAA238` ; erreur : `#D94A55`.
+
+**Palette « orange vif » de l'app client, décision du propriétaire du 3 décembre 2026** (Express uniquement ; Dely et Admin gardent la palette Design 02 ci-dessus tant qu'ils ne sont pas refaits) :
+- Orange principal `#FF6500` (remplissages, logo, disque panier, progression) ; orange lumineux `#FF8A00` (dégradés) ; orange profond `#E94B00` (boutons pleins à libellé blanc gras, petites icônes porteuses de sens).
+- Encre orange `#B83A00` : petit texte d'action, liens, libellé de l'onglet actif (5,3:1 sur crème). Les états sélectionnés (puces à libellé gras, cases, radios, interrupteurs, bordures de choix, icône de l'onglet actif sur pastille pêche) passent en orange profond `#E94B00`.
+- Fond crème `#FFF3EA` ; cartes blanches `#FFFFFF` ; pêche `#FFE7D6` ; texte `#202020` ; bordures `#F2DED3`.
+- Gris du brief `#817B79` réservé aux icônes et décors (3,8:1 sur crème) ; texte secondaire `#6B6563` (même teinte, 5,3:1).
+- Source unique : `express/lib/theme.dart` (`AppColors`) ; détail dans `DESIGN.md`.
 - Typographie : Inter ou Manrope ; espacement, rayons, boutons, badges et iconographie mutualisés autant que possible.
 
 **Express** : identité culinaire riche et navigation client simple. **Dely** : actions terrain lisibles, gros contrôles et statuts évidents. **Admin** : dashboard SaaS dense mais lisible, tableaux, filtres, sidebar et KDS sur tablette.

@@ -218,9 +218,10 @@ class _OperationsPageState extends State<OperationsPage> {
     unawaited(load());
   }
 
+  // Rafraîchissement périodique : silencieux, la liste et le défilement restent en place.
   void _liveChanged() {
     if (!loading) {
-      unawaited(load());
+      unawaited(load(silent: true));
     }
   }
 

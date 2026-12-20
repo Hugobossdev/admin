@@ -17,6 +17,12 @@ http.Response ok(dynamic data) => http.Response(
   headers: {'content-type': 'application/json'},
 );
 
+// Heure de création stable : le mode cuisine relit la liste à l'ouverture.
+final _created = DateTime.now()
+    .subtract(const Duration(minutes: 25))
+    .toUtc()
+    .toIso8601String();
+
 Map<String, dynamic> ticket(
   String id,
   String status, {
@@ -28,10 +34,7 @@ Map<String, dynamic> ticket(
   'orderId': 'fbd188d7-0000-4000-8000-00000000000$id',
   'status': status,
   'version': 3,
-  'createdAt': DateTime.now()
-      .subtract(const Duration(minutes: 25))
-      .toUtc()
-      .toIso8601String(),
+  'createdAt': _created,
   if (due != null) 'expectedReadyAt': due.toUtc().toIso8601String(),
   'preparation': {
     'lines': lines,
@@ -175,4 +178,54 @@ void main() {
     expect(find.text('Ouvrir le suivi'), findsOneWidget);
     expect(find.text('Relecture 30 s'), findsOneWidget);
   });
+
+  testWidgets(
+    'mode cuisine : tous les tickets actifs, pas seulement la première page de 25',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final tickets = [for (var i = 1; i <= 30; i++) ticket('$i', 'QUEUED')];
+      final api = AdminApiClient(
+        baseUrl: 'https://api.example.test/api/v1',
+        client: MockClient((request) async {
+          final page = int.parse(request.url.queryParameters['page']!);
+          final limit = int.parse(request.url.queryParameters['limit']!);
+          return ok({
+            'items': tickets.skip((page - 1) * limit).take(limit).toList(),
+            'total': tickets.length,
+            'page': page,
+          });
+        }),
+      )..accessToken = 'test';
+      api.kitchenScope.configure(const [
+        AdminDashboardKitchen(id: kitchen, name: 'Cuisine Nord'),
+      ], role: 'ADMIN');
+      api.kitchenScope.select(kitchen);
+      final controller = AdminKdsController(api);
+      addTearDown(controller.dispose);
+      await controller.load();
+      expect(controller.items, hasLength(25));
+      final connected = ValueNotifier(true);
+      addTearDown(connected.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: KitchenModeScreen(
+            api: api,
+            controller: controller,
+            connected: connected,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(controller.items, hasLength(30));
+      // Compteur de la colonne « À préparer ».
+      expect(find.text('30'), findsOneWidget);
+      // À la sortie, la page KDS retrouve sa pagination.
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpAndSettle();
+      expect(controller.items, hasLength(25));
+    },
+  );
 }

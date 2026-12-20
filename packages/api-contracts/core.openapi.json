@@ -29,6 +29,20 @@
         ]
       }
     },
+    "/api/v1/health/worker": {
+      "get": {
+        "operationId": "HealthController_worker",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Health"
+        ]
+      }
+    },
     "/api/v1/catalog/categories": {
       "get": {
         "operationId": "CatalogController_listCategories",
@@ -311,6 +325,54 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/UpdateMeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Identity"
+        ]
+      }
+    },
+    "/api/v1/me/contact/otp/request": {
+      "post": {
+        "operationId": "IdentityController_requestContactChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactOtpRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Identity"
+        ]
+      }
+    },
+    "/api/v1/me/contact/otp/verify": {
+      "post": {
+        "operationId": "IdentityController_verifyContactChange",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
               }
             }
           }
@@ -743,7 +805,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeQuotesPageEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -779,7 +848,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeQuoteEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -807,7 +883,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeQuoteDetailEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -899,7 +982,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CakeQuoteEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -1306,7 +1396,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderTrackingEnvelope"
+                }
+              }
+            }
           }
         },
         "tags": [
@@ -1874,6 +1971,55 @@
     "/api/v1/admin/orders/{id}/return-received": {
       "post": {
         "operationId": "OrderIncidentsController_returnReceived",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnReceivedDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "OrderIncidents"
+        ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/reset-delivery-proof": {
+      "post": {
+        "operationId": "OrderIncidentsController_resetDeliveryProof",
         "parameters": [
           {
             "name": "id",
@@ -8056,6 +8202,79 @@
         ]
       }
     },
+    "/api/v1/admin/finance/payment-alerts": {
+      "get": {
+        "operationId": "AdminController_paymentAlerts",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "to",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/analytics": {
       "get": {
         "operationId": "AdminController_analytics",
@@ -8504,6 +8723,90 @@
         },
         "tags": [
           "AdminMutationIntents"
+        ]
+      }
+    },
+    "/api/v1/driver/deliveries/{id}/messages": {
+      "get": {
+        "operationId": "DriversController_listMessages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryMessagesEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Drivers"
+        ]
+      },
+      "post": {
+        "operationId": "DriversController_sendMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryMessageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Drivers"
         ]
       }
     },
@@ -10281,6 +10584,90 @@
         ]
       }
     },
+    "/api/v1/orders/{id}/messages": {
+      "get": {
+        "operationId": "DeliveryProofController_listMessages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryMessagesEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "DeliveryProof"
+        ]
+      },
+      "post": {
+        "operationId": "DeliveryProofController_sendMessage",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeliveryMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeliveryMessageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "DeliveryProof"
+        ]
+      }
+    },
     "/api/v1/orders/{id}/delivery-proof-code": {
       "post": {
         "operationId": "DeliveryProofController_code",
@@ -10808,6 +11195,36 @@
         ]
       }
     },
+    "/api/v1/admin/dispatch/jobs/{id}/proof-photo": {
+      "get": {
+        "operationId": "DeliveryProofController_proof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverDownloadContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "DeliveryProof"
+        ]
+      }
+    },
     "/api/v1/admin/catalog/images/upload-url": {
       "post": {
         "operationId": "CatalogStorageController_upload",
@@ -11000,6 +11417,27 @@
         },
         "tags": [
           "CustomerFiles"
+        ]
+      }
+    },
+    "/api/v1/me/avatar": {
+      "get": {
+        "operationId": "CustomerAvatarController_url",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverDownloadContract"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "CustomerAvatar"
         ]
       }
     },
@@ -12252,7 +12690,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySupportTicketsEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12288,7 +12733,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySupportTicketCreatedEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12316,7 +12768,14 @@
         ],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySupportTicketEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12395,7 +12854,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySupportMessageEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12441,7 +12907,14 @@
         },
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MySupportTicketEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12479,7 +12952,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyAccountEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12498,7 +12978,14 @@
         "parameters": [],
         "responses": {
           "200": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyEntriesEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -12536,7 +13023,14 @@
         },
         "responses": {
           "201": {
-            "description": ""
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoyaltyRedeemEnvelope"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -14682,8 +15176,18 @@
               "offers-v1"
             ],
             "description": "Envoyer uniquement depuis le contrôle explicite des offres, avec notificationPreferences.promotions."
+          },
+          "avatarFileId": {
+            "type": "object",
+            "format": "uuid",
+            "nullable": true,
+            "description": "Photo de profil vérifiée (client/files, kind AVATAR) ; null la retire."
           }
         }
+      },
+      "ContactOtpRequestDto": {
+        "type": "object",
+        "properties": {}
       },
       "PersonalSessionContract": {
         "type": "object",
@@ -15153,6 +15657,265 @@
         "type": "object",
         "properties": {}
       },
+      "CakeQuoteContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "OFFERED",
+              "EXPIRED",
+              "CANCELED",
+              "WITHDRAWN",
+              "ACCEPTED"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "unitPriceMinor": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix unitaire en XOF."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "checkoutQuoteId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "kitchenId",
+          "productId",
+          "request",
+          "requestedAt",
+          "status",
+          "version",
+          "unitPriceMinor",
+          "description",
+          "expiresAt",
+          "checkoutQuoteId",
+          "orderId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CakeQuotesPageContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CakeQuoteContract"
+            }
+          },
+          "total": {
+            "type": "integer"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit"
+        ]
+      },
+      "CakeQuotesPageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CakeQuotesPageContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CakeQuoteCheckoutContract": {
+        "type": "object",
+        "properties": {
+          "totals": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "totals",
+          "expiresAt"
+        ]
+      },
+      "CakeQuoteDetailContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "requestedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "REQUESTED",
+              "OFFERED",
+              "EXPIRED",
+              "CANCELED",
+              "WITHDRAWN",
+              "ACCEPTED"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "unitPriceMinor": {
+            "type": "number",
+            "nullable": true,
+            "description": "Prix unitaire en XOF."
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "expiresAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "checkoutQuoteId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "quote": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CakeQuoteCheckoutContract"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "customerId",
+          "kitchenId",
+          "productId",
+          "request",
+          "requestedAt",
+          "status",
+          "version",
+          "unitPriceMinor",
+          "description",
+          "expiresAt",
+          "checkoutQuoteId",
+          "orderId",
+          "createdAt",
+          "updatedAt",
+          "quote"
+        ]
+      },
+      "CakeQuoteDetailEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CakeQuoteDetailContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "CakeRequestDto": {
         "type": "object",
         "properties": {
@@ -15173,6 +15936,17 @@
           "requestedTime"
         ]
       },
+      "CakeQuoteEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CakeQuoteContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "CakeAcceptDto": {
         "type": "object",
         "properties": {
@@ -15182,9 +15956,9 @@
           "paymentMethod": {
             "type": "string",
             "enum": [
-              "saspay",
-              "mock"
-            ]
+              "saspay"
+            ],
+            "description": "« mock » n’est accepté qu’en développement et en test"
           }
         },
         "required": [
@@ -15601,6 +16375,281 @@
         "required": [
           "addressId",
           "items"
+        ]
+      },
+      "TrackingProgressStepContract": {
+        "type": "object",
+        "properties": {
+          "step": {
+            "type": "string"
+          },
+          "reached": {
+            "type": "boolean"
+          },
+          "current": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "step",
+          "reached",
+          "current"
+        ]
+      },
+      "TrackingEstimateContract": {
+        "type": "object",
+        "properties": {
+          "readyAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "readyAtEstimated": {
+            "type": "boolean"
+          },
+          "deliveryAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "readyAt",
+          "readyAtEstimated",
+          "deliveryAt"
+        ]
+      },
+      "TrackingCourierContract": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "vehicleType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstName",
+          "vehicleType"
+        ]
+      },
+      "TrackingTimelineEntryContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "label",
+          "at"
+        ]
+      },
+      "TrackingDeliveryContract": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "pickedUpAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "deliveredAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "status",
+          "pickedUpAt",
+          "deliveredAt",
+          "updatedAt"
+        ]
+      },
+      "TrackingCourierPositionContract": {
+        "type": "object",
+        "properties": {
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude",
+          "recordedAt"
+        ]
+      },
+      "TrackingEventContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "type": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "createdAt"
+        ]
+      },
+      "OrderTrackingContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "paymentStatus": {
+            "type": "string"
+          },
+          "productionStatus": {
+            "type": "string"
+          },
+          "deliveryStatus": {
+            "type": "string"
+          },
+          "failureReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "customerStatus": {
+            "type": "string",
+            "enum": [
+              "pending_payment",
+              "confirmed",
+              "preparing",
+              "ready",
+              "assigned_to_delivery",
+              "picked_up",
+              "on_the_way",
+              "delivered",
+              "cancelled",
+              "delivery_failed"
+            ]
+          },
+          "progress": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackingProgressStepContract"
+            }
+          },
+          "estimate": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrackingEstimateContract"
+              }
+            ]
+          },
+          "courier": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrackingCourierContract"
+              }
+            ]
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackingTimelineEntryContract"
+            }
+          },
+          "late": {
+            "type": "boolean"
+          },
+          "delivery": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrackingDeliveryContract"
+              }
+            ]
+          },
+          "courierPosition": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TrackingCourierPositionContract"
+              }
+            ]
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrackingEventContract"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "paymentStatus",
+          "productionStatus",
+          "deliveryStatus",
+          "failureReason",
+          "customerStatus",
+          "progress",
+          "estimate",
+          "courier",
+          "timeline",
+          "late",
+          "delivery",
+          "courierPosition",
+          "events"
+        ]
+      },
+      "OrderTrackingEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OrderTrackingContract"
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "PaymentChannelDto": {
@@ -17597,6 +18646,14 @@
           "instructions": {
             "type": "string",
             "nullable": true
+          },
+          "paymentEnvironment": {
+            "type": "string",
+            "enum": [
+              "test",
+              "live"
+            ],
+            "description": "Environnement SasPay du paiement ; test = aucun débit réel."
           }
         },
         "required": [
@@ -21165,6 +22222,86 @@
           "kitchenId"
         ]
       },
+      "DeliveryMessageContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromMe": {
+            "type": "boolean",
+            "description": "Vrai si le message a été écrit par l'appelant."
+          },
+          "body": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "fromMe",
+          "body",
+          "createdAt"
+        ]
+      },
+      "DeliveryMessagesContract": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean",
+            "description": "Faux une fois la livraison terminée : lecture seule."
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeliveryMessageContract"
+            }
+          }
+        },
+        "required": [
+          "open",
+          "messages"
+        ]
+      },
+      "DeliveryMessagesEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DeliveryMessagesContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "DeliveryMessageDto": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "DeliveryMessageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DeliveryMessageContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "ProfileDto": {
         "type": "object",
         "properties": {}
@@ -21285,6 +22422,10 @@
             "nullable": true,
             "description": "Le livreur a signalé son retour en cuisine avec le colis."
           },
+          "hasProofPhoto": {
+            "type": "boolean",
+            "description": "Une photo de remise a été jointe (lien : GET /admin/dispatch/jobs/{id}/proof-photo)."
+          },
           "createdAt": {
             "type": "string"
           },
@@ -21303,6 +22444,7 @@
           "deliveredAt",
           "failureReason",
           "returnArrivedAt",
+          "hasProofPhoto",
           "createdAt",
           "updatedAt"
         ]
@@ -21914,11 +23056,34 @@
             "nullable": true,
             "description": "Le livreur a signalé son retour en cuisine avec le colis."
           },
+          "hasProofPhoto": {
+            "type": "boolean",
+            "description": "Une photo de remise a été jointe (lien : GET /admin/dispatch/jobs/{id}/proof-photo)."
+          },
           "createdAt": {
             "type": "string"
           },
           "updatedAt": {
             "type": "string"
+          },
+          "driverName": {
+            "type": "string",
+            "nullable": true,
+            "description": "Nom du livreur attribué (dossier, sinon compte)."
+          },
+          "district": {
+            "type": "string",
+            "nullable": true,
+            "description": "Commune de l'adresse de livraison."
+          },
+          "productionStatus": {
+            "type": "string",
+            "nullable": true,
+            "description": "Statut du ticket de production de la commande."
+          },
+          "estimatedReadyAt": {
+            "type": "string",
+            "nullable": true
           },
           "offers": {
             "type": "array",
@@ -21938,8 +23103,13 @@
           "deliveredAt",
           "failureReason",
           "returnArrivedAt",
+          "hasProofPhoto",
           "createdAt",
           "updatedAt",
+          "driverName",
+          "district",
+          "productionStatus",
+          "estimatedReadyAt",
           "offers"
         ]
       },
@@ -22737,6 +23907,14 @@
             "type": "integer",
             "minimum": 1,
             "maximum": 5242880
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "CAKE_REFERENCE",
+              "AVATAR"
+            ],
+            "default": "CAKE_REFERENCE"
           }
         },
         "required": [
@@ -23417,6 +24595,96 @@
         "type": "object",
         "properties": {}
       },
+      "MySupportTicketContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "RESOLVED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assigneeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "escalated": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "orderId",
+          "subject",
+          "status",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "MySupportTicketsContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MySupportTicketContract"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "MySupportTicketsEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MySupportTicketsContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "TicketCreateDto": {
         "type": "object",
         "properties": {}
@@ -23446,6 +24714,95 @@
           "body",
           "fromUser",
           "createdAt"
+        ]
+      },
+      "MySupportTicketWithMessagesContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "OPEN",
+              "IN_PROGRESS",
+              "RESOLVED"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "assigneeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "priority": {
+            "type": "string"
+          },
+          "escalated": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SupportMessageContract"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "orderId",
+          "subject",
+          "status",
+          "createdAt",
+          "updatedAt",
+          "messages"
+        ]
+      },
+      "MySupportTicketCreatedEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MySupportTicketWithMessagesContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MySupportTicketEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MySupportTicketContract"
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "SupportMessagesContract": {
@@ -23491,6 +24848,17 @@
           "body"
         ]
       },
+      "MySupportMessageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SupportMessageContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "TicketStatusDto": {
         "type": "object",
         "properties": {
@@ -23507,9 +24875,271 @@
           "status"
         ]
       },
+      "LoyaltyRewardContract": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "label": {
+            "type": "string"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "fulfillmentAvailable": {
+            "type": "boolean"
+          },
+          "checkoutRedemptionAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "code",
+          "points",
+          "label",
+          "available",
+          "fulfillmentAvailable",
+          "checkoutRedemptionAvailable"
+        ]
+      },
+      "LoyaltyAccountContract": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "integer"
+          },
+          "rewards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoyaltyRewardContract"
+            }
+          },
+          "checkoutRedemptionAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "points",
+          "rewards",
+          "checkoutRedemptionAvailable"
+        ]
+      },
+      "LoyaltyAccountEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LoyaltyAccountContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "LoyaltyEntryContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "points": {
+            "type": "integer"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Motif lisible du mouvement."
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "points",
+          "reference",
+          "createdAt",
+          "reason"
+        ]
+      },
+      "LoyaltyEntriesContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoyaltyEntryContract"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "LoyaltyEntriesEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LoyaltyEntriesContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "RedeemDto": {
         "type": "object",
         "properties": {}
+      },
+      "LoyaltyRedeemedRewardContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "pointsCost": {
+            "type": "integer"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "code",
+          "pointsCost",
+          "reference",
+          "createdAt"
+        ]
+      },
+      "LoyaltyCouponContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ownerId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "freeDelivery": {
+            "type": "boolean"
+          },
+          "minimumTotal": {
+            "type": "integer"
+          },
+          "maxUses": {
+            "type": "integer"
+          },
+          "usedCount": {
+            "type": "integer"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "ownerId",
+          "code",
+          "label",
+          "discount",
+          "freeDelivery",
+          "minimumTotal",
+          "maxUses",
+          "usedCount",
+          "startsAt",
+          "expiresAt",
+          "active",
+          "version"
+        ]
+      },
+      "LoyaltyRedeemContract": {
+        "type": "object",
+        "properties": {
+          "points": {
+            "type": "integer",
+            "description": "Solde après échange."
+          },
+          "reward": {
+            "$ref": "#/components/schemas/LoyaltyRedeemedRewardContract"
+          },
+          "coupon": {
+            "$ref": "#/components/schemas/LoyaltyCouponContract"
+          },
+          "checkoutRedemptionAvailable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "points",
+          "reward",
+          "coupon",
+          "checkoutRedemptionAvailable"
+        ]
+      },
+      "LoyaltyRedeemEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/LoyaltyRedeemContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
       },
       "DeletionRequestDto": {
         "type": "object",
@@ -23624,6 +25254,17 @@
           "confirmationAvailable": {
             "type": "boolean"
           },
+          "deletionScheduledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Anonymisation automatique planifiée (demande + 30 jours) ; null une fois faite ou pour une demande antérieure."
+          },
+          "anonymizedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "reviewedAt": {
             "type": "string",
             "nullable": true
@@ -23633,6 +25274,8 @@
           "stage",
           "effectiveDeletion",
           "confirmationAvailable",
+          "deletionScheduledAt",
+          "anonymizedAt",
           "reviewedAt"
         ]
       },

@@ -120,6 +120,9 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
     _setFilters(filters.copyWith(operationalStatus: ''));
   }
 
+  AdminOrderFilters _since(DateTime from) =>
+      filters.copyWith(clearPeriod: true).copyWith(from: from);
+
   Future<void> _period(_Period value) async {
     final now = DateTime.now();
     final startOfDay = DateTime(now.year, now.month, now.day);
@@ -127,24 +130,20 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
       case _Period.all:
         setState(() => period = value);
         return _setFilters(filters.copyWith(clearPeriod: true));
+      // Périodes glissantes : pas de borne haute, sinon les commandes passées
+      // après le clic n'apparaissent jamais aux rechargements suivants.
       case _Period.today:
         setState(() => period = value);
-        return _setFilters(filters.copyWith(from: startOfDay, to: now));
+        return _setFilters(_since(startOfDay));
       case _Period.week:
         setState(() => period = value);
         return _setFilters(
-          filters.copyWith(
-            from: startOfDay.subtract(const Duration(days: 6)),
-            to: now,
-          ),
+          _since(startOfDay.subtract(const Duration(days: 6))),
         );
       case _Period.month:
         setState(() => period = value);
         return _setFilters(
-          filters.copyWith(
-            from: startOfDay.subtract(const Duration(days: 29)),
-            to: now,
-          ),
+          _since(startOfDay.subtract(const Duration(days: 29))),
         );
       case _Period.custom:
         final range = await showDateRangePicker(
@@ -183,13 +182,29 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
   }
 
   Future<void> _export() async {
+    // Le serveur n'exporte que par période et par cuisine : le dialogue le dit.
+    final scope = widget.api.kitchenScope;
+    final kitchenId = scope.selectedId;
+    final from = filters.from, to = filters.to;
+    String day(DateTime d) => formatDateTime(d).split(' ').first;
+    final periodLabel = from == null
+        ? 'des 30 derniers jours (aucune période choisie)'
+        : to == null
+        ? 'depuis le ${day(from)}'
+        : 'du ${day(from)} au ${day(to)}';
+    final kitchenLabel = kitchenId == null
+        ? 'toutes les cuisines'
+        : 'cuisine ${scope.kitchens.where((k) => k.id == kitchenId).map((k) => k.name).firstOrNull ?? 'sélectionnée'}';
     final reason = await showDialog<String>(
       context: context,
-      builder: (_) => const TextPromptDialog(
+      builder: (_) => TextPromptDialog(
         title: 'Exporter les commandes (CSV)',
         label: 'Motif de l’export (tracé dans le journal)',
         action: 'Exporter',
-        detail: 'Export de la période filtrée, sans téléphone ni adresse des clients.',
+        detail:
+            'Export des commandes $periodLabel, $kitchenLabel. '
+            'Les filtres de statut, paiement, livreur et la recherche ne s’appliquent pas à l’export. '
+            'Sans téléphone ni adresse des clients.',
       ),
     );
     if (reason == null || !mounted) return;
@@ -198,7 +213,6 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
       exportNotice = null;
     });
     try {
-      final now = DateTime.now();
       final result = await widget.api.post(
         '/admin/reports/export',
         authenticated: true,
@@ -206,10 +220,10 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
           'dataset': 'orders',
           'format': 'csv',
           'reason': reason,
-          'from': (filters.from ?? now.subtract(const Duration(days: 30)))
-              .toUtc()
-              .toIso8601String(),
-          'to': (filters.to ?? now).toUtc().toIso8601String(),
+          'kitchenId': ?kitchenId,
+          // Sans borne, le serveur applique ses défauts (30 jours, jusqu'à maintenant).
+          if (from != null) 'from': from.toUtc().toIso8601String(),
+          if (to != null) 'to': to.toUtc().toIso8601String(),
         },
       );
       widget.download(
@@ -597,7 +611,7 @@ class _OrderLine extends StatelessWidget {
   Widget build(BuildContext context) {
     const muted = TextStyle(color: AdminColors.muted, fontSize: 12);
     final payment = Text(
-      '${paymentMethodLabel(order.paymentMethod, channel: order.paymentChannel)}\n'
+      '${paymentMethodLabel(order.paymentMethod, channel: order.paymentChannel, sandbox: order.isSandbox)}\n'
       '${paymentStatusLabel(order.paymentStatus, method: order.paymentMethod)}',
       style: TextStyle(
         fontSize: 12,

@@ -230,6 +230,35 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     );
   }
 
+  Future<void> _resetProof() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Réinitialiser le code de remise'),
+        content: const Text(
+          'Remet à zéro les essais du livreur. Le code actuel du client '
+          'reste valable ; le client peut aussi en demander un nouveau.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('reset-proof-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Réinitialiser'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _run(
+      'Essais du code de remise remis à zéro.',
+      () => widget.api.resetDeliveryProof(widget.orderId),
+    );
+  }
+
   void _print(AdminOrderDetail d) {
     final printed = printHtml(orderReceiptHtml(d));
     if (!printed) {
@@ -586,6 +615,15 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       ),
     );
     add(
+      'reset_proof',
+      (on) => OutlinedButton.icon(
+        key: const Key('order-reset-proof'),
+        onPressed: on ? _resetProof : null,
+        icon: const Icon(Icons.lock_reset_outlined),
+        label: const Text('Réinitialiser le code de remise'),
+      ),
+    );
+    add(
       'refund',
       (on) => OutlinedButton.icon(
         onPressed: on ? () => _refund(d) : null,
@@ -805,7 +843,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     final balance = d.order.total - paid;
     final references = d.payments
         .map((p) => _string(p['providerReference']))
-        .where((r) => r.isNotEmpty && !r.startsWith('paydunya_creating_'))
+        .where((r) => !isTechnicalPaymentReference(r))
         .toSet();
     return _section('Paiement et montants', Icons.payments_outlined, [
       _amount('Sous-total', d.subtotal),
@@ -820,7 +858,11 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       const SizedBox(height: 8),
       _field(
         'Moyen',
-        paymentMethodLabel(d.paymentMethod, channel: d.order.paymentChannel),
+        paymentMethodLabel(
+          d.paymentMethod,
+          channel: d.order.paymentChannel,
+          sandbox: d.order.isSandbox,
+        ),
       ),
       Row(
         children: [
