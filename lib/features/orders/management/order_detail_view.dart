@@ -11,6 +11,7 @@ import '../record_history.dart';
 import 'order_dialogs.dart';
 import 'order_eta_panel.dart';
 import 'order_incidents_panel.dart';
+import 'order_messages_panel.dart';
 import 'order_receipt.dart';
 import 'order_vocabulary.dart';
 import '../../../ui/admin_tokens.dart';
@@ -327,6 +328,14 @@ class _OrderDetailViewState extends State<OrderDetailView> {
             busy: busy,
             run: _run,
           ),
+        if (widget.api.allows('orders.incidents'))
+          _section('Conversation client-livreur', Icons.forum_outlined, [
+            OrderMessagesPanel(
+              key: ValueKey(widget.orderId),
+              api: widget.api,
+              orderId: widget.orderId,
+            ),
+          ]),
         if (wide)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
