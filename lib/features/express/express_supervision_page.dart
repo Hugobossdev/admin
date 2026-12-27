@@ -274,6 +274,8 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
   Future<void> _editTemplate(Map<String, dynamic> template) async {
     final saved = await showDialog<bool>(
       context: context,
+      // Pas de fermeture au clic extérieur : un envoi en cours laisserait la liste périmée.
+      barrierDismissible: false,
       builder: (_) => TemplateEditorDialog(api: widget.api, template: template),
     );
     if (saved == true && mounted) await _load();
@@ -460,7 +462,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
           const Text(
-            'Les textes fixes sont modifiables ; les textes calculés (nom du livreur, montant) passent par une livraison.',
+            'Messages principaux. Les textes fixes sont modifiables ; les textes calculés (nom du livreur, montant) passent par une livraison.',
             style: TextStyle(color: AdminColors.muted, fontSize: 12),
           ),
           for (final raw in _templates)
@@ -479,7 +481,7 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
                       const Text(
                         'Modifié',
                         style: TextStyle(
-                          color: AdminColors.brand,
+                          color: AdminColors.action,
                           fontSize: 11,
                           fontWeight: FontWeight.bold,
                         ),

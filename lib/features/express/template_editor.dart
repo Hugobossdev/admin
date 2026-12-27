@@ -61,6 +61,7 @@ class _TemplateEditorDialogState extends State<TemplateEditorDialog> {
   Widget build(BuildContext context) {
     final template = widget.template;
     return AlertDialog(
+      scrollable: true,
       title: const Text('Modifier la notification'),
       content: SizedBox(
         width: 460,
