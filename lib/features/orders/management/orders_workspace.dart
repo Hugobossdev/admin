@@ -33,12 +33,16 @@ class OrdersWorkspace extends StatefulWidget {
     required this.api,
     required this.frame,
     this.initialSearch,
+    this.initialProblems = false,
     this.download = downloadReport,
     super.key,
   });
   final AdminApiClient api;
   final PageFrameBuilder frame;
   final String? initialSearch;
+
+  /// Ouverte depuis « Commandes bloquées » : filtre « Problèmes » déjà actif.
+  final bool initialProblems;
   final void Function(String filename, String mimeType, Uint8List bytes)
   download;
 
@@ -63,8 +67,12 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
   void initState() {
     super.initState();
     search = TextEditingController(text: widget.initialSearch ?? '');
-    controller = AdminOrdersController(widget.api)
-      ..load(search: widget.initialSearch);
+    controller = AdminOrdersController(widget.api);
+    if (widget.initialProblems) {
+      problems = true;
+      controller.query.reset(filter: 'problems');
+    }
+    controller.load(search: widget.initialSearch);
     _loadDrivers();
     // Salle équipe : chaque changement de commande de la cuisine relance la liste
     // (regroupé sur 1,5 s). Le polling de 60 s de l'administration reste le filet de sécurité.

@@ -94,6 +94,7 @@ class AdminDashboardSnapshot {
     required this.lowStock,
     required this.recentOrders,
     required this.kitchens,
+    this.blockedOrders = 0,
     this.period,
     this.generatedAt,
     this.paidOrders,
@@ -123,6 +124,9 @@ class AdminDashboardSnapshot {
   final int averageBasket;
   final int pendingProduction;
   final int lowStock;
+
+  /// Commandes avec une alerte du serveur, encore en cours ou au colis à rapporter.
+  final int blockedOrders;
   final List<AdminDashboardOrder> recentOrders;
   final List<AdminDashboardKitchen> kitchens;
 
@@ -138,6 +142,7 @@ class AdminDashboardSnapshot {
       averageBasket: _int(json['averageBasket']),
       pendingProduction: _int(json['pendingProduction']),
       lowStock: _int(json['lowStock']),
+      blockedOrders: _int(json['blockedOrders']),
       catalog: json['catalog'] is Map<String, dynamic>
           ? AdminDashboardCatalog.fromJson(
               json['catalog'] as Map<String, dynamic>,

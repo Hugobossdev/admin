@@ -1522,6 +1522,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   AdminLiveSync? _live;
   DateTime? _lastLiveRead;
   String? _orderSearch;
+  bool _orderProblems = false;
   int selectedPage = 0;
   bool sidebarExpanded = true;
   String selectedKitchen = 'Lomé Centre';
@@ -1850,6 +1851,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
 
   void goTo(int page) {
     if (!_pageAllowed(page)) return;
+    _orderProblems = false;
     // Fermer le tiroir avant tout : la navigation par lien sort plus bas sans
     // y repasser, et le tiroir restait ouvert sur la nouvelle page.
     if (Navigator.of(context).canPop() &&
@@ -1899,7 +1901,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                     child: KeyedSubtree(
                       key: ValueKey(
                         // Sans l'identifiant du dossier ouvert : la page garde onglet, page et filtres.
-                        '$selectedPage:${_scope?.revision ?? 0}:${_orderSearch ?? ''}:$_recordsClosed',
+                        '$selectedPage:${_scope?.revision ?? 0}:${_orderSearch ?? ''}:$_orderProblems:$_recordsClosed',
                       ),
                       child: _routeError != null
                           ? PermissionState(
@@ -2329,6 +2331,11 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     0 => DashboardPage(
       store: widget.store,
       goTo: goTo,
+      // Après goTo, qui remet le filtre à zéro pour toute autre navigation.
+      onOpenBlockedOrders: () {
+        goTo(1);
+        if (mounted) setState(() => _orderProblems = true);
+      },
       canOpen: _pageAllowed,
       dashboard: _dashboard,
       demoMode: widget.demoMode,
@@ -2348,6 +2355,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       api: widget.api,
       role: widget.user?.role,
       initialSearch: _orderSearch,
+      initialProblems: _orderProblems,
       demoMode: widget.demoMode,
     ),
     2 => KitchenPage(
@@ -2641,10 +2649,14 @@ class DashboardPage extends StatelessWidget {
     this.periodPreset = 'today',
     this.onPeriodChanged,
     this.canOpen,
+    this.onOpenBlockedOrders,
     super.key,
   });
   final AdminStore store;
   final ValueChanged<int> goTo;
+
+  /// Ouvre la liste des commandes sur « Problèmes » ; sans lui, la liste s'ouvre sans filtre.
+  final VoidCallback? onOpenBlockedOrders;
 
   /// Page autorisée pour le rôle (le shell passe `_pageAllowed`) ; null en démo.
   final bool Function(int page)? canOpen;
@@ -2941,7 +2953,9 @@ class DashboardPage extends StatelessWidget {
                     detail: entry.detail,
                     tone: entry.tone,
                     onOpen: _allowed(entry.page)
-                        ? () => goTo(entry.page)
+                        ? () => entry.problems && onOpenBlockedOrders != null
+                              ? onOpenBlockedOrders!()
+                              : goTo(entry.page)
                         : null,
                   ),
               ],
@@ -3224,6 +3238,7 @@ class OrdersPage extends StatefulWidget {
     this.api,
     this.role,
     this.initialSearch,
+    this.initialProblems = false,
     this.demoMode = false,
     super.key,
   });
@@ -3231,6 +3246,7 @@ class OrdersPage extends StatefulWidget {
   final AdminApiClient? api;
   final String? role;
   final String? initialSearch;
+  final bool initialProblems;
   final bool demoMode;
   @override
   State<OrdersPage> createState() => _OrdersPageState();
@@ -3256,6 +3272,7 @@ class _OrdersPageState extends State<OrdersPage> {
         api: widget.api!,
         role: widget.role,
         initialSearch: widget.initialSearch,
+        initialProblems: widget.initialProblems,
       );
     }
     final shown = widget.store.orders.where((order) {
@@ -3531,16 +3548,19 @@ class RemoteOrdersPage extends StatelessWidget {
     required this.api,
     this.role,
     this.initialSearch,
+    this.initialProblems = false,
     super.key,
   });
   final AdminApiClient api;
   final String? role;
   final String? initialSearch;
+  final bool initialProblems;
 
   @override
   Widget build(BuildContext context) => OrdersWorkspace(
     api: api,
     initialSearch: initialSearch,
+    initialProblems: initialProblems,
     frame:
         ({
           required String title,
