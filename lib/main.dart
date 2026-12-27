@@ -1,3 +1,4 @@
+import 'features/assistant/assistant_answers.dart';
 import 'features/assistant/assistant_page.dart';
 import 'features/express/express_supervision_page.dart';
 import 'features/inventory/inventory_page.dart';
@@ -2392,20 +2393,13 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         'Connecte-toi au Core API pour consulter les demandes de devis Cake.',
       ),
     ),
-    15 =>
-      widget.api == null
-          ? const PageFrame(
-              title: 'Assistant',
-              subtitle: 'Connexion requise',
-              child: Text(
-                'L’assistant répond avec les chiffres du Core API : il n’a pas de version de démonstration.',
-              ),
-            )
-          : AssistantPage(
-              load: widget.api!.fetchDashboard,
-              onOpen: goTo,
-              canOpen: _pageAllowed,
-            ),
+    15 => const PageFrame(
+      title: 'Assistant',
+      subtitle: 'Connexion requise',
+      child: Text(
+        'L’assistant répond avec les chiffres du Core API : il n’a pas de version de démonstration.',
+      ),
+    ),
     19 || 20 => const PageFrame(
       title: 'Module non raccordé',
       subtitle: 'Connexion requise',
@@ -2428,6 +2422,13 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     }
     if (!widget.demoMode && page == 13 && widget.api != null) {
       return ReportsPanel(api: widget.api!);
+    }
+    if (!widget.demoMode && page == 15 && widget.api != null) {
+      return AssistantPage(
+        load: () => widget.api!.fetchDashboard(range: assistantRange),
+        onOpen: goTo,
+        canOpen: _pageAllowed,
+      );
     }
     if (!widget.demoMode &&
         widget.api != null &&

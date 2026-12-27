@@ -14,7 +14,10 @@ class AssistantQuestion {
   final List<String> Function(AdminDashboardSnapshot) answer;
 }
 
-const _noOrders = ['Aucune commande sur la période.'];
+/// Période demandée au tableau de bord (son défaut serait la seule journée).
+const assistantRange = '7d';
+
+const _noOrders = ['Aucune commande sur les 7 derniers jours.'];
 
 List<String> _attention(AdminDashboardSnapshot d) {
   final lines = [
@@ -32,9 +35,9 @@ List<String> _sales(AdminDashboardSnapshot d) {
   final date = DateTime.tryParse(best?.date ?? '');
   String two(int n) => n.toString().padLeft(2, '0');
   return [
-    '${d.period?.label ?? 'Période en cours'} : ${d.orders} commande(s)'
+    'Sur les 7 derniers jours : ${d.orders} commande(s)'
         '${d.paidOrders == null ? '' : ', dont ${d.paidOrders} payée(s)'}.',
-    'Montant encaissé : ${formatXof(d.grossRevenue)}.',
+    'Valeur des commandes payées, avant remboursements : ${formatXof(d.grossRevenue)}.',
     'Panier moyen : ${formatXof(d.averageBasket)}.',
     if (best != null && date != null)
       'Meilleur jour : ${two(date.day)}/${two(date.month)} (${best.orders} commandes).',
@@ -46,14 +49,28 @@ List<String> _orders(AdminDashboardSnapshot d) {
     for (final step in d.ordersByOperationalStatus.entries)
       if (step.value > 0) '${operationalStyle(step.key).label} : ${step.value}',
   ];
-  return lines.isEmpty ? _noOrders : lines;
+  return lines.isEmpty
+      ? _noOrders
+      : ['Commandes passées sur les 7 derniers jours :', ...lines];
 }
 
-List<String> _stock(AdminDashboardSnapshot d) => [
-  d.lowStock > 0
-      ? '${d.lowStock} ingrédient(s) sous leur seuil.'
-      : 'Aucun ingrédient sous son seuil.',
-];
+List<String> _stock(AdminDashboardSnapshot d) {
+  // Le stock des produits vendus arrive par les alertes du catalogue.
+  final products = [
+    for (final alert in d.catalog?.alerts ?? const <AdminDashboardAlert>[])
+      if (alert.code.startsWith('STOCK_') && alert.count > 0)
+        'Produits : ${alert.label}',
+  ];
+  return [
+    d.lowStock > 0
+        ? '${d.lowStock} ingrédient(s) à réapprovisionner.'
+        : 'Aucun ingrédient à réapprovisionner.',
+    if (products.isEmpty)
+      'Aucune alerte de stock sur les produits.'
+    else
+      ...products,
+  ];
+}
 
 const assistantQuestions = [
   AssistantQuestion(
