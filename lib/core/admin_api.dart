@@ -174,7 +174,8 @@ class AdminDashboardSnapshot {
   }
 }
 
-typedef DemandHour = ({int hour, int? expected, int? actual});
+// Estimations à une décimale : une petite cuisine attend 0,3 commande par heure.
+typedef DemandHour = ({int hour, num? expected, int? actual});
 
 /// Commandes attendues par heure d'un jour : moyenne du même jour de semaine
 /// sur les dernières semaines. Sans historique suffisant, aucun chiffre.
@@ -190,7 +191,8 @@ class AdminDemandForecast {
   final String day;
   final int weeks;
   final bool enough;
-  final int? total, peakHour;
+  final num? total;
+  final int? peakHour;
   final List<DemandHour> hours;
 
   factory AdminDemandForecast.fromJson(Map<String, dynamic> json) {
@@ -199,7 +201,7 @@ class AdminDemandForecast {
       day: _string(json['day']),
       weeks: _int(json['weeks']),
       enough: json['enough'] == true,
-      total: number(json['total']),
+      total: json['total'] is num ? json['total'] as num : null,
       peakHour: number(json['peakHour']),
       hours: [
         for (final h
@@ -207,7 +209,7 @@ class AdminDemandForecast {
           if (h is Map)
             (
               hour: _int(h['hour']),
-              expected: number(h['expected']),
+              expected: h['expected'] is num ? h['expected'] as num : null,
               actual: number(h['actual']),
             ),
       ],

@@ -148,13 +148,81 @@ void main() {
     expect(find.text('Aucune commande attendue.'), findsOneWidget);
   });
 
-  testWidgets('si la lecture échoue, la carte disparaît sans erreur', (
+  testWidgets('serveur sans la route (404) : la carte disparaît sans erreur', (
     tester,
   ) async {
-    await _pump(tester, (_) async => throw Exception('404'));
+    await _pump(
+      tester,
+      (_) async => throw const AdminApiException(404, 'NOT_FOUND', 'Absent'),
+    );
     expect(find.text('Commandes attendues'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('une panne se voit et se réessaie', (tester) async {
+    var calls = 0;
+    await _pump(tester, (_) async {
+      if (calls++ == 0) throw const AdminApiException(500, 'ERR', 'Panne');
+      return _forecast();
+    });
+    expect(find.text('Commandes attendues'), findsOneWidget);
+    expect(find.text('Prévision indisponible.'), findsOneWidget);
+    await tester.tap(find.text('Réessayer'));
+    await tester.pumpAndSettle();
+    expect(find.text('Prévision indisponible.'), findsNothing);
+    expect(find.text('11 · 9 reçues'), findsOneWidget);
+  });
+
+  testWidgets('faible volume : décimales à la française et singuliers', (
+    tester,
+  ) async {
+    final small = _json()
+      ..['total'] = 1.5
+      ..['hours'] = [
+        for (var hour = 0; hour < 24; hour++)
+          {
+            'hour': hour,
+            'expected': hour == 12 ? 0.3 : 0,
+            'actual': hour > 13 ? null : (hour == 12 ? 1 : 0),
+          },
+      ];
+    await _pump(tester, (_) async => AdminDemandForecast.fromJson(small));
+    expect(
+      find.text('Environ 1,5 commande · pointe vers 12 h (environ 0,3)'),
+      findsOneWidget,
+    );
+    expect(find.text('0,3 · 1 reçue'), findsOneWidget);
+  });
+
+  testWidgets(
+    'un tableau de bord actualisé relit la prévision du jour choisi',
+    (tester) async {
+      final asked = <bool>[];
+      Widget card(int revision) => MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: DemandForecastCard(
+              revision: revision,
+              load: (tomorrow) async {
+                asked.add(tomorrow);
+                return _forecast(today: !tomorrow);
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(card(1));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Demain'));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(card(1));
+      await tester.pumpAndSettle();
+      expect(asked, [false, true]);
+      await tester.pumpWidget(card(2));
+      await tester.pumpAndSettle();
+      expect(asked, [false, true, true]);
+    },
+  );
 
   testWidgets('le tableau de bord montre la prévision quand il peut la lire', (
     tester,
@@ -162,6 +230,7 @@ void main() {
     tester.view.physicalSize = const Size(1280, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    var reads = 0;
     Widget page(Future<AdminDemandForecast> Function(bool)? load) =>
         MaterialApp(
           home: Scaffold(
@@ -176,10 +245,19 @@ void main() {
     await tester.pumpWidget(page(null));
     await tester.pumpAndSettle();
     expect(find.text('Commandes attendues'), findsNothing);
-    await tester.pumpWidget(page((_) async => _forecast()));
+    Future<AdminDemandForecast> load(bool _) async {
+      reads++;
+      return _forecast();
+    }
+
+    await tester.pumpWidget(page(load));
     await tester.pumpAndSettle();
     expect(find.text('Commandes attendues'), findsOneWidget);
     expect(find.text('11 · 9 reçues'), findsOneWidget);
+    // « Actualiser » apporte un nouvel instantané : la prévision suit.
+    await tester.pumpWidget(page(load));
+    await tester.pumpAndSettle();
+    expect(reads, 2);
   });
 
   testWidgets('en session réelle, le tableau de bord demande la prévision', (

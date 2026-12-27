@@ -16,9 +16,16 @@ const _weekdays = [
 /// Commandes attendues heure par heure, aujourd'hui ou demain. Chargée à part
 /// du tableau de bord : si la lecture échoue (serveur plus ancien), la carte
 /// disparaît plutôt que d'afficher une erreur.
+String _n(num value) => value == value.roundToDouble()
+    ? '${value.round()}'
+    : value.toStringAsFixed(1).replaceAll('.', ',');
+
 class DemandForecastCard extends StatefulWidget {
-  const DemandForecastCard({required this.load, super.key});
+  const DemandForecastCard({required this.load, this.revision, super.key});
   final Future<AdminDemandForecast> Function(bool tomorrow) load;
+
+  /// Change quand le tableau de bord est actualisé : la prévision est relue.
+  final Object? revision;
 
   @override
   State<DemandForecastCard> createState() => _DemandForecastCardState();
@@ -26,8 +33,19 @@ class DemandForecastCard extends StatefulWidget {
 
 class _DemandForecastCardState extends State<DemandForecastCard> {
   bool tomorrow = false;
+  // Route absente (serveur plus ancien) : carte masquée. Autre panne : visible.
+  bool missing = false;
   bool failed = false;
   AdminDemandForecast? forecast;
+
+  @override
+  void didUpdateWidget(DemandForecastCard old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.revision, widget.revision) &&
+        old.revision != widget.revision) {
+      _load(tomorrow);
+    }
+  }
 
   @override
   void initState() {
@@ -35,28 +53,34 @@ class _DemandForecastCardState extends State<DemandForecastCard> {
     _load(false);
   }
 
+  int _request = 0;
+
   Future<void> _load(bool day) async {
+    final request = ++_request;
     setState(() {
       tomorrow = day;
       forecast = null;
+      failed = false;
     });
     AdminDemandForecast? result;
+    var absent = false;
     try {
       result = await widget.load(day);
-    } catch (_) {
-      result = null;
-    }
-    // Une réponse arrivée après un changement de jour est ignorée.
-    if (!mounted || tomorrow != day) return;
+    } on AdminApiException catch (error) {
+      absent = error.statusCode == 404;
+    } catch (_) {}
+    // Seule la dernière demande compte.
+    if (!mounted || request != _request) return;
     setState(() {
       forecast = result;
+      missing = absent;
       failed = result == null;
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (failed) return const SizedBox.shrink();
+    if (missing) return const SizedBox.shrink();
     final f = forecast;
     return Card(
       child: Padding(
@@ -85,7 +109,17 @@ class _DemandForecastCardState extends State<DemandForecastCard> {
               ],
             ),
             const SizedBox(height: 14),
-            if (f == null)
+            if (failed)
+              Row(
+                children: [
+                  const Expanded(child: Text('Prévision indisponible.')),
+                  TextButton(
+                    onPressed: () => _load(tomorrow),
+                    child: const Text('Réessayer'),
+                  ),
+                ],
+              )
+            else if (f == null)
               const LinearProgressIndicator()
             else if (!f.enough)
               const Text('Pas assez d’historique pour ce jour de la semaine.')
@@ -109,8 +143,8 @@ class _DemandForecastCardState extends State<DemandForecastCard> {
         : f.hours
               .where((h) => h.hour >= busy.first && h.hour <= busy.last)
               .toList();
-    final max = rows.fold<int>(
-      1,
+    final max = rows.fold<num>(
+      0.1,
       (m, h) => (h.expected ?? 0) > m ? h.expected! : m,
     );
     final peak = f.peakHour == null
@@ -121,7 +155,7 @@ class _DemandForecastCardState extends State<DemandForecastCard> {
       Text(
         (f.total ?? 0) == 0
             ? 'Aucune commande attendue.'
-            : 'Environ ${f.total} commandes${peak == null ? '' : ' · pointe vers ${peak.hour} h (environ ${peak.expected})'}',
+            : 'Environ ${_n(f.total!)} commande${f.total! < 2 ? '' : 's'}${peak == null ? '' : ' · pointe vers ${peak.hour} h (environ ${_n(peak.expected ?? 0)})'}',
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
       const SizedBox(height: 12),
@@ -154,8 +188,8 @@ class _DemandForecastCardState extends State<DemandForecastCard> {
                   width: 110,
                   child: Text(
                     h.actual == null
-                        ? '${h.expected ?? 0}'
-                        : '${h.expected ?? 0} · ${h.actual} reçues',
+                        ? _n(h.expected ?? 0)
+                        : '${_n(h.expected ?? 0)} · ${h.actual} reçue${h.actual! < 2 ? '' : 's'}',
                     textAlign: TextAlign.right,
                   ),
                 ),

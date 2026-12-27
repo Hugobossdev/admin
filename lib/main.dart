@@ -2774,7 +2774,7 @@ class DashboardPage extends StatelessWidget {
           _revenueCard(context),
           if (loadForecast != null) ...[
             const SizedBox(height: 18),
-            DemandForecastCard(load: loadForecast!),
+            DemandForecastCard(load: loadForecast!, revision: dashboard),
           ],
           const SizedBox(height: 18),
           _recentOrders(context),
