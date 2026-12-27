@@ -32,6 +32,7 @@ export 'ui/components.dart';
 import 'ui/components.dart';
 import 'ui/admin_nav.dart';
 import 'features/dashboard/attention_items.dart';
+import 'features/dashboard/order_funnel.dart';
 export 'ui/admin_nav.dart';
 import 'core/app_environment.dart';
 import 'core/live_sync.dart';
@@ -2764,6 +2765,10 @@ class DashboardPage extends StatelessWidget {
           _pair(_attentionCard(), _activityCard()),
           const SizedBox(height: 18),
           _revenueCard(context),
+          if (dashboard != null && orderFunnel(dashboard!) != null) ...[
+            const SizedBox(height: 18),
+            OrderFunnelCard(dashboard: dashboard!),
+          ],
           const SizedBox(height: 18),
           _recentOrders(context),
         ],
