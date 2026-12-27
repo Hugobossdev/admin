@@ -3977,11 +3977,14 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
         ],
         child: Column(
           children: [
-            if (widget.api.allows('production.write'))
+            // Sans cuisine choisie (vue « Toutes les cuisines »), rien à basculer.
+            if (widget.api.allows('production.write') &&
+                widget.api.kitchenScope.selectedId != null)
               KitchenBusyBar(
                 key: ValueKey(widget.api.kitchenScope.selectedId),
                 load: widget.api.fetchKitchenBusy,
                 save: widget.api.setKitchenBusy,
+                refresh: widget.api.liveVersion,
               ),
             TextField(
               onChanged: controller.searchChanged,

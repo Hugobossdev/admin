@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/features/production/kitchen_busy_bar.dart';
+import 'package:miadounou_admin/main.dart';
 
 const KitchenBusy off = (extraMinutes: 0, until: null);
 KitchenBusy on(int minutes) =>
@@ -120,6 +121,93 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('a change made on another screen appears at the next refresh', (
+    tester,
+  ) async {
+    var state = off;
+    final refresh = ValueNotifier(0);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: KitchenBusyBar(
+            load: () async => state,
+            save: (m) async => on(m),
+            refresh: refresh,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('jusqu’à'), findsNothing);
+    state = on(30);
+    refresh.value++;
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Cuisine chargée : +30 min jusqu’à 14 h 05'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the banner leaves when the mode reaches its end', (
+    tester,
+  ) async {
+    final until = DateTime.now().add(const Duration(minutes: 1));
+    await pump(tester, load: () async => (extraMinutes: 15, until: until));
+    expect(find.text('Arrêter'), findsOneWidget);
+    await tester.pump(const Duration(minutes: 2));
+    expect(find.text('Arrêter'), findsNothing);
+    expect(find.text('Cuisine chargée'), findsOneWidget);
+  });
+
+  testWidgets(
+    'the production screen offers it only to the team of a chosen kitchen',
+    (tester) async {
+      AdminApiClient api(Set<String> permissions, {bool chosen = true}) {
+        final client =
+            AdminApiClient(
+                baseUrl: 'https://api.test/api/v1',
+                client: MockClient(
+                  (request) async => http.Response(
+                    jsonEncode({
+                      'data': request.url.path.endsWith('/kds/busy')
+                          ? {'extraMinutes': 0, 'until': null}
+                          : {'items': [], 'total': 0},
+                    }),
+                    200,
+                    headers: {'content-type': 'application/json'},
+                  ),
+                ),
+              )
+              ..accessToken = 'token'
+              ..permissions = permissions
+              ..kitchenScope.configure([
+                const AdminDashboardKitchen(id: 'k1', name: 'Cuisine'),
+                const AdminDashboardKitchen(id: 'k2', name: 'Autre'),
+              ], role: 'ADMIN');
+        client.kitchenScope.select(chosen ? 'k1' : null);
+        return client;
+      }
+
+      Future<void> show(AdminApiClient client) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: RemoteKitchenPage(key: UniqueKey(), api: client),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await show(api({'production.read', 'production.write'}));
+      expect(find.text('Cuisine chargée'), findsOneWidget);
+      await show(api({'production.read'}));
+      expect(find.text('Cuisine chargée'), findsNothing);
+      await show(api({'production.read', 'production.write'}, chosen: false));
+      expect(find.byType(KitchenBusyBar), findsNothing);
+    },
+  );
 
   test('the API reads and sets busy mode for the selected kitchen', () async {
     final seen = <http.Request>[];

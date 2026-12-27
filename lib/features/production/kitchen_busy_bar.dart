@@ -8,9 +8,17 @@ import '../../ui/admin_tokens.dart';
 /// Mode « cuisine chargée » : l'équipe ajoute des minutes au délai annoncé
 /// aux clients ; le serveur l'arrête seul au bout de deux heures.
 class KitchenBusyBar extends StatefulWidget {
-  const KitchenBusyBar({required this.load, required this.save, super.key});
+  const KitchenBusyBar({
+    required this.load,
+    required this.save,
+    this.refresh,
+    super.key,
+  });
   final Future<KitchenBusy> Function() load;
   final Future<KitchenBusy> Function(int minutes) save;
+
+  /// Rechargement à chaque signal : un autre écran a pu changer le mode.
+  final Listenable? refresh;
 
   @override
   State<KitchenBusyBar> createState() => _KitchenBusyBarState();
@@ -25,11 +33,17 @@ class _KitchenBusyBarState extends State<KitchenBusyBar> {
   @override
   void initState() {
     super.initState();
+    widget.refresh?.addListener(_reload);
     _load();
+  }
+
+  void _reload() {
+    if (!_saving && !_missing) _load();
   }
 
   @override
   void dispose() {
+    widget.refresh?.removeListener(_reload);
     _end?.cancel();
     super.dispose();
   }
@@ -47,10 +61,14 @@ class _KitchenBusyBarState extends State<KitchenBusyBar> {
   }
 
   Future<void> _load() async {
-    setState(() => _failed = false);
     try {
       final state = await widget.load();
-      if (mounted) setState(() => _apply(state));
+      if (mounted) {
+        setState(() {
+          _failed = false;
+          _apply(state);
+        });
+      }
     } on AdminApiException catch (e) {
       // Serveur plus ancien sans cette route : pas de bouton.
       if (mounted) {
