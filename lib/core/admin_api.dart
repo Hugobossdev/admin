@@ -174,6 +174,47 @@ class AdminDashboardSnapshot {
   }
 }
 
+typedef DemandHour = ({int hour, int? expected, int? actual});
+
+/// Commandes attendues par heure d'un jour : moyenne du même jour de semaine
+/// sur les dernières semaines. Sans historique suffisant, aucun chiffre.
+class AdminDemandForecast {
+  const AdminDemandForecast({
+    required this.day,
+    required this.weeks,
+    required this.enough,
+    this.total,
+    this.peakHour,
+    this.hours = const [],
+  });
+  final String day;
+  final int weeks;
+  final bool enough;
+  final int? total, peakHour;
+  final List<DemandHour> hours;
+
+  factory AdminDemandForecast.fromJson(Map<String, dynamic> json) {
+    int? number(dynamic v) => v is num ? v.round() : null;
+    return AdminDemandForecast(
+      day: _string(json['day']),
+      weeks: _int(json['weeks']),
+      enough: json['enough'] == true,
+      total: number(json['total']),
+      peakHour: number(json['peakHour']),
+      hours: [
+        for (final h
+            in json['hours'] is List ? json['hours'] as List : const [])
+          if (h is Map)
+            (
+              hour: _int(h['hour']),
+              expected: number(h['expected']),
+              actual: number(h['actual']),
+            ),
+      ],
+    );
+  }
+}
+
 class AdminDashboardDay {
   const AdminDashboardDay({
     required this.date,
@@ -1649,6 +1690,25 @@ class AdminApiClient {
       );
     }
     return AdminDashboardSnapshot.fromJson(payload);
+  }
+
+  Future<AdminDemandForecast> fetchDemandForecast({
+    bool tomorrow = false,
+  }) async {
+    final payload = await get(
+      _withQuery('/admin/dashboard/demand-forecast', {
+        'day': tomorrow ? 'tomorrow' : 'today',
+      }),
+      authenticated: true,
+    );
+    if (payload is! Map<String, dynamic>) {
+      throw const AdminApiException(
+        502,
+        'INVALID_RESPONSE',
+        'Prévision de la demande invalide.',
+      );
+    }
+    return AdminDemandForecast.fromJson(payload);
   }
 
   Future<List<AdminDashboardKitchen>> fetchAuthorizedKitchens() async {
@@ -3774,6 +3834,7 @@ bool _acceptsKitchenFilter(String path) {
   return const {
     'mutation-intents',
     'dashboard',
+    'dashboard/demand-forecast',
     'orders',
     'cake-quotes',
     'kds/tickets',

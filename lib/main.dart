@@ -32,6 +32,7 @@ export 'ui/components.dart';
 import 'ui/components.dart';
 import 'ui/admin_nav.dart';
 import 'features/dashboard/attention_items.dart';
+import 'features/dashboard/demand_forecast_card.dart';
 export 'ui/admin_nav.dart';
 import 'core/app_environment.dart';
 import 'core/live_sync.dart';
@@ -2332,6 +2333,9 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       canOpen: _pageAllowed,
       dashboard: _dashboard,
       demoMode: widget.demoMode,
+      loadForecast: widget.api == null || widget.demoMode
+          ? null
+          : (tomorrow) => widget.api!.fetchDemandForecast(tomorrow: tomorrow),
       onRefresh: widget.api == null ? null : _refreshDashboard,
       refreshing: _dashboardLoading,
       error: _dashboardError,
@@ -2641,10 +2645,14 @@ class DashboardPage extends StatelessWidget {
     this.periodPreset = 'today',
     this.onPeriodChanged,
     this.canOpen,
+    this.loadForecast,
     super.key,
   });
   final AdminStore store;
   final ValueChanged<int> goTo;
+
+  /// Lecture de la prévision de la demande ; null hors session réelle.
+  final Future<AdminDemandForecast> Function(bool tomorrow)? loadForecast;
 
   /// Page autorisée pour le rôle (le shell passe `_pageAllowed`) ; null en démo.
   final bool Function(int page)? canOpen;
@@ -2764,6 +2772,10 @@ class DashboardPage extends StatelessWidget {
           _pair(_attentionCard(), _activityCard()),
           const SizedBox(height: 18),
           _revenueCard(context),
+          if (loadForecast != null) ...[
+            const SizedBox(height: 18),
+            DemandForecastCard(load: loadForecast!),
+          ],
           const SizedBox(height: 18),
           _recentOrders(context),
         ],
