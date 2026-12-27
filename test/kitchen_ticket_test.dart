@@ -1,6 +1,32 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miadounou_admin/core/order_snapshot.dart';
+import 'package:miadounou_admin/features/orders/management/order_detail_view.dart';
 import 'package:miadounou_admin/features/production/kitchen_ticket.dart';
+import 'package:miadounou_admin/features/production/ticket_detail.dart';
+
+import 'kds_detail_test.dart' as kds;
+import 'order_management_test.dart' as orders;
+
+const _webOnly = 'Impression disponible uniquement dans le navigateur.';
+
+Future<void> _printFrom(WidgetTester tester, Widget view) async {
+  tester.view.physicalSize = const Size(1440, 1000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+  await tester.pumpWidget(MaterialApp(home: Scaffold(body: view)));
+  await tester.pumpAndSettle();
+  final button = find.text('Imprimer le ticket');
+  await tester.ensureVisible(button);
+  await tester.pumpAndSettle();
+  await tester.tap(button);
+  await tester.pumpAndSettle();
+  // Hors navigateur, l'impression est refusée avec un message clair.
+  expect(find.text(_webOnly), findsOneWidget);
+  expect(tester.takeException(), isNull);
+  await tester.pumpWidget(const SizedBox.shrink());
+}
 
 List<AdminOrderedItem> _items({String note = 'bien cuit'}) => orderedSnapshot([
   {
@@ -87,5 +113,30 @@ void main() {
     expect(html, isNot(contains('CONSIGNES')));
     expect(html, isNot(contains('null')));
     expect(html, isNot(contains('—')));
+  });
+
+  testWidgets('la fiche du ticket cuisine propose « Imprimer le ticket »', (
+    tester,
+  ) async {
+    final api = kds.client((_) async => kds.ok(kds.fixture(1, 'ACTIVE')));
+    await _printFrom(tester, KdsTicketDetail(api: api, ticketId: 'ticket'));
+  });
+
+  testWidgets('la fiche de la commande propose « Imprimer le ticket »', (
+    tester,
+  ) async {
+    final api = orders.apiFor(
+      (request) async => orders.ok(
+        request.url.path.endsWith(orders.orderId)
+            ? orders.orderJson()
+            : {'items': []},
+      ),
+    );
+    await _printFrom(
+      tester,
+      SingleChildScrollView(
+        child: OrderDetailView(api: api, orderId: orders.orderId),
+      ),
+    );
   });
 }
