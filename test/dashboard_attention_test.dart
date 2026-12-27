@@ -118,7 +118,7 @@ void main() {
     expect(opened, [5]);
   });
 
-  testWidgets('commandes bloquées : compteur, ouvre la liste sur Problèmes', (
+  testWidgets('commandes bloquées : compteur, ouvre la liste sur Bloquées', (
     tester,
   ) async {
     expect(attentionEntries(_snapshot()), isEmpty);

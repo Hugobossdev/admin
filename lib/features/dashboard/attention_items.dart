@@ -11,15 +11,15 @@ class AttentionEntry {
     required this.detail,
     required this.tone,
     required this.page,
-    this.problems = false,
+    this.blocked = false,
   });
   final IconData icon;
   final String title, detail;
   final Color tone;
   final int page;
 
-  /// Ouvre la liste des commandes sur le filtre « Problèmes ».
-  final bool problems;
+  /// Ouvre la liste des commandes sur le filtre « Bloquées ».
+  final bool blocked;
 }
 
 /// Page qui traite une alerte catalogue (numéros de `adminPaths`).
@@ -54,7 +54,7 @@ List<AttentionEntry> attentionEntries(AdminDashboardSnapshot d) => [
       detail: '${d.blockedOrders} commande(s) à débloquer',
       tone: AdminColors.warning,
       page: 1,
-      problems: true,
+      blocked: true,
     ),
   if (d.lowStock > 0)
     AttentionEntry(

@@ -33,7 +33,7 @@ class OrdersWorkspace extends StatefulWidget {
     required this.api,
     required this.frame,
     this.initialSearch,
-    this.initialProblems = false,
+    this.initialBlocked = false,
     this.download = downloadReport,
     super.key,
   });
@@ -41,8 +41,8 @@ class OrdersWorkspace extends StatefulWidget {
   final PageFrameBuilder frame;
   final String? initialSearch;
 
-  /// Ouverte depuis « Commandes bloquées » : filtre « Problèmes » déjà actif.
-  final bool initialProblems;
+  /// Ouverte depuis « Commandes bloquées » : filtre « Bloquées » déjà actif.
+  final bool initialBlocked;
   final void Function(String filename, String mimeType, Uint8List bytes)
   download;
 
@@ -57,7 +57,9 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
   late final TextEditingController search;
   List<Map<String, dynamic>> drivers = const [];
   _Period period = _Period.all;
-  bool problems = false;
+
+  /// Vue du serveur hors statut : '' (aucune), 'problems' ou 'blocked'.
+  String view = '';
   bool exporting = false;
   String? exportNotice;
   KitchenRealtime? realtime;
@@ -68,9 +70,9 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
     super.initState();
     search = TextEditingController(text: widget.initialSearch ?? '');
     controller = AdminOrdersController(widget.api);
-    if (widget.initialProblems) {
-      problems = true;
-      controller.query.reset(filter: 'problems');
+    if (widget.initialBlocked) {
+      view = 'blocked';
+      controller.query.reset(filter: view);
     }
     controller.load(search: widget.initialSearch);
     _loadDrivers();
@@ -114,17 +116,17 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
   void _setFilters(AdminOrderFilters next) => controller.filtersChanged(next);
 
   void _status(String status) {
-    if (problems) {
-      problems = false;
+    if (view.isNotEmpty) {
+      view = '';
       controller.query.reset(filter: '');
     }
     setState(() {});
     _setFilters(filters.copyWith(operationalStatus: status));
   }
 
-  void _problems() {
-    setState(() => problems = true);
-    controller.query.reset(filter: 'problems');
+  void _view(String next) {
+    setState(() => view = next);
+    controller.query.reset(filter: next);
     _setFilters(filters.copyWith(operationalStatus: ''));
   }
 
@@ -183,7 +185,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
     search.clear();
     setState(() {
       period = _Period.all;
-      problems = false;
+      view = '';
     });
     controller.query.reset(search: '', filter: '');
     _setFilters(const AdminOrderFilters());
@@ -339,7 +341,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
     scrollDirection: Axis.horizontal,
     child: Row(
       children: [
-        _chip('Toutes', filters.operationalStatus.isEmpty && !problems, () {
+        _chip('Toutes', filters.operationalStatus.isEmpty && view.isEmpty, () {
           _status('');
         }),
         for (final status in operationalStatusOrder)
@@ -348,7 +350,8 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
             filters.operationalStatus == status,
             () => _status(status),
           ),
-        _chip('Problèmes', problems, _problems),
+        _chip('Problèmes', view == 'problems', () => _view('problems')),
+        _chip('Bloquées', view == 'blocked', () => _view('blocked')),
       ],
     ),
   );
@@ -405,7 +408,7 @@ class _OrdersWorkspaceState extends State<OrdersWorkspace> {
         items: sortLabels,
         onChanged: (v) => _setFilters(filters.copyWith(sort: v)),
       ),
-      if (filters.active || problems || search.text.isNotEmpty)
+      if (filters.active || view.isNotEmpty || search.text.isNotEmpty)
         TextButton.icon(
           onPressed: _reset,
           icon: const Icon(Icons.filter_alt_off_outlined, size: 18),

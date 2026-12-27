@@ -867,7 +867,7 @@ void main() {
   });
 
   testWidgets(
-    'ouverte depuis « Commandes bloquées » : filtre Problèmes actif',
+    'ouverte depuis « Commandes bloquées » : filtre Bloquées actif, on en sort',
     (tester) async {
       tester.view.physicalSize = const Size(1280, 900);
       tester.view.devicePixelRatio = 1;
@@ -894,15 +894,23 @@ void main() {
           theme: adminTheme(),
           home: Scaffold(
             body: SingleChildScrollView(
-              child: RemoteOrdersPage(api: api, initialProblems: true),
+              child: RemoteOrdersPage(api: api, initialBlocked: true),
             ),
           ),
         ),
       );
       await tester.pumpAndSettle();
       expect(asked, isNotEmpty);
-      expect(asked.every((q) => q.values.contains('problems')), isTrue);
+      expect(asked.every((q) => q['view'] == 'blocked'), isTrue);
       expect(find.byTooltip('Sans livreur'), findsOneWidget);
+      ChoiceChip chip(String label) =>
+          tester.widget(find.widgetWithText(ChoiceChip, label));
+      expect(chip('Bloquées').selected, isTrue);
+      expect(chip('Problèmes').selected, isFalse);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Toutes'));
+      await tester.pumpAndSettle();
+      expect(asked.last.containsKey('view'), isFalse);
+      expect(chip('Bloquées').selected, isFalse);
       expect(tester.takeException(), isNull);
     },
   );
