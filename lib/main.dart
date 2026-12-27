@@ -14,6 +14,7 @@ import 'features/finance/payouts_panel.dart';
 import 'dart:async';
 
 import 'core/kitchen_realtime.dart';
+import 'features/production/kitchen_busy_bar.dart';
 import 'features/production/kitchen_mode.dart';
 import 'features/production/ticket_detail.dart';
 import 'features/identity/enrollment.dart';
@@ -3976,6 +3977,12 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
         ],
         child: Column(
           children: [
+            if (widget.api.allows('production.write'))
+              KitchenBusyBar(
+                key: ValueKey(widget.api.kitchenScope.selectedId),
+                load: widget.api.fetchKitchenBusy,
+                save: widget.api.setKitchenBusy,
+              ),
             TextField(
               onChanged: controller.searchChanged,
               decoration: const InputDecoration(

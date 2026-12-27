@@ -1966,6 +1966,20 @@ class AdminApiClient {
     idempotencyKey: newMutationKey(),
   );
 
+  /// Mode « cuisine chargée » de la cuisine sélectionnée.
+  Future<KitchenBusy> fetchKitchenBusy() async =>
+      _kitchenBusy(await get('/admin/kds/busy', authenticated: true));
+
+  /// Ajoute [minutes] au délai annoncé pendant deux heures ; 0 arrête le mode.
+  Future<KitchenBusy> setKitchenBusy(int minutes) async => _kitchenBusy(
+    await post(
+      '/admin/kds/busy',
+      body: {'minutes': minutes, 'kitchenId': ?kitchenScope.selectedId},
+      authenticated: true,
+      idempotencyKey: newMutationKey(),
+    ),
+  );
+
   /// Le colis d'une livraison échouée est revenu en cuisine.
   Future<dynamic> returnReceived(String orderId, {String note = ''}) => post(
     '/admin/orders/$orderId/return-received',
@@ -3777,6 +3791,7 @@ bool _acceptsKitchenFilter(String path) {
     'orders',
     'cake-quotes',
     'kds/tickets',
+    'kds/busy',
     'catalog/products',
     'ingredients',
     'stock-movements',
@@ -3793,6 +3808,17 @@ bool _acceptsKitchenFilter(String path) {
     'analytics',
     'reports',
   }.contains(path.substring(index + '/admin/'.length));
+}
+
+/// État du mode « cuisine chargée » : minutes ajoutées et heure de fin locale.
+typedef KitchenBusy = ({int extraMinutes, DateTime? until});
+
+KitchenBusy _kitchenBusy(dynamic payload) {
+  final map = payload is Map ? payload : const {};
+  return (
+    extraMinutes: _int(map['extraMinutes']),
+    until: DateTime.tryParse('${map['until']}')?.toLocal(),
+  );
 }
 
 int _int(dynamic value, {int fallback = 0}) =>
