@@ -173,15 +173,7 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
   }
 
   void _print(AdminKdsTicket t) {
-    final printed = printHtml(
-      kitchenTicketHtml(
-        orderId: t.orderId,
-        items: t.orderedItems,
-        orderedAt: t.createdAt,
-        readyAt: t.expectedReadyAt ?? t.estimatedReadyAt,
-        instructions: t.instructions,
-      ),
-    );
+    final printed = printHtml(kdsKitchenTicketHtml(t));
     if (!printed) {
       setState(
         () => error = 'Impression disponible uniquement dans le navigateur.',

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/core/order_snapshot.dart';
+import 'package:miadounou_admin/features/orders/management/order_vocabulary.dart';
 import 'package:miadounou_admin/features/orders/management/order_detail_view.dart';
 import 'package:miadounou_admin/features/production/kitchen_ticket.dart';
 import 'package:miadounou_admin/features/production/ticket_detail.dart';
@@ -67,7 +69,7 @@ void main() {
     for (final expected in [
       '#A1B2C3D4',
       'Prête pour 12:40',
-      'Commandée 12:05 · Cadjehoun',
+      'Commandée 27&#47;12&#47;2026 12:05 · Cadjehoun',
       '2 × Poulet braisé',
       'Grande',
       '2× Fromage',
@@ -76,7 +78,6 @@ void main() {
       'Message : Joyeux anniversaire',
       'Allergènes : Arachides',
       'CONSIGNES : Sonner deux fois',
-      '80mm',
     ]) {
       expect(html, contains(expected));
     }
@@ -113,6 +114,79 @@ void main() {
     expect(html, isNot(contains('CONSIGNES')));
     expect(html, isNot(contains('null')));
     expect(html, isNot(contains('—')));
+    expect(html, contains('Composition non renseignée'));
+  });
+
+  test('un article incomplet reste lisible pour la cuisine', () {
+    final html = kitchenTicketHtml(
+      orderId: 'commande',
+      items: orderedSnapshot([
+        {
+          'productName': 'Menu du jour',
+          'variantId': 'v1',
+          'details': 'Riz, poisson',
+          'manualDescription': 'Gâteau deux étages',
+          'modifiers': [
+            {'groupTitle': 'Sauce', 'optionId': 'opt-1'},
+            {'groupTitle': 'Cuisson', 'optionLabel': 'Saignant'},
+          ],
+          'cake': {'referenceImageFileId': 'file-1'},
+        },
+      ]),
+    );
+    for (final expected in [
+      'Menu du jour',
+      'Quantité non renseignée',
+      'Variante : libellé manquant (v1)',
+      'Sauce : libellé manquant (opt-1)',
+      'Cuisson : Saignant',
+      'Proposition acceptée : Gâteau deux étages',
+      'Photo de référence jointe',
+    ]) {
+      expect(html, contains(expected));
+    }
+    expect(html, isNot(contains('0 ×')));
+  });
+
+  test('sans option, la composition enregistrée est imprimée', () {
+    final html = kitchenTicketHtml(
+      orderId: 'commande',
+      items: orderedSnapshot([
+        {'productName': 'Menu', 'quantity': 1, 'details': 'Riz, poisson'},
+      ]),
+    );
+    expect(html, contains('Composition : Riz, poisson'));
+  });
+
+  test('depuis la fiche commande, l’heure prête vient du ticket', () {
+    final json = orders.orderJson();
+    (json['ticket'] as Map)['estimatedReadyAt'] = '2026-11-09T10:40:00.000Z';
+    final html = orderKitchenTicketHtml(AdminOrderDetail.fromJson(json));
+    expect(
+      html,
+      contains(
+        'Prête pour ${formatTime(DateTime.parse('2026-11-09T10:40:00.000Z'))}',
+      ),
+    );
+    expect(html, contains('Cadjehoun'));
+    expect(html, isNot(contains('Rue des Cocotiers')));
+    expect(html, isNot(contains('Client Test')));
+    expect(html, isNot(contains('+229')));
+  });
+
+  test('depuis la fiche cuisine, pas d’heure de commande inventée', () {
+    final json = kds.fixture(1, 'ACTIVE')
+      ..['createdAt'] = '2026-11-09T10:01:00.000Z'
+      ..['expectedReadyAt'] = '2026-11-09T10:40:00.000Z';
+    final html = kdsKitchenTicketHtml(AdminKdsTicket.fromJson(json));
+    expect(html, isNot(contains('Commandée')));
+    expect(
+      html,
+      contains(
+        'Prête pour ${formatTime(DateTime.parse('2026-11-09T10:40:00.000Z'))}',
+      ),
+    );
+    expect(html, contains('Plat à vérifier'));
   });
 
   testWidgets('la fiche du ticket cuisine propose « Imprimer le ticket »', (

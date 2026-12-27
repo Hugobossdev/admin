@@ -650,20 +650,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     );
     buttons.add(
       OutlinedButton.icon(
-        onPressed: busy
-            ? null
-            : () => _print(
-                kitchenTicketHtml(
-                  orderId: d.order.id,
-                  items: d.order.orderedItems,
-                  orderedAt: d.order.createdAt,
-                  readyAt: d.order.estimatedReadyAt,
-                  zone: d.order.address['district'] is String
-                      ? d.order.address['district'] as String
-                      : '',
-                  instructions: d.order.instructions,
-                ),
-              ),
+        onPressed: busy ? null : () => _print(orderKitchenTicketHtml(d)),
         icon: const Icon(Icons.receipt_long_outlined),
         label: const Text('Imprimer le ticket'),
       ),
