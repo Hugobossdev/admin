@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/admin_api.dart';
 import '../orders/management/order_vocabulary.dart' show formatDateTime;
 import '../shell/text_prompt_dialog.dart';
+import 'template_editor.dart';
 
 import 'package:miadounou_admin/features/shell/operation_records.dart';
 
@@ -270,6 +271,14 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
     }
   }
 
+  Future<void> _editTemplate(Map<String, dynamic> template) async {
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (_) => TemplateEditorDialog(api: widget.api, template: template),
+    );
+    if (saved == true && mounted) await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final overview = _overview;
@@ -447,30 +456,55 @@ class _ExpressSupervisionPageState extends State<ExpressSupervisionPage> {
               ),
           const SizedBox(height: 28),
           const Text(
-            'Modèles de notification (lecture seule)',
+            'Modèles de notification',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
           const Text(
-            'Les textes sont versionnés dans le code ; leur modification passe par une livraison.',
+            'Les textes fixes sont modifiables ; les textes calculés (nom du livreur, montant) passent par une livraison.',
             style: TextStyle(color: AdminColors.muted, fontSize: 12),
           ),
           for (final raw in _templates)
             if (raw is Map<String, dynamic>)
               ListTile(
                 dense: true,
-                title: Text(
-                  '${raw['title']} · ${raw['audience'] == 'driver' ? 'livreur' : 'client'}',
+                title: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        '${raw['title']} · ${raw['audience'] == 'driver' ? 'livreur' : 'client'}',
+                      ),
+                    ),
+                    if (raw['modified'] == true) ...[
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Modifié',
+                        style: TextStyle(
+                          color: AdminColors.brand,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ],
                 ),
                 subtitle: Text(
                   '${raw['body']}${raw['email'] == true ? ' · aussi par email' : ''}',
                 ),
-                trailing: Text(
-                  '${raw['event']}',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AdminColors.muted,
-                  ),
-                ),
+                // Sans le champ « editable » (serveur plus ancien) : code de l'événement, comme avant.
+                trailing: raw['editable'] == true && _canRetry
+                    ? TextButton(
+                        onPressed: () => _editTemplate(raw),
+                        child: const Text('Modifier'),
+                      )
+                    : Text(
+                        raw['editable'] == false
+                            ? 'Texte calculé, non modifiable'
+                            : '${raw['event']}',
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AdminColors.muted,
+                        ),
+                      ),
               ),
         ],
         if (_canSeeCash) ...[
