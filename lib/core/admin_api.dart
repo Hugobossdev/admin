@@ -302,6 +302,8 @@ class AdminProductRecord {
     required this.description,
     required this.categoryName,
     required this.categoryId,
+    this.brandId,
+    this.brandName,
     required this.status,
     required this.basePriceMinor,
     required this.available,
@@ -328,6 +330,9 @@ class AdminProductRecord {
   final String description;
   final String categoryName;
   final String? categoryId;
+
+  /// Marque de rangement (interne) ; le nom manque avec un serveur plus ancien.
+  final String? brandId, brandName;
   final String status;
   final int basePriceMinor;
   final bool available;
@@ -360,6 +365,10 @@ class AdminProductRecord {
           ? _string(category['name'], fallback: 'Sans catégorie')
           : 'Sans catégorie',
       categoryId: _nullableString(json['categoryId']),
+      brandId: _nullableString(json['brandId']),
+      brandName: json['brand'] is Map<String, dynamic>
+          ? _nullableString(json['brand']['name'])
+          : null,
       status: _string(json['status'], fallback: 'DRAFT'),
       basePriceMinor: _int(json['basePriceMinor']),
       available: json['available'] != false,
