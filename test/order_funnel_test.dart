@@ -31,9 +31,9 @@ void main() {
     final funnel = orderFunnel(_snapshot({}))!;
     expect(funnel.steps, [
       (label: 'Passées', count: 142, percent: 100),
-      (label: 'Payées', count: 131, percent: 92),
       (label: 'Prêtes', count: 127, percent: 89),
       (label: 'Livrées', count: 120, percent: 85),
+      (label: 'Payées', count: 131, percent: 92),
     ]);
     expect(funnel.canceled, 9);
   });
@@ -45,6 +45,15 @@ void main() {
   test('ancien serveur sans compteurs par étape : pas d’entonnoir', () {
     expect(orderFunnel(_snapshot({'ordersByProduction': null})), isNull);
     expect(orderFunnel(_snapshot({'ordersByDelivery': null})), isNull);
+  });
+
+  test('étape jamais atteinte : zéro, pas d’entonnoir masqué', () {
+    final funnel = orderFunnel(
+      _snapshot({
+        'ordersByProduction': {'QUEUED': 142},
+      }),
+    )!;
+    expect(funnel.steps[1], (label: 'Prêtes', count: 0, percent: 0));
   });
 
   test('sans nombre de commandes payées, l’étape est omise', () {
@@ -65,8 +74,19 @@ void main() {
     expect(find.text('Annulées : 9'), findsOneWidget);
     expect(
       find.text(
-        'Commandes passées sur la période, là où elles en sont maintenant.',
+        'Commandes passées sur la période ayant atteint chaque étape à ce jour.',
       ),
+      findsOneWidget,
+    );
+    expect(
+      find.text(
+        'Une commande payée à la livraison ne compte dans « Payées » qu’une fois remise.',
+      ),
+      findsOneWidget,
+    );
+    // Lecteur d'écran : libellé et nombre lus ensemble.
+    expect(
+      find.bySemanticsLabel(RegExp(r'Livrées\s+120 · 85 %')),
       findsOneWidget,
     );
   });
@@ -82,7 +102,11 @@ void main() {
   ) async {
     await _pump(tester, _snapshot({'paidOrders': 200}));
     expect(find.text('200 · 141 %'), findsOneWidget);
-    expect(tester.takeException(), isNull);
+    final widths = tester
+        .widgetList<FractionallySizedBox>(find.byType(FractionallySizedBox))
+        .map((b) => b.widthFactor);
+    expect(widths.every((w) => w! <= 1.0), isTrue);
+    expect(widths.last, 1.0);
   });
 
   testWidgets('le tableau de bord affiche le parcours des commandes', (

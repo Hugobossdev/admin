@@ -5,9 +5,8 @@ import '../../ui/admin_tokens.dart';
 
 typedef FunnelStep = ({String label, int count, int percent});
 
-/// Étapes franchies par les commandes passées sur la période, chacune en part
-/// des commandes passées : avec le paiement à la livraison, une commande est
-/// prête et livrée avant d'être payée, donc les étapes ne s'emboîtent pas.
+/// Étapes atteintes par les commandes passées sur la période, chacune en part
+/// des commandes passées (les étapes ne s'emboîtent pas strictement).
 /// `null` sans commande, ou si le serveur n'envoie pas les compteurs par étape.
 ({List<FunnelStep> steps, int canceled})? orderFunnel(
   AdminDashboardSnapshot d,
@@ -23,12 +22,13 @@ typedef FunnelStep = ({String label, int count, int percent});
   return (
     steps: [
       step('Passées', d.orders),
-      if (d.paidOrders != null) step('Payées', d.paidOrders!),
       step(
         'Prêtes',
         (production['READY'] ?? 0) + (production['HANDED_OFF'] ?? 0),
       ),
       step('Livrées', d.ordersByDelivery['DELIVERED'] ?? 0),
+      // En dernier : une commande payée à la livraison n'est payée qu'à la remise.
+      if (d.paidOrders != null) step('Payées', d.paidOrders!),
     ],
     canceled: d.ordersByStatus['CANCELED'] ?? 0,
   );
@@ -57,40 +57,42 @@ class OrderFunnelCard extends StatelessWidget {
             for (final s in funnel.steps)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Row(
-                  children: [
-                    SizedBox(width: 72, child: Text(s.label)),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: FractionallySizedBox(
-                          // Une étape vide garde un trait ; une étape
-                          // incohérente (> 100 %) reste dans la carte.
-                          widthFactor: (s.percent / 100).clamp(0.01, 1.0),
-                          child: Container(
-                            height: 18,
-                            decoration: BoxDecoration(
-                              color: s.count == 0
-                                  ? AdminColors.hairline
-                                  : AdminColors.brand,
-                              borderRadius: BorderRadius.circular(4),
+                child: MergeSemantics(
+                  child: Row(
+                    children: [
+                      SizedBox(width: 72, child: Text(s.label)),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: FractionallySizedBox(
+                            // Une étape vide garde un trait ; une étape
+                            // incohérente (> 100 %) reste dans la carte.
+                            widthFactor: (s.percent / 100).clamp(0.01, 1.0),
+                            child: Container(
+                              height: 18,
+                              decoration: BoxDecoration(
+                                color: s.count == 0
+                                    ? AdminColors.hairline
+                                    : AdminColors.brand,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    SizedBox(
-                      width: 96,
-                      child: Text(
-                        s == funnel.steps.first
-                            ? '${s.count}'
-                            : '${s.count} · ${s.percent} %',
-                        textAlign: TextAlign.right,
-                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 96,
+                        child: Text(
+                          s == funnel.steps.first
+                              ? '${s.count}'
+                              : '${s.count} · ${s.percent} %',
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             if (funnel.canceled > 0)
@@ -100,9 +102,14 @@ class OrderFunnelCard extends StatelessWidget {
               ),
             const SizedBox(height: 10),
             const Text(
-              'Commandes passées sur la période, là où elles en sont maintenant.',
+              'Commandes passées sur la période ayant atteint chaque étape à ce jour.',
               style: TextStyle(fontSize: 12, color: AdminColors.subtle),
             ),
+            if (dashboard.paidOrders != null)
+              const Text(
+                'Une commande payée à la livraison ne compte dans « Payées » qu’une fois remise.',
+                style: TextStyle(fontSize: 12, color: AdminColors.subtle),
+              ),
           ],
         ),
       ),

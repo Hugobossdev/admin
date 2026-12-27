@@ -49,6 +49,14 @@ class _DailyPaidBarsState extends State<DailyPaidBars> {
                   setState(() => byOrders = choice.first),
             ),
           ),
+          if (byOrders)
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text(
+                'Toutes les commandes passées, annulées et impayées comprises.',
+                style: TextStyle(fontSize: 12, color: AdminColors.muted),
+              ),
+            ),
           const SizedBox(height: 12),
           SizedBox(
             height: 140,

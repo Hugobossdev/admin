@@ -228,8 +228,20 @@ void main() {
           .map((b) => b.heightFactor)
           .toList();
       expect(heights(), [1.0, 0.02]);
+      expect(
+        find.text(
+          'Toutes les commandes passées, annulées et impayées comprises.',
+        ),
+        findsNothing,
+      );
       await tester.tap(find.text('Commandes'));
       await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Toutes les commandes passées, annulées et impayées comprises.',
+        ),
+        findsOneWidget,
+      );
       expect(heights(), [closeTo(2 / 3, 0.001), 1.0]);
       // Les bornes et l'infobulle restent les mêmes.
       expect(find.text('10/11'), findsOneWidget);
