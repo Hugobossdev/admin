@@ -4,11 +4,22 @@ import '../../core/admin_api.dart';
 import '../../core/money.dart';
 import '../../ui/admin_tokens.dart';
 
-/// Histogramme de la valeur payée par jour civil (série du Core API, sans trou).
-class DailyPaidBars extends StatelessWidget {
+/// Histogramme par jour civil (série du Core API, sans trou) : valeur payée,
+/// ou nombre de commandes passées.
+class DailyPaidBars extends StatefulWidget {
   const DailyPaidBars({required this.days, super.key});
 
   final List<AdminDashboardDay> days;
+
+  @override
+  State<DailyPaidBars> createState() => _DailyPaidBarsState();
+}
+
+class _DailyPaidBarsState extends State<DailyPaidBars> {
+  bool byOrders = false;
+
+  int _value(AdminDashboardDay day) =>
+      byOrders ? day.orders : day.paidOrderValue;
 
   static String _short(String date) {
     final p = date.split('-');
@@ -17,16 +28,36 @@ class DailyPaidBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final max = days.fold<int>(
-      0,
-      (m, d) => d.paidOrderValue > m ? d.paidOrderValue : m,
-    );
+    final days = widget.days;
+    final max = days.fold<int>(0, (m, d) => _value(d) > m ? _value(d) : m);
     return Semantics(
       label:
-          'Valeur payée par jour, du ${_short(days.first.date)} au ${_short(days.last.date)}',
+          '${byOrders ? 'Commandes passées' : 'Valeur payée'} par jour, du ${_short(days.first.date)} au ${_short(days.last.date)}',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: false, label: Text('Valeur')),
+                ButtonSegment(value: true, label: Text('Commandes')),
+              ],
+              selected: {byOrders},
+              onSelectionChanged: (choice) =>
+                  setState(() => byOrders = choice.first),
+            ),
+          ),
+          if (byOrders)
+            const Padding(
+              padding: EdgeInsets.only(top: 6),
+              child: Text(
+                'Toutes les commandes passées, annulées et impayées comprises.',
+                style: TextStyle(fontSize: 12, color: AdminColors.muted),
+              ),
+            ),
+          const SizedBox(height: 12),
           SizedBox(
             height: 140,
             child: Row(
@@ -43,13 +74,13 @@ class DailyPaidBars extends StatelessWidget {
                         ),
                         child: FractionallySizedBox(
                           alignment: Alignment.bottomCenter,
-                          // Un jour sans vente garde un trait visible pour rester survolable.
+                          // Un jour vide garde un trait visible pour rester survolable.
                           heightFactor: max == 0
                               ? 0.02
-                              : (day.paidOrderValue / max).clamp(0.02, 1.0),
+                              : (_value(day) / max).clamp(0.02, 1.0),
                           child: Container(
                             decoration: BoxDecoration(
-                              color: day.paidOrderValue == 0
+                              color: _value(day) == 0
                                   ? AdminColors.hairline
                                   : AdminColors.brand,
                               borderRadius: const BorderRadius.vertical(

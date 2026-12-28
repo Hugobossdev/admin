@@ -197,4 +197,63 @@ void main() {
     expect(s.catalog, isNull);
     expect(s.ordersByStatus, isEmpty);
   });
+
+  testWidgets(
+    'l’histogramme bascule de la valeur payée au nombre de commandes',
+    (tester) async {
+      await tester.pumpWidget(
+        const MaterialApp(
+          home: Scaffold(
+            body: DailyPaidBars(
+              days: [
+                AdminDashboardDay(
+                  date: '2026-11-10',
+                  orders: 2,
+                  paidOrders: 1,
+                  paidOrderValue: 3000,
+                ),
+                AdminDashboardDay(
+                  date: '2026-11-11',
+                  orders: 3,
+                  paidOrders: 0,
+                  paidOrderValue: 0,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      List<double?> heights() => tester
+          .widgetList<FractionallySizedBox>(find.byType(FractionallySizedBox))
+          .map((b) => b.heightFactor)
+          .toList();
+      expect(heights(), [1.0, 0.02]);
+      expect(
+        find.text(
+          'Toutes les commandes passées, annulées et impayées comprises.',
+        ),
+        findsNothing,
+      );
+      await tester.tap(find.text('Commandes'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'Toutes les commandes passées, annulées et impayées comprises.',
+        ),
+        findsOneWidget,
+      );
+      expect(heights(), [closeTo(2 / 3, 0.001), 1.0]);
+      // Les bornes et l'infobulle restent les mêmes.
+      expect(find.text('10/11'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate(
+          (w) => w is Tooltip && w.message!.contains('3 000'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Valeur'));
+      await tester.pumpAndSettle();
+      expect(heights(), [1.0, 0.02]);
+    },
+  );
 }
