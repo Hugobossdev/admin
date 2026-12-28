@@ -2690,6 +2690,7 @@ class DashboardPage extends StatelessWidget {
 
   /// Ouvre la liste des commandes sur « Bloquées » ; sans lui, la liste s'ouvre sans filtre.
   final VoidCallback? onOpenBlockedOrders;
+
   /// Lecture de la prévision de la demande ; null hors session réelle.
   final Future<AdminDemandForecast> Function(bool tomorrow)? loadForecast;
 
@@ -2809,6 +2810,7 @@ class DashboardPage extends StatelessWidget {
           if (dashboard != null && orderFunnel(dashboard!) != null) ...[
             const SizedBox(height: 18),
             OrderFunnelCard(dashboard: dashboard!),
+          ],
           if (loadForecast != null) ...[
             const SizedBox(height: 18),
             DemandForecastCard(load: loadForecast!, revision: dashboard),
