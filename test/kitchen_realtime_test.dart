@@ -53,7 +53,8 @@ void main() {
       ..kitchenScope.configure(const [
         AdminDashboardKitchen(id: 'kitchen-1', name: 'A'),
         AdminDashboardKitchen(id: 'kitchen-2', name: 'B'),
-      ], role: 'ADMIN');
+      ], role: 'ADMIN')
+      ..kitchenScope.select('kitchen-1');
     final sockets = <TestSocket>[];
     var changes = 0;
     var live = false;

@@ -107,9 +107,18 @@ const cancelReasons = {
 
 const paymentMethodLabels = {
   'paydunya': 'Mobile Money · PayDunya',
+  'saspay': 'Mobile Money · SasPay',
   'cash': 'Paiement à la livraison',
   'mock': 'Simulation (test)',
 };
+
+/// Référence technique posée à la création d'une tentative (pas encore celle
+/// du prestataire) : à ne pas montrer à l'opérateur. Les préfixes PayDunya
+/// restent reconnus pour les paiements historiques.
+bool isTechnicalPaymentReference(String reference) =>
+    reference.isEmpty ||
+    reference.startsWith('saspay_creating_') ||
+    reference.startsWith('paydunya_creating_');
 
 const paymentChannelLabels = {
   'orange-money-ci': 'Orange Money',
@@ -119,13 +128,19 @@ const paymentChannelLabels = {
   'card': 'Carte bancaire',
 };
 
-/// « Orange Money · PayDunya » quand le client a choisi un canal ; sinon le moyen seul.
-String paymentMethodLabel(String method, {String channel = ''}) {
+/// « Orange Money · SasPay » quand le client a choisi un canal ; sinon le moyen seul.
+/// `sandbox` ajoute « (test) » : paiement de test, aucun débit réel.
+String paymentMethodLabel(
+  String method, {
+  String channel = '',
+  bool sandbox = false,
+}) {
   final channelLabel = paymentChannelLabels[channel];
-  if (method == 'paydunya' && channelLabel != null) {
-    return '$channelLabel · PayDunya';
-  }
-  return paymentMethodLabels[method] ?? (method.isEmpty ? '—' : method);
+  final base =
+      channelLabel != null && (method == 'paydunya' || method == 'saspay')
+      ? '$channelLabel · ${method == 'saspay' ? 'SasPay' : 'PayDunya'}'
+      : paymentMethodLabels[method] ?? (method.isEmpty ? '—' : method);
+  return sandbox ? '$base (test)' : base;
 }
 
 const paymentStatusLabels = {
@@ -182,12 +197,19 @@ const timelineLabels = {
   'order.payment_expired': 'Annulée : délai de paiement dépassé',
   'order.stock_loss': 'Stock consommé enregistré en perte',
   'payment.refund_pending': 'Remboursement demandé',
+  'payment.refund_manual_required': 'Remboursement à exécuter à la main',
   'payment.refund_manual_confirmed': 'Remboursement confirmé manuellement',
   'payment.refunded': 'Remboursement effectué',
+  'payment.orphan_paid': 'Paiement reçu après clôture : à rembourser',
+  'payment.reconciliation_required':
+      'Paiement non vérifié : à contrôler dans SasPay',
   'delivery.return_required': 'Retour en cuisine demandé',
   'delivery.returned': 'Colis revenu en cuisine',
   'order.acceptance_late': 'Alerte : confirmation en retard',
   'order.preparation_late': 'Alerte : préparation en retard',
+  'order.unassigned_late': 'Alerte : commande prête sans livreur',
+  'order.pickup_late': 'Alerte : commande non retirée par le livreur',
+  'order.return_late': 'Alerte : retour en cuisine non confirmé',
   'order.delivery_late': 'Alerte : livraison en retard',
   'order.incident_opened': 'Incident ouvert',
   'order.incident_taken': 'Incident pris en charge',
@@ -200,8 +222,27 @@ const timelineLabels = {
 const delayLabels = {
   'order.acceptance_late': 'Confirmation en retard',
   'order.preparation_late': 'Préparation en retard',
+  'order.unassigned_late': 'Sans livreur',
+  'order.pickup_late': 'Retrait en retard',
+  'order.return_late': 'Retour non confirmé',
   'order.delivery_late': 'Livraison en retard',
 };
+
+/// Pourquoi une commande prête n'a pas de livreur (`cause` de l'alerte).
+const unassignedCauses = {
+  'NO_ANSWER': 'aucun livreur n’a répondu',
+  'CASH_LIMIT': 'tous au plafond d’espèces',
+  'ALL_BUSY': 'tous en mission',
+  'NO_DRIVER_AVAILABLE': 'aucun livreur disponible',
+};
+
+/// Libellé d'un retard de la fiche, avec sa cause quand le serveur la donne.
+String delayText(Map<String, dynamic> delay) {
+  final type = '${delay['type'] ?? ''}';
+  final cause = unassignedCauses[delay['cause']];
+  final label = delayLabels[type] ?? type;
+  return cause == null ? label : '$label : $cause';
+}
 
 /// Types d'incident qu'un membre de l'équipe peut déclarer (les 9 du cahier des charges + Autre).
 const staffIncidentTypes = {
@@ -236,6 +277,22 @@ const incidentSourceLabels = {
   'STAFF': 'Équipe',
   'SYSTEM': 'Automatique',
 };
+
+/// Écarts relevés par le rapprochement du Core API ; un identifiant peut suivre « : ».
+String reconciliationIssueLabel(String issue) {
+  final code = issue.split(':').first;
+  return const {
+        'ORDER_MISSING': 'Commande introuvable',
+        'AMOUNT_MISMATCH': 'Montant payé différent du total de la commande',
+        'REFUND_EXCEEDS_CAPTURE': 'Remboursements supérieurs au montant payé',
+        'REFUND_STATUS_MISMATCH':
+            'Paiement marqué remboursé sans remboursement intégral',
+        'LEDGER_MISSING': 'Écriture d’encaissement absente',
+        'CAPTURE_LEDGER_MISMATCH': 'Écriture d’encaissement incohérente',
+        'REFUND_LEDGER_MISMATCH': 'Écriture de remboursement incohérente',
+      }[code] ??
+      issue;
+}
 
 String timelineLabel(String type) => timelineLabels[type] ?? type;
 

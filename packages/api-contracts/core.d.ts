@@ -4,10 +4,6 @@
  */
 
 export interface paths {
-    /* SASPAY PATH START */
-    "/api/v1/payments/webhooks/saspay": { parameters: { query?: never; header: { "x-webhook-signature": string; "x-webhook-timestamp": string; }; path?: never; cookie?: never; }; post: operations["PaymentWebhookController_saspay"]; };
-    "/api/v1/orders/{id}/payment/refresh": { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; post: operations["CommerceController_refreshPayment"]; };
-    /* SASPAY PATH END */
     "/api/v1/health/live": {
         parameters: {
             query?: never;
@@ -32,6 +28,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["HealthController_ready"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/health/worker": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["HealthController_worker"];
         put?: never;
         post?: never;
         delete?: never;
@@ -201,6 +213,38 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["IdentityController_updateMe"];
+        trace?: never;
+    };
+    "/api/v1/me/contact/otp/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["IdentityController_requestContactChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/contact/otp/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["IdentityController_verifyContactChange"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/sessions": {
@@ -780,6 +824,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/payments/webhooks/saspay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** SasPay webhook: verify HMAC of the raw body, re-verify the payment server-side, settle idempotently */
+        post: operations["PaymentWebhookController_saspay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/payments/mock/wave/{id}": {
         parameters: {
             query?: never;
@@ -791,6 +852,23 @@ export interface paths {
         get: operations["PaymentSimulatorController_wave"];
         put?: never;
         post: operations["PaymentSimulatorController_waveDecision"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/payments/return/{orderId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Page de retour après une page de paiement SasPay (texte statique, aucune donnée de commande) */
+        get: operations["PaymentReturnController_page"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -855,6 +933,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["OrderIncidentsController_returnReceived"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/reset-delivery-proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["OrderIncidentsController_resetDeliveryProof"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1837,22 +1931,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/catalog/products/{id}/duplicate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["AdminController_duplicateProduct"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/catalog/products/{id}": {
         parameters: {
             query?: never;
@@ -1899,6 +1977,22 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["AdminController_editCatalog"];
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/products/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_duplicateProduct"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/admin/catalog/products/{id}/options/{optionId}/availability": {
@@ -2477,6 +2571,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/finance/payment-alerts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_paymentAlerts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/analytics": {
         parameters: {
             query?: never;
@@ -2583,6 +2693,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminMutationIntentsController_acknowledge"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/deliveries/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DriversController_listMessages"];
+        put?: never;
+        post: operations["DriversController_sendMessage"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2861,6 +2987,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/driver/deliveries/{id}/fail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DriversController_fail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/deliveries/{id}/return-arrived": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["DriversController_returnArrived"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/driver/deliveries/{id}/incidents": {
         parameters: {
             query?: never;
@@ -3037,6 +3195,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dispatch/map": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DriverDispatchController_map"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/dispatch/jobs": {
         parameters: {
             query?: never;
@@ -3191,6 +3365,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["DriverDispatchController_pickupCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DeliveryProofController_listMessages"];
+        put?: never;
+        post: operations["DeliveryProofController_sendMessage"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3373,6 +3563,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dispatch/jobs/{id}/proof-photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DeliveryProofController_proof"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/catalog/images/upload-url": {
         parameters: {
             query?: never;
@@ -3429,6 +3635,70 @@ export interface paths {
             cookie?: never;
         };
         get: operations["PublicCatalogStorageController_image"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/client/files/upload-url": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomerFilesController_upload"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/client/files/{id}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomerFilesController_complete"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomerAvatarController_url"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cake-quotes/{id}/reference-image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CakeReferenceController_view"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4525,6 +4795,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/client/maps/areas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MapsController_areas"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/client/maps/orders/{id}/route": {
         parameters: {
             query?: never;
@@ -4541,22 +4827,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/admin/dispatch/jobs/{id}/map": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["AdminDispatchMapController_snapshot"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/admin/orders/{id}/eta": {
         parameters: {
             query?: never;
@@ -4565,6 +4835,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AdminOrderEtaController_eta"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/driver/deliveries/{id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["DriverRouteController_route"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4620,6 +4906,10 @@ export interface components {
             modifierGroups: (unknown[] | {
                 [key: string]: unknown;
             } | string | number | boolean) | null;
+            removableIngredients: {
+                id?: string;
+                label?: string;
+            }[];
             /** @description JSON historique ; cakeBuilder est lu lorsque les métadonnées sont un objet. */
             metadata: ({
                 [key: string]: unknown;
@@ -4637,7 +4927,7 @@ export interface components {
         };
         RequestOtpDto: {
             /**
-             * @description Email OTP is available to CUSTOMER only. Provide exactly one matching destination.
+             * @description Email OTP is available to CUSTOMER (Express) and DRIVER (Dely). Provide exactly one matching destination.
              * @default sms
              * @enum {string}
              */
@@ -4662,7 +4952,13 @@ export interface components {
              * @enum {string}
              */
             marketingConsentPolicy?: "offers-v1";
+            /**
+             * Format: uuid
+             * @description Photo de profil vérifiée (client/files, kind AVATAR) ; null la retire.
+             */
+            avatarFileId?: Record<string, never>;
         };
+        ContactOtpRequestDto: Record<string, never>;
         PersonalSessionContract: {
             /** Format: uuid */
             id: string;
@@ -4682,7 +4978,7 @@ export interface components {
             role: "ADMIN" | "STAFF";
             /** @enum {string|null} */
             profile: "super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | "administrateur" | "catalogue" | "commandes" | "legacy_staff" | null;
-            permissions: ("kitchens.read" | "kitchens.write" | "dashboard.read" | "orders.read" | "orders.cancel" | "orders.accept" | "orders.cancel_dispatched" | "orders.incidents" | "production.read" | "production.write" | "cake.read" | "cake.write" | "catalog.read" | "catalog.write" | "allergens.verify" | "inventory.read" | "inventory.write" | "inventory.validate" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "customers.pii" | "customers.write" | "customers.restrict" | "loyalty.read" | "loyalty.adjust" | "support.read" | "support.write" | "privacy.prepare" | "reports.read" | "reports.export" | "audit.read" | "iam.manage" | "settings.read" | "settings.write" | "system.read" | "system.write")[];
+            permissions: ("kitchens.read" | "kitchens.write" | "dashboard.read" | "orders.read" | "orders.cancel" | "orders.accept" | "orders.cancel_dispatched" | "orders.incidents" | "production.read" | "production.write" | "cake.read" | "cake.write" | "catalog.read" | "catalog.write" | "catalog.availability" | "allergens.verify" | "inventory.read" | "inventory.write" | "inventory.validate" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "customers.pii" | "customers.write" | "customers.restrict" | "loyalty.read" | "loyalty.adjust" | "support.read" | "support.write" | "privacy.prepare" | "reports.read" | "reports.export" | "audit.read" | "iam.manage" | "settings.read" | "settings.write" | "system.read" | "system.write")[];
             profiles: ("super_admin" | "direction" | "chef" | "preparateur" | "stock" | "achats" | "dispatcher" | "finance" | "marketing" | "support" | "auditeur" | "administrateur" | "catalogue" | "commandes")[];
             kitchenId: string | null;
             globalScope: boolean;
@@ -4765,6 +5061,88 @@ export interface components {
             totp: string;
         };
         Object: Record<string, never>;
+        CakeQuoteContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            customerId: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: uuid */
+            productId: string;
+            request: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            requestedAt: string;
+            /** @enum {string} */
+            status: "REQUESTED" | "OFFERED" | "EXPIRED" | "CANCELED" | "WITHDRAWN" | "ACCEPTED";
+            version: number;
+            /** @description Prix unitaire en XOF. */
+            unitPriceMinor: number | null;
+            description: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** Format: uuid */
+            checkoutQuoteId: string | null;
+            /** Format: uuid */
+            orderId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CakeQuotesPageContract: {
+            items: components["schemas"]["CakeQuoteContract"][];
+            total: number;
+            page: number;
+            limit: number;
+        };
+        CakeQuotesPageEnvelope: {
+            data: components["schemas"]["CakeQuotesPageContract"];
+        };
+        CakeQuoteCheckoutContract: {
+            totals: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        CakeQuoteDetailContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            customerId: string;
+            /** Format: uuid */
+            kitchenId: string;
+            /** Format: uuid */
+            productId: string;
+            request: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            requestedAt: string;
+            /** @enum {string} */
+            status: "REQUESTED" | "OFFERED" | "EXPIRED" | "CANCELED" | "WITHDRAWN" | "ACCEPTED";
+            version: number;
+            /** @description Prix unitaire en XOF. */
+            unitPriceMinor: number | null;
+            description: string | null;
+            /** Format: date-time */
+            expiresAt: string | null;
+            /** Format: uuid */
+            checkoutQuoteId: string | null;
+            /** Format: uuid */
+            orderId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            quote: components["schemas"]["CakeQuoteCheckoutContract"] | null;
+        };
+        CakeQuoteDetailEnvelope: {
+            data: components["schemas"]["CakeQuoteDetailContract"];
+        };
         CakeRequestDto: {
             addressId: string;
             item: {
@@ -4772,9 +5150,16 @@ export interface components {
             };
             requestedTime: string;
         };
+        CakeQuoteEnvelope: {
+            data: components["schemas"]["CakeQuoteContract"];
+        };
         CakeAcceptDto: {
             version: number;
-            paymentMethod: "saspay" | "mock";
+            /**
+             * @description « mock » n’est accepté qu’en développement et en test
+             * @enum {string}
+             */
+            paymentMethod: "saspay";
         };
         CakeDecisionDto: {
             version: number;
@@ -4806,7 +5191,11 @@ export interface components {
             modifiers?: {
                 groupId: string;
                 optionId: string;
+                /** @default 1 */
+                quantity: number;
             }[];
+            /** @description Identifiants des ingrédients retirés ; défaut []. */
+            removals?: string[];
             note?: string | null;
             /** @description Absent pour les anciennes lignes ; le serveur produit une note canonique si présent. */
             preferences?: components["schemas"]["CustomerPreferencesContract"];
@@ -4833,6 +5222,13 @@ export interface components {
                 optionId: string;
                 optionLabel: string;
                 priceDelta: number;
+                quantity: number;
+                lineDelta: number;
+            }[];
+            /** @description Identifiants des ingrédients retirés ; défaut []. */
+            removals: {
+                id: string;
+                label: string;
             }[];
             note?: string | null;
             /** @description Absent pour les anciennes lignes ; le serveur produit une note canonique si présent. */
@@ -4875,6 +5271,74 @@ export interface components {
             requestedTime?: string;
             couponCode?: string;
         };
+        TrackingProgressStepContract: {
+            step: string;
+            reached: boolean;
+            current: boolean;
+        };
+        TrackingEstimateContract: {
+            /** Format: date-time */
+            readyAt: string;
+            readyAtEstimated: boolean;
+            /** Format: date-time */
+            deliveryAt: string | null;
+        };
+        TrackingCourierContract: {
+            firstName: string;
+            vehicleType: string;
+        };
+        TrackingTimelineEntryContract: {
+            /** Format: uuid */
+            id: string;
+            type: string;
+            label: string;
+            /** Format: date-time */
+            at: string;
+        };
+        TrackingDeliveryContract: {
+            status: string;
+            /** Format: date-time */
+            pickedUpAt: string | null;
+            /** Format: date-time */
+            deliveredAt: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TrackingCourierPositionContract: {
+            latitude: number;
+            longitude: number;
+            /** Format: date-time */
+            recordedAt: string;
+        };
+        TrackingEventContract: {
+            /** Format: uuid */
+            id: string;
+            type: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        OrderTrackingContract: {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            paymentStatus: string;
+            productionStatus: string;
+            deliveryStatus: string;
+            failureReason: string | null;
+            /** @enum {string} */
+            customerStatus: "pending_payment" | "confirmed" | "preparing" | "ready" | "assigned_to_delivery" | "picked_up" | "on_the_way" | "delivered" | "cancelled" | "delivery_failed";
+            progress: components["schemas"]["TrackingProgressStepContract"][];
+            estimate: components["schemas"]["TrackingEstimateContract"] | null;
+            courier: components["schemas"]["TrackingCourierContract"] | null;
+            timeline: components["schemas"]["TrackingTimelineEntryContract"][];
+            late: boolean;
+            delivery: components["schemas"]["TrackingDeliveryContract"] | null;
+            courierPosition: components["schemas"]["TrackingCourierPositionContract"] | null;
+            events: components["schemas"]["TrackingEventContract"][];
+        };
+        OrderTrackingEnvelope: {
+            data: components["schemas"]["OrderTrackingContract"];
+        };
         PaymentChannelDto: {
             /** @enum {string} */
             id: "orange-money-ci" | "mtn-ci" | "moov-ci" | "wave-ci" | "card";
@@ -4894,15 +5358,23 @@ export interface components {
             ussd?: string;
         };
         PaymentOptionsDto: {
+            /** @enum {string} */
             provider: "mock" | "saspay" | "unavailable";
+            /** @enum {string} */
             mode: "simulation" | "redirect" | "unavailable";
+            /**
+             * @description Provider environment, verified from server configuration.
+             * @enum {string}
+             */
             environment?: "test" | "live";
+            /** @description Paiement à la livraison (espèces) autorisé par la configuration serveur. */
             cashOnDelivery?: boolean;
-            channels?: (components["schemas"]["PaymentChannelDto"])[];
+            /** @description Canaux réellement servis, dans l’ordre d’affichage. Liste SASPAY_CHANNELS (carte désactivée par défaut). */
+            channels?: components["schemas"]["PaymentChannelDto"][];
         };
         PaymentAttemptDto: {
             id: string;
-            channel?: Record<string, never> | null;
+            channel?: Record<string, never>;
             status: string;
             /** @description Message affichable quand la tentative a échoué ; la commande reste payable. */
             failureMessage?: string;
@@ -4912,7 +5384,9 @@ export interface components {
             orderStatus?: string;
             orderPaymentStatus?: string;
             attempt?: components["schemas"]["PaymentAttemptDto"];
+            /** @enum {string} */
             paymentStatus: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+            /** @enum {string} */
             environment?: "test" | "live";
         };
         SimulatePaymentDto: {
@@ -5008,13 +5482,6 @@ export interface components {
         };
         ReasonDto: {
             reason: string;
-        };
-        DriverUpdateDto: {
-            reason: string;
-            city?: string;
-            /** @enum {string} */
-            vehicleType?: "MOTORCYCLE" | "BICYCLE" | "CAR";
-            vehiclePlate?: string;
         };
         PeriodContract: {
             from: string;
@@ -5165,7 +5632,7 @@ export interface components {
             deliveryFee: number;
             etaMinutes: number;
             version: number;
-            coverage: Record<string, never> | null;
+            coverage: Record<string, never>;
             effectiveCoverage?: Record<string, never>[];
             /** @enum {string} */
             coverageSource?: "CONFIGURATION" | "DATABASE";
@@ -5231,6 +5698,13 @@ export interface components {
         KitchenPageEnvelope: {
             data: components["schemas"]["KitchenPageContract"];
         };
+        DashboardDayContract: {
+            /** @example 2026-11-11 */
+            date: string;
+            orders: number;
+            paidOrders: number;
+            paidOrderValue: number;
+        };
         DashboardContract: {
             period: components["schemas"]["PeriodContract"];
             generatedAt: string;
@@ -5248,13 +5722,6 @@ export interface components {
             };
             /** @description Jours civils du fuseau métier, sans trou. */
             daily: components["schemas"]["DashboardDayContract"][];
-        };
-        DashboardDayContract: {
-            /** @example 2026-11-11 */
-            date: string;
-            orders: number;
-            paidOrders: number;
-            paidOrderValue: number;
         };
         DashboardEnvelope: {
             data: components["schemas"]["DashboardContract"];
@@ -5384,6 +5851,11 @@ export interface components {
                 [key: string]: unknown;
             }[];
             instructions: string | null;
+            /**
+             * @description Environnement SasPay du paiement ; test = aucun débit réel.
+             * @enum {string}
+             */
+            paymentEnvironment?: "test" | "live";
         };
         KdsLineContract: {
             index: number;
@@ -5421,6 +5893,13 @@ export interface components {
             priority: number;
             /** Format: date-time */
             estimatedReadyAt: string | null;
+            /**
+             * Format: date-time
+             * @description Heure « prête » retenue : estimatedReadyAt, sinon début du ticket + plus long temps de préparation des plats.
+             */
+            expectedReadyAt: string | null;
+            /** @description Vrai quand expectedReadyAt est l’estimation par défaut (aucune heure saisie par la cuisine). */
+            readyAtEstimated: boolean;
             /** Format: date-time */
             createdAt: string;
             /** Format: date-time */
@@ -5555,6 +6034,10 @@ export interface components {
             modifierGroups: (unknown[] | {
                 [key: string]: unknown;
             } | string | number | boolean) | null;
+            removableIngredients: {
+                id?: string;
+                label?: string;
+            }[];
             /** @description JSON historique ; cakeBuilder est lu lorsque les métadonnées sont un objet. */
             metadata: ({
                 [key: string]: unknown;
@@ -5634,6 +6117,7 @@ export interface components {
         CatalogSelectionDto: {
             groupId: string;
             optionId: string;
+            quantity?: number;
         };
         CatalogPreviewDto: {
             expectedVersion: number;
@@ -5641,6 +6125,7 @@ export interface components {
             /** Format: uuid */
             variantId?: string;
             modifiers: components["schemas"]["CatalogSelectionDto"][];
+            removals?: string[];
         };
         CatalogPreviewContract: {
             /** @description Price calculation only; does not validate stock or kitchen availability. */
@@ -5671,6 +6156,8 @@ export interface components {
             allergens: string[];
             incompatibleWith: string[];
             note?: string;
+            /** @default 1 */
+            maxQuantity: number;
         };
         ModifierGroupDto: {
             /** @default 1 */
@@ -5682,7 +6169,13 @@ export interface components {
             selection: "single" | "multiple";
             min: number;
             max: number;
+            /** @description Ids d'options déclenchant l'affichage du groupe. */
+            visibleWhen?: string[];
             options: components["schemas"]["ModifierOptionDto"][];
+        };
+        RemovableIngredientDto: {
+            id: string;
+            label: string;
         };
         CatalogEditDto: {
             expectedVersion: number;
@@ -5694,6 +6187,7 @@ export interface components {
             configurable: boolean;
             allergens: string[];
             modifierGroups: components["schemas"]["ModifierGroupDto"][];
+            removableIngredients?: components["schemas"]["RemovableIngredientDto"][];
         };
         VariantDto: {
             /** Format: uuid */
@@ -5727,18 +6221,15 @@ export interface components {
             tags: string[];
             variants: components["schemas"]["VariantDto"][];
             modifierGroups: components["schemas"]["ModifierGroupDto"][];
-        };
-        ProductAvailabilityDto: {
-            available: boolean;
+            removableIngredients?: components["schemas"]["RemovableIngredientDto"][];
         };
         OptionAvailabilityDto: {
             available: boolean;
             /** @description Version lue ; refus 409 si le produit a changé. */
             expectedVersion?: number;
         };
-        DriverAvailabilityDto: {
-            /** @enum {string} */
-            availability: "AVAILABLE" | "OFFLINE";
+        ProductAvailabilityDto: {
+            available: boolean;
         };
         CatalogArchiveDto: {
             reason: string;
@@ -6245,6 +6736,10 @@ export interface components {
             state: "PREPARED" | "IN_PROGRESS" | "CONFIRMED" | "FAILED" | "UNKNOWN";
             payload: Record<string, never>;
             lastStatus?: number | null;
+            /** @description Motif lisible quand state = FAILED. */
+            failureReason?: string | null;
+            /** Format: date-time */
+            updatedAt?: string;
         };
         DispatchMutationPageContract: {
             items: components["schemas"]["DispatchMutationContract"][];
@@ -6255,12 +6750,66 @@ export interface components {
             /** Format: uuid */
             kitchenId: string;
         };
+        DeliveryMessageContract: {
+            /** Format: uuid */
+            id: string;
+            /** @description Vrai si le message a été écrit par l'appelant. */
+            fromMe: boolean;
+            body: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        DeliveryMessagesContract: {
+            /** @description Faux une fois la livraison terminée : lecture seule. */
+            open: boolean;
+            messages: components["schemas"]["DeliveryMessageContract"][];
+        };
+        DeliveryMessagesEnvelope: {
+            data: components["schemas"]["DeliveryMessagesContract"];
+        };
+        DeliveryMessageDto: {
+            body: string;
+        };
+        DeliveryMessageEnvelope: {
+            data: components["schemas"]["DeliveryMessageContract"];
+        };
         ProfileDto: Record<string, never>;
         VehicleDto: Record<string, never>;
         DocumentsDto: Record<string, never>;
+        DriverAvailabilityDto: {
+            /** @enum {string} */
+            availability: "AVAILABLE" | "OFFLINE";
+        };
         ConsentDto: Record<string, never>;
         ProofDto: Record<string, never>;
         DropoffProofDto: Record<string, never>;
+        FailDeliveryDto: {
+            /** @enum {string} */
+            reason: "CUSTOMER_UNREACHABLE" | "ADDRESS_ISSUE" | "DAMAGED_ORDER" | "OTHER";
+            note?: string;
+        };
+        DispatchDeliveryContract: {
+            id: string;
+            orderId: string;
+            kitchenId: string;
+            driverId: string | null;
+            /** @enum {string} */
+            status: "UNASSIGNED" | "OFFERED" | "ASSIGNED" | "TO_PICKUP" | "AT_PICKUP" | "PICKED_UP" | "TO_DROPOFF" | "ARRIVED" | "DELIVERED" | "FAILED" | "RETURN_REQUIRED";
+            fee: number;
+            pickedUpAt: string | null;
+            deliveredAt: string | null;
+            /**
+             * @description Catégorie du dernier échec ; null si l'échec date d'avant son enregistrement (lire OTHER).
+             * @enum {string|null}
+             */
+            failureReason: "CUSTOMER_UNREACHABLE" | "ADDRESS_ISSUE" | "DAMAGED_ORDER" | "OTHER" | null;
+            /** @description Le livreur a signalé son retour en cuisine avec le colis. */
+            returnArrivedAt: string | null;
+            /** @description Une photo de remise a été jointe (lien : GET /admin/dispatch/jobs/{id}/proof-photo). */
+            hasProofPhoto: boolean;
+            createdAt: string;
+            updatedAt: string;
+        };
         IncidentDto: Record<string, never>;
         LocationDto: Record<string, never>;
         PayoutLedgerContract: {
@@ -6343,62 +6892,61 @@ export interface components {
              */
             lastSeenAt: string | null;
         };
-        DispatchDeliveryContract: {
-            id: string;
-            orderId: string;
-            kitchenId: string;
-            driverId: string | null;
-            /** @enum {string} */
-            status: "UNASSIGNED" | "OFFERED" | "ASSIGNED" | "TO_PICKUP" | "AT_PICKUP" | "PICKED_UP" | "TO_DROPOFF" | "ARRIVED" | "DELIVERED" | "FAILED" | "RETURN_REQUIRED";
-            fee: number;
-            pickedUpAt: string | null;
-            deliveredAt: string | null;
+        DriverContactContract: {
+            phone: string | null;
+            email: string | null;
+        };
+        DriverBalanceContract: {
+            earned: number;
+            reserved: number;
+            paid: number;
+            due: number;
+            reservedOrPaid: number;
+            available: number;
+            /** @description Espèces encaissées auprès des clients et pas encore remises. */
+            cashOwed: number;
+            /** @example XOF */
+            currency: string;
+        };
+        DriverOfferStatsContract: {
+            accepted: number;
+            rejected: number;
+            expired: number;
+        };
+        DriverStatsContract: {
+            delivered: number;
+            failed: number;
+            offers: components["schemas"]["DriverOfferStatsContract"];
+            /** @description Incidents signalés concernant ce livreur. */
+            incidents: number;
+        };
+        DriverDecisionContract: {
+            /** @example driver.approved */
+            action: string;
+            /** Format: date-time */
             createdAt: string;
-            updatedAt: string;
+            /** @description Nom affiché de l'auteur, ou « Système ». */
+            author: string;
+            reason: string | null;
         };
         AdminDriverContract: {
             activeDeliveries: number;
             profile: components["schemas"]["DriverProfileContract"];
             history: components["schemas"]["DispatchDeliveryContract"][];
             /** @description Null sans la permission customers.pii. */
-            contact: {
-                phone: string | null;
-                email: string | null;
-            } | null;
+            contact: components["schemas"]["DriverContactContract"] | null;
             /** @description Null sans la permission finance.read. */
-            balance: {
-                earned: number;
-                reserved: number;
-                paid: number;
-                due: number;
-                reservedOrPaid: number;
-                available: number;
-                /** @description Espèces encaissées auprès des clients et pas encore remises. */
-                cashOwed: number;
-                /** @example XOF */
-                currency: string;
-            } | null;
-            stats: {
-                delivered: number;
-                failed: number;
-                offers: {
-                    accepted: number;
-                    rejected: number;
-                    expired: number;
-                };
-                /** @description Incidents signalés concernant ce livreur. */
-                incidents: number;
-            };
-            /** @description Les 20 dernières décisions driver.*, la plus récente d'abord. */
-            decisions: {
-                /** @example driver.approved */
-                action: string;
-                /** Format: date-time */
-                createdAt: string;
-                /** @description Nom affiché de l'auteur, ou « Système ». */
-                author: string;
-                reason: string | null;
-            }[];
+            balance: components["schemas"]["DriverBalanceContract"] | null;
+            stats: components["schemas"]["DriverStatsContract"];
+            /** @description Les 20 dernières décisions (dépôt, validation, refus, suspension, réactivation, modification par l'équipe), la plus récente d'abord. */
+            decisions: components["schemas"]["DriverDecisionContract"][];
+        };
+        DriverUpdateDto: {
+            reason: string;
+            city?: string;
+            /** @enum {string} */
+            vehicleType?: "MOTORCYCLE" | "BICYCLE" | "CAR";
+            vehiclePlate?: string;
         };
         DispatchOfferContract: {
             id: string;
@@ -6418,8 +6966,24 @@ export interface components {
             fee: number;
             pickedUpAt: string | null;
             deliveredAt: string | null;
+            /**
+             * @description Catégorie du dernier échec ; null si l'échec date d'avant son enregistrement (lire OTHER).
+             * @enum {string|null}
+             */
+            failureReason: "CUSTOMER_UNREACHABLE" | "ADDRESS_ISSUE" | "DAMAGED_ORDER" | "OTHER" | null;
+            /** @description Le livreur a signalé son retour en cuisine avec le colis. */
+            returnArrivedAt: string | null;
+            /** @description Une photo de remise a été jointe (lien : GET /admin/dispatch/jobs/{id}/proof-photo). */
+            hasProofPhoto: boolean;
             createdAt: string;
             updatedAt: string;
+            /** @description Nom du livreur attribué (dossier, sinon compte). */
+            driverName: string | null;
+            /** @description Commune de l'adresse de livraison. */
+            district: string | null;
+            /** @description Statut du ticket de production de la commande. */
+            productionStatus: string | null;
+            estimatedReadyAt: string | null;
             offers: components["schemas"]["DispatchOfferContract"][];
         };
         PickupStatusContract: {
@@ -6625,6 +7189,16 @@ export interface components {
         CatalogImageEnvelope: {
             data: components["schemas"]["CatalogImageContract"];
         };
+        CustomerUploadDto: {
+            /** @enum {string} */
+            mimeType: "image/jpeg" | "image/png";
+            size: number;
+            /**
+             * @default CAKE_REFERENCE
+             * @enum {string}
+             */
+            kind: "CAKE_REFERENCE" | "AVATAR";
+        };
         PublicReviewContract: {
             id: string;
             rating: number;
@@ -6793,6 +7367,33 @@ export interface components {
         AddressCreateDto: Record<string, never>;
         AddressUpdateDto: Record<string, never>;
         FavoriteDto: Record<string, never>;
+        MySupportTicketContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            /** Format: uuid */
+            orderId: string | null;
+            subject: string;
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            assigneeId?: string | null;
+            priority?: string;
+            escalated?: boolean;
+            version?: number;
+        };
+        MySupportTicketsContract: {
+            items: components["schemas"]["MySupportTicketContract"][];
+            nextCursor: string | null;
+        };
+        MySupportTicketsEnvelope: {
+            data: components["schemas"]["MySupportTicketsContract"];
+        };
         TicketCreateDto: Record<string, never>;
         SupportMessageContract: {
             id: string;
@@ -6800,6 +7401,33 @@ export interface components {
             body: string;
             fromUser: boolean;
             createdAt: string;
+        };
+        MySupportTicketWithMessagesContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            /** Format: uuid */
+            orderId: string | null;
+            subject: string;
+            /** @enum {string} */
+            status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            assigneeId?: string | null;
+            priority?: string;
+            escalated?: boolean;
+            version?: number;
+            messages: components["schemas"]["SupportMessageContract"][];
+        };
+        MySupportTicketCreatedEnvelope: {
+            data: components["schemas"]["MySupportTicketWithMessagesContract"];
+        };
+        MySupportTicketEnvelope: {
+            data: components["schemas"]["MySupportTicketContract"];
         };
         SupportMessagesContract: {
             items: components["schemas"]["SupportMessageContract"][];
@@ -6811,11 +7439,89 @@ export interface components {
         MessageDto: {
             body: string;
         };
+        MySupportMessageEnvelope: {
+            data: components["schemas"]["SupportMessageContract"];
+        };
         TicketStatusDto: {
             /** @enum {string} */
             status: "OPEN" | "IN_PROGRESS" | "RESOLVED";
         };
+        LoyaltyRewardContract: {
+            code: string;
+            points: number;
+            label: string;
+            available: boolean;
+            fulfillmentAvailable: boolean;
+            checkoutRedemptionAvailable: boolean;
+        };
+        LoyaltyAccountContract: {
+            points: number;
+            rewards: components["schemas"]["LoyaltyRewardContract"][];
+            checkoutRedemptionAvailable: boolean;
+        };
+        LoyaltyAccountEnvelope: {
+            data: components["schemas"]["LoyaltyAccountContract"];
+        };
+        LoyaltyEntryContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            points: number;
+            reference: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Motif lisible du mouvement. */
+            reason: string;
+        };
+        LoyaltyEntriesContract: {
+            items: components["schemas"]["LoyaltyEntryContract"][];
+            nextCursor: string | null;
+        };
+        LoyaltyEntriesEnvelope: {
+            data: components["schemas"]["LoyaltyEntriesContract"];
+        };
         RedeemDto: Record<string, never>;
+        LoyaltyRedeemedRewardContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            userId: string;
+            code: string;
+            pointsCost: number;
+            reference: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        LoyaltyCouponContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            ownerId: string | null;
+            code: string;
+            label: string;
+            discount: number;
+            freeDelivery: boolean;
+            minimumTotal: number;
+            maxUses: number;
+            usedCount: number;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            active: boolean;
+            version: number;
+        };
+        LoyaltyRedeemContract: {
+            /** @description Solde après échange. */
+            points: number;
+            reward: components["schemas"]["LoyaltyRedeemedRewardContract"];
+            coupon: components["schemas"]["LoyaltyCouponContract"];
+            checkoutRedemptionAvailable: boolean;
+        };
+        LoyaltyRedeemEnvelope: {
+            data: components["schemas"]["LoyaltyRedeemContract"];
+        };
         DeletionRequestDto: Record<string, never>;
         SupportPageContract: {
             items: components["schemas"]["SupportTicketContract"][];
@@ -6829,6 +7535,7 @@ export interface components {
         SupportCustomerContract: {
             id: string;
             displayName: string | null;
+            role: string;
         };
         SupportOrderContract: {
             id: string;
@@ -6844,10 +7551,17 @@ export interface components {
             stage: "RECEIVED" | "VERIFIED" | "PROCESSING";
             effectiveDeletion: boolean;
             confirmationAvailable: boolean;
+            /**
+             * Format: date-time
+             * @description Anonymisation automatique planifiée (demande + 30 jours) ; null une fois faite ou pour une demande antérieure.
+             */
+            deletionScheduledAt: string | null;
+            /** Format: date-time */
+            anonymizedAt: string | null;
             reviewedAt: string | null;
         };
         SupportDetailContract: {
-            assignee: Record<string, never> | null;
+            assignee: Record<string, never>;
             ticket: components["schemas"]["SupportTicketContract"];
             customer: components["schemas"]["SupportCustomerContract"] | null;
             order: components["schemas"]["SupportOrderContract"] | null;
@@ -7004,11 +7718,6 @@ export interface components {
             reason: string;
             expectedVersion: number;
         };
-        DispatchMapContract: {
-            imageDataUrl: string;
-            recordedAt: string;
-            expiresAt: string;
-        };
     };
     responses: never;
     parameters: never;
@@ -7018,10 +7727,6 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    /* SASPAY OPERATION START */
-    PaymentWebhookController_saspay: { parameters: { query?: never; header: { "x-webhook-signature": string; "x-webhook-timestamp": string; }; path?: never; cookie?: never; }; requestBody: { content: { "application/json": { "event": string; "data": { "id": string; [key: string]: unknown; }; }; } }; responses: { 200: { headers: { [name: string]: unknown; }; content?: never; }; }; };
-    CommerceController_refreshPayment: { parameters: { query?: never; header: { "idempotency-key": string; "Idempotency-Key": string; }; path: { "id": string; }; cookie?: never; }; requestBody?: never; responses: { 200: { headers: { [name: string]: unknown; }; content: { "application/json": components["schemas"]["PaymentRefreshDto"]; }; }; }; };
-    /* SASPAY OPERATION END */
     HealthController_live: {
         parameters: {
             query?: never;
@@ -7040,6 +7745,23 @@ export interface operations {
         };
     };
     HealthController_ready: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    HealthController_worker: {
         parameters: {
             query?: never;
             header?: never;
@@ -7269,6 +7991,48 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["UpdateMeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    IdentityController_requestContactChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContactOtpRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    IdentityController_verifyContactChange: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyOtpDto"];
             };
         };
         responses: {
@@ -7589,7 +8353,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CakeQuotesPageEnvelope"];
+                };
             };
         };
     };
@@ -7612,7 +8378,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CakeQuoteEnvelope"];
+                };
             };
         };
     };
@@ -7631,7 +8399,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CakeQuoteDetailEnvelope"];
+                };
             };
         };
     };
@@ -7681,7 +8451,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CakeQuoteEnvelope"];
+                };
             };
         };
     };
@@ -7953,7 +8725,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["OrderTrackingEnvelope"];
+                };
             };
         };
     };
@@ -8140,6 +8914,37 @@ export interface operations {
             };
         };
     };
+    PaymentWebhookController_saspay: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-webhook-signature": string;
+                "x-webhook-timestamp": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    event: string;
+                    data: {
+                        id: string;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     PaymentSimulatorController_wave: {
         parameters: {
             query: {
@@ -8172,6 +8977,23 @@ export interface operations {
             path: {
                 id: string;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PaymentReturnController_page: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -8254,6 +9076,32 @@ export interface operations {
         };
     };
     OrderIncidentsController_returnReceived: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReturnReceivedDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    OrderIncidentsController_resetDeliveryProof: {
         parameters: {
             query?: never;
             header: {
@@ -9923,30 +10771,6 @@ export interface operations {
             };
         };
     };
-    AdminController_duplicateProduct: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-                "Idempotency-Key": string;
-            };
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CatalogProductEnvelope"];
-                };
-            };
-        };
-    };
     AdminController_product: {
         parameters: {
             query?: never;
@@ -10093,6 +10917,30 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    AdminController_duplicateProduct: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
             };
         };
     };
@@ -11242,6 +12090,30 @@ export interface operations {
             };
         };
     };
+    AdminController_paymentAlerts: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminController_analytics: {
         parameters: {
             query?: {
@@ -11435,6 +12307,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    DriversController_listMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryMessagesEnvelope"];
+                };
+            };
+        };
+    };
+    DriversController_sendMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryMessageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryMessageEnvelope"];
+                };
             };
         };
     };
@@ -11810,6 +12731,56 @@ export interface operations {
             };
         };
     };
+    DriversController_fail: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FailDeliveryDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispatchDeliveryContract"];
+                };
+            };
+        };
+    };
+    DriversController_returnArrived: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispatchDeliveryContract"];
+                };
+            };
+        };
+    };
     DriversController_incident: {
         parameters: {
             query?: never;
@@ -12127,6 +13098,25 @@ export interface operations {
             };
         };
     };
+    DriverDispatchController_map: {
+        parameters: {
+            query?: {
+                kitchenId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     DriverDispatchController_jobs: {
         parameters: {
             query?: {
@@ -12380,6 +13370,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PickupCodeContract"];
+                };
+            };
+        };
+    };
+    DeliveryProofController_listMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryMessagesEnvelope"];
+                };
+            };
+        };
+    };
+    DeliveryProofController_sendMessage: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliveryMessageDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeliveryMessageEnvelope"];
                 };
             };
         };
@@ -12642,6 +13681,27 @@ export interface operations {
             };
         };
     };
+    DeliveryProofController_proof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverDownloadContract"];
+                };
+            };
+        };
+    };
     CatalogStorageController_upload: {
         parameters: {
             query?: never;
@@ -12735,6 +13795,99 @@ export interface operations {
                 };
                 content: {
                     "application/json": string;
+                };
+            };
+        };
+    };
+    CustomerFilesController_upload: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerUploadDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogUploadEnvelope"];
+                };
+            };
+            /** @description STORAGE_QUOTA_EXCEEDED : quota de fichiers ou octets atteint. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomerFilesController_complete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomerAvatarController_url: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverDownloadContract"];
+                };
+            };
+        };
+    };
+    CakeReferenceController_view: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uri */
+                        url: string;
+                        expiresIn: number;
+                    };
                 };
             };
         };
@@ -13377,7 +14530,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MySupportTicketsEnvelope"];
+                };
             };
         };
     };
@@ -13400,7 +14555,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MySupportTicketCreatedEnvelope"];
+                };
             };
         };
     };
@@ -13419,7 +14576,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MySupportTicketEnvelope"];
+                };
             };
         };
     };
@@ -13465,7 +14624,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MySupportMessageEnvelope"];
+                };
             };
         };
     };
@@ -13490,7 +14651,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["MySupportTicketEnvelope"];
+                };
             };
         };
     };
@@ -13524,7 +14687,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["LoyaltyAccountEnvelope"];
+                };
             };
         };
     };
@@ -13541,7 +14706,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["LoyaltyEntriesEnvelope"];
+                };
             };
         };
     };
@@ -13564,7 +14731,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["LoyaltyRedeemEnvelope"];
+                };
             };
         };
     };
@@ -14584,6 +15753,23 @@ export interface operations {
             };
         };
     };
+    MapsController_areas: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     MapsController_route: {
         parameters: {
             query?: never;
@@ -14600,27 +15786,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-        };
-    };
-    AdminDispatchMapController_snapshot: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DispatchMapContract"];
-                };
             };
         };
     };
@@ -14645,4 +15810,53 @@ export interface operations {
             };
         };
     };
+    DriverRouteController_route: {
+        parameters: {
+            query: {
+                lat: number;
+                lng: number;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
 }
+// control-center:start
+export interface AdminControlCenterRoutes {
+    "GET /api/v1/admin/inventory/unknown-stock": unknown;
+    "GET /api/v1/admin/inventory/movements": unknown;
+    "GET /api/v1/admin/inventory/products/{id}/history": unknown;
+    "GET /api/v1/admin/inventory/sessions": unknown;
+    "POST /api/v1/admin/inventory/sessions": unknown;
+    "GET /api/v1/admin/inventory/sessions/{id}": unknown;
+    "PUT /api/v1/admin/inventory/sessions/{id}/lines/{lineId}": unknown;
+    "POST /api/v1/admin/inventory/sessions/{id}/submit": unknown;
+    "POST /api/v1/admin/inventory/sessions/{id}/validate": unknown;
+    "POST /api/v1/admin/inventory/sessions/{id}/reject": unknown;
+    "POST /api/v1/admin/inventory/sessions/{id}/cancel": unknown;
+    "GET /api/v1/admin/settings": unknown;
+    "PUT /api/v1/admin/settings": unknown;
+    "GET /api/v1/admin/system/status": unknown;
+    "GET /api/v1/admin/system/endpoints": unknown;
+    "GET /api/v1/admin/system/consistency": unknown;
+    "GET /api/v1/admin/system/events": unknown;
+    "GET /api/v1/admin/system/failed-jobs": unknown;
+    "GET /api/v1/admin/system/sync-runs": unknown;
+    "POST /api/v1/admin/system/sync": unknown;
+    "GET /api/v1/admin/catalog/products/{id}/stock-history": unknown;
+    "POST /api/v1/admin/catalog/categories/move-products": unknown;
+    "POST /api/v1/admin/catalog/categories/reorder": unknown;
+}
+// control-center:end

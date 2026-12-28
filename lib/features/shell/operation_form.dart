@@ -57,6 +57,16 @@ bool validOperationDate(String value) {
   return true;
 }
 
+/// Un coupon reste valable toute la journée de sa date de fin.
+String operationDateIso(String key, String value) {
+  final date = DateTime.parse(value);
+  return (key == 'expiresAt' && value.length == 10
+          ? DateTime(date.year, date.month, date.day, 23, 59, 59, 999)
+          : date)
+      .toUtc()
+      .toIso8601String();
+}
+
 class OperationDialog extends StatefulWidget {
   const OperationDialog({
     super.key,
@@ -261,7 +271,7 @@ class _OperationDialogState extends State<OperationDialog> {
           : field.type == 'int'
           ? int.parse('$value')
           : field.type == 'date'
-          ? DateTime.parse('$value').toUtc().toIso8601String()
+          ? operationDateIso(field.key, '$value')
           : field.type == 'date-fr'
           ? parseFrenchOperationDate('$value')!.toIso8601String()
           : value;

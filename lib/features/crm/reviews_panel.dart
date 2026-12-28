@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import '../kitchens/kitchen_widgets.dart';
+import '../orders/management/order_vocabulary.dart';
 import 'crm_write_form.dart';
 
 import 'package:miadounou_admin/features/shell/operation_records.dart';
@@ -268,7 +269,7 @@ class _ReviewHistoryState extends State<_ReviewHistory> {
                       (e) => Padding(
                         padding: const EdgeInsets.only(bottom: 16),
                         child: Text(
-                          '${e['createdAt']} · ${e['action']}\n${e['reason']}',
+                          '${formatDateTime(DateTime.tryParse('${e['createdAt']}'))} · ${e['action']}\n${e['reason']}',
                         ),
                       ),
                     )

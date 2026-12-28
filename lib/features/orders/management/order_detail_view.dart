@@ -11,6 +11,8 @@ import '../record_history.dart';
 import 'order_dialogs.dart';
 import 'order_eta_panel.dart';
 import 'order_incidents_panel.dart';
+import '../../production/kitchen_ticket.dart';
+import 'order_messages_panel.dart';
 import 'order_receipt.dart';
 import 'order_vocabulary.dart';
 import '../../../ui/admin_tokens.dart';
@@ -230,8 +232,37 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     );
   }
 
-  void _print(AdminOrderDetail d) {
-    final printed = printHtml(orderReceiptHtml(d));
+  Future<void> _resetProof() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Réinitialiser le code de remise'),
+        content: const Text(
+          'Remet à zéro les essais du livreur. Le code actuel du client '
+          'reste valable ; le client peut aussi en demander un nouveau.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Annuler'),
+          ),
+          FilledButton(
+            key: const Key('reset-proof-confirm'),
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Réinitialiser'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await _run(
+      'Essais du code de remise remis à zéro.',
+      () => widget.api.resetDeliveryProof(widget.orderId),
+    );
+  }
+
+  void _print(String html) {
+    final printed = printHtml(html);
     if (!printed) {
       setState(
         () => actionError =
@@ -298,6 +329,14 @@ class _OrderDetailViewState extends State<OrderDetailView> {
             busy: busy,
             run: _run,
           ),
+        if (widget.api.allows('orders.incidents'))
+          _section('Conversation client-livreur', Icons.forum_outlined, [
+            OrderMessagesPanel(
+              key: ValueKey(widget.orderId),
+              api: widget.api,
+              orderId: widget.orderId,
+            ),
+          ]),
         if (wide)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -353,7 +392,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
             d.delays
                 .map(
                   (delay) =>
-                      '${delayLabels[_string(delay['type'])] ?? _string(delay['type'])}'
+                      '${delayText(delay)}'
                       ' (signalé à ${formatTime(DateTime.tryParse(_string(delay['at'])))})',
                 )
                 .join('\n'),
@@ -501,9 +540,10 @@ class _OrderDetailViewState extends State<OrderDetailView> {
 
   Widget _actionBar(AdminOrderDetail d) {
     final buttons = <Widget>[];
+    final canMutate = widget.api.kitchenScope.canMutate;
     void add(String action, Widget Function(bool enabled) build) {
       final state = d.action(action);
-      if (state == null || !state.allowed) return;
+      if (state == null || !state.allowed || !canMutate) return;
       buttons.add(build(!busy));
     }
 
@@ -586,6 +626,15 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       ),
     );
     add(
+      'reset_proof',
+      (on) => OutlinedButton.icon(
+        key: const Key('order-reset-proof'),
+        onPressed: on ? _resetProof : null,
+        icon: const Icon(Icons.lock_reset_outlined),
+        label: const Text('Réinitialiser le code de remise'),
+      ),
+    );
+    add(
       'refund',
       (on) => OutlinedButton.icon(
         onPressed: on ? () => _refund(d) : null,
@@ -604,9 +653,16 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     );
     buttons.add(
       OutlinedButton.icon(
-        onPressed: busy ? null : () => _print(d),
+        onPressed: busy ? null : () => _print(orderReceiptHtml(d)),
         icon: const Icon(Icons.print_outlined),
         label: const Text('Imprimer le reçu'),
+      ),
+    );
+    buttons.add(
+      OutlinedButton.icon(
+        onPressed: busy ? null : () => _print(orderKitchenTicketHtml(d)),
+        icon: const Icon(Icons.receipt_long_outlined),
+        label: const Text('Imprimer le ticket'),
       ),
     );
     buttons.add(
@@ -621,6 +677,14 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(spacing: 8, runSpacing: 8, children: buttons),
+        if (!canMutate)
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(
+              'Vue globale : choisis la cuisine de cette commande pour agir.',
+              style: TextStyle(color: AdminColors.muted, fontSize: 12),
+            ),
+          ),
         if (busy)
           const Padding(
             padding: EdgeInsets.only(top: 8),
@@ -805,7 +869,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     final balance = d.order.total - paid;
     final references = d.payments
         .map((p) => _string(p['providerReference']))
-        .where((r) => r.isNotEmpty && !r.startsWith('paydunya_creating_'))
+        .where((r) => !isTechnicalPaymentReference(r))
         .toSet();
     return _section('Paiement et montants', Icons.payments_outlined, [
       _amount('Sous-total', d.subtotal),
@@ -820,7 +884,11 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       const SizedBox(height: 8),
       _field(
         'Moyen',
-        paymentMethodLabel(d.paymentMethod, channel: d.order.paymentChannel),
+        paymentMethodLabel(
+          d.paymentMethod,
+          channel: d.order.paymentChannel,
+          sandbox: d.order.isSandbox,
+        ),
       ),
       Row(
         children: [

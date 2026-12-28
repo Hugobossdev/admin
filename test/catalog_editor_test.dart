@@ -28,7 +28,8 @@ AdminApiClient apiFor(Future<http.Response> Function(http.Request) handler) =>
       ..kitchenScope.configure(const [
         AdminDashboardKitchen(id: a, name: 'A'),
         AdminDashboardKitchen(id: b, name: 'B'),
-      ], role: 'ADMIN');
+      ], role: 'ADMIN')
+      ..kitchenScope.select(a);
 final product = AdminProductRecord.fromJson({
   'id': p,
   'kitchenId': a,
