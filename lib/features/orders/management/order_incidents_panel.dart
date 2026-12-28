@@ -26,7 +26,8 @@ class OrderIncidentsPanel extends StatelessWidget {
   /// Exécute une action serveur puis recharge la fiche (message de succès en premier argument).
   final IncidentRun run;
 
-  bool get _canWrite => api.allows('orders.incidents');
+  bool get _canWrite =>
+      api.allows('orders.incidents') && api.kitchenScope.canMutate;
 
   Future<void> _declare(BuildContext context) async {
     final draft = await showDialog<(String, String)>(
@@ -113,7 +114,10 @@ List<Widget> incidentActions(
   bool busy,
   IncidentRun run,
 ) {
-  if (!api.allows('orders.incidents')) return const [];
+  // Vue globale : le serveur refuserait après la saisie.
+  if (!api.allows('orders.incidents') || !api.kitchenScope.canMutate) {
+    return const [];
+  }
   Future<void> resolve() async {
     final action = await showDialog<String>(
       context: context,
@@ -423,7 +427,13 @@ class _IncidentsBoardState extends State<IncidentsBoard> {
         offset: offset,
         limit: _pageSize,
       );
-      if (mounted) setState(() => page = next);
+      if (!mounted) return;
+      // Le dernier incident de cette page vient d'être traité.
+      if (next.items.isEmpty && offset > 0) {
+        offset = offset > _pageSize ? offset - _pageSize : 0;
+        return await _load();
+      }
+      setState(() => page = next);
     } catch (e) {
       if (mounted) {
         setState(

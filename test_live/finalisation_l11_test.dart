@@ -28,7 +28,8 @@ void main() {
       authenticated: true,
     );
     expect(plan['verified'], true);
-    expect(plan['executionAvailable'], false);
+    expect(plan['executionAvailable'], true);
+    expect(plan['deletionScheduledAt'], isNotNull);
     expect(plan['effectiveDeletion'], false);
   }, skip: Platform.environment['L11_API_URL'] == null);
 }

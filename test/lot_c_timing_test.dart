@@ -34,6 +34,37 @@ void main() {
     expect(kdsTiming(ticket({'status': 'READY'}), now), isNull);
   });
 
+  test(
+    'commande programmée : créée à 10 h pour 18 h, jamais en retard avant',
+    () {
+      String local(int hour, int minute, {int day = 16}) =>
+          DateTime(2026, 11, day, hour, minute).toUtc().toIso8601String();
+      final t = ticket({
+        'createdAt': local(10, 0),
+        'startsAt': local(17, 10),
+        'expectedReadyAt': local(17, 40),
+        'readyAtEstimated': true,
+        'order': {'requestedAt': local(18, 0)},
+      });
+      final early = kdsTiming(t, DateTime(2026, 11, 16, 10, 1))!;
+      expect(early.late, isFalse);
+      expect(early.headline, 'à 17:10');
+      expect(
+        early.text,
+        'Programmée · à commencer à 17:10 · prête vers 17:40 (estimation)',
+      );
+      // Seen the day before: the time alone would read as today.
+      expect(
+        kdsTiming(t, DateTime(2026, 11, 15, 20))!.text,
+        contains('à commencer le 16/11 à 17:10'),
+      );
+      // Started: the clock runs from the planned start, not from 10:00.
+      final cooking = kdsTiming(t, DateTime(2026, 11, 16, 17, 30))!;
+      expect((cooking.headline, cooking.late), ('20 min', false));
+      expect(kdsTiming(t, DateTime(2026, 11, 16, 17, 45))!.late, isTrue);
+    },
+  );
+
   test('échéance de devis : urgente sous 48 h ou dépassée', () {
     expect(cakeDeadline('2026-11-19T14:00:00Z', now), (
       text: 'dans 32 h',

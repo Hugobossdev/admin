@@ -36,10 +36,10 @@ Map<String, dynamic> privacyFixture() => {
   'verified': true,
   'fingerprint': 'f' * 64,
   'policy': null,
-  'blockers': [
-    'Politique de conservation non configurée.',
-    'Inventaire des copies externes et preuves de purge à valider avant toute exécution.',
-  ],
+  'deletionScheduledAt': '2027-01-17T10:00:00.000Z',
+  'anonymizedAt': null,
+  'effectiveDeletion': false,
+  'executionAvailable': true,
   'inventory': {
     for (final k in [
       'addresses',
@@ -160,7 +160,7 @@ void main() {
     },
   );
   testWidgets(
-    'privacy preparation is explicitly blocked and has no erasure action',
+    'privacy preparation shows the scheduled anonymization and has no erasure action',
     (tester) async {
       final api = f.apiFor((_) async => f.ok(privacyFixture()))
         ..permissions = {'privacy.prepare'};
@@ -168,9 +168,9 @@ void main() {
         tester,
         (_) => PrivacyPreparationDialog(api: api, ticketId: f.p),
       );
-      expect(find.text('Exécution bloquée'), findsOneWidget);
+      expect(find.text('Exécution bloquée'), findsNothing);
       expect(
-        find.text('Politique de conservation non configurée.'),
+        find.text('Anonymisation automatique prévue le 17/01/2027.'),
         findsOneWidget,
       );
       expect(find.text('Enregistrer la préparation'), findsOneWidget);
@@ -180,4 +180,18 @@ void main() {
       expect(find.text('Enregistrer la préparation'), findsNothing);
     },
   );
+  test('account deletion label follows the real state', () {
+    expect(
+      accountDeletionLabel({'anonymizedAt': '2027-01-17T12:00:00.000Z'}),
+      'Compte anonymisé le 17/01/2027. Commandes, paiements et écritures conservés.',
+    );
+    expect(
+      accountDeletionLabel({'deletionScheduledAt': '2027-01-17T10:00:00.000Z'}),
+      'Anonymisation automatique prévue le 17/01/2027.',
+    );
+    expect(
+      accountDeletionLabel({'stage': 'RECEIVED'}),
+      'Aucune anonymisation planifiée pour ce compte.',
+    );
+  });
 }

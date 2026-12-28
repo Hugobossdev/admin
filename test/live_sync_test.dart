@@ -26,7 +26,8 @@ AdminApiClient client(Future<http.Response> Function(http.Request) handler) =>
       ..kitchenScope.configure(const [
         AdminDashboardKitchen(id: 'kitchen-a', name: 'A'),
         AdminDashboardKitchen(id: 'kitchen-b', name: 'B'),
-      ], role: 'ADMIN');
+      ], role: 'ADMIN')
+      ..kitchenScope.select('kitchen-a');
 
 void main() {
   testWidgets(

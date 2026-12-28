@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'brands_dialog.dart';
 import 'catalog_image.dart';
 import 'embedded_editor.dart';
 import 'product_variants_editor.dart';
@@ -78,6 +79,11 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
   late final int revision, session;
   late final String path;
   String? categoryId, productId, error;
+
+  // La marque n'est envoyée que si on y a touché : un serveur ancien ou une
+  // fiche simplement rouverte ne la modifie jamais.
+  String? brandId, brandName;
+  bool brandTouched = false;
   bool busy = false, conflict = false;
   String? previewImage;
   bool uploading = false;
@@ -266,6 +272,8 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
     selectionMode = initial['selectionMode'] as String? ?? 'BASE_ONLY';
     recipeStatus = initial['status'] as String? ?? 'DRAFT';
     categoryId = initial['categoryId'] as String?;
+    brandId = widget.product?.brandId;
+    brandName = widget.product?.brandName;
     productId = initial['productId'] as String?;
     for (final line in (initial['ingredients'] as List? ?? [])) {
       lines.add(
@@ -309,6 +317,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
     recipeStatus,
     categoryId,
     productId,
+    if (brandTouched) brandId ?? '',
   ]);
 
   String value(String key) => inputs[key]!.text.trim();
@@ -379,6 +388,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
           'basePriceMinor': int.parse(value('basePriceMinor')),
           'prepMinutes': int.parse(value('prepMinutes')),
           'categoryId': categoryId,
+          if (brandTouched) 'brandId': brandId,
           'imageUrl': value('imageUrl').isEmpty ? null : value('imageUrl'),
           'variants': variants,
           'reason': reason,
@@ -435,11 +445,16 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
         for (final g in product?.modifierGroups ?? <Map<String, dynamic>>[])
           for (final o in g['options'] as List) 'OPTION:${o['id']}',
       ];
+      final removals = [
+        for (final r
+            in product?.removableIngredients ?? <Map<String, dynamic>>[])
+          'REMOVAL:${r['id']}',
+      ];
       final rules = selectionRules
           .map((r) => '${r['kind']}:${r['selectionId']}')
           .toList();
       if (choices.any((c) => !rules.contains(c)) ||
-          rules.any((r) => !choices.contains(r)) ||
+          rules.any((r) => !choices.contains(r) && !removals.contains(r)) ||
           rules.toSet().length != rules.length) {
         setState(
           () => error = 'Avant activation, définissez une règle par variante et option. Retirez les règles obsolètes ou dupliquées. Une liste vide déclare explicitement une absence d’effet.',
@@ -650,6 +665,35 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
         onChanged: locked
             ? null
             : (v) => setState(() => categoryId = v == '' ? null : v),
+      ),
+      const SizedBox(height: 12),
+      // Wrap : sur un écran étroit, le bouton passe sous le nom de la marque.
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AdminSpace.m,
+        children: [
+          Text(
+            'Marque : ${brandName ?? (brandId == null ? 'Aucune' : 'définie')}',
+          ),
+          if (!locked)
+            TextButton(
+              onPressed: () async {
+                final choice = await showDialog<BrandChoice>(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) =>
+                      BrandsDialog(api: widget.api, selectedId: brandId),
+                );
+                if (choice == null || !mounted) return;
+                setState(() {
+                  brandTouched = choice.id != widget.product?.brandId;
+                  brandId = choice.id;
+                  brandName = choice.name;
+                });
+              },
+              child: const Text('Choisir une marque'),
+            ),
+        ],
       ),
       const SizedBox(height: 12),
       Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import '../dispatch/dispatch_labels.dart';
+import 'management/order_vocabulary.dart';
 import '../shell/support_conversation.dart';
 
 String historyLabel(Object? value) =>
@@ -155,7 +156,9 @@ class _RecordHistoryState extends State<RecordHistory> {
       title: Text(
         'Version ${row['version']} · ${snapshot['name'] ?? 'Article'}',
       ),
-      subtitle: Text('${row['createdAt']}\n${row['reason']}'),
+      subtitle: Text(
+        '${formatDateTime(DateTime.tryParse('${row['createdAt']}'))}\n${row['reason']}',
+      ),
       childrenPadding: const EdgeInsets.all(12),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -266,7 +269,7 @@ class _RecordHistoryState extends State<RecordHistory> {
                         '${historyLabel(row['label'])}${row['status'] == null ? '' : ' · ${dispatchLabel(row['status'])}'}',
                       ),
                       subtitle: Text(
-                        '${row['createdAt']}\n${row['detail'] ?? ''}${row['amount'] == null ? '' : '\n${row['amount']} FCFA'}\n${row['id']}',
+                        '${formatDateTime(DateTime.tryParse('${row['createdAt']}'))}\n${row['detail'] ?? ''}${row['amount'] == null ? '' : '\n${row['amount']} FCFA'}\n${row['id']}',
                       ),
                       trailing: section == 'support'
                           ? IconButton(

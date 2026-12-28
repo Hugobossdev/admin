@@ -62,7 +62,8 @@ void main() {
             ..kitchenScope.configure(const [
               AdminDashboardKitchen(id: 'a', name: 'A'),
               AdminDashboardKitchen(id: 'b', name: 'B'),
-            ], role: 'ADMIN');
+            ], role: 'ADMIN')
+            ..kitchenScope.select('a');
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -234,4 +235,21 @@ void main() {
     expect(dispatchLabel('DAMAGED_ORDER'), 'Commande abîmée');
     expect(dispatchLabel('OTHER'), 'Autre');
   });
+
+  testWidgets(
+    'le rafraîchissement périodique garde la liste à l’écran, sans spinner',
+    (tester) async {
+      final h = await mount(tester);
+      final gate = Completer<void>();
+      h.gate(gate);
+      h.api.liveVersion.value++;
+      await tester.pump();
+      expect(h.loads(), 2);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.textContaining('commande-visible'), findsWidgets);
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('commande-visible'), findsWidgets);
+    },
+  );
 }

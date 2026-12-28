@@ -190,6 +190,8 @@ String fieldLabel(String key) =>
       'accountRequest': 'Revue de compte',
       'stage': 'Étape',
       'effectiveDeletion': 'Suppression effective',
+      'deletionScheduledAt': 'Anonymisation prévue',
+      'anonymizedAt': 'Anonymisation effectuée',
       'confirmationAvailable': 'Confirmation de suppression disponible',
       'displayName': 'Nom',
       'body': 'Message',

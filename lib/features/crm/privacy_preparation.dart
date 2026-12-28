@@ -4,6 +4,18 @@ import '../../core/admin_api.dart';
 import '../kitchens/kitchen_widgets.dart';
 import '../shell/operation_actions.dart';
 import '../shell/operation_form.dart';
+import 'customer_detail.dart' show crmDate;
+
+/// État réel de la suppression d'un compte : anonymisé, planifié par le worker ou aucun (demande antérieure).
+String accountDeletionLabel(Map state) {
+  if (state['anonymizedAt'] != null) {
+    return 'Compte anonymisé le ${crmDate(state['anonymizedAt'])}. Commandes, paiements et écritures conservés.';
+  }
+  if (state['deletionScheduledAt'] != null) {
+    return 'Anonymisation automatique prévue le ${crmDate(state['deletionScheduledAt'])}.';
+  }
+  return 'Aucune anonymisation planifiée pour ce compte.';
+}
 
 class PrivacyPreparationDialog extends StatefulWidget {
   const PrivacyPreparationDialog({
@@ -130,16 +142,10 @@ class _PrivacyPreparationDialogState extends State<PrivacyPreparationDialog> {
               if (error != null)
                 Semantics(liveRegion: true, child: Text(error!)),
               if (d != null) ...[
-                const Text(
-                  'Exécution bloquée',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+                Text(
+                  accountDeletionLabel(d),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 8),
-                for (final blocker in d['blockers'] as List)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text('$blocker'),
-                  ),
                 const SizedBox(height: 12),
                 Text(
                   'Données identifiées',

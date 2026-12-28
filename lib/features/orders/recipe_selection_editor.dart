@@ -35,6 +35,12 @@ class RecipeSelectionEditor extends StatelessWidget {
           'selectionId': o['id'],
           'label': '${g['title']} : ${o['label']}',
         },
+    for (final r in product?.removableIngredients ?? <Map<String, dynamic>>[])
+      {
+        'kind': 'REMOVAL',
+        'selectionId': r['id'],
+        'label': 'Retrait : ${r['label']}',
+      },
   ];
 
   @override
@@ -66,7 +72,7 @@ class RecipeSelectionEditor extends StatelessWidget {
       ),
       if (mode == 'BY_SELECTION') ...[
         Text(
-          '${choices.where((c) => !rules.any((r) => r['kind'] == c['kind'] && r['selectionId'] == c['selectionId'])).length} règle(s) à définir avant activation.',
+          '${choices.where((c) => c['kind'] != 'REMOVAL' && !rules.any((r) => r['kind'] == c['kind'] && r['selectionId'] == c['selectionId'])).length} règle(s) à définir avant activation.',
         ),
         for (final choice in choices) _rule(context, choice),
         for (final rule in rules.where(
@@ -111,6 +117,10 @@ class RecipeSelectionEditor extends StatelessWidget {
             '${choice['label']}',
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
+          if (rule == null && choice['kind'] == 'REMOVAL')
+            const Text(
+              'Facultatif. Sans règle, l’ingrédient compte comme consommé (préparation commune).',
+            ),
           if (rule == null)
             OutlinedButton(
               onPressed: locked
@@ -182,8 +192,11 @@ class RecipeSelectionEditor extends StatelessWidget {
                       ),
                       validator: (v) {
                         final n = int.tryParse(v ?? '');
-                        return n == null || n.abs() > 100000000
-                            ? 'Entier entre −100 000 000 et 100 000 000.'
+                        if (n == null || n.abs() > 100000000) {
+                          return 'Entier entre −100 000 000 et 100 000 000.';
+                        }
+                        return choice['kind'] == 'REMOVAL' && n >= 0
+                            ? 'Un retrait économise : quantité négative.'
                             : null;
                       },
                       onChanged: (v) => line['quantity'] = int.tryParse(v),

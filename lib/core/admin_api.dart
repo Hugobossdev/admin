@@ -10,6 +10,7 @@ import 'kitchen_scope.dart';
 import 'list_query.dart';
 import 'report_period.dart';
 import 'mutation_intent.dart';
+import 'server_messages.dart';
 export 'kitchen_scope.dart';
 export 'list_query.dart';
 export 'report_period.dart';
@@ -94,6 +95,7 @@ class AdminDashboardSnapshot {
     required this.lowStock,
     required this.recentOrders,
     required this.kitchens,
+    this.blockedOrders = 0,
     this.period,
     this.generatedAt,
     this.paidOrders,
@@ -123,6 +125,9 @@ class AdminDashboardSnapshot {
   final int averageBasket;
   final int pendingProduction;
   final int lowStock;
+
+  /// Commandes avec une alerte du serveur, encore en cours ou au colis à rapporter.
+  final int blockedOrders;
   final List<AdminDashboardOrder> recentOrders;
   final List<AdminDashboardKitchen> kitchens;
 
@@ -138,6 +143,7 @@ class AdminDashboardSnapshot {
       averageBasket: _int(json['averageBasket']),
       pendingProduction: _int(json['pendingProduction']),
       lowStock: _int(json['lowStock']),
+      blockedOrders: _int(json['blockedOrders']),
       catalog: json['catalog'] is Map<String, dynamic>
           ? AdminDashboardCatalog.fromJson(
               json['catalog'] as Map<String, dynamic>,
@@ -170,6 +176,49 @@ class AdminDashboardSnapshot {
                 .map(AdminDashboardKitchen.fromJson)
                 .toList(growable: false)
           : const [],
+    );
+  }
+}
+
+// Estimations à une décimale : une petite cuisine attend 0,3 commande par heure.
+typedef DemandHour = ({int hour, num? expected, int? actual});
+
+/// Commandes attendues par heure d'un jour : moyenne du même jour de semaine
+/// sur les dernières semaines. Sans historique suffisant, aucun chiffre.
+class AdminDemandForecast {
+  const AdminDemandForecast({
+    required this.day,
+    required this.weeks,
+    required this.enough,
+    this.total,
+    this.peakHour,
+    this.hours = const [],
+  });
+  final String day;
+  final int weeks;
+  final bool enough;
+  final num? total;
+  final int? peakHour;
+  final List<DemandHour> hours;
+
+  factory AdminDemandForecast.fromJson(Map<String, dynamic> json) {
+    int? number(dynamic v) => v is num ? v.round() : null;
+    return AdminDemandForecast(
+      day: _string(json['day']),
+      weeks: _int(json['weeks']),
+      enough: json['enough'] == true,
+      total: json['total'] is num ? json['total'] as num : null,
+      peakHour: number(json['peakHour']),
+      hours: [
+        for (final h
+            in json['hours'] is List ? json['hours'] as List : const [])
+          if (h is Map)
+            (
+              hour: _int(h['hour']),
+              expected: h['expected'] is num ? h['expected'] as num : null,
+              actual: number(h['actual']),
+            ),
+      ],
     );
   }
 }
@@ -302,6 +351,8 @@ class AdminProductRecord {
     required this.description,
     required this.categoryName,
     required this.categoryId,
+    this.brandId,
+    this.brandName,
     required this.status,
     required this.basePriceMinor,
     required this.available,
@@ -328,6 +379,9 @@ class AdminProductRecord {
   final String description;
   final String categoryName;
   final String? categoryId;
+
+  /// Marque de rangement (interne) ; le nom manque avec un serveur plus ancien.
+  final String? brandId, brandName;
   final String status;
   final int basePriceMinor;
   final bool available;
@@ -360,6 +414,10 @@ class AdminProductRecord {
           ? _string(category['name'], fallback: 'Sans catégorie')
           : 'Sans catégorie',
       categoryId: _nullableString(json['categoryId']),
+      brandId: _nullableString(json['brandId']),
+      brandName: json['brand'] is Map<String, dynamic>
+          ? _nullableString(json['brand']['name'])
+          : null,
       status: _string(json['status'], fallback: 'DRAFT'),
       basePriceMinor: _int(json['basePriceMinor']),
       available: json['available'] != false,
@@ -556,6 +614,7 @@ class AdminOrderRecord {
     this.operationalStatus = '',
     this.paymentMethod = '',
     this.paymentChannel = '',
+    this.isSandbox = false,
     this.customerPhone = '',
     this.driverName,
     this.estimatedReadyAt,
@@ -578,6 +637,9 @@ class AdminOrderRecord {
 
   /// Dernier canal tenté (orange-money-ci, mtn-ci, moov-ci, wave-ci, card), affichage.
   final String paymentChannel;
+
+  /// Paiement de test (SasPay sandbox) : aucun argent réel, signalé par le serveur.
+  final bool isSandbox;
   final String customerPhone;
   final String? driverName;
   final String? kitchenId;
@@ -611,6 +673,7 @@ class AdminOrderRecord {
       operationalStatus: _string(json['operationalStatus']),
       paymentMethod: _string(json['paymentMethod']),
       paymentChannel: _string(json['paymentChannel']),
+      isSandbox: json['paymentEnvironment'] == 'test',
       customerPhone: customerJson is Map<String, dynamic>
           ? _string(customerJson['phone'])
           : '',
@@ -966,7 +1029,7 @@ class AdminPaymentRecord {
         providerReference: _string(json['providerReference']),
         createdAt: DateTime.tryParse(_string(json['createdAt'])),
         isSandbox:
-            json['provider'] == 'paydunya' &&
+            ['paydunya', 'saspay'].contains(json['provider']) &&
             json['providerPayload'] is Map &&
             (json['providerPayload'] as Map)['mode'] == 'test',
       );
@@ -1117,6 +1180,39 @@ class AdminReconciliationPage {
       );
 }
 
+/// Argent en jeu signalé par le serveur : paiement reçu sur une tentative
+/// close (à rembourser) ou paiement SasPay invérifiable (à contrôler).
+class AdminPaymentAlert {
+  const AdminPaymentAlert({
+    required this.id,
+    required this.type,
+    required this.orderId,
+    required this.paymentIntentId,
+    required this.amount,
+    required this.createdAt,
+    this.isSandbox = false,
+  });
+
+  final String id;
+  final String type;
+  final String orderId;
+  final String paymentIntentId;
+  final int amount;
+  final DateTime? createdAt;
+  final bool isSandbox;
+
+  factory AdminPaymentAlert.fromJson(Map<String, dynamic> json) =>
+      AdminPaymentAlert(
+        id: _string(json['id']),
+        type: _string(json['type']),
+        orderId: _string(json['orderId']),
+        paymentIntentId: _string(json['paymentIntentId']),
+        amount: _int(json['amount']),
+        createdAt: DateTime.tryParse(_string(json['createdAt'])),
+        isSandbox: json['environment'] == 'test',
+      );
+}
+
 class AdminCategoryRecord {
   const AdminCategoryRecord({
     required this.id,
@@ -1252,11 +1348,14 @@ class AdminKdsTicket {
     required this.items,
     required this.instructions,
     required this.productionStatus,
+    this.isSandbox = false,
     this.orderedItems = const [],
     this.version = 1,
     this.priority = 0,
     this.estimatedReadyAt,
     this.expectedReadyAt,
+    this.startsAt,
+    this.requestedAt,
     this.readyAtEstimated = false,
     this.preparation,
     this.preparationIssue,
@@ -1268,6 +1367,12 @@ class AdminKdsTicket {
 
   /// Heure « prête » retenue par le serveur : celle de la cuisine, sinon l'estimation par défaut (readyAtEstimated).
   final DateTime? expectedReadyAt;
+
+  /// Début prévu de la préparation, calculé par le serveur.
+  final DateTime? startsAt;
+
+  /// Heure de livraison demandée ; null pour une commande immédiate.
+  final DateTime? requestedAt;
   final bool readyAtEstimated;
   final Map<String, dynamic>? preparation;
   final String? preparationIssue;
@@ -1292,6 +1397,9 @@ class AdminKdsTicket {
   final String items;
   final String instructions;
   final String productionStatus;
+
+  /// Commande réglée en sandbox : à préparer pour un test, pas pour un client payant.
+  final bool isSandbox;
   final List<AdminOrderedItem> orderedItems;
 
   factory AdminKdsTicket.fromJson(Map<String, dynamic> json) {
@@ -1304,6 +1412,8 @@ class AdminKdsTicket {
       priority: (json['priority'] as num?)?.toInt() ?? 0,
       estimatedReadyAt: DateTime.tryParse(_string(json['estimatedReadyAt'])),
       expectedReadyAt: DateTime.tryParse(_string(json['expectedReadyAt'])),
+      startsAt: DateTime.tryParse(_string(json['startsAt'])),
+      requestedAt: DateTime.tryParse(_string(orderJson['requestedAt'])),
       readyAtEstimated: json['readyAtEstimated'] == true,
       preparation: json['preparation'] is Map
           ? Map<String, dynamic>.from(json['preparation'])
@@ -1314,6 +1424,7 @@ class AdminKdsTicket {
       items: _formatItems(orderJson['items']),
       orderedItems: orderedSnapshot(orderJson['items']),
       instructions: _string(orderJson['instructions']),
+      isSandbox: orderJson['paymentEnvironment'] == 'test',
       productionStatus: _string(
         orderJson['productionStatus'],
         fallback: 'QUEUED',
@@ -1512,6 +1623,7 @@ class AdminApiClient {
     _accessExpiresAt = null;
     sessionError = message;
     permissions = null;
+    _incidentKeys.clear();
     kitchenScope.reset();
     dashboardPeriod.choosePreset('today');
     financePeriod.choosePreset('30d');
@@ -1606,6 +1718,25 @@ class AdminApiClient {
       );
     }
     return AdminDashboardSnapshot.fromJson(payload);
+  }
+
+  Future<AdminDemandForecast> fetchDemandForecast({
+    bool tomorrow = false,
+  }) async {
+    final payload = await get(
+      _withQuery('/admin/dashboard/demand-forecast', {
+        'day': tomorrow ? 'tomorrow' : 'today',
+      }),
+      authenticated: true,
+    );
+    if (payload is! Map<String, dynamic>) {
+      throw const AdminApiException(
+        502,
+        'INVALID_RESPONSE',
+        'Prévision de la demande invalide.',
+      );
+    }
+    return AdminDemandForecast.fromJson(payload);
   }
 
   Future<List<AdminDashboardKitchen>> fetchAuthorizedKitchens() async {
@@ -1870,12 +2001,29 @@ class AdminApiClient {
     String orderId, {
     required String type,
     required String description,
-  }) => post(
-    '/admin/orders/$orderId/incidents',
-    body: {'type': type, 'description': description.trim()},
-    authenticated: true,
-    idempotencyKey: newMutationKey(),
-  );
+  }) async {
+    final body = {'type': type, 'description': description.trim()};
+    // Sans réponse, le même incident renvoyé garde sa clé : jamais de doublon.
+    final attempt = jsonEncode([orderId, body]);
+    final key = _incidentKeys[attempt] ??= newMutationKey();
+    try {
+      final created = await post(
+        '/admin/orders/$orderId/incidents',
+        body: body,
+        authenticated: true,
+        idempotencyKey: key,
+      );
+      _incidentKeys.remove(attempt);
+      return created;
+    } on AdminApiException catch (e) {
+      if (e.statusCode >= 400 && e.statusCode < 500) {
+        _incidentKeys.remove(attempt);
+      }
+      rethrow;
+    }
+  }
+
+  final _incidentKeys = <String, String>{};
 
   /// File des incidents de la cuisine sélectionnée (droit `orders.read`) ;
   /// `active` = ouverts + en cours, chaîne vide = tous.
@@ -1923,6 +2071,20 @@ class AdminApiClient {
     idempotencyKey: newMutationKey(),
   );
 
+  /// Mode « cuisine chargée » de la cuisine sélectionnée.
+  Future<KitchenBusy> fetchKitchenBusy() async =>
+      _kitchenBusy(await get('/admin/kds/busy', authenticated: true));
+
+  /// Ajoute [minutes] au délai annoncé pendant deux heures ; 0 arrête le mode.
+  Future<KitchenBusy> setKitchenBusy(int minutes) async => _kitchenBusy(
+    await post(
+      '/admin/kds/busy',
+      body: {'minutes': minutes, 'kitchenId': ?kitchenScope.selectedId},
+      authenticated: true,
+      idempotencyKey: newMutationKey(),
+    ),
+  );
+
   /// Le colis d'une livraison échouée est revenu en cuisine.
   Future<dynamic> returnReceived(String orderId, {String note = ''}) => post(
     '/admin/orders/$orderId/return-received',
@@ -1930,6 +2092,15 @@ class AdminApiClient {
     authenticated: true,
     idempotencyKey: newMutationKey(),
   );
+
+  /// Support : remet à zéro les essais du code de remise (verrou après 5 essais).
+  Future<dynamic> resetDeliveryProof(String orderId, {String note = ''}) =>
+      post(
+        '/admin/orders/$orderId/reset-delivery-proof',
+        body: {if (note.trim().isNotEmpty) 'note': note.trim()},
+        authenticated: true,
+        idempotencyKey: newMutationKey(),
+      );
 
   Future<AdminOrderEta> fetchOrderEta(
     String orderId, {
@@ -2073,6 +2244,29 @@ class AdminApiClient {
       );
     }
     return AdminReconciliationPage.fromJson(payload);
+  }
+
+  /// Toutes les alertes paiement de la période (pages collectées).
+  Future<List<AdminPaymentAlert>> fetchPaymentAlerts({
+    String? kitchenId,
+    String? from,
+    String? to,
+  }) async {
+    final payload = await _collection(
+      _withQuery(
+        '/admin/finance/payment-alerts',
+        _periodQuery(kitchenId: kitchenId, from: from, to: to),
+      ),
+      authenticated: true,
+    );
+    if (payload is! Map<String, dynamic>) {
+      throw const AdminApiException(
+        502,
+        'INVALID_RESPONSE',
+        'Alertes paiement invalides.',
+      );
+    }
+    return _mapItems(payload['items'], AdminPaymentAlert.fromJson);
   }
 
   Future<AdminKdsPage> fetchKdsTickets({
@@ -2803,13 +2997,15 @@ class AdminApiClient {
       throw AdminApiException(
         response.statusCode,
         _string(errorMap['code'], fallback: 'API_ERROR'),
-        _string(
-          errorMap['message'],
-          fallback: response.statusCode == 429
-              ? 'Trop de requêtes. Réessaie plus tard.'
-              : response.statusCode == 503
-              ? 'Service momentanément indisponible.'
-              : 'La requête a échoué.',
+        serverMessage(
+          _string(
+            errorMap['message'],
+            fallback: response.statusCode == 429
+                ? 'Trop de requêtes. Réessaie plus tard.'
+                : response.statusCode == 503
+                ? 'Service momentanément indisponible.'
+                : 'La requête a échoué.',
+          ),
         ),
       );
     }
@@ -3023,6 +3219,7 @@ class AdminFinanceController extends AdminKitchenController {
   List<AdminPaymentRecord> payments = const [];
   List<AdminRefundRecord> refunds = const [];
   List<AdminReconciliationRecord> reconciliation = const [];
+  List<AdminPaymentAlert> paymentAlerts = const [];
   @override
   bool loading = false;
   String? error;
@@ -3043,6 +3240,7 @@ class AdminFinanceController extends AdminKitchenController {
     payments = const [];
     refunds = const [];
     reconciliation = const [];
+    paymentAlerts = const [];
   }
 
   Future<void> goToPage(AdminListQuery query, int page) async {
@@ -3088,11 +3286,9 @@ class AdminFinanceController extends AdminKitchenController {
     try {
       final nextSummary = await api.fetchFinance(
         kitchenId: kitchenId,
-        from: retainedFrom,
-        to: retainedTo,
-        range: retainedFrom == null && retainedTo == null
-            ? selection.preset
-            : null,
+        from: selection.query['from'],
+        to: selection.query['to'],
+        range: selection.query['range'],
       );
       if (!isCurrentLoad(loadId) || selection.revision != periodRevision) {
         return;
@@ -3131,6 +3327,11 @@ class AdminFinanceController extends AdminKitchenController {
           from: retainedFrom,
           to: retainedTo,
         ),
+        api.fetchPaymentAlerts(
+          kitchenId: kitchenId,
+          from: retainedFrom,
+          to: retainedTo,
+        ),
       ]);
       if (!isCurrentLoad(loadId) || selection.revision != periodRevision) {
         return;
@@ -3151,6 +3352,7 @@ class AdminFinanceController extends AdminKitchenController {
       payments = (result[0] as AdminPaymentsPage).items;
       refunds = (result[1] as AdminRefundsPage).items;
       reconciliation = (result[2] as AdminReconciliationPage).items;
+      paymentAlerts = result[3] as List<AdminPaymentAlert>;
     } catch (exception) {
       if (!isCurrentLoad(loadId) || selection.revision != periodRevision) {
         return;
@@ -3183,6 +3385,9 @@ class AdminKdsController extends AdminKitchenController {
   String? error;
 
   final query = AdminListQuery();
+
+  /// Mode cuisine : toutes les pages sont lues, aucun ticket actif n'est tronqué.
+  bool all = false;
   void searchChanged(String value) {
     query.reset(search: value);
     items = const [];
@@ -3214,13 +3419,14 @@ class AdminKdsController extends AdminKitchenController {
     notifyListeners();
     try {
       final page = await api.fetchKdsTickets(
-        status: query.filter,
-        search: query.search,
-        page: query.page,
+        // Les critères de la page ne sont pas visibles en mode cuisine.
+        status: all ? '' : query.filter,
+        search: all ? '' : query.search,
+        page: all ? null : query.page,
         limit: query.limit,
       );
       if (!isCurrentLoad(loadId)) return;
-      if (!query.acceptTotal(page.total)) {
+      if (!all && !query.acceptTotal(page.total)) {
         await load();
         return;
       }
@@ -3688,9 +3894,11 @@ bool _acceptsKitchenFilter(String path) {
   return const {
     'mutation-intents',
     'dashboard',
+    'dashboard/demand-forecast',
     'orders',
     'cake-quotes',
     'kds/tickets',
+    'kds/busy',
     'catalog/products',
     'ingredients',
     'stock-movements',
@@ -3699,6 +3907,7 @@ bool _acceptsKitchenFilter(String path) {
     'refunds',
     'finance',
     'finance/reconciliation',
+    'finance/payment-alerts',
     'dispatch/jobs',
     'incidents',
     'purchase-orders',
@@ -3706,6 +3915,17 @@ bool _acceptsKitchenFilter(String path) {
     'analytics',
     'reports',
   }.contains(path.substring(index + '/admin/'.length));
+}
+
+/// État du mode « cuisine chargée » : minutes ajoutées et heure de fin locale.
+typedef KitchenBusy = ({int extraMinutes, DateTime? until});
+
+KitchenBusy _kitchenBusy(dynamic payload) {
+  final map = payload is Map ? payload : const {};
+  return (
+    extraMinutes: _int(map['extraMinutes']),
+    until: DateTime.tryParse('${map['until']}')?.toLocal(),
+  );
 }
 
 int _int(dynamic value, {int fallback = 0}) =>

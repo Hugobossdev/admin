@@ -187,6 +187,7 @@ void main() {
       const AdminDashboardKitchen(id: 'a', name: 'A'),
       const AdminDashboardKitchen(id: 'b', name: 'B'),
     ], role: 'ADMIN');
+    api.kitchenScope.select('a');
     final request = api.fetchResource(operationResources[17]!.single);
     final assertion = expectLater(
       request,
