@@ -8,6 +8,7 @@ import '../../core/admin_api.dart';
 import '../../ui/admin_tokens.dart';
 import '../orders/preparation_details.dart';
 import '../shell/operation_records.dart';
+import 'kitchen_alert.dart';
 import 'ticket_detail.dart';
 
 /// Colonnes du KDS, dans l'ordre de la cuisine.
@@ -46,14 +47,16 @@ class KitchenModeScreen extends StatefulWidget {
     required this.controller,
     required this.connected,
     this.station = '',
-    this.blockedOnly = false,
+    this.alert = playKitchenAlert,
     super.key,
   });
   final AdminApiClient api;
   final AdminKdsController controller;
   final ValueListenable<bool> connected;
   final String station;
-  final bool blockedOnly;
+
+  /// Joué à l'arrivée d'un ticket à préparer.
+  final VoidCallback alert;
 
   @override
   State<KitchenModeScreen> createState() => _KitchenModeScreenState();
@@ -62,6 +65,22 @@ class KitchenModeScreen extends StatefulWidget {
 class _KitchenModeScreenState extends State<KitchenModeScreen> {
   Timer? _tick;
   DateTime now = DateTime.now();
+
+  // Retenu tant que l'application reste ouverte.
+  static bool _sound = true;
+  Set<String>? _known;
+
+  void _arrivals() {
+    final c = widget.controller;
+    if (!c.all || c.loading || c.error != null) return;
+    final queued = {
+      for (final t in c.items)
+        if (t.status == 'QUEUED') t.id,
+    };
+    final known = _known;
+    if (_sound && known != null && !known.containsAll(queued)) widget.alert();
+    _known = {...?known, ...queued};
+  }
 
   @override
   void initState() {
@@ -73,7 +92,7 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
     );
     // La liste de la page est paginée (25) : ici, tous les tickets actifs.
     // Hors du build : le contrôleur notifie la page restée dessous.
-    final controller = widget.controller;
+    final controller = widget.controller..addListener(_arrivals);
     scheduleMicrotask(
       () => controller
         ..all = true
@@ -84,7 +103,7 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
   @override
   void dispose() {
     _tick?.cancel();
-    final controller = widget.controller;
+    final controller = widget.controller..removeListener(_arrivals);
     scheduleMicrotask(
       () => controller
         ..all = false
@@ -117,7 +136,6 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
               final grouped = groupKdsTickets(
                 widget.controller.items,
                 station: widget.station,
-                blockedOnly: widget.blockedOnly,
               );
               final wide = MediaQuery.sizeOf(context).width >= 900;
               final columns = [
@@ -215,7 +233,23 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
             fontFeatures: [FontFeature.tabularFigures()],
           ),
         ),
-        const SizedBox(width: AdminSpace.xl),
+        const SizedBox(width: AdminSpace.m),
+        IconButton(
+          key: const Key('kitchen-mode-sound'),
+          tooltip: _sound
+              ? 'Couper le son des nouveaux tickets'
+              : 'Activer le son des nouveaux tickets',
+          iconSize: 28,
+          constraints: const BoxConstraints(minWidth: 52, minHeight: 52),
+          onPressed: () {
+            setState(() => _sound = !_sound);
+            if (_sound) widget.alert();
+          },
+          icon: Icon(
+            _sound ? Icons.volume_up_outlined : Icons.volume_off_outlined,
+          ),
+        ),
+        const SizedBox(width: AdminSpace.m),
         SizedBox(
           height: 52,
           child: OutlinedButton.icon(
@@ -298,9 +332,8 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
   }
 
   Widget _ticket(AdminKdsTicket t) {
-    final due = t.expectedReadyAt ?? t.estimatedReadyAt;
-    final active = ['QUEUED', 'PREPARING'].contains(t.status);
-    final late = active && due != null && now.isAfter(due);
+    final timing = kdsTiming(t, now);
+    final late = timing?.late ?? false;
     final blocked = t.lines.any((l) => l['state'] == 'BLOCKED');
     final done = t.lines.where((l) => l['state'] == 'DONE').length;
     final alerts = [
@@ -336,12 +369,12 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
                   ),
                 ),
               ),
-              if (active && t.createdAt != null)
+              if (timing != null)
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Text(
-                      kdsDuration(now.difference(t.createdAt!)),
+                      timing.headline,
                       style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
@@ -350,11 +383,7 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
                       ),
                     ),
                     Text(
-                      due == null
-                          ? 'sans heure prévue'
-                          : late
-                          ? 'retard · prévue ${kdsTime(due)}'
-                          : 'prête vers ${kdsTime(due)}',
+                      timing.due,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: late ? FontWeight.w800 : FontWeight.w500,
@@ -402,7 +431,8 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
   }
 
   Widget _action(AdminKdsTicket t) {
-    final ready = !widget.controller.busy && t.preparationIssue == null;
+    // Une relecture en cours ne bloque pas l'action ; une écriture, si.
+    final ready = !widget.controller.mutating && t.preparationIssue == null;
     Widget big(Widget button) => SizedBox(height: 56, child: button);
     const label = TextStyle(fontSize: 18, fontWeight: FontWeight.w800);
     if (_canAct && t.status == 'QUEUED') {
@@ -430,7 +460,7 @@ class _KitchenModeScreenState extends State<KitchenModeScreen> {
     return big(
       OutlinedButton.icon(
         key: ValueKey('kitchen-details-${t.id}'),
-        onPressed: widget.controller.busy ? null : () => _details(t),
+        onPressed: widget.controller.mutating ? null : () => _details(t),
         icon: const Icon(Icons.list_alt_rounded),
         label: Text(
           _canAct && t.status == 'PREPARING'

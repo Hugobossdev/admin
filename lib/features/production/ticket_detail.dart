@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
@@ -22,23 +24,61 @@ String kdsDuration(Duration d) {
       : '${m ~/ 60} h ${(m % 60).toString().padLeft(2, '0')}';
 }
 
+/// Heure seule aujourd'hui, précédée du jour sinon.
+String _kdsAt(DateTime time, DateTime now) {
+  final t = time.toLocal(), today = now.toLocal();
+  if (t.year == today.year && t.month == today.month && t.day == today.day) {
+    return 'à ${kdsTime(t)}';
+  }
+  String two(int n) => n.toString().padLeft(2, '0');
+  return 'le ${two(t.day)}/${two(t.month)} à ${kdsTime(t)}';
+}
+
 /// Durée écoulée et retard d'un ticket encore en cuisine ; null une fois prêt.
-({String text, bool late})? kdsTiming(AdminKdsTicket t, DateTime now) {
+/// Une commande programmée compte depuis son début prévu, pas depuis sa création.
+({String text, String headline, String due, bool late})? kdsTiming(
+  AdminKdsTicket t,
+  DateTime now,
+) {
   if (!['QUEUED', 'PREPARING'].contains(t.status) || t.createdAt == null) {
     return null;
   }
-  final elapsed = 'Depuis ${kdsDuration(now.difference(t.createdAt!))}';
   final due = t.expectedReadyAt ?? t.estimatedReadyAt;
-  if (due == null) return (text: elapsed, late: false);
   final source = t.readyAtEstimated ? ' (estimation)' : '';
-  if (now.isAfter(due)) {
+  final start = t.requestedAt == null
+      ? t.createdAt!
+      : t.startsAt ?? t.createdAt!;
+  if (now.isBefore(start)) {
+    final ready = due == null
+        ? 'sans heure prévue'
+        : 'prête vers ${_kdsAt(due, now).replaceFirst('à ', '')}';
     return (
-      text:
-          '$elapsed · en retard de ${kdsDuration(now.difference(due))} sur ${kdsTime(due)}$source',
-      late: true,
+      text: 'Programmée · à commencer ${_kdsAt(start, now)} · $ready$source',
+      headline: _kdsAt(start, now),
+      due: ready,
+      late: false,
     );
   }
-  return (text: '$elapsed · prête vers ${kdsTime(due)}$source', late: false);
+  final since = kdsDuration(now.difference(start));
+  if (due == null) {
+    return (
+      text: 'Depuis $since',
+      headline: since,
+      due: 'sans heure prévue',
+      late: false,
+    );
+  }
+  final late = now.isAfter(due);
+  return (
+    text: late
+        ? 'Depuis $since · en retard de ${kdsDuration(now.difference(due))} sur ${kdsTime(due)}$source'
+        : 'Depuis $since · prête vers ${kdsTime(due)}$source',
+    headline: since,
+    due: late
+        ? 'retard · prévue ${kdsTime(due)}'
+        : 'prête vers ${kdsTime(due)}',
+    late: late,
+  );
 }
 
 class KdsTicketDetail extends StatefulWidget {
@@ -51,7 +91,10 @@ class KdsTicketDetail extends StatefulWidget {
 
 class _KdsTicketDetailState extends State<KdsTicketDetail> {
   AdminKdsTicket? ticket;
+  /// Une écriture est en cours ; une relecture ne bloque aucune action.
   bool busy = false;
+  bool reading = false;
+  int _read = 0;
   String? error;
   late final int revision, session;
   bool get current =>
@@ -91,20 +134,22 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
   }
 
   Future<void> _load() async {
-    if (!current || busy) return;
+    if (!current) return;
+    // Seule la dernière lecture compte : une action la rend périmée.
+    final read = ++_read;
     setState(() {
-      busy = true;
+      reading = true;
     });
     try {
       final value = await widget.api.fetchKdsTicket(widget.ticketId);
-      if (current) {
+      if (current && read == _read) {
         setState(() {
           ticket = value;
           error = null;
         });
       }
     } catch (e) {
-      if (current) {
+      if (current && read == _read) {
         setState(() {
           if (e is AdminApiException && [401, 403].contains(e.statusCode)) {
             ticket = null;
@@ -115,9 +160,9 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
         });
       }
     } finally {
-      if (mounted) {
+      if (mounted && read == _read) {
         setState(() {
-          busy = false;
+          reading = false;
         });
       }
     }
@@ -136,30 +181,41 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
 
   Future<void> _perform(Future<dynamic> Function() action) async {
     if (!current || busy) return;
+    _read++;
     setState(() {
       busy = true;
+      reading = false;
       error = null;
     });
     String? failure;
+    dynamic result;
     try {
-      await action();
+      result = await action();
     } catch (e) {
       failure = e is AdminApiException
           ? e.message
           : 'Résultat à vérifier dans les opérations en attente.';
     }
     if (!mounted) return;
+    if (current &&
+        result is Map<String, dynamic> &&
+        result['id'] == widget.ticketId &&
+        result['preparation'] is Map) {
+      // Le serveur a renvoyé le ticket à jour : pas d'attente de relecture.
+      final updated = AdminKdsTicket.fromJson(result);
+      setState(() {
+        ticket = updated;
+        busy = false;
+      });
+      unawaited(_load());
+      return;
+    }
+    await _load();
+    if (!mounted) return;
     setState(() {
       busy = false;
+      if (failure != null && current) error = failure;
     });
-    if (current) {
-      await _load();
-      if (failure != null && current) {
-        setState(() {
-          error = failure;
-        });
-      }
-    }
   }
 
   @override
@@ -184,7 +240,7 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (busy) const LinearProgressIndicator(),
+              if (busy || reading) const LinearProgressIndicator(),
               if (error != null)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
@@ -208,7 +264,13 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
                     Text(
                       'Priorité : ${['Normale', 'Haute', 'Urgente'][t.priority.clamp(0, 2)]}',
                     ),
-                    Text('Prête estimée : ${kdsTime(t.estimatedReadyAt)}'),
+                    Text(
+                      'Prête estimée : ${kdsTime(t.expectedReadyAt ?? t.estimatedReadyAt)}',
+                    ),
+                    if (t.requestedAt != null)
+                      Text(
+                        'Livraison demandée ${_kdsAt(t.requestedAt!, DateTime.now())}',
+                      ),
                     TextButton(
                       onPressed: editable ? () => _plan(t) : null,
                       child: const Text('Priorité et estimation'),
@@ -343,7 +405,7 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
       ),
       actions: [
         TextButton(
-          onPressed: busy || !current ? null : _load,
+          onPressed: busy || reading || !current ? null : _load,
           child: const Text('Actualiser'),
         ),
         TextButton(

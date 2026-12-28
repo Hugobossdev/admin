@@ -84,7 +84,7 @@ class AdminLiveSync extends ChangeNotifier {
     if (current != null) return current;
     _timer?.cancel();
     final generation = _generation;
-    final preset = api.dashboardPeriod.preset;
+    final period = api.dashboardPeriod.revision;
     late final Future<void> task;
     task =
         Future<void>.microtask(() async {
@@ -93,10 +93,14 @@ class AdminLiveSync extends ChangeNotifier {
             final snapshot =
                 api.permissions != null && !api.allows('dashboard.read')
                 ? null
-                : await api.fetchDashboard(range: api.dashboardPeriod.preset);
+                : await api.fetchDashboard(
+                    from: api.dashboardPeriod.query['from'],
+                    to: api.dashboardPeriod.query['to'],
+                    range: api.dashboardPeriod.query['range'],
+                  );
             if (_disposed ||
                 generation != _generation ||
-                preset != api.dashboardPeriod.preset) {
+                period != api.dashboardPeriod.revision) {
               return;
             }
             verified = snapshot;
@@ -106,7 +110,7 @@ class AdminLiveSync extends ChangeNotifier {
             );
             if (_disposed ||
                 generation != _generation ||
-                preset != api.dashboardPeriod.preset) {
+                period != api.dashboardPeriod.revision) {
               return;
             }
             if (count is! Map<String, dynamic> ||
@@ -126,7 +130,7 @@ class AdminLiveSync extends ChangeNotifier {
           } catch (exception) {
             if (!_disposed &&
                 generation == _generation &&
-                preset == api.dashboardPeriod.preset) {
+                period == api.dashboardPeriod.revision) {
               if (verified != null) {
                 dashboard = verified;
                 syncedAt = DateTime.now();

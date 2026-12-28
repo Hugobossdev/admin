@@ -10,6 +10,7 @@ import 'kitchen_scope.dart';
 import 'list_query.dart';
 import 'report_period.dart';
 import 'mutation_intent.dart';
+import 'server_messages.dart';
 export 'kitchen_scope.dart';
 export 'list_query.dart';
 export 'report_period.dart';
@@ -1296,6 +1297,8 @@ class AdminKdsTicket {
     this.priority = 0,
     this.estimatedReadyAt,
     this.expectedReadyAt,
+    this.startsAt,
+    this.requestedAt,
     this.readyAtEstimated = false,
     this.preparation,
     this.preparationIssue,
@@ -1307,6 +1310,12 @@ class AdminKdsTicket {
 
   /// Heure « prête » retenue par le serveur : celle de la cuisine, sinon l'estimation par défaut (readyAtEstimated).
   final DateTime? expectedReadyAt;
+
+  /// Début prévu de la préparation, calculé par le serveur.
+  final DateTime? startsAt;
+
+  /// Heure de livraison demandée ; null pour une commande immédiate.
+  final DateTime? requestedAt;
   final bool readyAtEstimated;
   final Map<String, dynamic>? preparation;
   final String? preparationIssue;
@@ -1346,6 +1355,8 @@ class AdminKdsTicket {
       priority: (json['priority'] as num?)?.toInt() ?? 0,
       estimatedReadyAt: DateTime.tryParse(_string(json['estimatedReadyAt'])),
       expectedReadyAt: DateTime.tryParse(_string(json['expectedReadyAt'])),
+      startsAt: DateTime.tryParse(_string(json['startsAt'])),
+      requestedAt: DateTime.tryParse(_string(orderJson['requestedAt'])),
       readyAtEstimated: json['readyAtEstimated'] == true,
       preparation: json['preparation'] is Map
           ? Map<String, dynamic>.from(json['preparation'])
@@ -1555,6 +1566,7 @@ class AdminApiClient {
     _accessExpiresAt = null;
     sessionError = message;
     permissions = null;
+    _incidentKeys.clear();
     kitchenScope.reset();
     dashboardPeriod.choosePreset('today');
     financePeriod.choosePreset('30d');
@@ -1913,12 +1925,29 @@ class AdminApiClient {
     String orderId, {
     required String type,
     required String description,
-  }) => post(
-    '/admin/orders/$orderId/incidents',
-    body: {'type': type, 'description': description.trim()},
-    authenticated: true,
-    idempotencyKey: newMutationKey(),
-  );
+  }) async {
+    final body = {'type': type, 'description': description.trim()};
+    // Sans réponse, le même incident renvoyé garde sa clé : jamais de doublon.
+    final attempt = jsonEncode([orderId, body]);
+    final key = _incidentKeys[attempt] ??= newMutationKey();
+    try {
+      final created = await post(
+        '/admin/orders/$orderId/incidents',
+        body: body,
+        authenticated: true,
+        idempotencyKey: key,
+      );
+      _incidentKeys.remove(attempt);
+      return created;
+    } on AdminApiException catch (e) {
+      if (e.statusCode >= 400 && e.statusCode < 500) {
+        _incidentKeys.remove(attempt);
+      }
+      rethrow;
+    }
+  }
+
+  final _incidentKeys = <String, String>{};
 
   /// File des incidents de la cuisine sélectionnée (droit `orders.read`) ;
   /// `active` = ouverts + en cours, chaîne vide = tous.
@@ -2878,13 +2907,15 @@ class AdminApiClient {
       throw AdminApiException(
         response.statusCode,
         _string(errorMap['code'], fallback: 'API_ERROR'),
-        _string(
-          errorMap['message'],
-          fallback: response.statusCode == 429
-              ? 'Trop de requêtes. Réessaie plus tard.'
-              : response.statusCode == 503
-              ? 'Service momentanément indisponible.'
-              : 'La requête a échoué.',
+        serverMessage(
+          _string(
+            errorMap['message'],
+            fallback: response.statusCode == 429
+                ? 'Trop de requêtes. Réessaie plus tard.'
+                : response.statusCode == 503
+                ? 'Service momentanément indisponible.'
+                : 'La requête a échoué.',
+          ),
         ),
       );
     }
@@ -3165,11 +3196,9 @@ class AdminFinanceController extends AdminKitchenController {
     try {
       final nextSummary = await api.fetchFinance(
         kitchenId: kitchenId,
-        from: retainedFrom,
-        to: retainedTo,
-        range: retainedFrom == null && retainedTo == null
-            ? selection.preset
-            : null,
+        from: selection.query['from'],
+        to: selection.query['to'],
+        range: selection.query['range'],
       );
       if (!isCurrentLoad(loadId) || selection.revision != periodRevision) {
         return;
@@ -3300,13 +3329,14 @@ class AdminKdsController extends AdminKitchenController {
     notifyListeners();
     try {
       final page = await api.fetchKdsTickets(
-        status: query.filter,
-        search: query.search,
+        // Les critères de la page ne sont pas visibles en mode cuisine.
+        status: all ? '' : query.filter,
+        search: all ? '' : query.search,
         page: all ? null : query.page,
         limit: query.limit,
       );
       if (!isCurrentLoad(loadId)) return;
-      if (!query.acceptTotal(page.total)) {
+      if (!all && !query.acceptTotal(page.total)) {
         await load();
         return;
       }

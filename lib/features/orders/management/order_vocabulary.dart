@@ -197,6 +197,7 @@ const timelineLabels = {
   'order.payment_expired': 'Annulée : délai de paiement dépassé',
   'order.stock_loss': 'Stock consommé enregistré en perte',
   'payment.refund_pending': 'Remboursement demandé',
+  'payment.refund_manual_required': 'Remboursement à exécuter à la main',
   'payment.refund_manual_confirmed': 'Remboursement confirmé manuellement',
   'payment.refunded': 'Remboursement effectué',
   'payment.orphan_paid': 'Paiement reçu après clôture : à rembourser',
@@ -254,6 +255,22 @@ const incidentSourceLabels = {
   'STAFF': 'Équipe',
   'SYSTEM': 'Automatique',
 };
+
+/// Écarts relevés par le rapprochement du Core API ; un identifiant peut suivre « : ».
+String reconciliationIssueLabel(String issue) {
+  final code = issue.split(':').first;
+  return const {
+        'ORDER_MISSING': 'Commande introuvable',
+        'AMOUNT_MISMATCH': 'Montant payé différent du total de la commande',
+        'REFUND_EXCEEDS_CAPTURE': 'Remboursements supérieurs au montant payé',
+        'REFUND_STATUS_MISMATCH':
+            'Paiement marqué remboursé sans remboursement intégral',
+        'LEDGER_MISSING': 'Écriture d’encaissement absente',
+        'CAPTURE_LEDGER_MISMATCH': 'Écriture d’encaissement incohérente',
+        'REFUND_LEDGER_MISMATCH': 'Écriture de remboursement incohérente',
+      }[code] ??
+      issue;
+}
 
 String timelineLabel(String type) => timelineLabels[type] ?? type;
 

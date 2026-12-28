@@ -105,7 +105,12 @@ const couponFields = [
   OperationInput('minimumTotal', 'Minimum en XOF', type: 'int'),
   OperationInput('maxUses', 'Nombre maximal d’utilisations', type: 'int'),
   OperationInput('startsAt', 'Début (AAAA-MM-JJ)', type: 'date'),
-  OperationInput('expiresAt', 'Fin (AAAA-MM-JJ)', type: 'date'),
+  OperationInput(
+    'expiresAt',
+    'Fin (AAAA-MM-JJ)',
+    type: 'date',
+    helperText: 'Valable jusqu’à la fin de cette journée.',
+  ),
   OperationInput('active', 'Actif', type: 'bool'),
 ];
 

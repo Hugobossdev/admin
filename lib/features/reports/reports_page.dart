@@ -5,8 +5,9 @@ import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import '../../core/report_download.dart';
-import '../shell/operation_form.dart' show validOperationDate;
+import '../shell/period_menu.dart';
 import '../dispatch/dispatch_labels.dart';
+import '../orders/management/order_vocabulary.dart';
 
 String reportValue(dynamic value, String unit) {
   if (value == null) return 'Indisponible';
@@ -61,12 +62,6 @@ class _ReportsPanelState extends State<ReportsPanel> {
     load();
   }
 
-  Map<String, String> get query => {
-    if (selection.from != null) 'from': selection.from!,
-    if (selection.to != null) 'to': selection.to!,
-    if (selection.from == null && selection.to == null)
-      'range': selection.preset,
-  };
   Future<void> load() async {
     final version = ++generation;
     setState(() {
@@ -84,7 +79,7 @@ class _ReportsPanelState extends State<ReportsPanel> {
         );
       }
       final value = await widget.api.get(
-        '/admin/reports?${Uri(queryParameters: query).query}',
+        '/admin/reports?${Uri(queryParameters: selection.query).query}',
         authenticated: true,
       );
       if (!mounted || version != generation) return;
@@ -109,80 +104,9 @@ class _ReportsPanelState extends State<ReportsPanel> {
     }
   }
 
-  Future<void> bounds() async {
-    final from = TextEditingController(text: selection.from ?? '');
-    final to = TextEditingController(text: selection.to ?? '');
-    final form = GlobalKey<FormState>();
-    final route = DialogRoute<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Période personnalisée'),
-        content: SizedBox(
-          width: 480,
-          child: SingleChildScrollView(
-            child: Form(
-              key: form,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final entry in {
-                    'Début UTC': from,
-                    'Fin UTC': to,
-                  }.entries)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: TextFormField(
-                        controller: entry.value,
-                        decoration: InputDecoration(
-                          labelText: entry.key,
-                          border: const OutlineInputBorder(),
-                          helperText: 'Exemple : 2026-10-01T00:00:00Z',
-                          helperMaxLines: 2,
-                        ),
-                        validator: (v) =>
-                            v != null &&
-                                validOperationDate(v) &&
-                                RegExp(
-                                  r'T\d{2}:\d{2}:\d{2}(?:\.\d+)?(Z|[+-]\d{2}:\d{2})$',
-                                ).hasMatch(v)
-                            ? null
-                            : 'Date complète et fuseau requis.',
-                      ),
-                    ),
-                  const Text(
-                    'Bornes inclusives, 366 jours maximum. Le serveur conserve le fuseau métier.',
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: const Text('Fermer'),
-          ),
-          FilledButton(
-            onPressed: () {
-              if (form.currentState!.validate()) Navigator.pop(c, true);
-            },
-            child: const Text('Appliquer'),
-          ),
-        ],
-      ),
-    );
-    final chosen = await Navigator.of(context).push(route);
-    await route.completed;
-    if (chosen == true && mounted) {
-      selection.chooseBounds(from: from.text.trim(), to: to.text.trim());
-      await load();
-    }
+  Future<void> choose(String value) async {
+    if (await choosePeriod(context, selection, value)) await load();
     if (mounted) setState(() => menuVersion++);
-    from.dispose();
-    to.dispose();
   }
 
   Future<void> export() async {
@@ -452,30 +376,12 @@ class _ReportsPanelState extends State<ReportsPanel> {
                   labelText: 'Période',
                   border: OutlineInputBorder(),
                 ),
-                items: const [
-                  DropdownMenuItem(value: 'today', child: Text('Aujourd’hui')),
-                  DropdownMenuItem(value: '7d', child: Text('7 jours')),
-                  DropdownMenuItem(value: '30d', child: Text('30 jours')),
-                  DropdownMenuItem(value: '90d', child: Text('90 jours')),
-                  DropdownMenuItem(
-                    value: 'custom',
-                    child: Text('Personnalisée'),
-                  ),
-                ],
-                onChanged: loading || exporting
-                    ? null
-                    : (v) {
-                        if (v == 'custom') {
-                          bounds();
-                          return;
-                        }
-                        selection.choosePreset(v!);
-                        load();
-                      },
+                items: periodItems(),
+                onChanged: loading || exporting ? null : (v) => choose(v!),
               ),
             ),
             OutlinedButton(
-              onPressed: loading || exporting ? null : bounds,
+              onPressed: loading || exporting ? null : () => choose('custom'),
               child: const Text('Dates précises'),
             ),
             IconButton(
@@ -517,7 +423,9 @@ class _ReportsPanelState extends State<ReportsPanel> {
           ),
           Text('${d['period']['label']}'),
           Text('Comparaison : ${d['previous']['period']['label']}'),
-          Text('Calculé le ${d['generatedAt']}'),
+          Text(
+            'Calculé le ${formatDateTime(DateTime.tryParse('${d['generatedAt']}'))}',
+          ),
           const SizedBox(height: 16),
           metrics(
             d['metrics'] as List,

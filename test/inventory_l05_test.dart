@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:miadounou_admin/features/orders/recipe_selection_editor.dart';
 import 'package:miadounou_admin/core/admin_api.dart';
 import 'package:miadounou_admin/features/orders/catalog_editor.dart';
 import 'package:miadounou_admin/features/shell/operation_actions.dart';
@@ -122,6 +123,67 @@ void main() {
       expect(sent!['selectionMode'], 'BY_SELECTION');
       expect(sent!['selectionRules'][0]['ingredients'][0]['quantity'], -5);
       expect(sent!['ingredients'][0]['quantity'], 30);
+    },
+  );
+  testWidgets(
+    'un retrait se déclare en quantité négative et reste facultatif',
+    (tester) async {
+      final rules = <Map<String, dynamic>>[];
+      final form = GlobalKey<FormState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: Form(
+                key: form,
+                child: StatefulBuilder(
+                  builder: (context, refresh) => RecipeSelectionEditor(
+                    product: AdminProductRecord.fromJson({
+                      'id': f.p,
+                      'name': 'Riz',
+                      'removableIngredients': [
+                        {'id': 'fromage', 'label': 'Fromage'},
+                      ],
+                    }),
+                    ingredients: [f.ingredient],
+                    mode: 'BY_SELECTION',
+                    rules: rules,
+                    locked: false,
+                    changeMode: (_) {},
+                    changed: () => refresh(() {}),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Retrait : Fromage'), findsOneWidget);
+      expect(
+        find.text('0 règle(s) à définir avant activation.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Définir la règle'));
+      await tester.pump();
+      await tester.tap(find.text('Ajouter un écart'));
+      await tester.pump();
+      await tester.enterText(find.byType(TextFormField).last, '30');
+      form.currentState!.validate();
+      await tester.pump();
+      expect(
+        find.text('Un retrait économise : quantité négative.'),
+        findsOneWidget,
+      );
+      await tester.enterText(find.byType(TextFormField).last, '-30');
+      form.currentState!.validate();
+      await tester.pump();
+      expect(
+        find.text('Un retrait économise : quantité négative.'),
+        findsNothing,
+      );
+      expect(rules.single['kind'], 'REMOVAL');
+      expect(rules.single['selectionId'], 'fromage');
+      expect((rules.single['ingredients'] as List).single['quantity'], -30);
     },
   );
   testWidgets(

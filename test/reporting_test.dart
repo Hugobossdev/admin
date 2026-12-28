@@ -35,7 +35,7 @@ void main() {
 
   for (final range in ['7d', '90d']) {
     test(
-      '$range survives failed list load, retry, refresh and controller recreation',
+      '$range is resolved again by the server on retry, refresh and controller recreation',
       () async {
         final requests = <Uri>[];
         var fail = true;
@@ -56,6 +56,7 @@ void main() {
         final from = controller.retainedFrom;
         final to = controller.retainedTo;
         expect(from, isNotNull);
+        // The lists always use the bounds of the summary they are shown with.
         expect(requests.first.queryParameters['range'], range);
         await controller.load();
         expect(controller.error, isNull);
@@ -72,12 +73,36 @@ void main() {
         final summaryRequest = requests.lastWhere(
           (uri) => uri.path.endsWith('/finance'),
         );
-        expect(summaryRequest.queryParameters.containsKey('range'), false);
-        expect(summaryRequest.queryParameters['from'], from);
+        // A preset kept as fixed bounds would hide every later payment.
+        expect(summaryRequest.queryParameters['range'], range);
+        expect(summaryRequest.queryParameters.containsKey('to'), false);
         returned.dispose();
       },
     );
   }
+
+  test('chosen dates stay fixed until another period is chosen', () async {
+    final summaries = <Map<String, String>>[];
+    final api = client((request) async {
+      if (request.url.path.endsWith('/finance')) {
+        summaries.add(request.url.queryParameters);
+        return ok(reportFixture(request.url));
+      }
+      return ok({'items': [], 'total': 0});
+    });
+    final controller = AdminFinanceController(api);
+    const from = '2026-10-01T00:00:00.000Z', to = '2026-10-03T23:59:59.999Z';
+    await controller.load(from: from, to: to);
+    await controller.load();
+    expect(summaries.last['from'], from);
+    expect(summaries.last['to'], to);
+    expect(summaries.last.containsKey('range'), isFalse);
+    for (final preset in ['yesterday', 'month']) {
+      await controller.selectPeriod(preset);
+      expect(summaries.last['range'], preset);
+    }
+    controller.dispose();
+  });
 
   test('late period response cannot overwrite newer choice', () async {
     final delayed = Completer<http.Response>();
@@ -255,9 +280,10 @@ void main() {
       expect(
         requests
             .lastWhere((uri) => uri.path.endsWith('/finance'))
-            .queryParameters['from'],
-        from,
+            .queryParameters['range'],
+        '7d',
       );
+      expect(api.financePeriod.from, from);
       expect(tester.takeException(), isNull);
     },
   );

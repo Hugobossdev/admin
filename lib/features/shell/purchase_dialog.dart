@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
 import '../../core/operations_api.dart';
+import '../orders/management/order_vocabulary.dart';
 import 'operation_actions.dart';
 import 'operation_form.dart';
 import 'resource_picker.dart';
@@ -209,7 +210,9 @@ class _PurchaseDetailState extends State<PurchaseDetail> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${r['createdAt']} · ${r['reason']}'),
+                        Text(
+                          '${formatDateTime(DateTime.tryParse('${r['createdAt']}'))} · ${r['reason']}',
+                        ),
                         for (final l in r['items'] as List)
                           Text('${l['name']} : +${l['quantity']} ${l['unit']}'),
                       ],
@@ -219,7 +222,7 @@ class _PurchaseDetailState extends State<PurchaseDetail> {
                 Text('Facture', style: Theme.of(context).textTheme.titleMedium),
                 if (d['invoice'] is Map)
                   Text(
-                    '${d['invoice']['reference']} · ${d['invoice']['issuedAt']} · ${d['invoice']['amountMinor']} XOF',
+                    '${d['invoice']['reference']} · ${formatDateTime(DateTime.tryParse('${d['invoice']['issuedAt']}'))} · ${d['invoice']['amountMinor']} FCFA',
                   )
                 else
                   const Text('Aucune référence enregistrée.'),

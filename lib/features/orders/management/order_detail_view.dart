@@ -530,9 +530,10 @@ class _OrderDetailViewState extends State<OrderDetailView> {
 
   Widget _actionBar(AdminOrderDetail d) {
     final buttons = <Widget>[];
+    final canMutate = widget.api.kitchenScope.canMutate;
     void add(String action, Widget Function(bool enabled) build) {
       final state = d.action(action);
-      if (state == null || !state.allowed) return;
+      if (state == null || !state.allowed || !canMutate) return;
       buttons.add(build(!busy));
     }
 
@@ -659,6 +660,14 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(spacing: 8, runSpacing: 8, children: buttons),
+        if (!canMutate)
+          const Padding(
+            padding: EdgeInsets.only(top: 6),
+            child: Text(
+              'Vue globale : choisis la cuisine de cette commande pour agir.',
+              style: TextStyle(color: AdminColors.muted, fontSize: 12),
+            ),
+          ),
         if (busy)
           const Padding(
             padding: EdgeInsets.only(top: 8),

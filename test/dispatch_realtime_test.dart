@@ -62,7 +62,8 @@ void main() {
             ..kitchenScope.configure(const [
               AdminDashboardKitchen(id: 'a', name: 'A'),
               AdminDashboardKitchen(id: 'b', name: 'B'),
-            ], role: 'ADMIN');
+            ], role: 'ADMIN')
+            ..kitchenScope.select('a');
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(

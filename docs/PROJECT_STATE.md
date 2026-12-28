@@ -1,5 +1,19 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Cuisine, périodes, cuisines et libellés — 2026-12-28
+
+- Date : 2026-12-28.
+- Périmètre : ADMIN.
+- Objectif du lot : corriger le poste de cuisine, les périodes et les textes techniques.
+- Fonctionnalités réellement terminées : aucune action perdue pendant une relecture ; mode cuisine indépendant des filtres ; son à l’arrivée d’un ticket ; vue globale et dernière cuisine reprise ; périodes « Hier », « Mois en cours » et libre ; refus du serveur en français ; seconde file d’assistance indiquée.
+- Fichiers modifiés : kitchen_scope.dart, admin_api.dart, report_period.dart, live_sync.dart, main.dart, production/, orders/management/, crm/, server_messages.dart et period_menu.dart (nouveaux), tests.
+- API / tables / événements modifiés : utilise les périodes `yesterday` et `month` du Core API.
+- Tests effectués et résultats : `flutter test` 422 réussis, 2 ignorés ; analyse sans erreur ni avertissement ; build web réussi.
+- Tests non effectués : tablette, son réel, API en ligne.
+- Décisions prises : vue globale en lecture seule ; dernière cuisine gardée tant qu’Admin est ouvert.
+- Incohérences / risques connus : « Hier » et « Mois en cours » échouent tant que le backend n’est pas déployé ; copie du contrat API non synchronisée.
+- Prochaine tâche recommandée : fusionner `feat/commandes-bloquees`, puis découper `main.dart`.
+
 # Lot 3 de la critique : mode cuisine plein écran et lignes Dispatch — 2026-12-03
 
 - Date : 2026-12-03.
