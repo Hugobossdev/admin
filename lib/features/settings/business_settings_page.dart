@@ -269,7 +269,7 @@ class _BusinessSettingsPanelState extends State<BusinessSettingsPanel> {
               ),
             section(
               'Établissement et coordonnées',
-              'Référence interne : pas encore diffusée aux applications clientes.',
+              'Téléphone et email proposés aux clients dans l’aide d’Express.',
               [for (final key in textFields.keys) text(key)],
             ),
             const SizedBox(height: 14),
