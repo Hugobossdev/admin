@@ -41,8 +41,21 @@ class AdminReportSelection {
   AdminReportPeriod? resolved;
   int revision = 0;
 
+  /// A preset is resolved again by the server at each read: its last known
+  /// bounds would hide everything that happened since.
+  Map<String, String> get query => custom
+      ? {'from': ?from, 'to': ?to}
+      : {'range': preset};
+
   void choosePreset(String value) {
-    if (!['today', '7d', '30d', '90d'].contains(value)) {
+    if (!const [
+      'today',
+      'yesterday',
+      '7d',
+      '30d',
+      'month',
+      '90d',
+    ].contains(value)) {
       throw ArgumentError.value(value);
     }
     preset = value;

@@ -39,6 +39,7 @@ import 'features/shell/live_panels.dart';
 import 'features/orders/preparation_details.dart';
 import 'features/shell/kitchen_selector.dart';
 import 'features/shell/pagination_bar.dart';
+import 'features/shell/period_menu.dart';
 import 'features/shell/mutation_recovery.dart';
 import 'features/shell/operations_page.dart';
 import 'core/operations_api.dart';
@@ -1803,7 +1804,9 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     });
     try {
       final dashboard = await widget.api!.fetchDashboard(
-        range: widget.api!.dashboardPeriod.preset,
+        from: widget.api!.dashboardPeriod.query['from'],
+        to: widget.api!.dashboardPeriod.query['to'],
+        range: widget.api!.dashboardPeriod.query['range'],
       );
       if (!mounted ||
           revision != _scope!.revision ||
@@ -2335,12 +2338,20 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       onRefresh: widget.api == null ? null : _refreshDashboard,
       refreshing: _dashboardLoading,
       error: _dashboardError,
-      periodPreset: widget.api?.dashboardPeriod.preset ?? 'today',
+      periodPreset: switch (widget.api?.dashboardPeriod) {
+        null => 'today',
+        final p => p.custom ? 'custom' : p.preset,
+      },
       onPeriodChanged: widget.api == null
           ? null
-          : (value) {
-              widget.api!.dashboardPeriod.choosePreset(value);
-              _refreshDashboard();
+          : (value) async {
+              if (await choosePeriod(
+                context,
+                widget.api!.dashboardPeriod,
+                value,
+              )) {
+                await _refreshDashboard();
+              }
             },
     ),
     1 => OrdersPage(
@@ -2676,12 +2687,7 @@ class DashboardPage extends StatelessWidget {
                 : (value) {
                     if (value != null) onPeriodChanged!(value);
                   },
-            items: const [
-              DropdownMenuItem(value: 'today', child: Text('Jour métier')),
-              DropdownMenuItem(value: '7d', child: Text('7 jours')),
-              DropdownMenuItem(value: '30d', child: Text('30 jours')),
-              DropdownMenuItem(value: '90d', child: Text('90 jours')),
-            ],
+            items: periodItems(),
           ),
         if (onRefresh != null)
           OutlinedButton.icon(
@@ -3926,7 +3932,6 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
                   controller: controller,
                   connected: _connection,
                   station: _station,
-                  blockedOnly: _blockedOnly,
                 ),
               ),
             ),
@@ -6935,18 +6940,21 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
         actions: [
           DropdownButtonHideUnderline(
             child: DropdownButton<String>(
-              value: controller.selection.preset,
+              value: controller.selection.custom
+                  ? 'custom'
+                  : controller.selection.preset,
               onChanged: controller.loading
                   ? null
-                  : (value) {
-                      if (value != null) controller.selectPeriod(value);
+                  : (value) async {
+                      if (value == null) return;
+                      if (value != 'custom') {
+                        return controller.selectPeriod(value);
+                      }
+                      final bounds = await pickPeriodBounds(context);
+                      if (bounds == null || !mounted) return;
+                      await controller.load(from: bounds.from, to: bounds.to);
                     },
-              items: const [
-                DropdownMenuItem(value: 'today', child: Text('Jour métier')),
-                DropdownMenuItem(value: '7d', child: Text('7 jours')),
-                DropdownMenuItem(value: '30d', child: Text('30 jours')),
-                DropdownMenuItem(value: '90d', child: Text('90 jours')),
-              ],
+              items: periodItems(),
             ),
           ),
           const SizedBox(width: 8),
@@ -7209,9 +7217,11 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                   '${item.payment.id} · ${formatXof(item.payment.amount)}',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
-                subtitle: Text(item.issues.join(' · ')),
+                subtitle: Text(
+                  item.issues.map(reconciliationIssueLabel).join(' · '),
+                ),
                 trailing: LabelPill(
-                  label: item.payment.status,
+                  label: paymentStatusLabel(item.payment.status),
                   color: AdminColors.error,
                 ),
               ),
@@ -7236,7 +7246,7 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
             color: AdminColors.muted,
           ),
           title: Text(
-            '${formatXof(payment.amount)} · ${payment.providerLabel}',
+            '${formatXof(payment.amount)} · ${paymentMethodLabel(payment.provider)}${payment.isSandbox ? ' — test (aucun débit réel)' : ''}',
             style: const TextStyle(fontWeight: FontWeight.w700),
           ),
           subtitle: Text(
@@ -7371,9 +7381,11 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'Paiement : ${detail.order.paymentStatus} · ${detail.paymentMethod}',
+                  'Paiement : ${paymentStatusLabel(detail.order.paymentStatus, method: detail.paymentMethod)} · ${paymentMethodLabel(detail.paymentMethod)}',
                 ),
-                Text('Commande : ${detail.order.status}'),
+                Text(
+                  'Commande : ${operationalStatusStyles[detail.order.operationalStatus]?.label ?? detail.order.status}',
+                ),
                 const SizedBox(height: 12),
                 const Text(
                   'Paiements',
@@ -7384,10 +7396,10 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     title: Text(
-                      '${formatXof(_intValue(payment['amount']))} · ${payment['status'] ?? '—'}',
+                      '${formatXof(_intValue(payment['amount']))} · ${paymentStatusLabel('${payment['status'] ?? '—'}', method: '${payment['provider']}')}',
                     ),
                     subtitle: Text(
-                      '${payment['provider'] ?? '—'} · ${payment['id'] ?? '—'}',
+                      '${paymentMethodLabel('${payment['provider'] ?? ''}')} · ${shortenIds('${payment['id'] ?? '—'}')}',
                     ),
                   ),
                 const Text(
@@ -7404,10 +7416,10 @@ class _RemoteFinancePageState extends State<RemoteFinancePage> {
                     dense: true,
                     contentPadding: EdgeInsets.zero,
                     title: Text(
-                      '${formatXof(_intValue(refund['amount']))} · ${refund['status'] ?? '—'}',
+                      '${formatXof(_intValue(refund['amount']))} · ${refundStatusLabel('${refund['status'] ?? '—'}')}',
                     ),
                     subtitle: Text(
-                      '${refund['reason'] ?? '—'} · ${refund['id'] ?? '—'}',
+                      '${refund['reason'] ?? '—'} · ${shortenIds('${refund['id'] ?? '—'}')}',
                     ),
                   ),
               ],

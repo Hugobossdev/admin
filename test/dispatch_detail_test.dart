@@ -50,7 +50,8 @@ AdminApiClient client(Future<http.Response> Function(http.Request) handler) =>
       ..kitchenScope.configure(const [
         AdminDashboardKitchen(id: 'a', name: 'A'),
         AdminDashboardKitchen(id: 'b', name: 'B'),
-      ], role: 'ADMIN');
+      ], role: 'ADMIN')
+      ..kitchenScope.select('a');
 Future<void> press(WidgetTester tester, String label) async {
   final f = find.text(label);
   await tester.ensureVisible(f);

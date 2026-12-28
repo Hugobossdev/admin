@@ -435,11 +435,16 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
         for (final g in product?.modifierGroups ?? <Map<String, dynamic>>[])
           for (final o in g['options'] as List) 'OPTION:${o['id']}',
       ];
+      final removals = [
+        for (final r
+            in product?.removableIngredients ?? <Map<String, dynamic>>[])
+          'REMOVAL:${r['id']}',
+      ];
       final rules = selectionRules
           .map((r) => '${r['kind']}:${r['selectionId']}')
           .toList();
       if (choices.any((c) => !rules.contains(c)) ||
-          rules.any((r) => !choices.contains(r)) ||
+          rules.any((r) => !choices.contains(r) && !removals.contains(r)) ||
           rules.toSet().length != rules.length) {
         setState(
           () => error = 'Avant activation, définissez une règle par variante et option. Retirez les règles obsolètes ou dupliquées. Une liste vide déclare explicitement une absence d’effet.',

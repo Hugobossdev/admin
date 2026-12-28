@@ -21,7 +21,8 @@ AdminApiClient client(Future<http.Response> Function(http.Request) handler) =>
         client: MockClient(handler),
       )
       ..accessToken = 'synthetic'
-      ..kitchenScope.configure(kitchens, role: 'ADMIN');
+      ..kitchenScope.configure(kitchens, role: 'ADMIN')
+      ..kitchenScope.select(kitchens.first.id);
 
 void main() {
   test(

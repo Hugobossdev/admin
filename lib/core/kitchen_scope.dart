@@ -52,7 +52,9 @@ class AdminKitchenScope extends ChangeNotifier {
     _kitchens = List.unmodifiable(
       {for (final kitchen in _kitchens) kitchen.id: kitchen}.values,
     );
-    _selectedId = _kitchens.isEmpty ? null : _kitchens.first.id;
+    _selectedId = _kitchens.any((k) => k.id == _lastChosenId)
+        ? _lastChosenId
+        : _defaultId;
     configured = true;
     _revision++;
     notifyListeners();
@@ -69,13 +71,22 @@ class AdminKitchenScope extends ChangeNotifier {
       {for (final kitchen in allowed) kitchen.id: kitchen}.values,
     );
     if (_selectedId != null && !_kitchens.any((k) => k.id == _selectedId)) {
-      _selectedId = _kitchens.isEmpty ? null : _kitchens.first.id;
+      _selectedId = _defaultId;
     } else if (_selectedId == null && !_globalAllowed && _kitchens.isNotEmpty) {
       _selectedId = _kitchens.first.id;
     }
     _revision++;
     notifyListeners();
   }
+
+  // shortcut: retenue tant que l'application reste ouverte, à enregistrer sur l'appareil si un rechargement doit la garder.
+  String? _lastChosenId;
+
+  /// Never a guess between several kitchens: an ADMIN starts from the global view.
+  String? get _defaultId =>
+      _kitchens.isEmpty || (_globalAllowed && _kitchens.length > 1)
+      ? null
+      : _kitchens.first.id;
 
   /// Name shown next to an order; null when the order names no kitchen.
   String? nameOf(String? kitchenId) {
@@ -92,6 +103,7 @@ class AdminKitchenScope extends ChangeNotifier {
         (id != null && !_kitchens.any((kitchen) => kitchen.id == id))) {
       throw StateError('Cuisine non autorisée.');
     }
+    _lastChosenId = id;
     if (_selectedId == id) return;
     _selectedId = id;
     _revision++;

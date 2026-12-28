@@ -31,7 +31,9 @@ void main() {
     'ADMIN selects UUID or global; STAFF can only select its assigned kitchen',
     () {
       final scope = AdminKitchenScope()..configure(kitchens, role: 'ADMIN');
-      expect(scope.selectedId, a);
+      // Jamais la première cuisine d'office : vue globale au départ.
+      expect(scope.selectedId, isNull);
+      scope.select(a);
       scope.select(b);
       expect(scope.selectedId, b);
       scope.select(null);
@@ -61,6 +63,7 @@ void main() {
       });
     });
     api.kitchenScope.configure(kitchens, role: 'ADMIN');
+    api.kitchenScope.select(kitchens.first.id);
     expect((await api.fetchAuthorizedKitchens()).map((value) => value.id), [
       a,
       b,
@@ -125,6 +128,7 @@ void main() {
         return http.Response('{}', 401);
       })..refreshToken = 'refresh';
       api.kitchenScope.configure(kitchens, role: 'ADMIN');
+      api.kitchenScope.select(kitchens.first.id);
       final outcome = expectLater(
         api.cancelOrder(
           'order-A',
@@ -159,6 +163,7 @@ void main() {
         return ok({'items': [], 'total': 0});
       });
       api.kitchenScope.configure(kitchens, role: 'ADMIN');
+      api.kitchenScope.select(kitchens.first.id);
       await Future.wait([
         api.fetchDashboard(),
         api.fetchOrders(),
@@ -228,6 +233,7 @@ void main() {
       });
     });
     api.kitchenScope.configure(kitchens, role: 'ADMIN');
+    api.kitchenScope.select(kitchens.first.id);
     final old = AdminOrdersController(api);
     final oldLoad = old.load();
     await Future<void>.delayed(Duration.zero);
@@ -255,6 +261,7 @@ void main() {
     final delayed = Completer<http.Response>();
     final api = client((_) => delayed.future);
     api.kitchenScope.configure(kitchens, role: 'ADMIN');
+    api.kitchenScope.select(kitchens.first.id);
     final catalog = AdminCatalogController(api, kitchenId: a);
     final inventory = AdminInventoryController(api, kitchenId: a);
     final kds = AdminKdsController(api);
@@ -315,6 +322,7 @@ void main() {
         return ok({'items': [], 'total': 0});
       });
       api.kitchenScope.configure(kitchens, role: 'ADMIN');
+      api.kitchenScope.select(kitchens.first.id);
       await tester.pumpWidget(
         MaterialApp(
           home: AdminShell(

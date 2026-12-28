@@ -169,6 +169,8 @@ class _SupportPanelState extends State<SupportPanel> {
       Text(
         kind == 'account'
             ? 'Demandes globales de compte et assistance sans commande. Une résolution ne supprime pas le compte.'
+            : widget.isAdmin
+            ? 'Tickets liés aux commandes. Les demandes sans commande sont dans la file « Compte et assistance générale ».'
             : 'Tickets liés aux commandes du périmètre autorisé.',
       ),
       const SizedBox(height: 16),
