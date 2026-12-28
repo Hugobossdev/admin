@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../core/admin_api.dart';
+import '../../core/print_html.dart';
 import '../orders/preparation_details.dart';
+import 'kitchen_ticket.dart';
 
 import 'package:miadounou_admin/features/shell/operation_records.dart';
 
@@ -226,6 +228,15 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
     super.dispose();
   }
 
+  void _print(AdminKdsTicket t) {
+    final printed = printHtml(kdsKitchenTicketHtml(t));
+    if (!printed) {
+      setState(
+        () => error = 'Impression disponible uniquement dans le navigateur.',
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = ticket;
@@ -274,6 +285,11 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
                     TextButton(
                       onPressed: editable ? () => _plan(t) : null,
                       child: const Text('Priorité et estimation'),
+                    ),
+                    TextButton.icon(
+                      onPressed: () => _print(t),
+                      icon: const Icon(Icons.print_outlined),
+                      label: const Text('Imprimer le ticket'),
                     ),
                   ],
                 ),

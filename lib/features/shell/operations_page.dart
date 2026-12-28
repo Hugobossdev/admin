@@ -5,6 +5,7 @@ import '../crm/support_panel.dart';
 import '../kitchens/kitchens_panel.dart';
 import 'purchase_dialog.dart';
 import '../identity/staff_access_dialog.dart';
+import '../identity/staff_permissions_dialog.dart';
 
 import 'dart:async';
 
@@ -322,6 +323,21 @@ class _OperationsPageState extends State<OperationsPage> {
         ),
       );
       if (mounted) await load();
+      return;
+    }
+    if (action.path.startsWith('/admin/staff/') &&
+        action.path.endsWith('/permissions') &&
+        record != null) {
+      await showDialog<bool>(
+        context: context,
+        // Pas de fermeture au clic extérieur : des cases cochées seraient perdues sans prévenir.
+        barrierDismissible: false,
+        builder: (_) => StaffPermissionsDialog(
+          api: widget.api,
+          memberId: '${record['id']}',
+          name: '${record['displayName'] ?? record['email'] ?? 'Membre'}',
+        ),
+      );
       return;
     }
     final changed = await showDialog<bool>(

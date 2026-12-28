@@ -95,6 +95,7 @@ class AdminDashboardSnapshot {
     required this.lowStock,
     required this.recentOrders,
     required this.kitchens,
+    this.blockedOrders = 0,
     this.period,
     this.generatedAt,
     this.paidOrders,
@@ -124,6 +125,9 @@ class AdminDashboardSnapshot {
   final int averageBasket;
   final int pendingProduction;
   final int lowStock;
+
+  /// Commandes avec une alerte du serveur, encore en cours ou au colis à rapporter.
+  final int blockedOrders;
   final List<AdminDashboardOrder> recentOrders;
   final List<AdminDashboardKitchen> kitchens;
 
@@ -139,6 +143,7 @@ class AdminDashboardSnapshot {
       averageBasket: _int(json['averageBasket']),
       pendingProduction: _int(json['pendingProduction']),
       lowStock: _int(json['lowStock']),
+      blockedOrders: _int(json['blockedOrders']),
       catalog: json['catalog'] is Map<String, dynamic>
           ? AdminDashboardCatalog.fromJson(
               json['catalog'] as Map<String, dynamic>,
@@ -171,6 +176,49 @@ class AdminDashboardSnapshot {
                 .map(AdminDashboardKitchen.fromJson)
                 .toList(growable: false)
           : const [],
+    );
+  }
+}
+
+// Estimations à une décimale : une petite cuisine attend 0,3 commande par heure.
+typedef DemandHour = ({int hour, num? expected, int? actual});
+
+/// Commandes attendues par heure d'un jour : moyenne du même jour de semaine
+/// sur les dernières semaines. Sans historique suffisant, aucun chiffre.
+class AdminDemandForecast {
+  const AdminDemandForecast({
+    required this.day,
+    required this.weeks,
+    required this.enough,
+    this.total,
+    this.peakHour,
+    this.hours = const [],
+  });
+  final String day;
+  final int weeks;
+  final bool enough;
+  final num? total;
+  final int? peakHour;
+  final List<DemandHour> hours;
+
+  factory AdminDemandForecast.fromJson(Map<String, dynamic> json) {
+    int? number(dynamic v) => v is num ? v.round() : null;
+    return AdminDemandForecast(
+      day: _string(json['day']),
+      weeks: _int(json['weeks']),
+      enough: json['enough'] == true,
+      total: json['total'] is num ? json['total'] as num : null,
+      peakHour: number(json['peakHour']),
+      hours: [
+        for (final h
+            in json['hours'] is List ? json['hours'] as List : const [])
+          if (h is Map)
+            (
+              hour: _int(h['hour']),
+              expected: h['expected'] is num ? h['expected'] as num : null,
+              actual: number(h['actual']),
+            ),
+      ],
     );
   }
 }
@@ -303,6 +351,8 @@ class AdminProductRecord {
     required this.description,
     required this.categoryName,
     required this.categoryId,
+    this.brandId,
+    this.brandName,
     required this.status,
     required this.basePriceMinor,
     required this.available,
@@ -329,6 +379,9 @@ class AdminProductRecord {
   final String description;
   final String categoryName;
   final String? categoryId;
+
+  /// Marque de rangement (interne) ; le nom manque avec un serveur plus ancien.
+  final String? brandId, brandName;
   final String status;
   final int basePriceMinor;
   final bool available;
@@ -361,6 +414,10 @@ class AdminProductRecord {
           ? _string(category['name'], fallback: 'Sans catégorie')
           : 'Sans catégorie',
       categoryId: _nullableString(json['categoryId']),
+      brandId: _nullableString(json['brandId']),
+      brandName: json['brand'] is Map<String, dynamic>
+          ? _nullableString(json['brand']['name'])
+          : null,
       status: _string(json['status'], fallback: 'DRAFT'),
       basePriceMinor: _int(json['basePriceMinor']),
       available: json['available'] != false,
@@ -1663,6 +1720,25 @@ class AdminApiClient {
     return AdminDashboardSnapshot.fromJson(payload);
   }
 
+  Future<AdminDemandForecast> fetchDemandForecast({
+    bool tomorrow = false,
+  }) async {
+    final payload = await get(
+      _withQuery('/admin/dashboard/demand-forecast', {
+        'day': tomorrow ? 'tomorrow' : 'today',
+      }),
+      authenticated: true,
+    );
+    if (payload is! Map<String, dynamic>) {
+      throw const AdminApiException(
+        502,
+        'INVALID_RESPONSE',
+        'Prévision de la demande invalide.',
+      );
+    }
+    return AdminDemandForecast.fromJson(payload);
+  }
+
   Future<List<AdminDashboardKitchen>> fetchAuthorizedKitchens() async {
     final kitchens = <AdminDashboardKitchen>[];
     for (var page = 1; page <= 10000; page++) {
@@ -1993,6 +2069,20 @@ class AdminApiClient {
     },
     authenticated: true,
     idempotencyKey: newMutationKey(),
+  );
+
+  /// Mode « cuisine chargée » de la cuisine sélectionnée.
+  Future<KitchenBusy> fetchKitchenBusy() async =>
+      _kitchenBusy(await get('/admin/kds/busy', authenticated: true));
+
+  /// Ajoute [minutes] au délai annoncé pendant deux heures ; 0 arrête le mode.
+  Future<KitchenBusy> setKitchenBusy(int minutes) async => _kitchenBusy(
+    await post(
+      '/admin/kds/busy',
+      body: {'minutes': minutes, 'kitchenId': ?kitchenScope.selectedId},
+      authenticated: true,
+      idempotencyKey: newMutationKey(),
+    ),
   );
 
   /// Le colis d'une livraison échouée est revenu en cuisine.
@@ -3804,9 +3894,11 @@ bool _acceptsKitchenFilter(String path) {
   return const {
     'mutation-intents',
     'dashboard',
+    'dashboard/demand-forecast',
     'orders',
     'cake-quotes',
     'kds/tickets',
+    'kds/busy',
     'catalog/products',
     'ingredients',
     'stock-movements',
@@ -3823,6 +3915,17 @@ bool _acceptsKitchenFilter(String path) {
     'analytics',
     'reports',
   }.contains(path.substring(index + '/admin/'.length));
+}
+
+/// État du mode « cuisine chargée » : minutes ajoutées et heure de fin locale.
+typedef KitchenBusy = ({int extraMinutes, DateTime? until});
+
+KitchenBusy _kitchenBusy(dynamic payload) {
+  final map = payload is Map ? payload : const {};
+  return (
+    extraMinutes: _int(map['extraMinutes']),
+    until: DateTime.tryParse('${map['until']}')?.toLocal(),
+  );
 }
 
 int _int(dynamic value, {int fallback = 0}) =>

@@ -174,13 +174,18 @@ void main() {
     );
   });
 
-  test('téléphone masqué ou absent (profil sans customers.pii) : lu sans plantage', () {
-    final masked = orderJson()..['customer'] = {'displayName': 'Client Test', 'phone': '••••••01'};
-    expect(AdminOrderDetail.fromJson(masked).customerPhone, '••••••01');
-    final absent = orderJson()..['customer'] = {'displayName': 'Client Test', 'phone': null};
-    expect(AdminOrderDetail.fromJson(absent).customerPhone, '');
-    expect(AdminOrderRecord.fromJson(absent).customerPhone, '');
-  });
+  test(
+    'téléphone masqué ou absent (profil sans customers.pii) : lu sans plantage',
+    () {
+      final masked = orderJson()
+        ..['customer'] = {'displayName': 'Client Test', 'phone': '••••••01'};
+      expect(AdminOrderDetail.fromJson(masked).customerPhone, '••••••01');
+      final absent = orderJson()
+        ..['customer'] = {'displayName': 'Client Test', 'phone': null};
+      expect(AdminOrderDetail.fromJson(absent).customerPhone, '');
+      expect(AdminOrderRecord.fromJson(absent).customerPhone, '');
+    },
+  );
 
   test('detail exposes server-computed actions without recomputing them', () {
     final detail = AdminOrderDetail.fromJson(orderJson());
@@ -860,6 +865,89 @@ void main() {
     expect(find.text('Période'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'ouverte depuis « Commandes bloquées » : filtre Bloquées actif, on en sort',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final asked = <Map<String, String>>[];
+      final api = apiFor((request) async {
+        if (request.url.path.endsWith('/admin/orders/drivers')) {
+          return ok({'items': []});
+        }
+        asked.add(request.url.queryParameters);
+        return ok({
+          'items': [
+            {
+              ...orderJson(operational: 'ready'),
+              'delays': ['order.unassigned_late'],
+            },
+          ],
+          'total': 1,
+        });
+      });
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: adminTheme(),
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: RemoteOrdersPage(api: api, initialBlocked: true),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(asked, isNotEmpty);
+      expect(asked.every((q) => q['view'] == 'blocked'), isTrue);
+      expect(find.byTooltip('Sans livreur'), findsOneWidget);
+      ChoiceChip chip(String label) =>
+          tester.widget(find.widgetWithText(ChoiceChip, label));
+      expect(chip('Bloquées').selected, isTrue);
+      expect(chip('Problèmes').selected, isFalse);
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Toutes'));
+      await tester.pumpAndSettle();
+      expect(asked.last.containsKey('view'), isFalse);
+      expect(chip('Bloquées').selected, isFalse);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  test(
+    'retards : libellés français, cause du « sans livreur » quand connue',
+    () {
+      expect(delayLabels['order.pickup_late'], 'Retrait en retard');
+      expect(delayLabels['order.return_late'], 'Retour non confirmé');
+      expect(delayText({'type': 'order.unassigned_late'}), 'Sans livreur');
+      expect(
+        delayText({'type': 'order.unassigned_late', 'cause': 'CASH_LIMIT'}),
+        'Sans livreur : tous au plafond d’espèces',
+      );
+      expect(
+        delayText({'type': 'order.unassigned_late', 'cause': 'NO_ANSWER'}),
+        'Sans livreur : aucun livreur n’a répondu',
+      );
+      expect(
+        delayText({'type': 'order.unassigned_late', 'cause': 'ALL_BUSY'}),
+        'Sans livreur : tous en mission',
+      );
+      expect(
+        delayText({
+          'type': 'order.unassigned_late',
+          'cause': 'NO_DRIVER_AVAILABLE',
+        }),
+        'Sans livreur : aucun livreur disponible',
+      );
+      // Cause inconnue d'un serveur plus récent, ou type inconnu : rien d'inventé.
+      expect(
+        delayText({'type': 'order.unassigned_late', 'cause': 'NEW'}),
+        'Sans livreur',
+      );
+      expect(delayText({'type': 'order.x'}), 'order.x');
+    },
+  );
 
   test('ETA parsing keeps planned times apart from the live estimate', () {
     final eta = AdminOrderEta.fromJson({

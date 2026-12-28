@@ -1,3 +1,5 @@
+import 'features/assistant/assistant_answers.dart';
+import 'features/assistant/assistant_page.dart';
 import 'features/express/express_supervision_page.dart';
 import 'features/inventory/inventory_page.dart';
 import 'features/shell/text_prompt_dialog.dart';
@@ -14,6 +16,7 @@ import 'features/finance/payouts_panel.dart';
 import 'dart:async';
 
 import 'core/kitchen_realtime.dart';
+import 'features/production/kitchen_busy_bar.dart';
 import 'features/production/kitchen_mode.dart';
 import 'features/production/ticket_detail.dart';
 import 'features/identity/enrollment.dart';
@@ -32,6 +35,8 @@ export 'ui/components.dart';
 import 'ui/components.dart';
 import 'ui/admin_nav.dart';
 import 'features/dashboard/attention_items.dart';
+import 'features/dashboard/order_funnel.dart';
+import 'features/dashboard/demand_forecast_card.dart';
 export 'ui/admin_nav.dart';
 import 'core/app_environment.dart';
 import 'core/live_sync.dart';
@@ -1523,6 +1528,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
   AdminLiveSync? _live;
   DateTime? _lastLiveRead;
   String? _orderSearch;
+  bool _orderBlocked = false;
   int selectedPage = 0;
   bool sidebarExpanded = true;
   String selectedKitchen = 'Lomé Centre';
@@ -1642,6 +1648,8 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         12: 'iam.manage',
         13: 'reports.read',
         14: 'audit.read',
+        // L'assistant ne lit que le tableau de bord.
+        15: 'dashboard.read',
         17: 'support.read',
         18: 'cake.read',
         19: 'system.read',
@@ -1650,12 +1658,10 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       }[page] ??
       '';
 
-  // L'assistant IA n'a pas de backend : il n'existe qu'en démonstration.
   bool _pageAllowed(int page) =>
       widget.demoMode ||
-      (page != 15 &&
-          (widget.api?.permissions == null ||
-              widget.api!.allows(_pagePermission(page))));
+      widget.api?.permissions == null ||
+      widget.api!.allows(_pagePermission(page));
 
   @override
   void initState() {
@@ -1853,6 +1859,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
 
   void goTo(int page) {
     if (!_pageAllowed(page)) return;
+    _orderBlocked = false;
     // Fermer le tiroir avant tout : la navigation par lien sort plus bas sans
     // y repasser, et le tiroir restait ouvert sur la nouvelle page.
     if (Navigator.of(context).canPop() &&
@@ -1902,7 +1909,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
                     child: KeyedSubtree(
                       key: ValueKey(
                         // Sans l'identifiant du dossier ouvert : la page garde onglet, page et filtres.
-                        '$selectedPage:${_scope?.revision ?? 0}:${_orderSearch ?? ''}:$_recordsClosed',
+                        '$selectedPage:${_scope?.revision ?? 0}:${_orderSearch ?? ''}:${selectedPage == 1 && _orderBlocked}:$_recordsClosed',
                       ),
                       child: _routeError != null
                           ? PermissionState(
@@ -2332,9 +2339,17 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     0 => DashboardPage(
       store: widget.store,
       goTo: goTo,
+      // Après goTo, qui remet le filtre à zéro pour toute autre navigation.
+      onOpenBlockedOrders: () {
+        goTo(1);
+        if (mounted) setState(() => _orderBlocked = true);
+      },
       canOpen: _pageAllowed,
       dashboard: _dashboard,
       demoMode: widget.demoMode,
+      loadForecast: widget.api == null || widget.demoMode
+          ? null
+          : (tomorrow) => widget.api!.fetchDemandForecast(tomorrow: tomorrow),
       onRefresh: widget.api == null ? null : _refreshDashboard,
       refreshing: _dashboardLoading,
       error: _dashboardError,
@@ -2359,6 +2374,7 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       api: widget.api,
       role: widget.user?.role,
       initialSearch: _orderSearch,
+      initialBlocked: _orderBlocked,
       demoMode: widget.demoMode,
     ),
     2 => KitchenPage(
@@ -2402,7 +2418,13 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         'Connecte-toi au Core API pour consulter les demandes de devis Cake.',
       ),
     ),
-    15 => const AiPage(),
+    15 => const PageFrame(
+      title: 'Assistant',
+      subtitle: 'Connexion requise',
+      child: Text(
+        'L’assistant répond avec les chiffres du Core API : il n’a pas de version de démonstration.',
+      ),
+    ),
     19 || 20 => const PageFrame(
       title: 'Module non raccordé',
       subtitle: 'Connexion requise',
@@ -2425,6 +2447,13 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     }
     if (!widget.demoMode && page == 13 && widget.api != null) {
       return ReportsPanel(api: widget.api!);
+    }
+    if (!widget.demoMode && page == 15 && widget.api != null) {
+      return AssistantPage(
+        load: () => widget.api!.fetchDashboard(range: assistantRange),
+        onOpen: goTo,
+        canOpen: _pageAllowed,
+      );
     }
     if (!widget.demoMode &&
         widget.api != null &&
@@ -2652,10 +2681,18 @@ class DashboardPage extends StatelessWidget {
     this.periodPreset = 'today',
     this.onPeriodChanged,
     this.canOpen,
+    this.onOpenBlockedOrders,
+    this.loadForecast,
     super.key,
   });
   final AdminStore store;
   final ValueChanged<int> goTo;
+
+  /// Ouvre la liste des commandes sur « Bloquées » ; sans lui, la liste s'ouvre sans filtre.
+  final VoidCallback? onOpenBlockedOrders;
+
+  /// Lecture de la prévision de la demande ; null hors session réelle.
+  final Future<AdminDemandForecast> Function(bool tomorrow)? loadForecast;
 
   /// Page autorisée pour le rôle (le shell passe `_pageAllowed`) ; null en démo.
   final bool Function(int page)? canOpen;
@@ -2770,6 +2807,14 @@ class DashboardPage extends StatelessWidget {
           _pair(_attentionCard(), _activityCard()),
           const SizedBox(height: 18),
           _revenueCard(context),
+          if (dashboard != null && orderFunnel(dashboard!) != null) ...[
+            const SizedBox(height: 18),
+            OrderFunnelCard(dashboard: dashboard!),
+          ],
+          if (loadForecast != null) ...[
+            const SizedBox(height: 18),
+            DemandForecastCard(load: loadForecast!, revision: dashboard),
+          ],
           const SizedBox(height: 18),
           _recentOrders(context),
         ],
@@ -2947,7 +2992,9 @@ class DashboardPage extends StatelessWidget {
                     detail: entry.detail,
                     tone: entry.tone,
                     onOpen: _allowed(entry.page)
-                        ? () => goTo(entry.page)
+                        ? () => entry.blocked && onOpenBlockedOrders != null
+                              ? onOpenBlockedOrders!()
+                              : goTo(entry.page)
                         : null,
                   ),
               ],
@@ -3230,6 +3277,7 @@ class OrdersPage extends StatefulWidget {
     this.api,
     this.role,
     this.initialSearch,
+    this.initialBlocked = false,
     this.demoMode = false,
     super.key,
   });
@@ -3237,6 +3285,7 @@ class OrdersPage extends StatefulWidget {
   final AdminApiClient? api;
   final String? role;
   final String? initialSearch;
+  final bool initialBlocked;
   final bool demoMode;
   @override
   State<OrdersPage> createState() => _OrdersPageState();
@@ -3262,6 +3311,7 @@ class _OrdersPageState extends State<OrdersPage> {
         api: widget.api!,
         role: widget.role,
         initialSearch: widget.initialSearch,
+        initialBlocked: widget.initialBlocked,
       );
     }
     final shown = widget.store.orders.where((order) {
@@ -3537,16 +3587,19 @@ class RemoteOrdersPage extends StatelessWidget {
     required this.api,
     this.role,
     this.initialSearch,
+    this.initialBlocked = false,
     super.key,
   });
   final AdminApiClient api;
   final String? role;
   final String? initialSearch;
+  final bool initialBlocked;
 
   @override
   Widget build(BuildContext context) => OrdersWorkspace(
     api: api,
     initialSearch: initialSearch,
+    initialBlocked: initialBlocked,
     frame:
         ({
           required String title,
@@ -3981,6 +4034,15 @@ class _RemoteKitchenPageState extends State<RemoteKitchenPage>
         ],
         child: Column(
           children: [
+            // Sans cuisine choisie (vue « Toutes les cuisines »), rien à basculer.
+            if (widget.api.allows('production.write') &&
+                widget.api.kitchenScope.selectedId != null)
+              KitchenBusyBar(
+                key: ValueKey(widget.api.kitchenScope.selectedId),
+                load: widget.api.fetchKitchenBusy,
+                save: widget.api.setKitchenBusy,
+                refresh: widget.api.liveVersion,
+              ),
             TextField(
               onChanged: controller.searchChanged,
               decoration: const InputDecoration(
@@ -8100,98 +8162,6 @@ class ReportsPage extends StatelessWidget {
       icon: const Icon(Icons.download_outlined),
     ),
   );
-}
-
-class AiPage extends StatefulWidget {
-  const AiPage({super.key});
-  @override
-  State<AiPage> createState() => _AiPageState();
-}
-
-class _AiPageState extends State<AiPage> {
-  final messages = <String>[
-    'Bonjour Jean, je peux vous aider à analyser les commandes, le stock ou la performance des cuisines.',
-  ];
-  final controller = TextEditingController();
-
-  @override
-  Widget build(BuildContext context) {
-    return PageFrame(
-      title: 'Assistant IA',
-      subtitle: 'Un copilote opérationnel pour interroger vos données de démonstration.',
-      child: SizedBox(
-        height: 520,
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                Expanded(
-                  child: ListView(
-                    children: [
-                      for (final message in messages)
-                        Align(
-                          alignment: message == messages.first
-                              ? Alignment.centerLeft
-                              : Alignment.centerRight,
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.all(14),
-                            constraints: const BoxConstraints(maxWidth: 600),
-                            decoration: BoxDecoration(
-                              color: message == messages.first
-                                  ? const Color(0xFFF2F4F7)
-                                  : AdminColors.softBrand,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Text(message),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const Divider(),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: controller,
-                        onSubmitted: (_) => _send(),
-                        decoration: const InputDecoration(
-                          hintText:
-                              'Ex. Pourquoi le stock de gingembre est-il bas ?',
-                          border: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: _send,
-                      icon: const Icon(
-                        Icons.send_rounded,
-                        color: AdminColors.brand,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _send() {
-    final text = controller.text.trim();
-    if (text.isEmpty) return;
-    setState(() {
-      messages.add(text);
-      messages.add(
-        'Analyse locale : ${text.toLowerCase().contains('stock') ? 'le gingembre est sous son seuil minimum de 5 kg. Je recommande une réception de 8 kg.' : 'les commandes progressent de 12,8 % cette semaine, avec un temps moyen de préparation de 28 minutes.'}',
-      );
-      controller.clear();
-    });
-  }
 }
 
 class AuditPage extends StatelessWidget {
