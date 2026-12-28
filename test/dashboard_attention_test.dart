@@ -25,6 +25,7 @@ AdminDashboardCatalog _catalog(List<AdminDashboardAlert> alerts) =>
 AdminDashboardSnapshot _snapshot({
   int lowStock = 0,
   int pendingProduction = 0,
+  int blockedOrders = 0,
   List<AdminDashboardAlert> alerts = const [],
   List<AdminDashboardOrder> recentOrders = const [],
 }) => AdminDashboardSnapshot(
@@ -33,6 +34,7 @@ AdminDashboardSnapshot _snapshot({
   averageBasket: 0,
   pendingProduction: pendingProduction,
   lowStock: lowStock,
+  blockedOrders: blockedOrders,
   recentOrders: recentOrders,
   kitchens: const [],
   catalog: _catalog(alerts),
@@ -43,6 +45,7 @@ Future<void> _pump(
   AdminDashboardSnapshot snapshot, {
   bool Function(int)? canOpen,
   ValueChanged<int>? goTo,
+  VoidCallback? openBlockedOrders,
   ui.Size size = const ui.Size(1280, 900),
 }) async {
   tester.view.physicalSize = size;
@@ -56,6 +59,7 @@ Future<void> _pump(
         body: DashboardPage(
           store: AdminStore(),
           goTo: goTo ?? (_) {},
+          onOpenBlockedOrders: openBlockedOrders,
           dashboard: snapshot,
           canOpen: canOpen,
         ),
@@ -113,6 +117,33 @@ void main() {
     await tester.tap(find.text('Ouvrir'));
     expect(opened, [5]);
   });
+
+  testWidgets('commandes bloquées : compteur, ouvre la liste sur Bloquées', (
+    tester,
+  ) async {
+    expect(attentionEntries(_snapshot()), isEmpty);
+    final opened = <int>[];
+    var blocked = 0;
+    await _pump(
+      tester,
+      _snapshot(blockedOrders: 2),
+      goTo: opened.add,
+      openBlockedOrders: () => blocked++,
+    );
+    expect(find.text('Commandes bloquées'), findsOneWidget);
+    expect(find.text('2 commande(s) à débloquer'), findsOneWidget);
+    await tester.tap(find.text('Ouvrir'));
+    expect(blocked, 1);
+    expect(opened, isEmpty);
+  });
+
+  test(
+    'tableau de bord d’un serveur plus ancien : pas de compteur, pas d’erreur',
+    () {
+      final d = AdminDashboardSnapshot.fromJson({'orders': 0});
+      expect(d.blockedOrders, 0);
+    },
+  );
 
   testWidgets('tableau de bord lisible à 390 px', (tester) async {
     await _pump(

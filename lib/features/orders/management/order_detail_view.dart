@@ -382,7 +382,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
             d.delays
                 .map(
                   (delay) =>
-                      '${delayLabels[_string(delay['type'])] ?? _string(delay['type'])}'
+                      '${delayText(delay)}'
                       ' (signalé à ${formatTime(DateTime.tryParse(_string(delay['at'])))})',
                 )
                 .join('\n'),

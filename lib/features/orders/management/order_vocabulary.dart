@@ -207,6 +207,9 @@ const timelineLabels = {
   'delivery.returned': 'Colis revenu en cuisine',
   'order.acceptance_late': 'Alerte : confirmation en retard',
   'order.preparation_late': 'Alerte : préparation en retard',
+  'order.unassigned_late': 'Alerte : commande prête sans livreur',
+  'order.pickup_late': 'Alerte : commande non retirée par le livreur',
+  'order.return_late': 'Alerte : retour en cuisine non confirmé',
   'order.delivery_late': 'Alerte : livraison en retard',
   'order.incident_opened': 'Incident ouvert',
   'order.incident_taken': 'Incident pris en charge',
@@ -219,8 +222,27 @@ const timelineLabels = {
 const delayLabels = {
   'order.acceptance_late': 'Confirmation en retard',
   'order.preparation_late': 'Préparation en retard',
+  'order.unassigned_late': 'Sans livreur',
+  'order.pickup_late': 'Retrait en retard',
+  'order.return_late': 'Retour non confirmé',
   'order.delivery_late': 'Livraison en retard',
 };
+
+/// Pourquoi une commande prête n'a pas de livreur (`cause` de l'alerte).
+const unassignedCauses = {
+  'NO_ANSWER': 'aucun livreur n’a répondu',
+  'CASH_LIMIT': 'tous au plafond d’espèces',
+  'ALL_BUSY': 'tous en mission',
+  'NO_DRIVER_AVAILABLE': 'aucun livreur disponible',
+};
+
+/// Libellé d'un retard de la fiche, avec sa cause quand le serveur la donne.
+String delayText(Map<String, dynamic> delay) {
+  final type = '${delay['type'] ?? ''}';
+  final cause = unassignedCauses[delay['cause']];
+  final label = delayLabels[type] ?? type;
+  return cause == null ? label : '$label : $cause';
+}
 
 /// Types d'incident qu'un membre de l'équipe peut déclarer (les 9 du cahier des charges + Autre).
 const staffIncidentTypes = {
