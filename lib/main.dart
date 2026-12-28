@@ -1,3 +1,5 @@
+import 'features/assistant/assistant_answers.dart';
+import 'features/assistant/assistant_page.dart';
 import 'features/express/express_supervision_page.dart';
 import 'features/inventory/inventory_page.dart';
 import 'features/shell/text_prompt_dialog.dart';
@@ -1643,6 +1645,8 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         12: 'iam.manage',
         13: 'reports.read',
         14: 'audit.read',
+        // L'assistant ne lit que le tableau de bord.
+        15: 'dashboard.read',
         17: 'support.read',
         18: 'cake.read',
         19: 'system.read',
@@ -1651,12 +1655,10 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       }[page] ??
       '';
 
-  // L'assistant IA n'a pas de backend : il n'existe qu'en démonstration.
   bool _pageAllowed(int page) =>
       widget.demoMode ||
-      (page != 15 &&
-          (widget.api?.permissions == null ||
-              widget.api!.allows(_pagePermission(page))));
+      widget.api?.permissions == null ||
+      widget.api!.allows(_pagePermission(page));
 
   @override
   void initState() {
@@ -2410,7 +2412,13 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
         'Connecte-toi au Core API pour consulter les demandes de devis Cake.',
       ),
     ),
-    15 => const AiPage(),
+    15 => const PageFrame(
+      title: 'Assistant',
+      subtitle: 'Connexion requise',
+      child: Text(
+        'L’assistant répond avec les chiffres du Core API : il n’a pas de version de démonstration.',
+      ),
+    ),
     19 || 20 => const PageFrame(
       title: 'Module non raccordé',
       subtitle: 'Connexion requise',
@@ -2433,6 +2441,13 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
     }
     if (!widget.demoMode && page == 13 && widget.api != null) {
       return ReportsPanel(api: widget.api!);
+    }
+    if (!widget.demoMode && page == 15 && widget.api != null) {
+      return AssistantPage(
+        load: () => widget.api!.fetchDashboard(range: assistantRange),
+        onOpen: goTo,
+        canOpen: _pageAllowed,
+      );
     }
     if (!widget.demoMode &&
         widget.api != null &&
@@ -8120,98 +8135,6 @@ class ReportsPage extends StatelessWidget {
       icon: const Icon(Icons.download_outlined),
     ),
   );
-}
-
-class AiPage extends StatefulWidget {
-  const AiPage({super.key});
-  @override
-  State<AiPage> createState() => _AiPageState();
-}
-
-class _AiPageState extends State<AiPage> {
-  final messages = <String>[
-    'Bonjour Jean, je peux vous aider à analyser les commandes, le stock ou la performance des cuisines.',
-  ];
-  final controller = TextEditingController();
-
-  @override
-  Widget build(BuildContext context) {
-    return PageFrame(
-      title: 'Assistant IA',
-      subtitle: 'Un copilote opérationnel pour interroger vos données de démonstration.',
-      child: SizedBox(
-        height: 520,
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              children: [
-                Expanded(
-                  child: ListView(
-                    children: [
-                      for (final message in messages)
-                        Align(
-                          alignment: message == messages.first
-                              ? Alignment.centerLeft
-                              : Alignment.centerRight,
-                          child: Container(
-                            margin: const EdgeInsets.only(bottom: 12),
-                            padding: const EdgeInsets.all(14),
-                            constraints: const BoxConstraints(maxWidth: 600),
-                            decoration: BoxDecoration(
-                              color: message == messages.first
-                                  ? const Color(0xFFF2F4F7)
-                                  : AdminColors.softBrand,
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Text(message),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-                const Divider(),
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: controller,
-                        onSubmitted: (_) => _send(),
-                        decoration: const InputDecoration(
-                          hintText:
-                              'Ex. Pourquoi le stock de gingembre est-il bas ?',
-                          border: InputBorder.none,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: _send,
-                      icon: const Icon(
-                        Icons.send_rounded,
-                        color: AdminColors.brand,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _send() {
-    final text = controller.text.trim();
-    if (text.isEmpty) return;
-    setState(() {
-      messages.add(text);
-      messages.add(
-        'Analyse locale : ${text.toLowerCase().contains('stock') ? 'le gingembre est sous son seuil minimum de 5 kg. Je recommande une réception de 8 kg.' : 'les commandes progressent de 12,8 % cette semaine, avec un temps moyen de préparation de 28 minutes.'}',
-      );
-      controller.clear();
-    });
-  }
 }
 
 class AuditPage extends StatelessWidget {

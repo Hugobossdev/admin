@@ -37,7 +37,7 @@ void _desktop(WidgetTester tester) {
 
 void main() {
   testWidgets(
-    'le menu réel ne montre que les modules autorisés et masque l’assistant non raccordé',
+    'le menu réel ne montre que les modules autorisés et masque l’assistant sans le droit du tableau de bord',
     (tester) async {
       _desktop(tester);
       await tester.pumpWidget(
@@ -62,7 +62,7 @@ void main() {
         'Personnel',
         'Commandes',
         'Dispatch',
-        'Assistant IA',
+        'Assistant',
       ]) {
         expect(find.text(hidden), findsNothing, reason: hidden);
       }
@@ -70,12 +70,35 @@ void main() {
     },
   );
 
+  testWidgets('le menu réel montre l’assistant à qui voit le tableau de bord', (
+    tester,
+  ) async {
+    _desktop(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AdminShell(
+          store: AdminStore(),
+          api: _client(['dashboard.read']),
+          onSignOut: () async {},
+          user: const AdminUser(
+            displayName: 'Opérateur',
+            email: '',
+            role: 'STAFF',
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Assistant'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('la démonstration conserve le menu complet', (tester) async {
     _desktop(tester);
     await tester.pumpWidget(const MiadounouAdminApp(demo: true));
     await tester.pumpAndSettle();
     expect(find.text('Finances'), findsOneWidget);
-    expect(find.text('Assistant IA'), findsOneWidget);
+    expect(find.text('Assistant'), findsOneWidget);
   });
 
   testWidgets('le lien d’une commande ouvre la fiche actionnable', (

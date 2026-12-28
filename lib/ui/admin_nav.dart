@@ -50,7 +50,7 @@ const adminNavSections = <NavSection>[
     NavEntry('Audit & sécurité', Icons.policy_outlined, 14),
     NavEntry('Supervision API', Icons.monitor_heart_outlined, 19),
     NavEntry('Paramètres', Icons.settings_outlined, 16),
-    NavEntry('Assistant IA', Icons.auto_awesome_outlined, 15),
+    NavEntry('Assistant', Icons.auto_awesome_outlined, 15),
   ]),
 ];
 
