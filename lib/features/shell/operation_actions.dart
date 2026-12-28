@@ -189,6 +189,14 @@ List<OperationAction> operationsFor(
           const [],
           method: 'GET',
         ),
+      if (row != null)
+        OperationAction(
+          'Droits',
+          '$path/$id/permissions',
+          'iam.manage',
+          const [],
+          method: 'GET',
+        ),
       OperationAction(
         row == null ? 'Créer un membre' : 'Modifier le membre',
         row == null ? path : '$path/$id',
