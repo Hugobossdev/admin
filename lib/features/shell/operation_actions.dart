@@ -100,7 +100,29 @@ const campaignScheduleInput = OperationInput(
 const couponFields = [
   OperationInput('code', 'Code'),
   OperationInput('label', 'Libellé'),
-  OperationInput('discount', 'Remise en XOF', type: 'int'),
+  OperationInput(
+    'discount',
+    'Remise en XOF',
+    type: 'int',
+    helperText: '0 si la remise est en pourcentage ou si seule la livraison est offerte.',
+  ),
+  OperationInput(
+    'discountPercent',
+    'Remise en % (1 à 100)',
+    type: 'int',
+    optional: true,
+    maximum: 100,
+    helperText:
+        'Sur le total des articles, hors livraison. Vide : remise en francs.',
+  ),
+  OperationInput(
+    'maxDiscount',
+    'Plafond de la remise en XOF',
+    type: 'int',
+    optional: true,
+    helperText:
+        'Pour une remise en pourcentage seulement. Vide : sans plafond.',
+  ),
   OperationInput('freeDelivery', 'Livraison offerte', type: 'bool'),
   OperationInput('minimumTotal', 'Minimum en XOF', type: 'int'),
   OperationInput('maxUses', 'Nombre maximal d’utilisations', type: 'int'),

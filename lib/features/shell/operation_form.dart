@@ -250,6 +250,11 @@ class _OperationDialogState extends State<OperationDialog> {
             widget.action.path.startsWith('/admin/suppliers')) {
           body['email'] = null;
         }
+        // Pourcentage ou plafond vidé : envoyé à 0, sinon le serveur garderait l'ancienne valeur.
+        if (field.type == 'int' &&
+            widget.action.path.startsWith('/admin/coupons')) {
+          body[field.key] = 0;
+        }
         continue;
       }
       body[field.key] = field.type == 'csv'

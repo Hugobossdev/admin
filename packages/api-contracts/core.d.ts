@@ -6618,6 +6618,8 @@ export interface components {
             code: string;
             label: string;
             discount: number;
+            discountPercent: number;
+            maxDiscount: number;
             minimumTotal: number;
             maxUses: number;
             usedCount: number;
@@ -6645,6 +6647,10 @@ export interface components {
             code: string;
             label: string;
             discount: number;
+            /** @description Remise en pourcentage du sous-total ; 0 = remise fixe. */
+            discountPercent?: number;
+            /** @description Plafond en XOF de la remise en pourcentage ; 0 = sans plafond. */
+            maxDiscount?: number;
             freeDelivery: boolean;
             minimumTotal: number;
             maxUses: number;

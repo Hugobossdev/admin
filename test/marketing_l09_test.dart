@@ -303,4 +303,103 @@ void main() {
     expect(action.defaults['expectedVersion'], 4);
     expect(action.fields.map((f) => f.key), contains('reason'));
   });
+  test('coupon form offers an optional percentage and an optional cap', () {
+    final percent = couponFields.singleWhere((i) => i.key == 'discountPercent');
+    expect(percent.optional, isTrue);
+    expect(percent.type, 'int');
+    expect(percent.maximum, 100);
+    final cap = couponFields.singleWhere((i) => i.key == 'maxDiscount');
+    expect(cap.optional, isTrue);
+    expect(cap.type, 'int');
+  });
+  Future<List<Map<String, dynamic>>> couponForm(
+    WidgetTester t,
+    Map<String, String> typed, {
+    Map<String, dynamic>? record,
+  }) async {
+    final sent = <Map<String, dynamic>>[];
+    final api = f.apiFor((r) async {
+      sent.add(jsonDecode(r.body) as Map<String, dynamic>);
+      return f.ok({...sent.last, 'id': f.p, 'version': 1});
+    })..permissions = {'marketing.read', 'marketing.write'};
+    await f.host(
+      t,
+      () => OperationDialog(
+        api: api,
+        action: operationsFor('/admin/coupons', record, 'ADMIN').single,
+        record: record ?? const {},
+      ),
+    );
+    for (final entry in {
+      'Code': 'DIX',
+      'Libellé': 'Dix pour cent',
+      'Remise en XOF': '0',
+      'Minimum en XOF': '0',
+      'Nombre maximal d’utilisations': '10',
+      'Début (AAAA-MM-JJ)': '2026-12-28',
+      'Fin (AAAA-MM-JJ)': '2027-01-31',
+      'Motif (3 à 500 caractères)': 'Création vérifiée',
+      ...typed,
+    }.entries) {
+      await f.enter(t, entry.key, entry.value);
+    }
+    await f.press(t, 'Confirmer');
+    return sent;
+  }
+
+  testWidgets('coupon form sends an empty percentage and cap as 0', (t) async {
+    final sent = await couponForm(t, {'Remise en XOF': '500'});
+    expect(sent.single['discount'], 500);
+    expect(sent.single['discountPercent'], 0);
+    expect(sent.single['maxDiscount'], 0);
+  });
+  testWidgets('coupon form sends a typed percentage and cap as integers', (
+    t,
+  ) async {
+    final sent = await couponForm(t, {
+      'Remise en % (1 à 100)': '10',
+      'Plafond de la remise en XOF': '2000',
+    });
+    expect(sent.single['discountPercent'], 10);
+    expect(sent.single['maxDiscount'], 2000);
+  });
+  testWidgets(
+    'editing a coupon shows its percentage and sends 0 once cleared',
+    (t) async {
+      final sent = await couponForm(
+        t,
+        {
+          'Remise en XOF': '500',
+          'Remise en % (1 à 100)': '',
+          'Plafond de la remise en XOF': '',
+        },
+        record: {
+          'id': f.p,
+          'version': 4,
+          'discountPercent': 10,
+          'maxDiscount': 2000,
+        },
+      );
+      expect(sent.single['expectedVersion'], 4);
+      expect(sent.single['discountPercent'], 0);
+      expect(sent.single['maxDiscount'], 0);
+    },
+  );
+  testWidgets('editing a coupon keeps its stored percentage when untouched', (
+    t,
+  ) async {
+    final sent = await couponForm(
+      t,
+      {},
+      record: {'id': f.p, 'version': 4, 'discountPercent': 10},
+    );
+    expect(sent.single['discountPercent'], 10);
+  });
+  testWidgets('coupon form refuses a percentage above 100 before sending', (
+    t,
+  ) async {
+    final sent = await couponForm(t, {'Remise en % (1 à 100)': '101'});
+    expect(sent, isEmpty);
+    expect(find.text('Entier entre 0 et 100 requis.'), findsOneWidget);
+  });
 }
