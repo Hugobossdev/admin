@@ -2040,3 +2040,11 @@ Prochaine tâche recommandée : après connexion utilisateur, tester dashboard, 
 ## 2026-12-01 — Refonte UI (socle Design 02, shell en sections, tableau de bord)
 
 - Détail : entrée du 1er décembre 2026 dans `../docs/PROJECT_STATE.md`. Spec et plan dans `docs/superpowers/`. Nouveau dossier `lib/ui/` ; `lib/features/dashboard/attention_items.dart`. Non commité.
+
+## 2026-12-27 — Admin : en-têtes de sécurité du site web (audit du 21/12, constat M1)
+
+- Constat : `web/_headers` existe depuis le 18/12 (`bb3a726`), mais seulement sur `audit/corrections-20261205` (PR 8, empilée sur la PR 6 `chore/wrangler-web`) ; `main` ne l'a pas et le site en ligne ne renvoie aucun en-tête de sécurité.
+- Fait : ajout de `Strict-Transport-Security` et de `blob: data:` dans `connect-src` (relecture d'un fichier choisi par son URL blob).
+- Vérifié : compilation locale du 28/11 servie par `wrangler dev` avec ces en-têtes : les cinq en-têtes sur la page, les scripts et les routes ; dans Chrome, aucune violation au démarrage, écran de connexion affiché ; script étranger, script en ligne et iframe externe bloqués.
+- Non testé : écrans après connexion sous CSP ; compilation à jour de la branche.
+- Suite : non commité. Pour que le site soit protégé : fusionner les PR 6 puis 8, recompiler, publier, contrôler par un GET.
