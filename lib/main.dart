@@ -35,6 +35,7 @@ import 'ui/components.dart';
 import 'ui/admin_nav.dart';
 import 'features/dashboard/attention_items.dart';
 import 'features/dashboard/order_funnel.dart';
+import 'features/dashboard/demand_forecast_card.dart';
 export 'ui/admin_nav.dart';
 import 'core/app_environment.dart';
 import 'core/live_sync.dart';
@@ -2345,6 +2346,9 @@ class _AdminShellState extends State<AdminShell> with WidgetsBindingObserver {
       canOpen: _pageAllowed,
       dashboard: _dashboard,
       demoMode: widget.demoMode,
+      loadForecast: widget.api == null || widget.demoMode
+          ? null
+          : (tomorrow) => widget.api!.fetchDemandForecast(tomorrow: tomorrow),
       onRefresh: widget.api == null ? null : _refreshDashboard,
       refreshing: _dashboardLoading,
       error: _dashboardError,
@@ -2677,6 +2681,7 @@ class DashboardPage extends StatelessWidget {
     this.onPeriodChanged,
     this.canOpen,
     this.onOpenBlockedOrders,
+    this.loadForecast,
     super.key,
   });
   final AdminStore store;
@@ -2684,6 +2689,8 @@ class DashboardPage extends StatelessWidget {
 
   /// Ouvre la liste des commandes sur « Bloquées » ; sans lui, la liste s'ouvre sans filtre.
   final VoidCallback? onOpenBlockedOrders;
+  /// Lecture de la prévision de la demande ; null hors session réelle.
+  final Future<AdminDemandForecast> Function(bool tomorrow)? loadForecast;
 
   /// Page autorisée pour le rôle (le shell passe `_pageAllowed`) ; null en démo.
   final bool Function(int page)? canOpen;
@@ -2801,6 +2808,9 @@ class DashboardPage extends StatelessWidget {
           if (dashboard != null && orderFunnel(dashboard!) != null) ...[
             const SizedBox(height: 18),
             OrderFunnelCard(dashboard: dashboard!),
+          if (loadForecast != null) ...[
+            const SizedBox(height: 18),
+            DemandForecastCard(load: loadForecast!, revision: dashboard),
           ],
           const SizedBox(height: 18),
           _recentOrders(context),
