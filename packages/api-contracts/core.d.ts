@@ -5812,6 +5812,8 @@ export interface components {
             address: string;
             active: boolean;
             capacity: number;
+            /** @description Plats par créneau de 30 minutes. */
+            slotPortions: number | null;
             version: number;
             latitude: number | null;
             longitude: number | null;
@@ -5842,6 +5844,8 @@ export interface components {
             name: string;
             address: string;
             capacity: number;
+            /** @description Plats par créneau de 30 minutes. null : seule la limite de commandes simultanées s'applique. Absent : valeur conservée. */
+            slotPortions?: number | null;
             latitude: number | null;
             longitude: number | null;
             schedules: components["schemas"]["KitchenSlotDto"][];
@@ -5851,6 +5855,8 @@ export interface components {
             name: string;
             address: string;
             capacity: number;
+            /** @description Plats par créneau de 30 minutes. null : seule la limite de commandes simultanées s'applique. Absent : valeur conservée. */
+            slotPortions?: number | null;
             latitude: number | null;
             longitude: number | null;
             schedules: components["schemas"]["KitchenSlotDto"][];
@@ -6250,6 +6256,8 @@ export interface components {
             slug: string;
             sortOrder: number;
             imageUrl: string | null;
+            /** @description Faux : ne prend pas de place dans un créneau de cuisine. */
+            usesKitchenSlot: boolean;
             /** @description Tous statuts confondus, archivés compris. */
             productCount: number;
             updatedAt: string;
@@ -6536,6 +6544,8 @@ export interface components {
             slug: string;
             sortOrder: number;
             imageUrl?: string | null;
+            /** @description Faux : les articles de la catégorie (boissons) ne prennent pas de place dans un créneau de cuisine. Absent : valeur conservée. */
+            usesKitchenSlot?: boolean;
         };
         IngredientContract: {
             /** Format: date-time */
