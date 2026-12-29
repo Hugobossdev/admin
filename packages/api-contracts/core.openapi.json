@@ -16786,6 +16786,12 @@
             "nullable": true,
             "format": "date-time"
           },
+          "estimatedTime": {
+            "type": "string",
+            "nullable": true,
+            "example": "12:50",
+            "description": "Heure de la cuisine, prête à afficher."
+          },
           "reason": {
             "type": "string",
             "nullable": true,
@@ -16801,6 +16807,7 @@
         "required": [
           "available",
           "estimatedAt",
+          "estimatedTime",
           "reason"
         ]
       },
@@ -16818,6 +16825,15 @@
             "type": "string",
             "format": "date-time"
           },
+          "startTime": {
+            "type": "string",
+            "example": "13:00",
+            "description": "Heure de la cuisine, prête à afficher."
+          },
+          "endTime": {
+            "type": "string",
+            "example": "13:30"
+          },
           "state": {
             "type": "string",
             "enum": [
@@ -16830,6 +16846,8 @@
           "id",
           "startsAt",
           "endsAt",
+          "startTime",
+          "endTime",
           "state"
         ]
       },
@@ -16839,6 +16857,11 @@
           "serverNow": {
             "type": "string",
             "format": "date-time"
+          },
+          "today": {
+            "type": "string",
+            "format": "date",
+            "description": "Aujourd’hui dans le fuseau de la cuisine."
           },
           "timezone": {
             "type": "string",
@@ -16898,6 +16921,7 @@
         },
         "required": [
           "serverNow",
+          "today",
           "timezone",
           "date",
           "minDate",

@@ -5444,6 +5444,11 @@ export interface components {
             available: boolean;
             /** Format: date-time */
             estimatedAt: string | null;
+            /**
+             * @description Heure de la cuisine, prête à afficher.
+             * @example 12:50
+             */
+            estimatedTime: string | null;
             /** @enum {string|null} */
             reason: "KITCHEN_CLOSED" | "SLOT_FULL" | "KITCHEN_FULL" | "SCHEDULE_REQUIRED" | null;
         };
@@ -5453,12 +5458,24 @@ export interface components {
             startsAt: string;
             /** Format: date-time */
             endsAt: string;
+            /**
+             * @description Heure de la cuisine, prête à afficher.
+             * @example 13:00
+             */
+            startTime: string;
+            /** @example 13:30 */
+            endTime: string;
             /** @enum {string} */
             state: "available" | "full";
         };
         CheckoutAvailabilityContract: {
             /** Format: date-time */
             serverNow: string;
+            /**
+             * Format: date
+             * @description Aujourd’hui dans le fuseau de la cuisine.
+             */
+            today: string;
             /** @description Fuseau de la cuisine : les heures s’affichent dans ce fuseau. */
             timezone: string;
             /** Format: date */
