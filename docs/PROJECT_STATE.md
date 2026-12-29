@@ -1,5 +1,19 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Créneaux selon la capacité et choix de la cuisine — 2026-12-29
+
+- Date : 2026-12-29.
+- Périmètre : ADMIN, branche locale `feat/lot1-creneaux-cuisine`.
+- Objectif du lot : régler la capacité des créneaux et lier un plat à une autre cuisine.
+- Fonctionnalités réellement terminées : champ « Plats par créneau de 30 min » dans la cuisine ; réglage par catégorie pour ne pas compter dans la capacité ; bouton « Proposer dans une autre cuisine » sur un plat, qui crée un brouillon lié.
+- Fichiers modifiés : formulaires de cuisine et de catégorie, `dish_sheet.dart`, `admin_api.dart`, contrats synchronisés, tests.
+- API / tables / événements modifiés : utilise `slotPortions`, `usesKitchenSlot` et `offer-in-kitchen` du Core API.
+- Tests effectués et résultats : `flutter test` 512 réussis, 2 ignorés ; analyse sans erreur ni avertissement.
+- Tests non effectués : navigateur, API en ligne.
+- Décisions prises : les nouveaux champs ne partent que s'ils changent ; le brouillon lié se complète en affichant l'autre cuisine.
+- Incohérences / risques connus : à publier après le backend.
+- Prochaine tâche recommandée : régler les cuisines pilotes, lier leurs plats communs et vérifier leurs allergènes.
+
 # Cuisine, périodes, cuisines et libellés — 2026-12-28
 
 - Date : 2026-12-28.
