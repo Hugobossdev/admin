@@ -21049,7 +21049,7 @@
             "minLength": 3,
             "maxLength": 500
           },
-          "kitchenId": {
+          "targetKitchenId": {
             "type": "string",
             "format": "uuid",
             "description": "Cuisine qui proposera aussi ce plat."
@@ -21057,7 +21057,7 @@
         },
         "required": [
           "reason",
-          "kitchenId"
+          "targetKitchenId"
         ]
       },
       "OptionAvailabilityDto": {

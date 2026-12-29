@@ -6578,7 +6578,7 @@ export interface components {
              * Format: uuid
              * @description Cuisine qui proposera aussi ce plat.
              */
-            kitchenId: string;
+            targetKitchenId: string;
         };
         OptionAvailabilityDto: {
             available: boolean;

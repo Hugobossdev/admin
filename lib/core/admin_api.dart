@@ -2413,6 +2413,19 @@ class AdminApiClient {
     resume: resume,
   );
 
+  /// Brouillon lié dans une autre cuisine : le même plat pour les clients, avec
+  /// son prix, son stock et sa recette.
+  Future<void> offerProductInKitchen(
+    String id, {
+    required String targetKitchenId,
+    required String reason,
+  }) => post(
+    '/admin/catalog/products/$id/offer-in-kitchen',
+    body: {'targetKitchenId': targetKitchenId, 'reason': reason},
+    authenticated: true,
+    idempotencyKey: newMutationKey(),
+  );
+
   /// Copie brouillon, non disponible, dans la même cuisine.
   Future<AdminProductRecord> duplicateProduct(String id) async {
     final payload = await post(
