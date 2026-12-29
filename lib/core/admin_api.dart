@@ -1222,6 +1222,7 @@ class AdminCategoryRecord {
     this.updatedAt,
     this.imageUrl,
     this.productCount = 0,
+    this.usesKitchenSlot = true,
   });
 
   final String id;
@@ -1230,6 +1231,9 @@ class AdminCategoryRecord {
   final int sortOrder;
   final String? imageUrl;
   final int productCount;
+
+  /// Faux pour les boissons : pas de place prise dans un créneau de cuisine.
+  final bool usesKitchenSlot;
   final DateTime? updatedAt;
 
   factory AdminCategoryRecord.fromJson(Map<String, dynamic> json) =>
@@ -1243,6 +1247,7 @@ class AdminCategoryRecord {
             ? json['imageUrl'] as String
             : null,
         productCount: _int(json['productCount']),
+        usesKitchenSlot: json['usesKitchenSlot'] != false,
       );
 }
 

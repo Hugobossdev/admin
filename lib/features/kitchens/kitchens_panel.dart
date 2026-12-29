@@ -462,6 +462,11 @@ class _KitchenDetailState extends State<KitchenDetail> {
                       : 'Position : ${d['latitude']}, ${d['longitude']}',
                 ),
                 Text('Capacité : ${d['capacity']} commandes simultanées'),
+                Text(
+                  d['slotPortions'] == null
+                      ? 'Créneaux : aucune limite de plats'
+                      : 'Créneaux : ${d['slotPortions']} plats par 30 min',
+                ),
                 const SizedBox(height: 16),
                 Text(
                   'Horaires',
