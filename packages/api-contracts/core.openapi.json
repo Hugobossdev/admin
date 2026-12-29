@@ -16938,13 +16938,21 @@
           },
           "lineTotal": {
             "type": "integer"
+          },
+          "allergens": {
+            "description": "Allergènes du plat de cette cuisine.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
         "required": [
           "id",
           "name",
           "quantity",
-          "lineTotal"
+          "lineTotal",
+          "allergens"
         ]
       },
       "AlternativeCurrentContract": {

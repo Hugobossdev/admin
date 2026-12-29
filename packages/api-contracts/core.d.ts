@@ -5502,6 +5502,8 @@ export interface components {
             name: string;
             quantity: number;
             lineTotal: number;
+            /** @description Allergènes du plat de cette cuisine. */
+            allergens: string[];
         };
         AlternativeCurrentContract: {
             subtotal: number;
