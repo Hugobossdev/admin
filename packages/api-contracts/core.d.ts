@@ -5456,6 +5456,13 @@ export interface components {
              * @description Jour dans le fuseau de la cuisine ; premier jour possible si absent.
              */
             date?: string;
+            /**
+             * Format: date-time
+             * @description Horaire souhaité, pour chercher une autre cuisine s’il est refusé ; absent = dès que possible.
+             */
+            requestedTime?: string;
+            /** @description Appliqué aux totaux de l’autre cuisine. */
+            couponCode?: string;
         };
         AvailabilityBlockedContract: {
             code: string;
@@ -5489,6 +5496,44 @@ export interface components {
             /** @enum {string} */
             state: "available" | "full";
         };
+        AlternativeLineContract: {
+            /** @description Identifiant de la ligne du panier. */
+            id: string;
+            name: string;
+            quantity: number;
+            lineTotal: number;
+        };
+        AlternativeCurrentContract: {
+            subtotal: number;
+            deliveryFee: number;
+            total: number;
+        };
+        KitchenAlternativeContract: {
+            /** Format: uuid */
+            kitchenId: string;
+            kitchenName: string;
+            items: components["schemas"]["AlternativeLineContract"][];
+            subtotal: number;
+            deliveryFee: number;
+            discount: number;
+            total: number;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            estimatedAt: string;
+            /** Format: date */
+            date: string;
+            /** @description Heure de la cuisine ; null pour « dès que possible ». */
+            startTime: string | null;
+            /** @description Heure de la cuisine ; null pour « dès que possible ». */
+            endTime: string | null;
+            /** @example 12:50 */
+            estimatedTime: string;
+            /** @description Même panier dans la cuisine de l’adresse, pour montrer l’écart ; null s’il n’y est plus calculable. */
+            current: components["schemas"]["AlternativeCurrentContract"] | null;
+        };
         CheckoutAvailabilityContract: {
             /** Format: date-time */
             serverNow: string;
@@ -5518,10 +5563,8 @@ export interface components {
              * @description Prochain jour libre dans la semaine, seulement si le jour demandé n’a plus de place.
              */
             nextDate: string | null;
-            /** @description Autre cuisine compatible ; toujours null pour le moment. */
-            alternative: {
-                [key: string]: unknown;
-            } | null;
+            /** @description Meilleure autre cuisine, seulement si celle de l’adresse ne peut pas servir le choix. À accepter en demandant un devis avec son `kitchenId`. */
+            alternative: components["schemas"]["KitchenAlternativeContract"] | null;
         };
         CheckoutAvailabilityEnvelope: {
             data: components["schemas"]["CheckoutAvailabilityContract"];

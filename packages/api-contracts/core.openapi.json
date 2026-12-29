@@ -16817,6 +16817,15 @@
             "type": "string",
             "format": "date",
             "description": "Jour dans le fuseau de la cuisine ; premier jour possible si absent."
+          },
+          "requestedTime": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Horaire souhaité, pour chercher une autre cuisine s’il est refusé ; absent = dès que possible."
+          },
+          "couponCode": {
+            "type": "string",
+            "description": "Appliqué aux totaux de l’autre cuisine."
           }
         },
         "required": [
@@ -16914,6 +16923,138 @@
           "state"
         ]
       },
+      "AlternativeLineContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifiant de la ligne du panier."
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "lineTotal": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "lineTotal"
+        ]
+      },
+      "AlternativeCurrentContract": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "integer"
+          },
+          "deliveryFee": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subtotal",
+          "deliveryFee",
+          "total"
+        ]
+      },
+      "KitchenAlternativeContract": {
+        "type": "object",
+        "properties": {
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenName": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlternativeLineContract"
+            }
+          },
+          "subtotal": {
+            "type": "integer"
+          },
+          "deliveryFee": {
+            "type": "integer"
+          },
+          "discount": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "startsAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "estimatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "startTime": {
+            "type": "string",
+            "nullable": true,
+            "description": "Heure de la cuisine ; null pour « dès que possible »."
+          },
+          "endTime": {
+            "type": "string",
+            "nullable": true,
+            "description": "Heure de la cuisine ; null pour « dès que possible »."
+          },
+          "estimatedTime": {
+            "type": "string",
+            "example": "12:50"
+          },
+          "current": {
+            "nullable": true,
+            "description": "Même panier dans la cuisine de l’adresse, pour montrer l’écart ; null s’il n’y est plus calculable.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AlternativeCurrentContract"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kitchenId",
+          "kitchenName",
+          "items",
+          "subtotal",
+          "deliveryFee",
+          "discount",
+          "total",
+          "startsAt",
+          "endsAt",
+          "estimatedAt",
+          "date",
+          "startTime",
+          "endTime",
+          "estimatedTime",
+          "current"
+        ]
+      },
       "CheckoutAvailabilityContract": {
         "type": "object",
         "properties": {
@@ -16976,10 +17117,14 @@
             "description": "Prochain jour libre dans la semaine, seulement si le jour demandé n’a plus de place."
           },
           "alternative": {
-            "type": "object",
-            "additionalProperties": true,
             "nullable": true,
-            "description": "Autre cuisine compatible ; toujours null pour le moment."
+            "description": "Meilleure autre cuisine, seulement si celle de l’adresse ne peut pas servir le choix. À accepter en demandant un devis avec son `kitchenId`.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/KitchenAlternativeContract"
+              }
+            ]
           }
         },
         "required": [
