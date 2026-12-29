@@ -2109,6 +2109,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/catalog/products/{id}/offer-in-kitchen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_offerInKitchen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/catalog/products/{id}/options/{optionId}/availability": {
         parameters: {
             query?: never;
@@ -5046,6 +5062,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             kitchenId: string | null;
+            /**
+             * Format: uuid
+             * @description Identifiant commun au même plat dans plusieurs cuisines.
+             */
+            offerId: string | null;
             name: string;
             slug: string;
             imageUrl: string | null;
@@ -6285,6 +6306,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             kitchenId: string | null;
+            /**
+             * Format: uuid
+             * @description Identifiant commun au même plat dans plusieurs cuisines.
+             */
+            offerId: string | null;
             name: string;
             slug: string;
             categoryId: string | null;
@@ -6502,6 +6528,14 @@ export interface components {
             variants: components["schemas"]["VariantDto"][];
             modifierGroups: components["schemas"]["ModifierGroupDto"][];
             removableIngredients?: components["schemas"]["RemovableIngredientDto"][];
+        };
+        OfferInKitchenDto: {
+            reason: string;
+            /**
+             * Format: uuid
+             * @description Cuisine qui proposera aussi ce plat.
+             */
+            kitchenId: string;
         };
         OptionAvailabilityDto: {
             available: boolean;
@@ -11405,6 +11439,35 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
+            };
+        };
+    };
+    AdminController_offerInKitchen: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferInKitchenDto"];
+            };
+        };
+        responses: {
+            /** @description Brouillon lié, à compléter puis publier dans l’autre cuisine. */
             200: {
                 headers: {
                     [name: string]: unknown;
