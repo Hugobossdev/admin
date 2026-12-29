@@ -58,6 +58,21 @@
         ]
       }
     },
+    "/api/v1/catalog/business": {
+      "get": {
+        "operationId": "CatalogController_businessContact",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Coordonnées publiques de l’établissement",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
     "/api/v1/catalog/products": {
       "get": {
         "operationId": "CatalogController_listProducts",
@@ -1270,6 +1285,41 @@
         ]
       }
     },
+    "/api/v1/checkout/availability": {
+      "post": {
+        "operationId": "CommerceController_availability",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutAvailabilityInputContract"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutAvailabilityEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED : quota de consultation atteint."
+          }
+        },
+        "summary": "Plages de livraison que la cuisine peut tenir pour ce panier. Ne réserve rien.",
+        "tags": [
+          "Commerce"
+        ]
+      }
+    },
     "/api/v1/checkout/quotes": {
       "post": {
         "operationId": "CommerceController_quote",
@@ -1294,6 +1344,9 @@
           }
         },
         "responses": {
+          "409": {
+            "description": "SLOT_FULL : créneau complet. ORDER_TOO_LARGE_FOR_SLOT : commande plus grosse qu’un créneau."
+          },
           "429": {
             "description": "RATE_LIMITED : quota de devis atteint."
           }
@@ -1318,7 +1371,7 @@
         ],
         "responses": {
           "409": {
-            "description": "UNPAID_ORDER_LIMIT : payez ou annulez une commande en attente."
+            "description": "UNPAID_ORDER_LIMIT : payez ou annulez une commande en attente. SLOT_FULL : la dernière place du créneau vient d’être prise."
           },
           "429": {
             "description": "RATE_LIMITED : quota de création atteint."
@@ -2087,8 +2140,10 @@
               "type": "string",
               "enum": [
                 "today",
+                "yesterday",
                 "7d",
                 "30d",
+                "month",
                 "90d"
               ]
             }
@@ -2202,6 +2257,62 @@
         "parameters": [],
         "responses": {
           "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/notification-templates/{event}": {
+      "post": {
+        "operationId": "ExpressAdminController_saveTemplate",
+        "parameters": [
+          {
+            "name": "event",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplateTextDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "ExpressAdmin"
+        ]
+      }
+    },
+    "/api/v1/admin/express/notification-templates/{event}/reset": {
+      "post": {
+        "operationId": "ExpressAdminController_resetTemplate",
+        "parameters": [
+          {
+            "name": "event",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
             "description": ""
           }
         },
@@ -3542,8 +3653,10 @@
               "type": "string",
               "enum": [
                 "today",
+                "yesterday",
                 "7d",
                 "30d",
+                "month",
                 "90d"
               ]
             }
@@ -4147,6 +4260,43 @@
         ]
       }
     },
+    "/api/v1/admin/dashboard/demand-forecast": {
+      "get": {
+        "operationId": "AdminController_demandForecast",
+        "parameters": [
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "day",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "today",
+              "type": "string",
+              "enum": [
+                "today",
+                "tomorrow"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/dashboard": {
       "get": {
         "operationId": "AdminController_dashboard",
@@ -4217,8 +4367,10 @@
               "type": "string",
               "enum": [
                 "today",
+                "yesterday",
                 "7d",
                 "30d",
+                "month",
                 "90d"
               ]
             }
@@ -4316,7 +4468,8 @@
                 "ready",
                 "delivering",
                 "closed",
-                "problems"
+                "problems",
+                "blocked"
               ]
             }
           },
@@ -4615,6 +4768,29 @@
         ]
       }
     },
+    "/api/v1/admin/orders/{id}/messages": {
+      "get": {
+        "operationId": "AdminController_orderMessages",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/orders/{id}/actions": {
       "get": {
         "operationId": "AdminController_orderActions",
@@ -4812,6 +4988,69 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RefundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/kds/busy": {
+      "get": {
+        "operationId": "AdminController_kitchenBusy",
+        "parameters": [
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_setKitchenBusy",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KitchenBusyDto"
               }
             }
           }
@@ -6164,6 +6403,96 @@
         },
         "responses": {
           "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/brands": {
+      "get": {
+        "operationId": "AdminController_brands",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_createBrand",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
+    "/api/v1/admin/catalog/brands/{id}": {
+      "put": {
+        "operationId": "AdminController_updateBrand",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      },
+      "delete": {
+        "operationId": "AdminController_deleteBrand",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
             "description": ""
           }
         },
@@ -7752,6 +8081,60 @@
         ]
       }
     },
+    "/api/v1/admin/staff/{id}/permissions": {
+      "get": {
+        "operationId": "AdminController_staffPermissions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminController_setStaffPermissions",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StaffPermissionsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Admin"
+        ]
+      }
+    },
     "/api/v1/admin/staff/{id}": {
       "patch": {
         "operationId": "AdminController_updateStaff",
@@ -8112,8 +8495,10 @@
               "type": "string",
               "enum": [
                 "today",
+                "yesterday",
                 "7d",
                 "30d",
+                "month",
                 "90d"
               ]
             }
@@ -16349,6 +16734,194 @@
           "items"
         ]
       },
+      "CheckoutAvailabilityInputContract": {
+        "type": "object",
+        "properties": {
+          "addressId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Panier enregistré si absent.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineInputContract"
+            }
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Jour dans le fuseau de la cuisine ; premier jour possible si absent."
+          }
+        },
+        "required": [
+          "addressId"
+        ]
+      },
+      "AvailabilityBlockedContract": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "AvailabilityAsapContract": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "estimatedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "KITCHEN_CLOSED",
+              "SLOT_FULL",
+              "KITCHEN_FULL",
+              "SCHEDULE_REQUIRED",
+              null
+            ]
+          }
+        },
+        "required": [
+          "available",
+          "estimatedAt",
+          "reason"
+        ]
+      },
+      "AvailabilitySlotContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "available",
+              "full"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "startsAt",
+          "endsAt",
+          "state"
+        ]
+      },
+      "CheckoutAvailabilityContract": {
+        "type": "object",
+        "properties": {
+          "serverNow": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Fuseau de la cuisine : les heures s’affichent dans ce fuseau."
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "minDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "maxDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "travelEstimated": {
+            "type": "boolean",
+            "description": "Le trajet est le délai fixe de la zone, pas une capacité de livreurs mesurée."
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "blocked": {
+            "nullable": true,
+            "description": "La cuisine ne peut pas servir ce panier, quel que soit le jour.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AvailabilityBlockedContract"
+              }
+            ]
+          },
+          "asap": {
+            "$ref": "#/components/schemas/AvailabilityAsapContract"
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailabilitySlotContract"
+            }
+          },
+          "nextDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date",
+            "description": "Prochain jour libre dans la semaine, seulement si le jour demandé n’a plus de place."
+          },
+          "alternative": {
+            "type": "object",
+            "additionalProperties": true,
+            "nullable": true,
+            "description": "Autre cuisine compatible ; toujours null pour le moment."
+          }
+        },
+        "required": [
+          "serverNow",
+          "timezone",
+          "date",
+          "minDate",
+          "maxDate",
+          "travelEstimated",
+          "kitchenId",
+          "blocked",
+          "asap",
+          "slots",
+          "nextDate",
+          "alternative"
+        ]
+      },
+      "CheckoutAvailabilityEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CheckoutAvailabilityContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "CheckoutQuoteInputContract": {
         "type": "object",
         "properties": {
@@ -16367,6 +16940,10 @@
           "requestedTime": {
             "type": "string",
             "format": "date-time"
+          },
+          "slot": {
+            "type": "boolean",
+            "description": "Vrai quand requestedTime est le début d’une plage de 30 minutes (:00 ou :30) ; absent pour une heure libre."
           },
           "couponCode": {
             "type": "string"
@@ -16726,6 +17303,11 @@
             "type": "boolean",
             "description": "Paiement à la livraison (espèces) autorisé par la configuration serveur."
           },
+          "minimumAmount": {
+            "type": "integer",
+            "example": 200,
+            "description": "Total minimal (XOF) payable en ligne ; absent : aucun minimum. Ne concerne pas les espèces."
+          },
           "channels": {
             "description": "Canaux réellement servis, dans l’ordre d’affichage. Liste SASPAY_CHANNELS (carte désactivée par défaut).",
             "type": "array",
@@ -16829,6 +17411,25 @@
       "ReturnReceivedDto": {
         "type": "object",
         "properties": {}
+      },
+      "TemplateTextDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 180
+          }
+        },
+        "required": [
+          "title",
+          "body"
+        ]
       },
       "RetryReasonDto": {
         "type": "object",
@@ -17369,8 +17970,10 @@
             "type": "string",
             "enum": [
               "today",
+              "yesterday",
               "7d",
               "30d",
+              "month",
               "90d"
             ]
           },
@@ -18621,6 +19224,29 @@
           "reason"
         ]
       },
+      "KitchenBusyDto": {
+        "type": "object",
+        "properties": {
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "minutes": {
+            "type": "number",
+            "enum": [
+              0,
+              10,
+              15,
+              20,
+              30
+            ],
+            "description": "Minutes ajoutées au délai annoncé ; 0 arrête le mode."
+          }
+        },
+        "required": [
+          "minutes"
+        ]
+      },
       "KdsOrderContract": {
         "type": "object",
         "properties": {
@@ -18646,6 +19272,12 @@
           "instructions": {
             "type": "string",
             "nullable": true
+          },
+          "requestedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Heure de livraison demandée ; absente ou null : commande immédiate."
           },
           "paymentEnvironment": {
             "type": "string",
@@ -18803,7 +19435,13 @@
             "type": "string",
             "nullable": true,
             "format": "date-time",
-            "description": "Heure « prête » retenue : estimatedReadyAt, sinon début du ticket + plus long temps de préparation des plats."
+            "description": "Heure « prête » retenue : estimatedReadyAt, sinon début du ticket + plus long temps de préparation ; commande programmée : heure demandée moins le délai de livraison figé."
+          },
+          "startsAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time",
+            "description": "Début prévu de la préparation ; commande programmée : heure demandée moins livraison et préparation."
           },
           "readyAtEstimated": {
             "type": "boolean",
@@ -18849,6 +19487,7 @@
           "priority",
           "estimatedReadyAt",
           "expectedReadyAt",
+          "startsAt",
           "readyAtEstimated",
           "createdAt",
           "updatedAt",
@@ -20291,6 +20930,19 @@
           "categoryIds"
         ]
       },
+      "BrandDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
       "CatalogCategoryPageContract": {
         "type": "object",
         "properties": {
@@ -20625,8 +21277,10 @@
             "type": "string",
             "enum": [
               "VARIANT",
-              "OPTION"
-            ]
+              "OPTION",
+              "REMOVAL"
+            ],
+            "description": "REMOVAL : ingrédient retiré par le client ; facultatif, quantités négatives réellement économisées."
           },
           "selectionId": {
             "type": "string",
@@ -22008,6 +22662,131 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "StaffPermissionsDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "granted": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "kitchens.read",
+                "kitchens.write",
+                "dashboard.read",
+                "orders.read",
+                "orders.cancel",
+                "orders.accept",
+                "orders.cancel_dispatched",
+                "orders.incidents",
+                "production.read",
+                "production.write",
+                "cake.read",
+                "cake.write",
+                "catalog.read",
+                "catalog.write",
+                "catalog.availability",
+                "allergens.verify",
+                "inventory.read",
+                "inventory.write",
+                "inventory.validate",
+                "purchases.read",
+                "purchases.write",
+                "dispatch.read",
+                "dispatch.write",
+                "drivers.read",
+                "drivers.write",
+                "finance.read",
+                "finance.refund",
+                "finance.payout",
+                "marketing.read",
+                "marketing.write",
+                "customers.read",
+                "customers.pii",
+                "customers.write",
+                "customers.restrict",
+                "loyalty.read",
+                "loyalty.adjust",
+                "support.read",
+                "support.write",
+                "privacy.prepare",
+                "reports.read",
+                "reports.export",
+                "audit.read",
+                "iam.manage",
+                "settings.read",
+                "settings.write",
+                "system.read",
+                "system.write"
+              ]
+            }
+          },
+          "revoked": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "kitchens.read",
+                "kitchens.write",
+                "dashboard.read",
+                "orders.read",
+                "orders.cancel",
+                "orders.accept",
+                "orders.cancel_dispatched",
+                "orders.incidents",
+                "production.read",
+                "production.write",
+                "cake.read",
+                "cake.write",
+                "catalog.read",
+                "catalog.write",
+                "catalog.availability",
+                "allergens.verify",
+                "inventory.read",
+                "inventory.write",
+                "inventory.validate",
+                "purchases.read",
+                "purchases.write",
+                "dispatch.read",
+                "dispatch.write",
+                "drivers.read",
+                "drivers.write",
+                "finance.read",
+                "finance.refund",
+                "finance.payout",
+                "marketing.read",
+                "marketing.write",
+                "customers.read",
+                "customers.pii",
+                "customers.write",
+                "customers.restrict",
+                "loyalty.read",
+                "loyalty.adjust",
+                "support.read",
+                "support.write",
+                "privacy.prepare",
+                "reports.read",
+                "reports.export",
+                "audit.read",
+                "iam.manage",
+                "settings.read",
+                "settings.write",
+                "system.read",
+                "system.write"
+              ]
+            }
+          }
+        },
+        "required": [
+          "reason",
+          "granted",
+          "revoked"
         ]
       },
       "StaffUpdateDto": {

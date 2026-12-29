@@ -69,6 +69,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/business": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Coordonnées publiques de l’établissement */
+        get: operations["CatalogController_businessContact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/products": {
         parameters: {
             query?: never;
@@ -631,6 +648,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/checkout/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plages de livraison que la cuisine peut tenir pour ce panier. Ne réserve rien. */
+        post: operations["CommerceController_availability"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/checkout/quotes": {
         parameters: {
             query?: never;
@@ -997,6 +1031,38 @@ export interface paths {
         get: operations["ExpressAdminController_templates"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/notification-templates/{event}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExpressAdminController_saveTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/notification-templates/{event}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExpressAdminController_resetTemplate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1579,6 +1645,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dashboard/demand-forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_demandForecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -1651,6 +1733,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AdminController_order"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_orderMessages"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1733,6 +1831,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminController_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/kds/busy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_kitchenBusy"];
+        put?: never;
+        post: operations["AdminController_setKitchenBusy"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2107,6 +2221,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/catalog/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_brands"];
+        put?: never;
+        post: operations["AdminController_createBrand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/brands/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminController_updateBrand"];
+        post?: never;
+        delete: operations["AdminController_deleteBrand"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/catalog/categories": {
         parameters: {
             query?: never;
@@ -2453,6 +2599,22 @@ export interface paths {
         get: operations["AdminController_staff"];
         put?: never;
         post: operations["AdminController_createStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_staffPermissions"];
+        put?: never;
+        post: operations["AdminController_setStaffPermissions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5263,12 +5425,77 @@ export interface components {
             expectedUpdatedAt?: string | null;
             items: components["schemas"]["CartLineInputContract"][];
         };
+        CheckoutAvailabilityInputContract: {
+            /** Format: uuid */
+            addressId: string;
+            /** @description Panier enregistré si absent. */
+            items?: components["schemas"]["CartLineInputContract"][];
+            /**
+             * Format: date
+             * @description Jour dans le fuseau de la cuisine ; premier jour possible si absent.
+             */
+            date?: string;
+        };
+        AvailabilityBlockedContract: {
+            code: string;
+            message: string;
+        };
+        AvailabilityAsapContract: {
+            available: boolean;
+            /** Format: date-time */
+            estimatedAt: string | null;
+            /** @enum {string|null} */
+            reason: "KITCHEN_CLOSED" | "SLOT_FULL" | "KITCHEN_FULL" | "SCHEDULE_REQUIRED" | null;
+        };
+        AvailabilitySlotContract: {
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /** @enum {string} */
+            state: "available" | "full";
+        };
+        CheckoutAvailabilityContract: {
+            /** Format: date-time */
+            serverNow: string;
+            /** @description Fuseau de la cuisine : les heures s’affichent dans ce fuseau. */
+            timezone: string;
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            minDate: string;
+            /** Format: date */
+            maxDate: string;
+            /** @description Le trajet est le délai fixe de la zone, pas une capacité de livreurs mesurée. */
+            travelEstimated: boolean;
+            /** Format: uuid */
+            kitchenId: string;
+            /** @description La cuisine ne peut pas servir ce panier, quel que soit le jour. */
+            blocked: components["schemas"]["AvailabilityBlockedContract"] | null;
+            asap: components["schemas"]["AvailabilityAsapContract"];
+            slots: components["schemas"]["AvailabilitySlotContract"][];
+            /**
+             * Format: date
+             * @description Prochain jour libre dans la semaine, seulement si le jour demandé n’a plus de place.
+             */
+            nextDate: string | null;
+            /** @description Autre cuisine compatible ; toujours null pour le moment. */
+            alternative: {
+                [key: string]: unknown;
+            } | null;
+        };
+        CheckoutAvailabilityEnvelope: {
+            data: components["schemas"]["CheckoutAvailabilityContract"];
+        };
         CheckoutQuoteInputContract: {
             /** Format: uuid */
             addressId: string;
             items: components["schemas"]["CartLineInputContract"][];
             /** Format: date-time */
             requestedTime?: string;
+            /** @description Vrai quand requestedTime est le début d’une plage de 30 minutes (:00 ou :30) ; absent pour une heure libre. */
+            slot?: boolean;
             couponCode?: string;
         };
         TrackingProgressStepContract: {
@@ -5369,6 +5596,11 @@ export interface components {
             environment?: "test" | "live";
             /** @description Paiement à la livraison (espèces) autorisé par la configuration serveur. */
             cashOnDelivery?: boolean;
+            /**
+             * @description Total minimal (XOF) payable en ligne ; absent : aucun minimum. Ne concerne pas les espèces.
+             * @example 200
+             */
+            minimumAmount?: number;
             /** @description Canaux réellement servis, dans l’ordre d’affichage. Liste SASPAY_CHANNELS (carte désactivée par défaut). */
             channels?: components["schemas"]["PaymentChannelDto"][];
         };
@@ -5399,6 +5631,10 @@ export interface components {
         CreateIncidentDto: Record<string, never>;
         IncidentTransitionDto: Record<string, never>;
         ReturnReceivedDto: Record<string, never>;
+        TemplateTextDto: {
+            title: string;
+            body: string;
+        };
         RetryReasonDto: {
             reason: string;
         };
@@ -5538,7 +5774,7 @@ export interface components {
             /** Format: date-time */
             to?: string;
             /** @enum {string} */
-            range?: "today" | "7d" | "30d" | "90d";
+            range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
             /** @enum {string} */
             dataset: "summary" | "orders" | "ledger";
             /** @enum {string} */
@@ -5843,6 +6079,15 @@ export interface components {
         RefundDto: {
             reason: string;
         };
+        KitchenBusyDto: {
+            /** Format: uuid */
+            kitchenId?: string;
+            /**
+             * @description Minutes ajoutées au délai annoncé ; 0 arrête le mode.
+             * @enum {number}
+             */
+            minutes: 0 | 10 | 15 | 20 | 30;
+        };
         KdsOrderContract: {
             /** @enum {string} */
             productionStatus: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
@@ -5851,6 +6096,11 @@ export interface components {
                 [key: string]: unknown;
             }[];
             instructions: string | null;
+            /**
+             * Format: date-time
+             * @description Heure de livraison demandée ; absente ou null : commande immédiate.
+             */
+            requestedAt?: string | null;
             /**
              * @description Environnement SasPay du paiement ; test = aucun débit réel.
              * @enum {string}
@@ -5895,9 +6145,14 @@ export interface components {
             estimatedReadyAt: string | null;
             /**
              * Format: date-time
-             * @description Heure « prête » retenue : estimatedReadyAt, sinon début du ticket + plus long temps de préparation des plats.
+             * @description Heure « prête » retenue : estimatedReadyAt, sinon début du ticket + plus long temps de préparation ; commande programmée : heure demandée moins le délai de livraison figé.
              */
             expectedReadyAt: string | null;
+            /**
+             * Format: date-time
+             * @description Début prévu de la préparation ; commande programmée : heure demandée moins livraison et préparation.
+             */
+            startsAt: string | null;
             /** @description Vrai quand expectedReadyAt est l’estimation par défaut (aucune heure saisie par la cuisine). */
             readyAtEstimated: boolean;
             /** Format: date-time */
@@ -6260,6 +6515,9 @@ export interface components {
             reason: string;
             categoryIds: string[];
         };
+        BrandDto: {
+            name: string;
+        };
         CatalogCategoryPageContract: {
             items: components["schemas"]["CatalogCategoryContract"][];
             total: number;
@@ -6345,8 +6603,11 @@ export interface components {
             quantity: number;
         };
         RecipeSelectionDto: {
-            /** @enum {string} */
-            kind: "VARIANT" | "OPTION";
+            /**
+             * @description REMOVAL : ingrédient retiré par le client ; facultatif, quantités négatives réellement économisées.
+             * @enum {string}
+             */
+            kind: "VARIANT" | "OPTION" | "REMOVAL";
             selectionId: string;
             ingredients: components["schemas"]["RecipeDeltaDto"][];
         };
@@ -6698,6 +6959,11 @@ export interface components {
         };
         StaffEnvelope: {
             data: components["schemas"]["StaffContract"];
+        };
+        StaffPermissionsDto: {
+            reason: string;
+            granted: ("kitchens.read" | "kitchens.write" | "dashboard.read" | "orders.read" | "orders.cancel" | "orders.accept" | "orders.cancel_dispatched" | "orders.incidents" | "production.read" | "production.write" | "cake.read" | "cake.write" | "catalog.read" | "catalog.write" | "catalog.availability" | "allergens.verify" | "inventory.read" | "inventory.write" | "inventory.validate" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "customers.pii" | "customers.write" | "customers.restrict" | "loyalty.read" | "loyalty.adjust" | "support.read" | "support.write" | "privacy.prepare" | "reports.read" | "reports.export" | "audit.read" | "iam.manage" | "settings.read" | "settings.write" | "system.read" | "system.write")[];
+            revoked: ("kitchens.read" | "kitchens.write" | "dashboard.read" | "orders.read" | "orders.cancel" | "orders.accept" | "orders.cancel_dispatched" | "orders.incidents" | "production.read" | "production.write" | "cake.read" | "cake.write" | "catalog.read" | "catalog.write" | "catalog.availability" | "allergens.verify" | "inventory.read" | "inventory.write" | "inventory.validate" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "customers.pii" | "customers.write" | "customers.restrict" | "loyalty.read" | "loyalty.adjust" | "support.read" | "support.write" | "privacy.prepare" | "reports.read" | "reports.export" | "audit.read" | "iam.manage" | "settings.read" | "settings.write" | "system.read" | "system.write")[];
         };
         StaffUpdateDto: {
             reason: string;
@@ -7795,6 +8061,23 @@ export interface operations {
             };
         };
     };
+    CatalogController_businessContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CatalogController_listProducts: {
         parameters: {
             query?: {
@@ -8620,6 +8903,36 @@ export interface operations {
             };
         };
     };
+    CommerceController_availability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutAvailabilityInputContract"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutAvailabilityEnvelope"];
+                };
+            };
+            /** @description RATE_LIMITED : quota de consultation atteint. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CommerceController_quote: {
         parameters: {
             query?: never;
@@ -8635,6 +8948,13 @@ export interface operations {
             };
         };
         responses: {
+            /** @description SLOT_FULL : créneau complet. ORDER_TOO_LARGE_FOR_SLOT : commande plus grosse qu’un créneau. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description RATE_LIMITED : quota de devis atteint. */
             429: {
                 headers: {
@@ -8675,7 +8995,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description UNPAID_ORDER_LIMIT : payez ou annulez une commande en attente. */
+            /** @description UNPAID_ORDER_LIMIT : payez ou annulez une commande en attente. SLOT_FULL : la dernière place du créneau vient d’être prise. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9131,7 +9451,7 @@ export interface operations {
         parameters: {
             query?: {
                 kitchenId?: string;
-                range?: "today" | "7d" | "30d" | "90d";
+                range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
                 from?: string;
                 to?: string;
             };
@@ -9181,6 +9501,48 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_saveTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateTextDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_resetTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9906,7 +10268,7 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
-                range?: "today" | "7d" | "30d" | "90d";
+                range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
             };
             header?: never;
             path?: never;
@@ -10181,6 +10543,26 @@ export interface operations {
             };
         };
     };
+    AdminController_demandForecast: {
+        parameters: {
+            query?: {
+                kitchenId?: string;
+                day?: "today" | "tomorrow";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminController_dashboard: {
         parameters: {
             query?: {
@@ -10190,7 +10572,7 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
-                range?: "today" | "7d" | "30d" | "90d";
+                range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
             };
             header?: never;
             path?: never;
@@ -10217,7 +10599,7 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
-                view?: "new" | "awaiting_acceptance" | "preparing" | "ready" | "delivering" | "closed" | "problems";
+                view?: "new" | "awaiting_acceptance" | "preparing" | "ready" | "delivering" | "closed" | "problems" | "blocked";
                 /** @description Statut opérationnel dérivé des 4 axes (jamais stocké). */
                 operationalStatus?: "new" | "pending_confirmation" | "confirmed" | "preparing" | "ready" | "driver_assigned" | "in_delivery" | "delivered" | "cancelled" | "delivery_failed";
                 status?: "CREATED" | "CONFIRMED" | "FULFILLING" | "COMPLETED" | "CANCELED";
@@ -10311,6 +10693,25 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OrderDetailEnvelope"];
                 };
+            };
+        };
+    };
+    AdminController_orderMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -10425,6 +10826,49 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RefundDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_kitchenBusy: {
+        parameters: {
+            query?: {
+                kitchenId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_setKitchenBusy: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitchenBusyDto"];
             };
         };
         responses: {
@@ -11109,6 +11553,86 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_brands: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_createBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_updateBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_deleteBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11920,6 +12444,48 @@ export interface operations {
             };
         };
     };
+    AdminController_staffPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_setStaffPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPermissionsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminController_updateStaff: {
         parameters: {
             query?: never;
@@ -12050,7 +12616,7 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
-                range?: "today" | "7d" | "30d" | "90d";
+                range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
             };
             header?: never;
             path?: never;
