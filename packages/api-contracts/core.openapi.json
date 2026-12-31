@@ -4551,7 +4551,8 @@
               "enum": [
                 "mock",
                 "saspay",
-                "cash"
+                "cash",
+                "free"
               ]
             }
           },

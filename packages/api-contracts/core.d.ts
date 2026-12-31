@@ -10717,7 +10717,7 @@ export interface operations {
                 status?: "CREATED" | "CONFIRMED" | "FULFILLING" | "COMPLETED" | "CANCELED";
                 productionStatus?: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
                 paymentStatus?: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "PARTIALLY_REFUNDED" | "REFUNDED";
-                paymentMethod?: "mock" | "saspay" | "cash";
+                paymentMethod?: "mock" | "saspay" | "cash" | "free";
                 /** @description Livreur affecté à la livraison. */
                 driverId?: string;
                 sort?: "created_desc" | "created_asc" | "total_desc" | "total_asc";
