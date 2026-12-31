@@ -11926,6 +11926,213 @@
         ]
       }
     },
+    "/api/v1/me/compositions": {
+      "get": {
+        "operationId": "CompositionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompositionListEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "compositions"
+        ]
+      },
+      "post": {
+        "operationId": "CompositionsController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompositionCreateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompositionEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "compositions"
+        ]
+      }
+    },
+    "/api/v1/me/compositions/{id}": {
+      "get": {
+        "operationId": "CompositionsController_open",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "description": "Cuisine de la carte affichée : la ligne est traduite dans ses plats.",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OpenCompositionEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "compositions"
+        ]
+      },
+      "put": {
+        "operationId": "CompositionsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompositionUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompositionEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "compositions"
+        ]
+      },
+      "delete": {
+        "operationId": "CompositionsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "compositions"
+        ]
+      }
+    },
     "/api/v1/reviews": {
       "get": {
         "operationId": "ReviewsController_list",
@@ -25131,6 +25338,190 @@
         "required": [
           "mimeType",
           "size"
+        ]
+      },
+      "CompositionContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "line": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Ligne de panier avec libellés, `unitPrice` et `productVersion` constatés à l’enregistrement."
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "productId",
+          "line",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CompositionListContract": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompositionContract"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "description": "Toujours nul : la liste entière tient en une page."
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "CompositionListEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CompositionListContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "OpenCompositionContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "line": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Ligne de panier avec libellés, `unitPrice` et `productVersion` constatés à l’enregistrement."
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "served": {
+            "type": "boolean",
+            "description": "Faux : ce plat n’est pas proposé par la cuisine demandée."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "productId",
+          "line",
+          "version",
+          "createdAt",
+          "updatedAt",
+          "served"
+        ]
+      },
+      "OpenCompositionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/OpenCompositionContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CompositionCreateDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "line": {
+            "description": "Composition complète ; le prix est calculé par le serveur.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CartLineInputContract"
+              }
+            ]
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Duplique une composition ; `name` et `line` sont alors ignorés."
+          }
+        }
+      },
+      "CompositionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CompositionContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CompositionUpdateDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "minimum": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "line": {
+            "$ref": "#/components/schemas/CartLineInputContract"
+          }
+        },
+        "required": [
+          "version"
         ]
       },
       "PublicReviewContract": {

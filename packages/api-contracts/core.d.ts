@@ -3885,6 +3885,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/compositions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CompositionsController_list"];
+        put?: never;
+        post: operations["CompositionsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/compositions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CompositionsController_open"];
+        put: operations["CompositionsController_update"];
+        post?: never;
+        delete: operations["CompositionsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reviews": {
         parameters: {
             query?: never;
@@ -7598,6 +7630,69 @@ export interface components {
              * @enum {string}
              */
             kind: "CAKE_REFERENCE" | "AVATAR";
+        };
+        CompositionContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            productId: string;
+            /** @description Ligne de panier avec libellés, `unitPrice` et `productVersion` constatés à l’enregistrement. */
+            line: {
+                [key: string]: unknown;
+            };
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CompositionListContract: {
+            items: components["schemas"]["CompositionContract"][];
+            /** @description Toujours nul : la liste entière tient en une page. */
+            nextCursor: string | null;
+        };
+        CompositionListEnvelope: {
+            data: components["schemas"]["CompositionListContract"];
+        };
+        OpenCompositionContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            productId: string;
+            /** @description Ligne de panier avec libellés, `unitPrice` et `productVersion` constatés à l’enregistrement. */
+            line: {
+                [key: string]: unknown;
+            };
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Faux : ce plat n’est pas proposé par la cuisine demandée. */
+            served: boolean;
+        };
+        OpenCompositionEnvelope: {
+            data: components["schemas"]["OpenCompositionContract"];
+        };
+        CompositionCreateDto: {
+            name?: string;
+            /** @description Composition complète ; le prix est calculé par le serveur. */
+            line?: components["schemas"]["CartLineInputContract"];
+            /**
+             * Format: uuid
+             * @description Duplique une composition ; `name` et `line` sont alors ignorés.
+             */
+            sourceId?: string;
+        };
+        CompositionEnvelope: {
+            data: components["schemas"]["CompositionContract"];
+        };
+        CompositionUpdateDto: {
+            version: number;
+            name?: string;
+            line?: components["schemas"]["CartLineInputContract"];
         };
         PublicReviewContract: {
             id: string;
@@ -14628,6 +14723,122 @@ export interface operations {
                         expiresIn: number;
                     };
                 };
+            };
+        };
+    };
+    CompositionsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompositionListEnvelope"];
+                };
+            };
+        };
+    };
+    CompositionsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompositionCreateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompositionEnvelope"];
+                };
+            };
+        };
+    };
+    CompositionsController_open: {
+        parameters: {
+            query?: {
+                /** @description Cuisine de la carte affichée : la ligne est traduite dans ses plats. */
+                kitchenId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenCompositionEnvelope"];
+                };
+            };
+        };
+    };
+    CompositionsController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompositionUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompositionEnvelope"];
+                };
+            };
+        };
+    };
+    CompositionsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
