@@ -22625,6 +22625,12 @@
           "discount": {
             "type": "number"
           },
+          "discountPercent": {
+            "type": "number"
+          },
+          "maxDiscount": {
+            "type": "number"
+          },
           "minimumTotal": {
             "type": "number"
           },
@@ -22658,6 +22664,8 @@
           "code",
           "label",
           "discount",
+          "discountPercent",
+          "maxDiscount",
           "minimumTotal",
           "maxUses",
           "usedCount",
@@ -22734,6 +22742,18 @@
             "type": "number",
             "minimum": 0,
             "maximum": 100000000
+          },
+          "discountPercent": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Remise en pourcentage du sous-total ; 0 = remise fixe."
+          },
+          "maxDiscount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000,
+            "description": "Plafond en XOF de la remise en pourcentage ; 0 = sans plafond."
           },
           "freeDelivery": {
             "type": "boolean"

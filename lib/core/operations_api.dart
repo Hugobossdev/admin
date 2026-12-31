@@ -105,6 +105,8 @@ const operationResources = <int, List<AdminResource>>{
       'code': 'Code',
       'label': 'Libellé',
       'discount': 'Remise (XOF)',
+      'discountPercent': 'Remise (%)',
+      'maxDiscount': 'Plafond (XOF)',
       'active': 'Actif',
       'expiresAt': 'Expiration',
     }),
