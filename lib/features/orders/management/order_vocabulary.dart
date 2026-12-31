@@ -109,6 +109,7 @@ const paymentMethodLabels = {
   'paydunya': 'Mobile Money · PayDunya',
   'saspay': 'Mobile Money · SasPay',
   'cash': 'Paiement à la livraison',
+  'free': 'Offert',
   'mock': 'Simulation (test)',
 };
 
@@ -155,6 +156,10 @@ const paymentStatusLabels = {
 
 String paymentStatusLabel(String status, {String method = ''}) {
   if (status == 'PENDING' && method == 'cash') return 'À encaisser à la remise';
+  if (method == 'free') {
+    if (status == 'SUCCEEDED') return 'Rien à payer';
+    if (status == 'REFUNDED') return 'Annulée, rien à rembourser';
+  }
   return paymentStatusLabels[status] ?? status;
 }
 
