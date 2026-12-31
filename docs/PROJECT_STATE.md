@@ -1,5 +1,19 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Notes par plat, compositions sauvegardées et coupons en % — 2026-12-31
+
+- Date : 2026-12-31.
+- Périmètre : ADMIN, branche locale `feat/lot2-notes-compositions-coupons`. Rien n'est poussé ni publié.
+- Objectif du lot : valider les notes par plat et créer des coupons en pourcentage.
+- Fonctionnalités réellement terminées : file des avis avec filtre « Plats » ou « Commandes entières », nom du plat, « Sans commentaire » ; publication d'une note sans commentaire en un geste ; pourcentage et plafond dans le formulaire de coupon ; libellés d'une commande à 0 F.
+- Fichiers modifiés : `lib/features/crm/reviews_panel.dart`, formulaire de coupon, libellés de commande, contrats synchronisés, tests.
+- API / tables / événements modifiés : utilise `target`, `productName`, `discountPercent`, `maxDiscount` et `free` du Core API.
+- Tests effectués et résultats : `flutter test` 522 réussis, 2 ignorés ; analyse sans erreur ni avertissement.
+- Tests non effectués : navigateur, API en ligne.
+- Décisions prises : le motif « Note sans commentaire » est enregistré automatiquement ; refuser, masquer ou publier un commentaire garde un motif saisi.
+- Incohérences / risques connus : à publier après le backend.
+- Prochaine tâche recommandée : ouvrir la PR après la fusion du lot 1.
+
 # Créneaux selon la capacité et choix de la cuisine — 2026-12-29
 
 - Date : 2026-12-29.
