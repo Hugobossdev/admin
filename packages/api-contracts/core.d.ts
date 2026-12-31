@@ -3933,6 +3933,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orders/{id}/items/{lineId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewsController_createForDish"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/reviews": {
         parameters: {
             query?: never;
@@ -5056,6 +5072,11 @@ export interface components {
             name: string;
             slug: string;
         };
+        ProductRatingContract: {
+            /** @description Notes publiées seulement, une décimale. */
+            average: number;
+            count: number;
+        };
         PublicProductContract: {
             /** Format: date-time */
             updatedAt: string;
@@ -5101,6 +5122,7 @@ export interface components {
             brand: components["schemas"]["PublicCategoryContract"] | null;
             /** Format: date-time */
             createdAt: string;
+            rating?: components["schemas"]["ProductRatingContract"] | null;
         };
         PublicProductsEnvelope: {
             data: components["schemas"]["PublicProductContract"][];
@@ -7600,6 +7622,11 @@ export interface components {
             /** @example Client vérifié */
             author: string;
             orderId: string;
+            /** @description Ligne notée ; vide : commande entière. */
+            lineId: string;
+            /** Format: uuid */
+            productId: string | null;
+            productName: string | null;
             /** @enum {string} */
             status: "PENDING" | "PUBLISHED" | "REJECTED" | "HIDDEN";
             version: number;
@@ -7618,6 +7645,11 @@ export interface components {
         };
         ReviewEnvelope: {
             data: components["schemas"]["ReviewContract"];
+        };
+        DishReviewCreateDto: {
+            rating: number;
+            /** @default  */
+            comment: Record<string, never>;
         };
         ReviewHistoryEntry: {
             id: string;
@@ -14604,6 +14636,8 @@ export interface operations {
             query?: {
                 limit?: components["schemas"]["Object"];
                 cursor?: string;
+                /** @description Notes d’un plat ; absent : avis sur la commande entière. */
+                productId?: string;
             };
             header?: never;
             path?: never;
@@ -14671,11 +14705,41 @@ export interface operations {
             };
         };
     };
+    ReviewsController_createForDish: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DishReviewCreateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewEnvelope"];
+                };
+            };
+        };
+    };
     AdminReviewsController_list: {
         parameters: {
             query?: {
                 limit?: components["schemas"]["Object"];
                 cursor?: string;
+                target?: "ORDER" | "DISH";
                 status?: "PENDING" | "PUBLISHED" | "REJECTED" | "HIDDEN";
                 kitchenId?: string;
             };
