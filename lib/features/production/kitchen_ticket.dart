@@ -19,7 +19,13 @@ String kitchenTicketHtml({
   String line(String css, String text) => '<div class="$css">${e(text)}</div>';
   final rows = StringBuffer();
   if (items.isEmpty) rows.write(line('sub', 'Composition non renseignée'));
-  for (final item in items) {
+  if (items.any((item) => item.memberName.isNotEmpty)) {
+    rows.write(line('notes', 'COMMANDE DE GROUPE'));
+  }
+  for (final (index, item) in items.indexed) {
+    if (memberHeading(items, index) case final heading?) {
+      rows.write(line('pour', heading));
+    }
     // Mêmes lignes que l'écran cuisine (preparation_details.dart), sans prix.
     final subs = [
       if (item.quantity <= 0) 'Quantité non renseignée',
@@ -66,6 +72,7 @@ String kitchenTicketHtml({
 body{font-family:Arial,sans-serif;color:#000;max-width:72mm;margin:0;font-size:14px}
 h1{font-size:26px;margin:0}.ready{font-size:20px;font-weight:bold}
 .item{font-size:18px;font-weight:bold;margin-top:8px}.sub{padding-left:14px}
+.pour{font-size:20px;font-weight:bold;margin-top:12px;border-bottom:1px solid #000}
 .sans{padding-left:14px;font-size:18px;font-weight:bold}
 hr{border:0;border-top:2px dashed #000;margin:8px 0}.notes{font-weight:bold}
 </style></head><body>

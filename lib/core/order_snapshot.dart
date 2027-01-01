@@ -73,6 +73,7 @@ class AdminOrderedItem {
     this.referenceImageUrl = '',
     this.hasReferencePhoto = false,
     this.manualDescription = '',
+    this.memberName = '',
     required this.productVersion,
     this.unitPrice,
     this.lineTotal,
@@ -96,6 +97,9 @@ class AdminOrderedItem {
   final bool allergensKnown;
   final bool allergensVerified;
   final String cakeMessage, referenceImageUrl, manualDescription;
+
+  /// Commande de groupe : pour qui emballer ce plat.
+  final String memberName;
 
   /// A customer photo is attached (viewable from the cake quote).
   final bool hasReferencePhoto;
@@ -150,6 +154,7 @@ class AdminOrderedItem {
             json['cake'] is Map &&
             json['cake']['referenceImageFileId'] is String,
         manualDescription: _text(json['manualDescription']),
+        memberName: _text(json['memberName']),
         allergensVerified:
             json['provenance'] is Map &&
             json['provenance']['allergensStatus'] == 'VERIFIED',
@@ -159,6 +164,14 @@ class AdminOrderedItem {
         unitPrice: json['unitPrice'] is int ? json['unitPrice'] as int : null,
         lineTotal: json['lineTotal'] is int ? json['lineTotal'] as int : null,
       );
+}
+
+/// « Pour Awa » devant le premier de ses plats ; le serveur les range par personne.
+String? memberHeading(List<AdminOrderedItem> items, int index) {
+  final name = items[index].memberName;
+  return name.isEmpty || index > 0 && items[index - 1].memberName == name
+      ? null
+      : 'Pour $name';
 }
 
 List<AdminOrderedItem> orderedSnapshot(dynamic value) => List.unmodifiable(
