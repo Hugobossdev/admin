@@ -1,5 +1,19 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Commandes de groupe et panier partagé — 2027-01-01
+
+- Date : 2027-01-01.
+- Périmètre : ADMIN, branche locale `feat/lot3-commandes-de-groupe`. Rien n'est poussé ni publié.
+- Objectif du lot : emballer une commande de groupe par personne.
+- Fonctionnalités réellement terminées : « Commande de groupe » et « Pour Awa » sur la fiche de commande, l'écran cuisine, la fiche du ticket et le ticket imprimé.
+- Fichiers modifiés : `order_snapshot.dart`, `preparation_details.dart`, `kitchen_ticket.dart`, `ticket_detail.dart`, contrats synchronisés, tests.
+- API / tables / événements modifiés : utilise `memberName` des lignes de commande du Core API.
+- Tests effectués et résultats : `flutter test` 526 réussis, 2 ignorés ; analyse sans erreur ni avertissement.
+- Tests non effectués : navigateur, tablette, impression papier, API en ligne.
+- Décisions prises : l'ordre des plats est celui du serveur, qui les range par personne.
+- Incohérences / risques connus : à publier après le backend.
+- Prochaine tâche recommandée : ouvrir la PR après la fusion des lots 1 et 2.
+
 # Notes par plat, compositions sauvegardées et coupons en % — 2026-12-31
 
 - Date : 2026-12-31.
