@@ -14077,319 +14077,6 @@
         ]
       }
     },
-    "/api/v1/schedules": {
-      "get": {
-        "operationId": "EngagementController_schedules",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      },
-      "post": {
-        "operationId": "EngagementController_createSchedule",
-        "parameters": [
-          {
-            "name": "idempotency-key",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScheduleCreateDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      }
-    },
-    "/api/v1/schedules/{id}": {
-      "get": {
-        "operationId": "EngagementController_schedule",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      },
-      "patch": {
-        "operationId": "EngagementController_updateSchedule",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScheduleUpdateDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      },
-      "delete": {
-        "operationId": "EngagementController_deleteSchedule",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      }
-    },
-    "/api/v1/schedules/{id}/enabled": {
-      "patch": {
-        "operationId": "EngagementController_enabled",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/EnabledDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      }
-    },
-    "/api/v1/subscriptions/plans": {
-      "get": {
-        "operationId": "EngagementController_plans",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      }
-    },
-    "/api/v1/subscriptions": {
-      "get": {
-        "operationId": "EngagementController_subscriptions",
-        "parameters": [],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      },
-      "post": {
-        "operationId": "EngagementController_createSubscription",
-        "parameters": [
-          {
-            "name": "idempotency-key",
-            "required": true,
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SubscriptionCreateDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      }
-    },
-    "/api/v1/subscriptions/{id}/pause": {
-      "post": {
-        "operationId": "EngagementController_pause",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      }
-    },
-    "/api/v1/subscriptions/{id}/cancel": {
-      "post": {
-        "operationId": "EngagementController_cancel",
-        "parameters": [
-          {
-            "name": "id",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "tags": [
-          "engagement"
-        ]
-      }
-    },
     "/api/v1/assistant/recommendations": {
       "get": {
         "operationId": "EngagementController_recommendations",
@@ -15209,6 +14896,1287 @@
         ],
         "tags": [
           "groups"
+        ]
+      }
+    },
+    "/api/v1/schedules/week": {
+      "get": {
+        "operationId": "MealsController_week",
+        "parameters": [
+          {
+            "name": "start",
+            "required": false,
+            "in": "query",
+            "description": "Un jour de la semaine voulue ; absent : cette semaine.",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-04",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeekEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/schedules/copy": {
+      "post": {
+        "operationId": "MealsController_copy",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealCopyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/schedules": {
+      "get": {
+        "operationId": "MealsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      },
+      "post": {
+        "operationId": "MealsController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealCreateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}": {
+      "get": {
+        "operationId": "MealsController_detail",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      },
+      "patch": {
+        "operationId": "MealsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealUpdateDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      },
+      "delete": {
+        "operationId": "MealsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/enabled": {
+      "patch": {
+        "operationId": "MealsController_enabled",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnabledDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/weeks/{monday}": {
+      "put": {
+        "operationId": "MealsController_setWeek",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "monday",
+            "required": true,
+            "in": "path",
+            "description": "Lundi de la semaine.",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-04",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealWeekDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/automation": {
+      "get": {
+        "operationId": "MealsController_automation",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      },
+      "post": {
+        "operationId": "MealsController_allow",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealAutomationDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      },
+      "delete": {
+        "operationId": "MealsController_revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AutomationEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/schedules/{id}/weeks/{monday}/quote": {
+      "post": {
+        "operationId": "MealsController_quote",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "monday",
+            "required": true,
+            "in": "path",
+            "description": "Lundi de la semaine.",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-04",
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": false,
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MealQuoteDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/plans": {
+      "get": {
+        "operationId": "SubscriptionsController_published",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlansEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions": {
+      "get": {
+        "operationId": "SubscriptionsController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionsEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      },
+      "post": {
+        "operationId": "SubscriptionsController_subscribe",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/{id}/renew": {
+      "post": {
+        "operationId": "SubscriptionsController_renew",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubscribeDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/{id}/pay": {
+      "post": {
+        "operationId": "SubscriptionsController_pay",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "channel": {
+                    "type": "string"
+                  },
+                  "payer": {
+                    "type": "object",
+                    "properties": {
+                      "phone": {
+                        "type": "string"
+                      },
+                      "otp": {
+                        "type": "string",
+                        "writeOnly": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/{id}/payment/refresh": {
+      "post": {
+        "operationId": "SubscriptionsController_refreshPayment",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/{id}/pause": {
+      "post": {
+        "operationId": "SubscriptionsController_pause",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/{id}/resume": {
+      "post": {
+        "operationId": "SubscriptionsController_resume",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/subscriptions/{id}/cancel": {
+      "post": {
+        "operationId": "SubscriptionsController_cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodTargetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "subscriptions"
+        ]
+      }
+    },
+    "/api/v1/admin/subscription-plans": {
+      "get": {
+        "operationId": "AdminSubscriptionsController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlanPageEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      },
+      "post": {
+        "operationId": "AdminSubscriptionsController_create",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlanEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/subscription-plans/choices": {
+      "get": {
+        "operationId": "AdminSubscriptionsController_choices",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25,
+              "type": "number"
+            }
+          },
+          {
+            "name": "kitchenId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "categories",
+                "zones"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanChoicesEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/subscription-plans/{id}": {
+      "patch": {
+        "operationId": "AdminSubscriptionsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlanDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPlanEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions": {
+      "get": {
+        "operationId": "AdminSubscriptionsController_subscriptionsOf",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminSubscriptionsEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/subscriptions/{periodId}/refund": {
+      "post": {
+        "operationId": "AdminSubscriptionsController_refund",
+        "parameters": [
+          {
+            "name": "periodId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "idempotency-key",
+            "required": true,
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PeriodRefundDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "admin"
         ]
       }
     },
@@ -18129,6 +19097,21 @@
           },
           "couponCode": {
             "type": "string"
+          },
+          "includedMeals": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "max"
+                ]
+              }
+            ],
+            "description": "Repas de l’abonnement à employer ; absent : aucun. Non cumulable avec un coupon."
           }
         },
         "required": [
@@ -20160,6 +21143,31 @@
           "data"
         ]
       },
+      "OrderMealsContract": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "integer"
+          },
+          "returned": {
+            "type": "integer"
+          },
+          "canKeep": {
+            "type": "boolean",
+            "description": "L’annulation peut garder les repas : la préparation a commencé."
+          },
+          "returnByDefault": {
+            "type": "boolean",
+            "description": "Faux : client injoignable à la livraison."
+          }
+        },
+        "required": [
+          "quantity",
+          "returned",
+          "canKeep",
+          "returnByDefault"
+        ]
+      },
       "OrderDetailContract": {
         "type": "object",
         "properties": {
@@ -20246,6 +21254,23 @@
           "discount": {
             "type": "integer"
           },
+          "coveredAmount": {
+            "type": "integer",
+            "description": "Part des plats couverte par l’abonnement."
+          },
+          "automatic": {
+            "type": "boolean",
+            "description": "Passée par le planning, sans geste du client."
+          },
+          "includedMeals": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderMealsContract"
+              }
+            ]
+          },
           "deliveryFee": {
             "type": "integer"
           },
@@ -20320,6 +21345,9 @@
           "version",
           "subtotal",
           "discount",
+          "coveredAmount",
+          "automatic",
+          "includedMeals",
           "deliveryFee",
           "serviceFee",
           "refundableAmount",
@@ -20371,6 +21399,10 @@
             "type": "number",
             "minimum": 0,
             "description": "Montant à rembourser (XOF). Par défaut : totalité du solde payé. Requiert finance.refund."
+          },
+          "returnMeals": {
+            "type": "boolean",
+            "description": "Rendre les repas inclus. Par défaut : oui, sauf client injoignable après préparation. Faux exige un motif."
           }
         }
       },
@@ -27622,22 +28654,6 @@
           "data"
         ]
       },
-      "ScheduleCreateDto": {
-        "type": "object",
-        "properties": {}
-      },
-      "ScheduleUpdateDto": {
-        "type": "object",
-        "properties": {}
-      },
-      "EnabledDto": {
-        "type": "object",
-        "properties": {}
-      },
-      "SubscriptionCreateDto": {
-        "type": "object",
-        "properties": {}
-      },
       "RecommendationsContract": {
         "type": "object",
         "properties": {
@@ -27863,6 +28879,1936 @@
             "description": "Début d’une plage de 30 minutes (:00 ou :30) ; nul : dès que possible."
           }
         }
+      },
+      "MealAddressContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
+      },
+      "MealItemContract": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "imageAsset": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "lineTotal": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Prix du jour ; nul si le plat ne peut pas être commandé."
+          }
+        },
+        "required": [
+          "productId",
+          "quantity",
+          "name",
+          "imageAsset",
+          "details",
+          "lineTotal"
+        ]
+      },
+      "MealReasonContract": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "MealEstimateContract": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "integer"
+          },
+          "deliveryFee": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          },
+          "covered": {
+            "type": "integer",
+            "description": "Part que l’abonnement couvrirait."
+          }
+        },
+        "required": [
+          "subtotal",
+          "deliveryFee",
+          "total",
+          "covered"
+        ]
+      },
+      "MealOrderContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "paymentStatus": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "paymentStatus",
+          "total"
+        ]
+      },
+      "MealContract": {
+        "type": "object",
+        "properties": {
+          "scheduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "monday": {
+            "type": "string",
+            "format": "date"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "weekVersion": {
+            "type": "integer",
+            "description": "0 : semaine jamais modifiée."
+          },
+          "name": {
+            "type": "string"
+          },
+          "recurring": {
+            "type": "boolean"
+          },
+          "deleted": {
+            "type": "boolean"
+          },
+          "dayOfWeek": {
+            "type": "integer"
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "changed": {
+            "type": "boolean",
+            "description": "Cette semaine diffère de la série."
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "time": {
+            "type": "string",
+            "example": "12:30"
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "slotLabel": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "address": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MealAddressContract"
+              }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Plats au format du panier, à renvoyer tels quels."
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealItemContract"
+            }
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "PLANNED",
+              "TO_CONFIRM",
+              "ORDERED",
+              "SKIPPED",
+              "SUSPENDED",
+              "PAST"
+            ]
+          },
+          "reason": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MealReasonContract"
+              }
+            ]
+          },
+          "estimate": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MealEstimateContract"
+              }
+            ]
+          },
+          "orderable": {
+            "type": "boolean"
+          },
+          "automation": {
+            "type": "string",
+            "enum": [
+              "OFF",
+              "ON",
+              "TO_CONFIRM",
+              "STOPPED"
+            ],
+            "description": "Accord de la série."
+          },
+          "automatic": {
+            "type": "boolean",
+            "description": "Ce repas partira seul."
+          },
+          "order": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MealOrderContract"
+              }
+            ]
+          }
+        },
+        "required": [
+          "scheduleId",
+          "monday",
+          "version",
+          "weekVersion",
+          "name",
+          "recurring",
+          "deleted",
+          "dayOfWeek",
+          "startsOn",
+          "endsOn",
+          "changed",
+          "date",
+          "time",
+          "startsAt",
+          "endsAt",
+          "slotLabel",
+          "timezone",
+          "address",
+          "lines",
+          "items",
+          "state",
+          "reason",
+          "estimate",
+          "orderable",
+          "automation",
+          "automatic",
+          "order"
+        ]
+      },
+      "MealWeekEstimateContract": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer"
+          },
+          "covered": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "covered"
+        ]
+      },
+      "MealWeekContract": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "monday": {
+            "type": "string",
+            "format": "date"
+          },
+          "previous": {
+            "type": "string",
+            "format": "date"
+          },
+          "next": {
+            "type": "string",
+            "format": "date"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "meals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealContract"
+            }
+          },
+          "estimate": {
+            "$ref": "#/components/schemas/MealWeekEstimateContract"
+          }
+        },
+        "required": [
+          "enabled",
+          "monday",
+          "previous",
+          "next",
+          "today",
+          "timezone",
+          "meals",
+          "estimate"
+        ]
+      },
+      "WeekEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MealWeekContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MealCopyDto": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-04",
+            "description": "Jour copié, ou lundi de la semaine copiée."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-04",
+            "description": "Jour d’arrivée, ou lundi de la semaine d’arrivée."
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "DAY",
+              "WEEK"
+            ]
+          },
+          "preview": {
+            "type": "object",
+            "default": false,
+            "description": "Vrai : montre le résultat sans rien enregistrer."
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "scope"
+        ]
+      },
+      "MealCreateDto": {
+        "type": "object",
+        "properties": {
+          "addressId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Adresse enregistrée. Absente : ancien planning, sans commande possible."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-04",
+            "description": "Premier jour ; obligatoire avec une adresse."
+          },
+          "time": {
+            "type": "string",
+            "example": "12:30",
+            "description": "Début d’une plage de 30 minutes, à l’heure de la cuisine."
+          },
+          "weekly": {
+            "type": "object",
+            "default": false,
+            "description": "Chaque semaine le même jour."
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-04",
+            "description": "Dernier jour possible d’une série."
+          },
+          "items": {
+            "maxItems": 10,
+            "description": "Plats au format du panier, avec toutes leurs options.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineInputContract"
+            }
+          },
+          "dayOfWeek": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "deprecated": true
+          },
+          "timezone": {
+            "type": "string",
+            "deprecated": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "deprecated": true
+          }
+        },
+        "required": [
+          "time"
+        ]
+      },
+      "MealUpdateDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Version lue."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Faux : série suspendue."
+          },
+          "dayOfWeek": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "Jour d’une série, lundi = 1."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-04",
+            "description": "Jour d’un repas unique."
+          },
+          "time": {
+            "type": "string",
+            "example": "12:30"
+          },
+          "addressId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-04",
+            "nullable": true,
+            "description": "Dernier jour possible d’une série ; nul : sans fin."
+          },
+          "items": {
+            "maxItems": 10,
+            "description": "Plats au format du panier, avec toutes leurs options.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineInputContract"
+            }
+          },
+          "timezone": {
+            "type": "string",
+            "deprecated": true
+          }
+        }
+      },
+      "EnabledDto": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "MealWeekDto": {
+        "type": "object",
+        "properties": {
+          "weekVersion": {
+            "type": "integer",
+            "description": "`weekVersion` lue ; 0 pour une semaine jamais modifiée."
+          },
+          "skipped": {
+            "type": "boolean",
+            "description": "Vrai : sauter ce repas ; faux : le rétablir."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "example": "2027-01-04",
+            "description": "Un autre jour de la même semaine."
+          },
+          "time": {
+            "type": "string",
+            "example": "19:00"
+          },
+          "addressId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "maxItems": 10,
+            "description": "Plats au format du panier, avec toutes leurs options.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineInputContract"
+            }
+          }
+        },
+        "required": [
+          "weekVersion"
+        ]
+      },
+      "AutomaticItemContract": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "details": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "details",
+          "quantity"
+        ]
+      },
+      "AutomaticFormulaContract": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "endsAt"
+        ]
+      },
+      "AutomationContract": {
+        "type": "object",
+        "properties": {
+          "scheduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "OFF",
+              "ON",
+              "TO_CONFIRM",
+              "STOPPED"
+            ]
+          },
+          "stopped": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "CONDITIONS_CHANGED",
+              "SUBSCRIPTION_CANCELED",
+              "SUBSCRIPTION_ENDED",
+              "ACCOUNT_DELETION"
+            ]
+          },
+          "consentAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "reason": {
+            "nullable": true,
+            "description": "Pourquoi l’accord n’est pas possible.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MealReasonContract"
+              }
+            ]
+          },
+          "dayOfWeek": {
+            "type": "integer"
+          },
+          "time": {
+            "type": "string",
+            "example": "12:30"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "address": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MealAddressContract"
+              }
+            ]
+          },
+          "firstAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "hoursBefore": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AutomaticItemContract"
+            }
+          },
+          "mealsPerOrder": {
+            "type": "integer",
+            "nullable": true
+          },
+          "maxTotal": {
+            "type": "integer",
+            "description": "Montant maximal en plus de l’abonnement."
+          },
+          "formula": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AutomaticFormulaContract"
+              }
+            ]
+          }
+        },
+        "required": [
+          "scheduleId",
+          "version",
+          "enabled",
+          "state",
+          "stopped",
+          "consentAt",
+          "reason",
+          "dayOfWeek",
+          "time",
+          "timezone",
+          "endsOn",
+          "address",
+          "firstAt",
+          "hoursBefore",
+          "items",
+          "mealsPerOrder",
+          "maxTotal",
+          "formula"
+        ]
+      },
+      "AutomationEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AutomationContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MealAutomationDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Version lue."
+          },
+          "accept": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "L’accord est explicite."
+          }
+        },
+        "required": [
+          "version",
+          "accept"
+        ]
+      },
+      "MealQuoteDto": {
+        "type": "object",
+        "properties": {
+          "couponCode": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "nullable": true
+          },
+          "includedMeals": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "max"
+                ]
+              }
+            ],
+            "description": "Repas inclus à employer ; absent : aucun."
+          }
+        }
+      },
+      "NamedContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PlanContract": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XOF"
+            ]
+          },
+          "days": {
+            "type": "number",
+            "enum": [
+              7,
+              30
+            ]
+          },
+          "meals": {
+            "type": "integer"
+          },
+          "cap": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedContract"
+            }
+          },
+          "deliveryIncluded": {
+            "type": "boolean"
+          },
+          "deliveryDays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "zones": {
+            "description": "Vide : toutes les zones.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedContract"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Identique à id."
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "price",
+          "currency",
+          "days",
+          "meals",
+          "cap",
+          "categories",
+          "deliveryIncluded",
+          "deliveryDays",
+          "zones",
+          "id",
+          "code",
+          "version"
+        ]
+      },
+      "PlansEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanContract"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "TermsContract": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "XOF"
+            ]
+          },
+          "days": {
+            "type": "number",
+            "enum": [
+              7,
+              30
+            ]
+          },
+          "meals": {
+            "type": "integer"
+          },
+          "cap": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedContract"
+            }
+          },
+          "deliveryIncluded": {
+            "type": "boolean"
+          },
+          "deliveryDays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "zones": {
+            "description": "Vide : toutes les zones.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedContract"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "description",
+          "price",
+          "currency",
+          "days",
+          "meals",
+          "cap",
+          "categories",
+          "deliveryIncluded",
+          "deliveryDays",
+          "zones"
+        ]
+      },
+      "CurrentPeriodContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms": {
+            "description": "Conditions figées au paiement.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsContract"
+              }
+            ]
+          },
+          "price": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "EXPIRED",
+              "CANCELED",
+              "REFUNDED"
+            ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pausedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "resumedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "pauseEndsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "terms",
+          "price",
+          "status",
+          "paidAt",
+          "startsAt",
+          "endsAt",
+          "pausedAt",
+          "resumedAt",
+          "pauseEndsAt"
+        ]
+      },
+      "SubscriptionPeriodContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms": {
+            "description": "Conditions figées au paiement.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsContract"
+              }
+            ]
+          },
+          "price": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "EXPIRED",
+              "CANCELED",
+              "REFUNDED"
+            ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "terms",
+          "price",
+          "status",
+          "paidAt",
+          "startsAt",
+          "endsAt"
+        ]
+      },
+      "SubscriptionRequestContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "terms": {
+            "description": "Conditions figées au paiement.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TermsContract"
+              }
+            ]
+          },
+          "price": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "PAID",
+              "EXPIRED",
+              "CANCELED",
+              "REFUNDED"
+            ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "paymentExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "planId",
+          "terms",
+          "price",
+          "status",
+          "paidAt",
+          "startsAt",
+          "endsAt",
+          "paymentExpiresAt"
+        ]
+      },
+      "MealCountsContract": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "integer",
+            "description": "Repas encore utilisables, reportés compris."
+          },
+          "carried": {
+            "type": "integer"
+          },
+          "reserved": {
+            "type": "integer"
+          },
+          "consumed": {
+            "type": "integer"
+          },
+          "returned": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available",
+          "carried",
+          "reserved",
+          "consumed",
+          "returned"
+        ]
+      },
+      "GraceContract": {
+        "type": "object",
+        "properties": {
+          "meals": {
+            "type": "integer"
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "meals",
+          "until"
+        ]
+      },
+      "RenewalContract": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "carried": {
+            "type": "integer",
+            "description": "Repas qui seraient reportés."
+          }
+        },
+        "required": [
+          "allowed",
+          "reason",
+          "carried"
+        ]
+      },
+      "SubscriptionPauseContract": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "days": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "allowed",
+          "reason",
+          "days"
+        ]
+      },
+      "MealUseContract": {
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "returnedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "deliveryAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "orderId",
+          "quantity",
+          "amount",
+          "returnedAt",
+          "createdAt",
+          "deliveryAt"
+        ]
+      },
+      "SubscriptionContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "ACTIVE",
+              "PAUSED",
+              "ENDED",
+              "EXPIRED",
+              "CANCELED"
+            ]
+          },
+          "cancelAtEnd": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrentPeriodContract"
+              }
+            ]
+          },
+          "next": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionPeriodContract"
+              }
+            ]
+          },
+          "request": {
+            "nullable": true,
+            "description": "Demande de paiement ouverte.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionRequestContract"
+              }
+            ]
+          },
+          "last": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionPeriodContract"
+              }
+            ]
+          },
+          "meals": {
+            "$ref": "#/components/schemas/MealCountsContract"
+          },
+          "grace": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GraceContract"
+            }
+          },
+          "renewal": {
+            "$ref": "#/components/schemas/RenewalContract"
+          },
+          "pause": {
+            "$ref": "#/components/schemas/SubscriptionPauseContract"
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealUseContract"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "cancelAtEnd",
+          "createdAt",
+          "current",
+          "next",
+          "request",
+          "last",
+          "meals",
+          "grace",
+          "renewal",
+          "pause",
+          "uses"
+        ]
+      },
+      "SubscriptionList": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Faux : ni souscription ni renouvellement ; les repas déjà payés restent utilisables."
+          },
+          "items": {
+            "description": "L’abonnement en cours, sinon le dernier.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SubscriptionContract"
+            }
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true,
+            "deprecated": true
+          }
+        },
+        "required": [
+          "enabled",
+          "items",
+          "nextCursor"
+        ]
+      },
+      "SubscriptionsEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SubscriptionList"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SubscribeDto": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Version lue de la formule : ses conditions sont celles acceptées."
+          }
+        },
+        "required": [
+          "planId",
+          "version"
+        ]
+      },
+      "SubscriptionEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/SubscriptionContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PeriodTargetDto": {
+        "type": "object",
+        "properties": {
+          "periodId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "periodId"
+        ]
+      },
+      "AdminPlanContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer"
+          },
+          "days": {
+            "type": "number",
+            "enum": [
+              7,
+              30
+            ]
+          },
+          "meals": {
+            "type": "integer"
+          },
+          "cap": {
+            "type": "integer"
+          },
+          "categoryIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deliveryIncluded": {
+            "type": "boolean"
+          },
+          "deliveryDays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "zoneIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "WITHDRAWN"
+            ]
+          },
+          "version": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "price",
+          "days",
+          "meals",
+          "cap",
+          "categoryIds",
+          "deliveryIncluded",
+          "deliveryDays",
+          "zoneIds",
+          "status",
+          "version",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminPlanPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminPlanContract"
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "limit",
+          "hasMore"
+        ]
+      },
+      "AdminPlanPageEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdminPlanPage"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PlanChoices": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NamedContract"
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "hasMore"
+        ]
+      },
+      "PlanChoicesEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PlanChoices"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PlanDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "price": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Prix en XOF ; 200 au moins pour publier."
+          },
+          "days": {
+            "type": "number",
+            "enum": [
+              7,
+              30
+            ]
+          },
+          "meals": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "cap": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Prix de plat couvert au plus par repas, en XOF."
+          },
+          "categoryIds": {
+            "description": "Catégories du menu couvertes.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "deliveryIncluded": {
+            "type": "boolean"
+          },
+          "deliveryDays": {
+            "description": "Jours de livraison, lundi = 1.",
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "zoneIds": {
+            "description": "Zones autorisées ; vide : toutes.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "PUBLISHED",
+              "WITHDRAWN"
+            ]
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Version lue ; 0 pour une création."
+          }
+        },
+        "required": [
+          "reason",
+          "name",
+          "description",
+          "price",
+          "days",
+          "meals",
+          "cap",
+          "categoryIds",
+          "deliveryIncluded",
+          "deliveryDays",
+          "zoneIds",
+          "status",
+          "expectedVersion"
+        ]
+      },
+      "AdminPlanEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdminPlanContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PaidPeriodContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PAID",
+              "REFUNDED"
+            ]
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "startsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "refunded": {
+            "type": "integer"
+          },
+          "refundable": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "price",
+          "status",
+          "paidAt",
+          "startsAt",
+          "endsAt",
+          "refunded",
+          "refundable"
+        ]
+      },
+      "AdminSubscriptionContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_PAYMENT",
+              "ACTIVE",
+              "PAUSED",
+              "ENDED",
+              "EXPIRED",
+              "CANCELED"
+            ]
+          },
+          "cancelAtEnd": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "current": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrentPeriodContract"
+              }
+            ]
+          },
+          "next": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionPeriodContract"
+              }
+            ]
+          },
+          "request": {
+            "nullable": true,
+            "description": "Demande de paiement ouverte.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionRequestContract"
+              }
+            ]
+          },
+          "last": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SubscriptionPeriodContract"
+              }
+            ]
+          },
+          "meals": {
+            "$ref": "#/components/schemas/MealCountsContract"
+          },
+          "grace": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GraceContract"
+            }
+          },
+          "renewal": {
+            "$ref": "#/components/schemas/RenewalContract"
+          },
+          "pause": {
+            "$ref": "#/components/schemas/SubscriptionPauseContract"
+          },
+          "uses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MealUseContract"
+            }
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaidPeriodContract"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "cancelAtEnd",
+          "createdAt",
+          "current",
+          "next",
+          "request",
+          "last",
+          "meals",
+          "grace",
+          "renewal",
+          "pause",
+          "uses",
+          "periods"
+        ]
+      },
+      "AdminSubscriptionList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminSubscriptionContract"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "AdminSubscriptionsEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdminSubscriptionList"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "PeriodRefundDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          },
+          "amount": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Au plus le prix payé. Les repas restants sont retirés."
+          }
+        },
+        "required": [
+          "reason",
+          "amount"
+        ]
       },
       "DeviceRegisterDto": {
         "type": "object",
