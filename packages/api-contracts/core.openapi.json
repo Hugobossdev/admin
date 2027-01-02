@@ -14937,6 +14937,52 @@
         ]
       }
     },
+    "/api/v1/schedules/times": {
+      "get": {
+        "operationId": "MealsController_times",
+        "parameters": [
+          {
+            "name": "addressId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "date",
+              "example": "2027-01-04",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimesEnvelope"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "meals"
+        ]
+      }
+    },
     "/api/v1/schedules/copy": {
       "post": {
         "operationId": "MealsController_copy",
@@ -29195,15 +29241,24 @@
           },
           "previous": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "nullable": true,
+            "description": "Nul : pas de semaine plus ancienne."
           },
           "next": {
             "type": "string",
-            "format": "date"
+            "format": "date",
+            "nullable": true,
+            "description": "Nul : pas de semaine plus lointaine."
           },
           "today": {
             "type": "string",
             "format": "date"
+          },
+          "lastDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Dernier jour où un repas peut être prévu."
           },
           "timezone": {
             "type": "string"
@@ -29224,6 +29279,7 @@
           "previous",
           "next",
           "today",
+          "lastDate",
           "timezone",
           "meals",
           "estimate"
@@ -29234,6 +29290,44 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/MealWeekContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "MealTimesContract": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "times": {
+            "example": [
+              "12:00",
+              "12:30"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "timezone",
+          "times"
+        ]
+      },
+      "TimesEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MealTimesContract"
           }
         },
         "required": [

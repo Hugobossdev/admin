@@ -4749,6 +4749,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/schedules/times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MealsController_times"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/schedules/copy": {
         parameters: {
             query?: never;
@@ -8661,18 +8677,42 @@ export interface components {
             enabled: boolean;
             /** Format: date */
             monday: string;
-            /** Format: date */
-            previous: string;
-            /** Format: date */
-            next: string;
+            /**
+             * Format: date
+             * @description Nul : pas de semaine plus ancienne.
+             */
+            previous: string | null;
+            /**
+             * Format: date
+             * @description Nul : pas de semaine plus lointaine.
+             */
+            next: string | null;
             /** Format: date */
             today: string;
+            /**
+             * Format: date
+             * @description Dernier jour où un repas peut être prévu.
+             */
+            lastDate: string;
             timezone: string;
             meals: components["schemas"]["MealContract"][];
             estimate: components["schemas"]["MealWeekEstimateContract"];
         };
         WeekEnvelope: {
             data: components["schemas"]["MealWeekContract"];
+        };
+        MealTimesContract: {
+            /** Format: date */
+            date: string;
+            timezone: string;
+            /** @example [
+             *       "12:00",
+             *       "12:30"
+             *     ] */
+            times: string[];
+        };
+        TimesEnvelope: {
+            data: components["schemas"]["MealTimesContract"];
         };
         MealCopyDto: {
             /**
@@ -17328,6 +17368,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WeekEnvelope"];
+                };
+            };
+        };
+    };
+    MealsController_times: {
+        parameters: {
+            query: {
+                addressId: string;
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesEnvelope"];
                 };
             };
         };
