@@ -88,12 +88,12 @@ Map<String, dynamic> subscription({String status = 'ACTIVE'}) => {
   'current': {
     'terms': {'name': 'Midi'},
     'startsAt': '2027-01-04T10:00:00.000Z',
-    'endsAt': '2027-01-11T10:00:00.000Z',
+    'endsAt': '2027-01-12T00:00:00.000Z',
   },
   'last': {
     'terms': {'name': 'Midi'},
     'startsAt': '2027-01-04T10:00:00.000Z',
-    'endsAt': '2027-01-11T10:00:00.000Z',
+    'endsAt': '2027-01-12T00:00:00.000Z',
   },
   'meals': {
     'available': 3,
@@ -111,7 +111,7 @@ Map<String, dynamic> subscription({String status = 'ACTIVE'}) => {
       'status': 'PAID',
       'paidAt': '2027-01-04T10:00:00.000Z',
       'startsAt': '2027-01-04T10:00:00.000Z',
-      'endsAt': '2027-01-11T10:00:00.000Z',
+      'endsAt': '2027-01-12T00:00:00.000Z',
       'refunded': 0,
       'refundable': 9000,
     },
@@ -365,6 +365,7 @@ void main() {
 
     await open({'customers.read'});
     expect(find.textContaining('Midi · Actif'), findsOneWidget);
+    expect(find.text('Du 04/01/2027 au 11/01/2027'), findsOneWidget);
     expect(
       find.text(
         'Repas : 3 disponibles (dont 1 reporté), 1 réservé, 2 consommés, 0 rendu',

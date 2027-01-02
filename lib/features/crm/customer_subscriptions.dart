@@ -121,7 +121,8 @@ class _CustomerSubscriptionsState extends State<CustomerSubscriptions> {
       ),
       if (shown?['endsAt'] != null)
         Text(
-          'Du ${crmDate(shown!['startsAt'])} au ${crmDate(shown['endsAt'])}',
+          // La fin est à minuit : le dernier jour utilisable est la veille.
+          'Du ${crmDate(shown!['startsAt'])} au ${crmDate(DateTime.parse('${shown['endsAt']}').subtract(const Duration(milliseconds: 1)))}',
         ),
       if (shown?['endsAt'] != null)
         Text(
