@@ -9041,6 +9041,15 @@ export interface components {
             pause: components["schemas"]["SubscriptionPauseContract"];
             uses: components["schemas"]["MealUseContract"][];
         };
+        SubscriptionRulesContract: {
+            pauseDays: number;
+            /** @description Jours avant et après la fin pour renouveler. */
+            renewalDays: number;
+            /** @description Jours pour utiliser un repas rendu quand aucune période ne court. */
+            returnedMealDays: number;
+            /** @description Un paiement validé à temps peut encore être confirmé pendant ce délai. */
+            latePaymentHours: number;
+        };
         SubscriptionList: {
             /** @description Faux : ni souscription ni renouvellement ; les repas déjà payés restent utilisables. */
             enabled: boolean;
@@ -9048,6 +9057,7 @@ export interface components {
             items: components["schemas"]["SubscriptionContract"][];
             /** @deprecated */
             nextCursor: string | null;
+            rules: components["schemas"]["SubscriptionRulesContract"];
         };
         SubscriptionsEnvelope: {
             data: components["schemas"]["SubscriptionList"];

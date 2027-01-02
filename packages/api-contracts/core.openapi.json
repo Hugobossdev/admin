@@ -30357,6 +30357,32 @@
           "uses"
         ]
       },
+      "SubscriptionRulesContract": {
+        "type": "object",
+        "properties": {
+          "pauseDays": {
+            "type": "integer"
+          },
+          "renewalDays": {
+            "type": "integer",
+            "description": "Jours avant et après la fin pour renouveler."
+          },
+          "returnedMealDays": {
+            "type": "integer",
+            "description": "Jours pour utiliser un repas rendu quand aucune période ne court."
+          },
+          "latePaymentHours": {
+            "type": "integer",
+            "description": "Un paiement validé à temps peut encore être confirmé pendant ce délai."
+          }
+        },
+        "required": [
+          "pauseDays",
+          "renewalDays",
+          "returnedMealDays",
+          "latePaymentHours"
+        ]
+      },
       "SubscriptionList": {
         "type": "object",
         "properties": {
@@ -30375,12 +30401,16 @@
             "type": "string",
             "nullable": true,
             "deprecated": true
+          },
+          "rules": {
+            "$ref": "#/components/schemas/SubscriptionRulesContract"
           }
         },
         "required": [
           "enabled",
           "items",
-          "nextCursor"
+          "nextCursor",
+          "rules"
         ]
       },
       "SubscriptionsEnvelope": {
