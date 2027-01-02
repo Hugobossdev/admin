@@ -109,11 +109,16 @@ class ReorderButtons extends StatelessWidget {
   );
 }
 
-/// Removes deleted options from every incompatibility and condition.
+/// Removes deleted options from every incompatibility, pairing, mix and
+/// condition. A mix left with one base is reported by `configurationIssues`.
 void forgetOptions(List groups, Set ids) {
   for (final group in groups) {
     for (final option in group['options'] as List) {
       (option['incompatibleWith'] as List).removeWhere(ids.contains);
+      (option['mixOf'] as List?)?.removeWhere(ids.contains);
+      final pairs = option['pairsWith'] as List?;
+      pairs?.removeWhere(ids.contains);
+      if (pairs?.isEmpty ?? false) option.remove('pairsWith');
     }
     final when = group['visibleWhen'] as List?;
     if (when == null) continue;

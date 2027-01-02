@@ -1,5 +1,19 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Compose ton plat — 2027-01-02
+
+- Date : 2027-01-02.
+- Périmètre : ADMIN, branche locale `feat/compose-ton-plat`. Commit local seulement : rien n'est poussé ni publié.
+- Objectif du lot : régler une formule, la contrôler avant publication, et la lire sans erreur en cuisine.
+- Fonctionnalités réellement terminées : rôle des groupes, portions, mélanges, associations et place dans l'assiette ; aperçu serveur avec corrections à faire, ruptures passagères, besoins, coût et marge ou « Coût incomplet » ; ticket avec portions par assiette, retraits en évidence et sauces à part.
+- Fichiers modifiés : `composition_fields.dart`, `composition_report.dart` (nouveaux), éditeur de configuration, `order_snapshot.dart`, `preparation_details.dart`, `kitchen_ticket.dart`, contrats synchronisés, tests.
+- API / tables / événements modifiés : utilise l'aperçu étendu du Core API ; un serveur plus ancien garde l'ancien aperçu.
+- Tests effectués et résultats : `flutter test` 548 réussis, 2 ignorés ; analyse sans erreur dans le code du lot (`test_live/dispatch_api_test.dart` demande le dépôt Dely à côté, absent ici).
+- Tests non effectués : navigateur, tablette réelle, serveur réel, impression du ticket.
+- Décisions prises : mêmes droits qu'avant pour le catalogue ; coûts réservés à `inventory.read`.
+- Incohérences / risques connus : une sauce placée à la main reste sur l'assiette ; sans placement, elle est à côté.
+- Prochaine tâche recommandée : créer une formule de test sur une cuisine pilote.
+
 # Planning de repas, abonnements et commandes automatiques — 2027-01-02
 
 - Date : 2027-01-02.

@@ -34,7 +34,7 @@ String kitchenTicketHtml({
       else if (item.variantId.isNotEmpty)
         'Variante : libellé manquant (${item.variantId})',
       for (final o in item.options)
-        '${o.groupTitle.isEmpty ? 'Option' : o.groupTitle} : ${o.label.isNotEmpty ? o.labelWithCount : 'libellé manquant (${o.optionId})'}',
+        '${o.heading} : ${o.label.isNotEmpty ? o.labelWithCount : 'libellé manquant (${o.optionId})'}',
     ];
     final after = [
       if (item.options.isEmpty && item.details.isNotEmpty)
@@ -55,6 +55,11 @@ String kitchenTicketHtml({
           item.quantity > 0 ? '${item.quantity} × ${item.name}' : item.name,
         ),
       )
+      ..write(switch (recipeHeading(items, index)) {
+        final heading? => line('notes', heading),
+        null => '',
+      })
+      ..writeAll(servingLines(item).map((t) => line('notes', t)))
       ..writeAll(subs.map((t) => line('sub', t)))
       ..writeAll(
         item.removals.map((r) => line('sans', 'SANS ${r.toUpperCase()}')),

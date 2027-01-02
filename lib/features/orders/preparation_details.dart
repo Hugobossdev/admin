@@ -50,6 +50,16 @@ class PreparationDetails extends StatelessWidget {
               : items[index].name,
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
+        if (recipeHeading(items, index) case final heading?)
+          Text(
+            heading,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+        for (final line in servingLines(items[index]))
+          Text(line, style: const TextStyle(fontWeight: FontWeight.w700)),
         if (items[index].quantity <= 0) const Text('Quantité non renseignée'),
         if (items[index].variantLabel.isNotEmpty)
           Text('Variante : ${items[index].variantLabel}'),
@@ -58,7 +68,7 @@ class PreparationDetails extends StatelessWidget {
           Text('Variante : libellé manquant (${items[index].variantId})'),
         for (final option in items[index].options)
           Text(
-            '${option.groupTitle.isEmpty ? 'Option' : option.groupTitle} : ${option.label.isNotEmpty
+            '${option.heading} : ${option.label.isNotEmpty
                 ? (showPrices ? option.labelWithPrice(formatXof, quantity: items[index].quantity) : option.labelWithCount)
                 : option.optionId.isNotEmpty
                 ? 'Libellé manquant (${option.optionId})'

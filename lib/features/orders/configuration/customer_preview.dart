@@ -30,6 +30,7 @@ class CustomerPreview extends StatefulWidget {
 class _CustomerPreviewState extends State<CustomerPreview> {
   final quantities = <String, int>{};
   final removals = <String>{};
+  int plates = 1;
 
   List get groups => widget.draft['modifierGroups'] as List;
 
@@ -76,6 +77,11 @@ class _CustomerPreviewState extends State<CustomerPreview> {
     widget.onSelectionChanged?.call();
   }
 
+  void setPlates(int n) {
+    setState(() => plates = n);
+    widget.onSelectionChanged?.call();
+  }
+
   Map<String, dynamic> selection() {
     final removed = [
       for (final r in widget.removable)
@@ -93,6 +99,7 @@ class _CustomerPreviewState extends State<CustomerPreview> {
               },
       ],
       if (removed.isNotEmpty) 'removals': removed,
+      if (plates > 1) 'quantity': plates,
     };
   }
 
@@ -172,6 +179,21 @@ class _CustomerPreviewState extends State<CustomerPreview> {
               style: muted,
             ),
             const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(child: Text('Assiettes à vérifier : $plates')),
+                IconButton(
+                  tooltip: 'Retirer une assiette',
+                  icon: const Icon(Icons.remove),
+                  onPressed: plates > 1 ? () => setPlates(plates - 1) : null,
+                ),
+                IconButton(
+                  tooltip: 'Ajouter une assiette',
+                  icon: const Icon(Icons.add),
+                  onPressed: plates < 20 ? () => setPlates(plates + 1) : null,
+                ),
+              ],
+            ),
             OutlinedButton(
               onPressed: widget.onCheckPrice == null
                   ? null

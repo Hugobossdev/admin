@@ -488,6 +488,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Composer jusqu’à trois assiettes dans un budget. Ne réserve rien et ne modifie aucun panier. */
+        post: operations["BudgetController_suggest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cake-quotes": {
         parameters: {
             query?: never;
@@ -5697,6 +5714,135 @@ export interface components {
             password: string;
             totp: string;
         };
+        CustomerPreferencesContract: {
+            /** @enum {string|null} */
+            spiceLevel?: "Sans piment" | "Doux" | "Normal" | "Épicé" | null;
+            /** @description Consignes choisies ; aucune option ni consommation matière implicite. */
+            tags: string[];
+            instructions: string;
+        };
+        CartLineInputContract: {
+            id?: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: uuid */
+            variantId?: string | null;
+            quantity: number;
+            modifiers?: {
+                groupId: string;
+                optionId: string;
+                /** @default 1 */
+                quantity: number;
+            }[];
+            /** @description Identifiants des ingrédients retirés ; défaut []. */
+            removals?: string[];
+            note?: string | null;
+            /** @description Absent pour les anciennes lignes ; le serveur produit une note canonique si présent. */
+            preferences?: components["schemas"]["CustomerPreferencesContract"];
+            cake?: {
+                [key: string]: unknown;
+            };
+        };
+        BudgetDto: {
+            /** @description Plafond en FCFA pour toute la demande. */
+            budget: number;
+            plates: number;
+            /** @description Vrai : les frais de la zone entrent dans le budget ; `zoneId` est alors requis. */
+            deliveryIncluded: boolean;
+            /** Format: uuid */
+            zoneId?: string;
+            /**
+             * Format: uuid
+             * @description Requis sans zone.
+             */
+            kitchenId?: string;
+            /**
+             * Format: uuid
+             * @description Limiter à une formule.
+             */
+            productId?: string;
+            /** @description Choix à garder. */
+            lockedOptionIds?: string[];
+            excludedOptionIds?: string[];
+            /** @description Écarte les choix qui déclarent ces allergènes ; ne garantit pas l’absence de traces. */
+            excludedAllergens?: string[];
+            preferredOptionIds?: string[];
+            /** @description Panier en cours : sa livraison n’est pas comptée deux fois. */
+            cart?: components["schemas"]["CartLineInputContract"][];
+        };
+        BudgetCartContract: {
+            subtotal: number;
+            total: number;
+        };
+        ServingDto: {
+            /** @example Attiéké */
+            label: string;
+            quantity: number;
+            /** @example g */
+            unit: string;
+        };
+        PricedModifierContract: {
+            groupId: string;
+            groupTitle: string;
+            optionId: string;
+            optionLabel: string;
+            priceDelta: number;
+            quantity: number;
+            lineDelta: number;
+            /**
+             * @description Absent des commandes antérieures aux formules.
+             * @enum {string}
+             */
+            role?: "base" | "portion" | "protein" | "side" | "sauce" | "extra" | "spice";
+            /** @description Quantités servies dans UNE assiette, figées avec la ligne. */
+            servings?: components["schemas"]["ServingDto"][];
+            /** @description Taille appliquée à la base, en %. */
+            portionPercent?: number;
+        };
+        BudgetSuggestionContract: {
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            /** Format: uuid */
+            variantId: string | null;
+            modifiers: components["schemas"]["PricedModifierContract"][];
+            servings: components["schemas"]["ServingDto"][];
+            details: string;
+            allergens: string[];
+            unitPrice: number;
+            quantity: number;
+            subtotal: number;
+            /** @description Ce que la demande ajoute à payer, livraison comprise si elle n’est pas déjà due. */
+            total: number;
+            /** @description Négatif : montant du dépassement. */
+            remaining: number;
+            cartTotal: number | null;
+            /** @description Association conseillée par la cuisine. */
+            recommended: boolean;
+        };
+        BudgetContract: {
+            budget: number;
+            plates: number;
+            deliveryIncluded: boolean;
+            /** @description Null sans zone : rien n’est promis. */
+            deliveryFee: number | null;
+            /** Format: uuid */
+            kitchenId: string;
+            cart: components["schemas"]["BudgetCartContract"] | null;
+            suggestions: components["schemas"]["BudgetSuggestionContract"][];
+            /** @description Sans proposition dans le budget : la moins chère trouvée. */
+            cheapest: components["schemas"]["BudgetSuggestionContract"] | null;
+            /** @description Faux : recherche partielle, une absence de résultat ne prouve rien. */
+            complete: boolean;
+            /**
+             * @description Aucun code promo ni bon n’est supposé.
+             * @enum {boolean}
+             */
+            couponsApplied: false;
+        };
+        BudgetEnvelope: {
+            data: components["schemas"]["BudgetContract"];
+        };
         Object: Record<string, never>;
         CakeQuoteContract: {
             /** Format: uuid */
@@ -5811,35 +5957,6 @@ export interface components {
             /** @description Description précise de la réalisation acceptée par la cuisine */
             description: string;
         };
-        CustomerPreferencesContract: {
-            /** @enum {string|null} */
-            spiceLevel?: "Sans piment" | "Doux" | "Normal" | "Épicé" | null;
-            /** @description Consignes choisies ; aucune option ni consommation matière implicite. */
-            tags: string[];
-            instructions: string;
-        };
-        CartLineInputContract: {
-            id?: string;
-            /** Format: uuid */
-            productId: string;
-            /** Format: uuid */
-            variantId?: string | null;
-            quantity: number;
-            modifiers?: {
-                groupId: string;
-                optionId: string;
-                /** @default 1 */
-                quantity: number;
-            }[];
-            /** @description Identifiants des ingrédients retirés ; défaut []. */
-            removals?: string[];
-            note?: string | null;
-            /** @description Absent pour les anciennes lignes ; le serveur produit une note canonique si présent. */
-            preferences?: components["schemas"]["CustomerPreferencesContract"];
-            cake?: {
-                [key: string]: unknown;
-            };
-        };
         ProvenanceContract: {
             stockStatus: string | null;
             priceStatus: string | null;
@@ -5853,15 +5970,7 @@ export interface components {
             /** Format: uuid */
             variantId?: string | null;
             quantity: number;
-            modifiers: {
-                groupId: string;
-                groupTitle: string;
-                optionId: string;
-                optionLabel: string;
-                priceDelta: number;
-                quantity: number;
-                lineDelta: number;
-            }[];
+            modifiers: components["schemas"]["PricedModifierContract"][];
             /** @description Identifiants des ingrédients retirés ; défaut []. */
             removals: {
                 id: string;
@@ -6949,7 +7058,39 @@ export interface components {
             modifiers: components["schemas"]["CatalogSelectionDto"][];
             removals?: string[];
         };
+        CompositionIssueContract: {
+            /**
+             * @description STRUCTURE et RECIPE : configuration à corriger. SHORTAGE : rupture passagère.
+             * @enum {string}
+             */
+            code: "STRUCTURE" | "RECIPE" | "SHORTAGE";
+            label: string;
+        };
+        CompositionNeedContract: {
+            /** Format: uuid */
+            ingredientId: string;
+            name: string;
+            unit: string;
+            /** @description Pour toutes les assiettes demandées. */
+            required: number;
+            available: number;
+            costKnown: boolean;
+        };
+        CompositionMaterialContract: {
+            needs: components["schemas"]["CompositionNeedContract"][];
+            /** @description Faux : au moins un coût manque, la marge reste inconnue. */
+            complete: boolean;
+            /** @description Coût matière d’une assiette, en XOF. */
+            unitCostMinor: number | null;
+            /** @description Prix d’une assiette moins son coût matière ; hors main-d’œuvre et frais. */
+            unitMarginMinor: number | null;
+        };
         CatalogPreviewContract: {
+            /** @description Quantités servies dans une assiette. */
+            servings: components["schemas"]["ServingDto"][];
+            issues: components["schemas"]["CompositionIssueContract"][];
+            /** @description Null sans le droit inventory.read. */
+            material: components["schemas"]["CompositionMaterialContract"] | null;
             /** @description Price calculation only; does not validate stock or kitchen availability. */
             priceOnly: boolean;
             /** Format: uuid */
@@ -6968,7 +7109,28 @@ export interface components {
         CatalogPreviewEnvelope: {
             data: components["schemas"]["CatalogPreviewContract"];
         };
+        PlateSlotDto: {
+            /** @description Centre de l’élément, en % de la largeur de l’assiette. */
+            x: number;
+            y: number;
+            /** @description Largeur de l’élément, en % de l’assiette. */
+            scale: number;
+            layer: number;
+        };
         ModifierOptionDto: {
+            /** @description Quantité servie par assiette, distincte du besoin de stock de la recette. Vide pour un mélange : elle est calculée. */
+            servings?: components["schemas"]["ServingDto"][];
+            /** @description Mélange 50/50 : ids des deux bases du même groupe. */
+            mixOf?: string[];
+            /** @description Associations conseillées par la cuisine (ids d’options). */
+            pairsWith?: string[];
+            /** @description Taille de la base, en %, pour une option du groupe portion. Absent : 100. */
+            portionPercent?: number;
+            /** @description Minutes de préparation en plus ; le plus long choix compte, sans addition. */
+            extraPrepMinutes?: number;
+            /** @description Image détourée du catalogue (HTTPS), fond transparent. */
+            imageUrl?: string;
+            plate?: components["schemas"]["PlateSlotDto"];
             /** @default false */
             isDefault: boolean;
             id: string;
@@ -6982,6 +7144,11 @@ export interface components {
             maxQuantity: number;
         };
         ModifierGroupDto: {
+            /**
+             * @description Place du groupe dans l’assiette. Une base fait du plat une formule à composer.
+             * @enum {string}
+             */
+            role?: "base" | "portion" | "protein" | "side" | "sauce" | "extra" | "spice";
             /** @default 1 */
             step: number;
             id: string;
@@ -9942,6 +10109,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OpenedEnvelope"];
                 };
+            };
+        };
+    };
+    BudgetController_suggest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetEnvelope"];
+                };
+            };
+            /** @description ADDRESS_REQUIRED : la livraison ne peut pas être comptée sans zone. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

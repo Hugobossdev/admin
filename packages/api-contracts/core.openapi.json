@@ -779,6 +779,41 @@
         ]
       }
     },
+    "/api/v1/catalog/budget": {
+      "post": {
+        "operationId": "BudgetController_suggest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BudgetDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BudgetEnvelope"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "ADDRESS_REQUIRED : la livraison ne peut pas être comptée sans zone."
+          }
+        },
+        "summary": "Composer jusqu’à trois assiettes dans un budget. Ne réserve rien et ne modifie aucun panier.",
+        "tags": [
+          "catalog"
+        ]
+      }
+    },
     "/api/v1/cake-quotes": {
       "get": {
         "operationId": "CakeQuotesController_list",
@@ -18057,6 +18092,450 @@
           "totp"
         ]
       },
+      "CustomerPreferencesContract": {
+        "type": "object",
+        "properties": {
+          "spiceLevel": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "Sans piment",
+              "Doux",
+              "Normal",
+              "Épicé",
+              null
+            ]
+          },
+          "tags": {
+            "description": "Consignes choisies ; aucune option ni consommation matière implicite.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "instructions": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "tags",
+          "instructions"
+        ]
+      },
+      "CartLineInputContract": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "variantId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "modifiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "groupId": {
+                  "type": "string"
+                },
+                "optionId": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20,
+                  "default": 1
+                }
+              },
+              "required": [
+                "groupId",
+                "optionId"
+              ]
+            }
+          },
+          "removals": {
+            "maxItems": 30,
+            "uniqueItems": true,
+            "description": "Identifiants des ingrédients retirés ; défaut [].",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "preferences": {
+            "description": "Absent pour les anciennes lignes ; le serveur produit une note canonique si présent.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CustomerPreferencesContract"
+              }
+            ]
+          },
+          "cake": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "BudgetDto": {
+        "type": "object",
+        "properties": {
+          "budget": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Plafond en FCFA pour toute la demande."
+          },
+          "plates": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "deliveryIncluded": {
+            "type": "boolean",
+            "description": "Vrai : les frais de la zone entrent dans le budget ; `zoneId` est alors requis."
+          },
+          "zoneId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Requis sans zone."
+          },
+          "productId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Limiter à une formule."
+          },
+          "lockedOptionIds": {
+            "maxItems": 20,
+            "description": "Choix à garder.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludedOptionIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludedAllergens": {
+            "maxItems": 30,
+            "description": "Écarte les choix qui déclarent ces allergènes ; ne garantit pas l’absence de traces.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferredOptionIds": {
+            "maxItems": 50,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "cart": {
+            "maxItems": 100,
+            "description": "Panier en cours : sa livraison n’est pas comptée deux fois.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineInputContract"
+            }
+          }
+        },
+        "required": [
+          "budget",
+          "plates",
+          "deliveryIncluded"
+        ]
+      },
+      "BudgetCartContract": {
+        "type": "object",
+        "properties": {
+          "subtotal": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subtotal",
+          "total"
+        ]
+      },
+      "ServingDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "maxLength": 60,
+            "example": "Attiéké"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "g"
+          }
+        },
+        "required": [
+          "label",
+          "quantity",
+          "unit"
+        ]
+      },
+      "PricedModifierContract": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string"
+          },
+          "groupTitle": {
+            "type": "string"
+          },
+          "optionId": {
+            "type": "string"
+          },
+          "optionLabel": {
+            "type": "string"
+          },
+          "priceDelta": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "lineDelta": {
+            "type": "integer"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "base",
+              "portion",
+              "protein",
+              "side",
+              "sauce",
+              "extra",
+              "spice"
+            ],
+            "description": "Absent des commandes antérieures aux formules."
+          },
+          "servings": {
+            "description": "Quantités servies dans UNE assiette, figées avec la ligne.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServingDto"
+            }
+          },
+          "portionPercent": {
+            "type": "integer",
+            "description": "Taille appliquée à la base, en %."
+          }
+        },
+        "required": [
+          "groupId",
+          "groupTitle",
+          "optionId",
+          "optionLabel",
+          "priceDelta",
+          "quantity",
+          "lineDelta"
+        ]
+      },
+      "BudgetSuggestionContract": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "productName": {
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "modifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricedModifierContract"
+            }
+          },
+          "servings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServingDto"
+            }
+          },
+          "details": {
+            "type": "string"
+          },
+          "allergens": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unitPrice": {
+            "type": "integer"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "subtotal": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Ce que la demande ajoute à payer, livraison comprise si elle n’est pas déjà due."
+          },
+          "remaining": {
+            "type": "integer",
+            "description": "Négatif : montant du dépassement."
+          },
+          "cartTotal": {
+            "type": "integer",
+            "nullable": true
+          },
+          "recommended": {
+            "type": "boolean",
+            "description": "Association conseillée par la cuisine."
+          }
+        },
+        "required": [
+          "productId",
+          "productName",
+          "variantId",
+          "modifiers",
+          "servings",
+          "details",
+          "allergens",
+          "unitPrice",
+          "quantity",
+          "subtotal",
+          "total",
+          "remaining",
+          "cartTotal",
+          "recommended"
+        ]
+      },
+      "BudgetContract": {
+        "type": "object",
+        "properties": {
+          "budget": {
+            "type": "integer"
+          },
+          "plates": {
+            "type": "integer"
+          },
+          "deliveryIncluded": {
+            "type": "boolean"
+          },
+          "deliveryFee": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Null sans zone : rien n’est promis."
+          },
+          "kitchenId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cart": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BudgetCartContract"
+              }
+            ]
+          },
+          "suggestions": {
+            "maxItems": 3,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetSuggestionContract"
+            }
+          },
+          "cheapest": {
+            "nullable": true,
+            "description": "Sans proposition dans le budget : la moins chère trouvée.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BudgetSuggestionContract"
+              }
+            ]
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "Faux : recherche partielle, une absence de résultat ne prouve rien."
+          },
+          "couponsApplied": {
+            "type": "boolean",
+            "enum": [
+              false
+            ],
+            "description": "Aucun code promo ni bon n’est supposé."
+          }
+        },
+        "required": [
+          "budget",
+          "plates",
+          "deliveryIncluded",
+          "deliveryFee",
+          "kitchenId",
+          "cart",
+          "suggestions",
+          "cheapest",
+          "complete",
+          "couponsApplied"
+        ]
+      },
+      "BudgetEnvelope": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/BudgetContract"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "Object": {
         "type": "object",
         "properties": {}
@@ -18414,112 +18893,6 @@
           "description"
         ]
       },
-      "CustomerPreferencesContract": {
-        "type": "object",
-        "properties": {
-          "spiceLevel": {
-            "type": "string",
-            "nullable": true,
-            "enum": [
-              "Sans piment",
-              "Doux",
-              "Normal",
-              "Épicé",
-              null
-            ]
-          },
-          "tags": {
-            "description": "Consignes choisies ; aucune option ni consommation matière implicite.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "instructions": {
-            "type": "string",
-            "maxLength": 500
-          }
-        },
-        "required": [
-          "tags",
-          "instructions"
-        ]
-      },
-      "CartLineInputContract": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "productId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "variantId": {
-            "type": "string",
-            "nullable": true,
-            "format": "uuid"
-          },
-          "quantity": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 20
-          },
-          "modifiers": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "groupId": {
-                  "type": "string"
-                },
-                "optionId": {
-                  "type": "string"
-                },
-                "quantity": {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 20,
-                  "default": 1
-                }
-              },
-              "required": [
-                "groupId",
-                "optionId"
-              ]
-            }
-          },
-          "removals": {
-            "maxItems": 30,
-            "uniqueItems": true,
-            "description": "Identifiants des ingrédients retirés ; défaut [].",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "note": {
-            "type": "string",
-            "nullable": true
-          },
-          "preferences": {
-            "description": "Absent pour les anciennes lignes ; le serveur produit une note canonique si présent.",
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/CustomerPreferencesContract"
-              }
-            ]
-          },
-          "cake": {
-            "type": "object",
-            "additionalProperties": true
-          }
-        },
-        "required": [
-          "productId",
-          "quantity"
-        ]
-      },
       "ProvenanceContract": {
         "type": "object",
         "properties": {
@@ -18570,39 +18943,7 @@
           "modifiers": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "groupId": {
-                  "type": "string"
-                },
-                "groupTitle": {
-                  "type": "string"
-                },
-                "optionId": {
-                  "type": "string"
-                },
-                "optionLabel": {
-                  "type": "string"
-                },
-                "priceDelta": {
-                  "type": "integer"
-                },
-                "quantity": {
-                  "type": "integer"
-                },
-                "lineDelta": {
-                  "type": "integer"
-                }
-              },
-              "required": [
-                "groupId",
-                "groupTitle",
-                "optionId",
-                "optionLabel",
-                "priceDelta",
-                "quantity",
-                "lineDelta"
-              ]
+              "$ref": "#/components/schemas/PricedModifierContract"
             }
           },
           "removals": {
@@ -22637,9 +22978,117 @@
           "modifiers"
         ]
       },
+      "CompositionIssueContract": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "STRUCTURE",
+              "RECIPE",
+              "SHORTAGE"
+            ],
+            "description": "STRUCTURE et RECIPE : configuration à corriger. SHORTAGE : rupture passagère."
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "label"
+        ]
+      },
+      "CompositionNeedContract": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "required": {
+            "type": "integer",
+            "description": "Pour toutes les assiettes demandées."
+          },
+          "available": {
+            "type": "integer"
+          },
+          "costKnown": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ingredientId",
+          "name",
+          "unit",
+          "required",
+          "available",
+          "costKnown"
+        ]
+      },
+      "CompositionMaterialContract": {
+        "type": "object",
+        "properties": {
+          "needs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompositionNeedContract"
+            }
+          },
+          "complete": {
+            "type": "boolean",
+            "description": "Faux : au moins un coût manque, la marge reste inconnue."
+          },
+          "unitCostMinor": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Coût matière d’une assiette, en XOF."
+          },
+          "unitMarginMinor": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Prix d’une assiette moins son coût matière ; hors main-d’œuvre et frais."
+          }
+        },
+        "required": [
+          "needs",
+          "complete",
+          "unitCostMinor",
+          "unitMarginMinor"
+        ]
+      },
       "CatalogPreviewContract": {
         "type": "object",
         "properties": {
+          "servings": {
+            "description": "Quantités servies dans une assiette.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServingDto"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompositionIssueContract"
+            }
+          },
+          "material": {
+            "nullable": true,
+            "description": "Null sans le droit inventory.read.",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CompositionMaterialContract"
+              }
+            ]
+          },
           "priceOnly": {
             "type": "boolean",
             "description": "Price calculation only; does not validate stock or kitchen availability."
@@ -22683,6 +23132,9 @@
           }
         },
         "required": [
+          "servings",
+          "issues",
+          "material",
           "priceOnly",
           "productId",
           "productVersion",
@@ -22708,9 +23160,87 @@
           "data"
         ]
       },
+      "PlateSlotDto": {
+        "type": "object",
+        "properties": {
+          "x": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Centre de l’élément, en % de la largeur de l’assiette."
+          },
+          "y": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "scale": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 100,
+            "description": "Largeur de l’élément, en % de l’assiette."
+          },
+          "layer": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "scale",
+          "layer"
+        ]
+      },
       "ModifierOptionDto": {
         "type": "object",
         "properties": {
+          "servings": {
+            "maxItems": 5,
+            "description": "Quantité servie par assiette, distincte du besoin de stock de la recette. Vide pour un mélange : elle est calculée.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ServingDto"
+            }
+          },
+          "mixOf": {
+            "minItems": 2,
+            "maxItems": 2,
+            "description": "Mélange 50/50 : ids des deux bases du même groupe.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "pairsWith": {
+            "maxItems": 20,
+            "description": "Associations conseillées par la cuisine (ids d’options).",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "portionPercent": {
+            "type": "integer",
+            "minimum": 10,
+            "maximum": 500,
+            "description": "Taille de la base, en %, pour une option du groupe portion. Absent : 100."
+          },
+          "extraPrepMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "Minutes de préparation en plus ; le plus long choix compte, sans addition."
+          },
+          "imageUrl": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Image détourée du catalogue (HTTPS), fond transparent."
+          },
+          "plate": {
+            "$ref": "#/components/schemas/PlateSlotDto"
+          },
           "isDefault": {
             "type": "boolean",
             "default": false
@@ -22768,6 +23298,19 @@
       "ModifierGroupDto": {
         "type": "object",
         "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "base",
+              "portion",
+              "protein",
+              "side",
+              "sauce",
+              "extra",
+              "spice"
+            ],
+            "description": "Place du groupe dans l’assiette. Une base fait du plat une formule à composer."
+          },
           "step": {
             "type": "integer",
             "minimum": 1,

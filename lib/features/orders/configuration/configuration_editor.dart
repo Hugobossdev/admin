@@ -6,6 +6,7 @@ import '../../../core/admin_api.dart';
 import '../../shell/operation_records.dart';
 import '../allergen_reference.dart';
 import '../configuration_validation.dart';
+import 'composition_report.dart';
 import 'customer_preview.dart';
 import 'config_fields.dart';
 import 'group_card.dart';
@@ -452,6 +453,10 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
         ),
         const SizedBox(height: 20),
         Text('Groupes d’options', style: theme.textTheme.titleMedium),
+        Text(
+          'Studio de composition : donnez à chaque groupe sa place dans l’assiette pour publier une formule.',
+          style: theme.textTheme.bodySmall,
+        ),
         const SizedBox(height: 8),
         if (conditionsLost.isNotEmpty)
           Card(
@@ -578,7 +583,14 @@ class _ConfigurationEditorState extends State<ConfigurationEditor> {
       if (preview != null)
         Padding(
           padding: const EdgeInsets.only(top: 10),
-          child: RecordDetails(data: preview),
+          child: switch (preview) {
+            {'issues': List _} => CompositionReport(
+              productName: widget.product.name,
+              preview: preview as Map<String, dynamic>,
+            ),
+            // Serveur antérieur à la composition.
+            _ => RecordDetails(data: preview),
+          },
         ),
     ],
   );

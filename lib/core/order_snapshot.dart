@@ -7,6 +7,8 @@ class AdminOrderedOption {
     required this.label,
     this.priceDelta = 0,
     this.quantity = 1,
+    this.role = '',
+    this.servings = const [],
     int? lineDelta,
   }) : lineDelta = lineDelta ?? priceDelta * quantity;
   final String groupId;
@@ -19,6 +21,11 @@ class AdminOrderedOption {
 
   /// Quantité de l'option (« 2× Fromage ») ; 1 pour les anciennes commandes.
   final int quantity;
+
+  /// Place dans l'assiette et quantités servies, figées avec la commande ;
+  /// vides pour un plat qui n'est pas une formule.
+  final String role;
+  final List<({int quantity, String unit, String label})> servings;
 
   /// Supplément total de la ligne (unitaire × quantité).
   final int lineDelta;
@@ -35,10 +42,28 @@ class AdminOrderedOption {
         quantity: json['quantity'] is num && json['quantity'] >= 1
             ? (json['quantity'] as num).round()
             : 1,
+        role: _text(json['role']),
+        servings: [
+          if (json['servings'] is List)
+            for (final s in json['servings'] as List)
+              if (s case {
+                'quantity': final int quantity,
+                'unit': final String unit,
+                'label': final String label,
+              })
+                (quantity: quantity, unit: unit, label: label),
+        ],
         lineDelta: json['lineDelta'] is num
             ? (json['lineDelta'] as num).round()
             : null,
       );
+
+  /// Intitulé devant le choix : la sauce d'une formule part dans son pot.
+  String get heading => role == 'sauce'
+      ? 'Sauce à part'
+      : groupTitle.isEmpty
+      ? 'Option'
+      : groupTitle;
 
   /// « 2× Fromage » (sans « 1× » pour une seule unité), sans prix.
   String get labelWithCount => quantity > 1 ? '$quantity× $label' : label;
@@ -164,6 +189,39 @@ class AdminOrderedItem {
         unitPrice: json['unitPrice'] is int ? json['unitPrice'] as int : null,
         lineTotal: json['lineTotal'] is int ? json['lineTotal'] as int : null,
       );
+}
+
+/// « Par assiette : 150 g Attiéké · … », puis le total quand il y en a plusieurs.
+List<String> servingLines(AdminOrderedItem item) {
+  final servings = [for (final o in item.options) ...o.servings];
+  String text(int plates) => servings
+      .map((s) => '${s.quantity * plates} ${s.unit} ${s.label}')
+      .join(' · ');
+  return [
+    if (servings.isNotEmpty) 'Par assiette : ${text(1)}',
+    if (servings.isNotEmpty && item.quantity > 1)
+      'Pour ${item.quantity} assiettes : ${text(item.quantity)}',
+  ];
+}
+
+/// Avertit quand la même formule est commandée avec des compositions
+/// différentes : deux assiettes presque identiques ne doivent pas se confondre.
+String? recipeHeading(List<AdminOrderedItem> items, int index) {
+  final item = items[index];
+  if (!item.options.any((o) => o.role.isNotEmpty)) return null;
+  String recipe(AdminOrderedItem i) => [
+    i.variantId,
+    ...i.options.map((o) => '${o.optionId}×${o.quantity}'),
+    ...i.removals.map((r) => 'sans $r'),
+    i.note,
+  ].join('|');
+  final recipes = {
+    for (final i in items)
+      if (i.productId == item.productId) recipe(i),
+  }.toList();
+  return recipes.length < 2
+      ? null
+      : 'RECETTE ${recipes.indexOf(recipe(item)) + 1} SUR ${recipes.length} : compositions différentes';
 }
 
 /// « Pour Awa » devant le premier de ses plats ; le serveur les range par personne.
