@@ -11,6 +11,7 @@ class PreparationDetails extends StatelessWidget {
     required this.items,
     required this.instructions,
     this.showPrices = false,
+    this.only,
   });
   final List<AdminOrderedItem> items;
   final String instructions;
@@ -18,20 +19,47 @@ class PreparationDetails extends StatelessWidget {
   /// Suppléments facturés affichés (détail de commande) ; jamais en cuisine.
   final bool showPrices;
 
+  /// Un seul des plats, quand l'écran les détaille un par un.
+  final int? only;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       if (items.isEmpty)
         const Text('Composition non renseignée dans la commande.'),
-      for (var index = 0; index < items.length; index++) ...[
-        if (index > 0) const Divider(height: 24),
+      for (
+        var index = only ?? 0;
+        index < (only == null ? items.length : only! + 1);
+        index++
+      ) ...[
+        if (only == null && index > 0) const Divider(height: 24),
+        if (index == 0 && items[index].memberName.isNotEmpty)
+          const Text('Commande de groupe'),
+        if (memberHeading(items, index) case final heading?)
+          Semantics(
+            header: true,
+            child: Text(
+              heading,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
+            ),
+          ),
         Text(
           items[index].quantity > 0
               ? '${items[index].quantity} × ${items[index].name}'
               : items[index].name,
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
+        if (recipeHeading(items, index) case final heading?)
+          Text(
+            heading,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
+        for (final line in servingLines(items[index]))
+          Text(line, style: const TextStyle(fontWeight: FontWeight.w700)),
         if (items[index].quantity <= 0) const Text('Quantité non renseignée'),
         if (items[index].variantLabel.isNotEmpty)
           Text('Variante : ${items[index].variantLabel}'),
@@ -40,7 +68,7 @@ class PreparationDetails extends StatelessWidget {
           Text('Variante : libellé manquant (${items[index].variantId})'),
         for (final option in items[index].options)
           Text(
-            '${option.groupTitle.isEmpty ? 'Option' : option.groupTitle} : ${option.label.isNotEmpty
+            '${option.heading} : ${option.label.isNotEmpty
                 ? (showPrices ? option.labelWithPrice(formatXof, quantity: items[index].quantity) : option.labelWithCount)
                 : option.optionId.isNotEmpty
                 ? 'Libellé manquant (${option.optionId})'

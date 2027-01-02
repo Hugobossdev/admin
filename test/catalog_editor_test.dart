@@ -193,6 +193,33 @@ void main() {
     },
   );
 
+  testWidgets('category kitchen place is sent only when changed', (
+    tester,
+  ) async {
+    final sent = <Map<String, dynamic>>[];
+    final api = apiFor((req) async {
+      final body = jsonDecode(req.body) as Map<String, dynamic>;
+      sent.add(body);
+      return ok({...body, 'id': c, 'updatedAt': '2026-10-31T10:00:00Z'});
+    });
+    for (final toggle in [false, true]) {
+      await host(
+        tester,
+        () => CatalogEditorDialog(
+          api: api,
+          kind: CatalogEditorKind.category,
+          kitchenId: a,
+          category: category,
+        ),
+      );
+      if (toggle) await press(tester, 'Prend une place en cuisine');
+      await enter(tester, 'Motif obligatoire', 'Réglage des boissons');
+      await press(tester, 'Enregistrer');
+    }
+    expect(sent.first.containsKey('usesKitchenSlot'), false);
+    expect(sent.last['usesKitchenSlot'], false);
+  });
+
   testWidgets(
     'category editor transmits timestamp and recipe editor transmits version without changing its product',
     (tester) async {

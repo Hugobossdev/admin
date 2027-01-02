@@ -77,8 +77,18 @@ const _actionEntities = {
   'refund': 'Remboursement',
   'offer': 'Offre',
   'iam': 'Accès',
+  'subscription': 'Abonnement',
+  'subscription-plan': 'Formule d’abonnement',
+  'meals': 'Repas prévus',
 };
 const _actionVerbs = {
+  'activated': 'activation',
+  'paused': 'pause',
+  'resumed': 'reprise',
+  'request_expired': 'demande expirée',
+  'request_canceled': 'demande annulée',
+  'automation_allowed': 'commande automatique autorisée',
+  'automation_revoked': 'commande automatique retirée',
   'accepted': 'acceptation',
   'adjusted': 'ajustement',
   'applied': 'application',
@@ -124,7 +134,7 @@ const _actionVerbs = {
 
 /// Code d'action serveur (« checkout.quoted ») en libellé lisible ; null si ce n'est pas un code connu.
 String? actionLabel(String code) {
-  final m = RegExp(r'^([a-z]+)\.([a-z_]+)$').firstMatch(code);
+  final m = RegExp(r'^([a-z-]+)\.([a-z_]+)$').firstMatch(code);
   final entity = m == null ? null : _actionEntities[m[1]];
   if (entity == null) return null;
   final verb = _actionVerbs[m![2]] ?? m[2]!.replaceAll('_', ' ');
@@ -207,6 +217,8 @@ String fieldLabel(String key) =>
       '_sum': 'Somme',
       '_avg': 'Moyenne',
       'total': 'Total (XOF)',
+      'coveredAmount': 'Couvert par l’abonnement (XOF)',
+      'automatic': 'Commande automatique',
       'id': 'Référence',
       'orderId': 'Commande',
       'kitchenId': 'Cuisine',

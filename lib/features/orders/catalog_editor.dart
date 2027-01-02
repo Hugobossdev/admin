@@ -84,6 +84,7 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
   // fiche simplement rouverte ne la modifie jamais.
   String? brandId, brandName;
   bool brandTouched = false;
+  bool usesKitchenSlot = true;
   bool busy = false, conflict = false;
   String? previewImage;
   bool uploading = false;
@@ -272,6 +273,10 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
     selectionMode = initial['selectionMode'] as String? ?? 'BASE_ONLY';
     recipeStatus = initial['status'] as String? ?? 'DRAFT';
     categoryId = initial['categoryId'] as String?;
+    usesKitchenSlot =
+        initial['usesKitchenSlot'] as bool? ??
+        widget.category?.usesKitchenSlot ??
+        true;
     brandId = widget.product?.brandId;
     brandName = widget.product?.brandName;
     productId = initial['productId'] as String?;
@@ -340,6 +345,9 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
           'slug': widget.category?.slug ?? slug(value('name')),
           'sortOrder': int.parse(value('sortOrder')),
           'imageUrl': value('imageUrl').isEmpty ? null : value('imageUrl'),
+          // Envoyé seulement s'il change : un serveur ancien ne le connaît pas.
+          if (usesKitchenSlot != (widget.category?.usesKitchenSlot ?? true))
+            'usesKitchenSlot': usesKitchenSlot,
           'reason': reason,
           if (id != null)
             'expectedUpdatedAt': widget.category!.updatedAt!
@@ -718,6 +726,16 @@ class _CatalogEditorDialogState extends State<CatalogEditorDialog>
     ],
     if (widget.kind == CatalogEditorKind.category)
       textInput('sortOrder', 'Ordre', integerMax: 10000),
+    if (widget.kind == CatalogEditorKind.category)
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Prend une place en cuisine'),
+        subtitle: const Text(
+          'À désactiver pour les boissons : elles ne comptent pas dans les plats d’un créneau.',
+        ),
+        value: usesKitchenSlot,
+        onChanged: locked ? null : (v) => setState(() => usesKitchenSlot = v),
+      ),
     if (widget.kind == CatalogEditorKind.category)
       ...photoField('Image · adresse HTTPS'),
     if (widget.kind == CatalogEditorKind.recipe) ...[

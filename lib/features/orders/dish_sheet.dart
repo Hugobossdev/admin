@@ -103,6 +103,79 @@ Future<bool> archiveDish(
   }
 }
 
+/// La cuisine qui proposera aussi le plat, et le motif ; null si abandonné.
+Future<({AdminDashboardKitchen kitchen, String reason})?> _chooseKitchen(
+  BuildContext context,
+  List<AdminDashboardKitchen> kitchens,
+) {
+  final form = GlobalKey<FormState>();
+  AdminDashboardKitchen? kitchen;
+  var reason = '';
+  return showDialog(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      title: const Text('Proposer dans une autre cuisine'),
+      content: SizedBox(
+        width: 460,
+        child: Form(
+          key: form,
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Un brouillon lié est créé dans cette cuisine. Son prix, son stock, sa recette et sa publication restent à compléter là-bas.',
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  isExpanded: true,
+                  decoration: const InputDecoration(labelText: 'Cuisine'),
+                  items: [
+                    for (final k in kitchens)
+                      DropdownMenuItem(
+                        value: k.id,
+                        child: Text(kitchenShortName(k.name)),
+                      ),
+                  ],
+                  onChanged: (id) =>
+                      kitchen = kitchens.firstWhere((k) => k.id == id),
+                  validator: (id) => id == null ? 'Choisis une cuisine' : null,
+                ),
+                const SizedBox(height: 12),
+                TextFormField(
+                  decoration: const InputDecoration(
+                    labelText: 'Motif obligatoire',
+                  ),
+                  maxLength: 500,
+                  onChanged: (value) => reason = value.trim(),
+                  validator: (value) => (value ?? '').trim().length < 3
+                      ? '3 caractères minimum'
+                      : null,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(dialogContext),
+          child: const Text('Annuler'),
+        ),
+        FilledButton(
+          onPressed: () {
+            if (form.currentState!.validate()) {
+              Navigator.pop(dialogContext, (kitchen: kitchen!, reason: reason));
+            }
+          },
+          child: const Text('Créer le brouillon'),
+        ),
+      ],
+    ),
+  );
+}
+
 class DishSheet extends StatefulWidget {
   const DishSheet({
     super.key,
@@ -302,6 +375,39 @@ class _DishSheetState extends State<DishSheet> {
     }
   }
 
+  List<AdminDashboardKitchen> get otherKitchens => api.kitchenScope.kitchens
+      .where((k) => k.id != raw?['kitchenId'])
+      .toList();
+
+  /// Le brouillon n'est pas ouvert : la fiche n'écrit que dans la cuisine affichée.
+  Future<void> offerElsewhere() async {
+    if (!await confirmLeave() || !mounted) return;
+    final choice = await _chooseKitchen(context, otherKitchens);
+    if (choice == null || !mounted) return;
+    setState(() => busy = true);
+    try {
+      await api.offerProductInKitchen(
+        id!,
+        targetKitchenId: choice.kitchen.id,
+        reason: choice.reason,
+      );
+      say(
+        'Brouillon créé dans ${kitchenShortName(choice.kitchen.name)}. Affiche cette cuisine pour le compléter et le publier.',
+      );
+      await reload();
+    } catch (e) {
+      if (mounted) {
+        setState(
+          () => error = e is AdminApiException
+              ? e.message
+              : 'Brouillon non confirmé. Réessayez.',
+        );
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> archive() async {
     if (!await confirmLeave() || !mounted) return;
     if (await archiveDish(context, api, product!) && mounted) {
@@ -397,6 +503,15 @@ class _DishSheetState extends State<DishSheet> {
                 ),
                 if (raw != null) Chip(label: Text(statusLabel)),
                 if (kitchen != null) Text(kitchenShortName(kitchen)),
+                if (raw != null &&
+                    canWrite &&
+                    raw!['status'] != 'ARCHIVED' &&
+                    otherKitchens.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: busy ? null : offerElsewhere,
+                    icon: const Icon(Icons.storefront_outlined),
+                    label: const Text('Proposer dans une autre cuisine'),
+                  ),
               ],
             ),
           ),

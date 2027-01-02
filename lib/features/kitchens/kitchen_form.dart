@@ -29,6 +29,7 @@ class _KitchenFormState extends State<KitchenForm> {
   final name = TextEditingController(),
       address = TextEditingController(),
       capacity = TextEditingController(),
+      slotPortions = TextEditingController(),
       latitude = TextEditingController(),
       longitude = TextEditingController(),
       timezone = TextEditingController(),
@@ -54,6 +55,8 @@ class _KitchenFormState extends State<KitchenForm> {
     name.text = '${d['name'] ?? ''}';
     address.text = '${d['address'] ?? ''}';
     capacity.text = '${d['capacity'] ?? ''}';
+    slotPortions.text =
+        '${(d.containsKey('slotPortions') ? d : widget.kitchen)?['slotPortions'] ?? ''}';
     latitude.text = '${d['latitude'] ?? ''}';
     longitude.text = '${d['longitude'] ?? ''}';
     active = d['active'] == true;
@@ -82,6 +85,7 @@ class _KitchenFormState extends State<KitchenForm> {
       name,
       address,
       capacity,
+      slotPortions,
       latitude,
       longitude,
       timezone,
@@ -132,6 +136,10 @@ class _KitchenFormState extends State<KitchenForm> {
             'name': name.text.trim(),
             'address': address.text.trim(),
             'capacity': int.parse(capacity.text),
+            // Envoyé seulement s'il change : un serveur ancien ne le connaît pas.
+            if (int.tryParse(slotPortions.text) !=
+                widget.kitchen?['slotPortions'])
+              'slotPortions': int.tryParse(slotPortions.text),
             'latitude': latitude.text.trim().isEmpty
                 ? null
                 : double.parse(latitude.text.replaceAll(',', '.')),
@@ -172,6 +180,7 @@ class _KitchenFormState extends State<KitchenForm> {
     String? Function(String?)? validator,
     int max = 120,
     String? hint,
+    String? helper,
   }) => TextFormField(
     controller: controller,
     enabled: !locked,
@@ -179,6 +188,8 @@ class _KitchenFormState extends State<KitchenForm> {
     decoration: InputDecoration(
       labelText: label,
       hintText: hint,
+      helperText: helper,
+      helperMaxLines: 3,
       errorMaxLines: 3,
     ),
     validator: validator,
@@ -210,6 +221,15 @@ class _KitchenFormState extends State<KitchenForm> {
                   capacity,
                   max: 6,
                   validator: (v) => kitchenInteger(v, 1, 100000),
+                ),
+                field(
+                  'Plats par créneau de 30 min (facultatif)',
+                  slotPortions,
+                  max: 5,
+                  helper: 'Vide : la limite de commandes simultanées s’applique seule. Les boissons ne comptent pas.',
+                  validator: (v) => v == null || v.trim().isEmpty
+                      ? null
+                      : kitchenInteger(v, 1, 10000),
                 ),
                 field('Adresse de retrait', address, max: 500),
                 field(

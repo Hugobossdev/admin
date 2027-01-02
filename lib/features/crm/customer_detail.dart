@@ -6,6 +6,7 @@ import '../kitchens/kitchens_panel.dart' show kitchenStateLabel;
 import '../shell/support_conversation.dart';
 import '../shell/operation_records.dart';
 import 'crm_write_form.dart';
+import 'customer_subscriptions.dart';
 
 String crmDate(dynamic raw) {
   final d = DateTime.tryParse('$raw')?.toLocal();
@@ -265,7 +266,9 @@ class _CustomerDetailState extends State<CustomerDetail> {
                       if (d['activity']['activeOrders'] != null)
                         Text('${d['activity']['activeOrders']} en cours'),
                       if (d['activity']['openTickets'] != null)
-                        Text('${d['activity']['openTickets']} ticket(s) ouvert(s)'),
+                        Text(
+                          '${d['activity']['openTickets']} ticket(s) ouvert(s)',
+                        ),
                     ],
                   ),
                 if (d['loyalty'] is Map) ...[
@@ -294,6 +297,7 @@ class _CustomerDetailState extends State<CustomerDetail> {
                     'Ces préférences ne constituent pas une preuve de consentement marketing.',
                   ),
                 ],
+                CustomerSubscriptions(api: widget.api, userId: widget.id),
                 const SizedBox(height: 16),
                 Wrap(
                   spacing: 8,

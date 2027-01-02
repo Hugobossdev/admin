@@ -48,6 +48,15 @@ AdminApiClient _api(Future<http.Response> Function(http.Request) handler) =>
       ], role: 'ADMIN');
 
 void main() {
+  test('a free order has nothing to pay nor to refund', () {
+    expect(paymentMethodLabel('free'), 'Offert');
+    expect(paymentStatusLabel('SUCCEEDED', method: 'free'), 'Rien à payer');
+    expect(
+      paymentStatusLabel('REFUNDED', method: 'free'),
+      'Annulée, rien à rembourser',
+    );
+  });
+
   test('an English server refusal reaches the operator in French', () async {
     Future<String> refusal(String message) async {
       final api = _api(

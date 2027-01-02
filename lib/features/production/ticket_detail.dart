@@ -93,6 +93,7 @@ class KdsTicketDetail extends StatefulWidget {
 
 class _KdsTicketDetailState extends State<KdsTicketDetail> {
   AdminKdsTicket? ticket;
+
   /// Une écriture est en cours ; une relecture ne bloque aucune action.
   bool busy = false;
   bool reading = false;
@@ -317,7 +318,8 @@ class _KdsTicketDetailState extends State<KdsTicketDetail> {
                   const Divider(height: 28),
                   if ((line['index'] as int) < t.orderedItems.length)
                     PreparationDetails(
-                      items: [t.orderedItems[line['index'] as int]],
+                      items: t.orderedItems,
+                      only: line['index'] as int,
                       instructions: '',
                     ),
                   const SizedBox(height: 8),

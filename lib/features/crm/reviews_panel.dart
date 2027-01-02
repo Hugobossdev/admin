@@ -14,6 +14,15 @@ const reviewLabels = {
   'HIDDEN': 'Masqué',
 };
 
+const _targets = {
+  null: 'Tous les avis',
+  'DISH': 'Plats',
+  'ORDER': 'Commandes entières',
+};
+
+/// Motif envoyé quand il n'y a rien à relire.
+const _ratingOnly = 'Note sans commentaire';
+
 class ReviewsPanel extends StatefulWidget {
   const ReviewsPanel({super.key, required this.api});
   final AdminApiClient api;
@@ -24,7 +33,7 @@ class ReviewsPanel extends StatefulWidget {
 class _ReviewsPanelState extends State<ReviewsPanel> {
   List<Map<String, dynamic>> rows = [];
   String status = 'PENDING';
-  String? cursor, error;
+  String? cursor, error, target;
   bool busy = false;
   int generation = 0;
   @override
@@ -69,6 +78,7 @@ class _ReviewsPanelState extends State<ReviewsPanel> {
         queryParameters: {
           'status': status,
           'limit': '20',
+          if (target != null) 'target': target!,
           if (more && cursor != null) 'cursor': cursor!,
           if (widget.api.kitchenScope.selectedId != null)
             'kitchenId': widget.api.kitchenScope.selectedId!,
@@ -95,6 +105,11 @@ class _ReviewsPanelState extends State<ReviewsPanel> {
     final pending = widget.api.pendingCatalogWrite(
       '/admin/reviews/${row['id']}/moderation',
     );
+    if (decision == 'PUBLISHED' &&
+        '${row['comment']}'.isEmpty &&
+        (pending == null || pending.body['reason'] == _ratingOnly)) {
+      return _publishRating(row, resume: pending != null);
+    }
     final status = pending?.body['status'] as String? ?? decision;
     await showDialog<bool>(
       context: context,
@@ -113,6 +128,38 @@ class _ReviewsPanelState extends State<ReviewsPanel> {
       ),
     );
     if (mounted && g == generation) await load();
+  }
+
+  /// Une note seule n'a rien à relire : un geste suffit, le serveur garde le motif.
+  Future<void> _publishRating(
+    Map<String, dynamic> row, {
+    required bool resume,
+  }) async {
+    final g = generation;
+    setState(() {
+      busy = true;
+      error = null;
+    });
+    try {
+      await widget.api.saveRecoverable(
+        'POST',
+        '/admin/reviews/${row['id']}/moderation',
+        {
+          'version': row['version'],
+          'status': 'PUBLISHED',
+          'reason': _ratingOnly,
+        },
+        resume: resume,
+      );
+      if (mounted && g == generation) await load();
+    } catch (e) {
+      if (mounted && g == generation) {
+        setState(() {
+          busy = false;
+          error = kitchenError(e);
+        });
+      }
+    }
   }
 
   Future<void> history(Map<String, dynamic> row) async {
@@ -140,7 +187,7 @@ class _ReviewsPanelState extends State<ReviewsPanel> {
     children: [
       Text('Avis clients', style: Theme.of(context).textTheme.headlineSmall),
       const Text(
-        'Les avis soumis restent privés jusqu’à leur publication. Chaque décision exige un motif et est conservée dans l’historique.',
+        'Les avis soumis restent privés jusqu’à leur publication. Chaque décision exige un motif et est conservée dans l’historique ; une note sans commentaire se publie en un geste.',
       ),
       const SizedBox(height: 16),
       Wrap(
@@ -160,6 +207,24 @@ class _ReviewsPanelState extends State<ReviewsPanel> {
               ),
             )
             .toList(),
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final e in _targets.entries)
+            ChoiceChip(
+              label: Text(e.value),
+              selected: target == e.key,
+              onSelected: busy
+                  ? null
+                  : (_) {
+                      setState(() => target = e.key);
+                      load();
+                    },
+            ),
+        ],
       ),
       if (busy) const LinearProgressIndicator(),
       kitchenErrorText(error),
@@ -183,7 +248,13 @@ class _ReviewsPanelState extends State<ReviewsPanel> {
                   '${row['rating']}/5 · ${reviewLabels[row['status']]}',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
-                SelectableText('${row['comment']}'),
+                Text(
+                  '${row['productName'] ?? 'Commande entière'}',
+                  style: Theme.of(context).textTheme.titleSmall,
+                ),
+                '${row['comment']}'.isEmpty
+                    ? const Text('Sans commentaire')
+                    : SelectableText('${row['comment']}'),
                 Text('Commande ${shortenIds('${row['orderId']}')}'),
                 const SizedBox(height: 8),
                 Wrap(
@@ -197,17 +268,23 @@ class _ReviewsPanelState extends State<ReviewsPanel> {
                     if (widget.api.allows('support.write')) ...[
                       if (['PENDING', 'HIDDEN'].contains(row['status']))
                         FilledButton(
-                          onPressed: () => moderate(row, 'PUBLISHED'),
+                          onPressed: busy
+                              ? null
+                              : () => moderate(row, 'PUBLISHED'),
                           child: const Text('Publier'),
                         ),
                       if (row['status'] == 'PENDING')
                         OutlinedButton(
-                          onPressed: () => moderate(row, 'REJECTED'),
+                          onPressed: busy
+                              ? null
+                              : () => moderate(row, 'REJECTED'),
                           child: const Text('Refuser'),
                         ),
                       if (row['status'] == 'PUBLISHED')
                         OutlinedButton(
-                          onPressed: () => moderate(row, 'HIDDEN'),
+                          onPressed: busy
+                              ? null
+                              : () => moderate(row, 'HIDDEN'),
                           child: const Text('Masquer'),
                         ),
                     ],

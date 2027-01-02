@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../shell/operation_records.dart';
 import '../configuration_validation.dart';
+import 'composition_fields.dart';
 import 'config_fields.dart';
 
 /// Collapsible card of one modifier group, with its rules in plain words.
@@ -51,6 +52,7 @@ class GroupCard extends StatelessWidget {
             if (max > 1) Text('jusqu’à $max'),
             Text('étape ${g['step'] ?? 1}'),
             if (when.isNotEmpty) const Text('conditionnel'),
+            if (groupRoles[g['role']] case final role?) Text(role),
           ],
         ),
         children: [
@@ -103,6 +105,8 @@ class GroupCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           condition(context),
+          const SizedBox(height: 12),
+          GroupRoleField(group: g, editing: editing, onChange: onChange),
           const SizedBox(height: 12),
           Text('Options', style: theme.textTheme.titleSmall),
           for (final o in options)
@@ -369,9 +373,26 @@ class _OptionRow extends StatelessWidget {
                 Text(
                   'Incompatibilités conservées : ${displayValue(o['incompatibleWith'])}',
                 ),
-              if (card.writable) _IncompatibilityPicker(card: card, option: o),
+              if (card.writable)
+                OptionPicker(
+                  label: 'Choix incompatibles : rechercher une option',
+                  field: 'incompatibleWith',
+                  option: o,
+                  groups: card.groups,
+                  editing: editing,
+                  onChange: onChange,
+                ),
             ],
           ),
+          if (card.group['role'] != null)
+            CompositionFields(
+              group: card.group,
+              groups: card.groups,
+              option: o,
+              writable: card.writable,
+              editing: editing,
+              onChange: onChange,
+            ),
         ],
       ),
     );
@@ -390,63 +411,4 @@ class _OptionRow extends StatelessWidget {
           : null,
     ),
   );
-}
-
-/// Incompatibilities of one option: search instead of listing every option.
-class _IncompatibilityPicker extends StatefulWidget {
-  const _IncompatibilityPicker({required this.card, required this.option});
-  final GroupCard card;
-  final Map option;
-  @override
-  State<_IncompatibilityPicker> createState() => _IncompatibilityPickerState();
-}
-
-class _IncompatibilityPickerState extends State<_IncompatibilityPicker> {
-  String query = '';
-
-  @override
-  Widget build(BuildContext context) {
-    final o = widget.option, card = widget.card;
-    final list = o['incompatibleWith'] as List;
-    final search = query.trim().toLowerCase();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const SizedBox(height: 6),
-        TextField(
-          decoration: const InputDecoration(
-            labelText: 'Choix incompatibles : rechercher une option',
-            prefixIcon: Icon(Icons.search),
-          ),
-          onChanged: (v) => setState(() => query = v),
-        ),
-        const SizedBox(height: 6),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final group in card.groups)
-              for (final other in group['options'] as List)
-                if (other['id'] != o['id'] &&
-                    (list.contains(other['id']) ||
-                        search.isNotEmpty &&
-                            '${group['title']} ${other['label']}'
-                                .toLowerCase()
-                                .contains(search)))
-                  FilterChip(
-                    label: Text('${group['title']} · ${other['label']}'),
-                    selected: list.contains(other['id']),
-                    onSelected: card.editing
-                        ? (v) => card.onChange(
-                            () => v
-                                ? list.add(other['id'])
-                                : list.remove(other['id']),
-                          )
-                        : null,
-                  ),
-          ],
-        ),
-      ],
-    );
-  }
 }

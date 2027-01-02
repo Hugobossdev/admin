@@ -1,5 +1,75 @@
 > Référence actuelle — 17 octobre 2026 : Admin officiel Flutter Web/Dart dans admin/, Core API NestJS commun. admin-web/ est retiré ; les mentions antérieures de prototype Flutter et de cible Next.js sont historiques et remplacées par ADR 0002. Voir docs/testing/ADMIN_FLUTTER_CONNECTION_2026-10-17.md pour le raccordement actuel.
 
+# Compose ton plat — 2027-01-02
+
+- Date : 2027-01-02.
+- Périmètre : ADMIN, branche locale `feat/compose-ton-plat`. Poussé, demande de fusion ouverte, en ligne depuis le 2 janvier 2027 (commit `ea03a6a`), non fusionné dans `main`.
+- Objectif du lot : régler une formule, la contrôler avant publication, et la lire sans erreur en cuisine.
+- Fonctionnalités réellement terminées : rôle des groupes, portions, mélanges, associations et place dans l'assiette ; aperçu serveur avec corrections à faire, ruptures passagères, besoins, coût et marge ou « Coût incomplet » ; ticket avec portions par assiette, retraits en évidence et sauces à part.
+- Fichiers modifiés : `composition_fields.dart`, `composition_report.dart` (nouveaux), éditeur de configuration, `order_snapshot.dart`, `preparation_details.dart`, `kitchen_ticket.dart`, contrats synchronisés, tests.
+- API / tables / événements modifiés : utilise l'aperçu étendu du Core API ; un serveur plus ancien garde l'ancien aperçu.
+- Tests effectués et résultats : `flutter test` 548 réussis, 2 ignorés ; analyse sans erreur dans le code du lot (`test_live/dispatch_api_test.dart` demande le dépôt Dely à côté, absent ici).
+- Tests non effectués : navigateur, tablette réelle, serveur réel, impression du ticket.
+- Décisions prises : mêmes droits qu'avant pour le catalogue ; coûts réservés à `inventory.read`.
+- Incohérences / risques connus : une sauce placée à la main reste sur l'assiette ; sans placement, elle est à côté.
+- Prochaine tâche recommandée : créer une formule de test sur une cuisine pilote.
+
+# Planning de repas, abonnements et commandes automatiques — 2027-01-02
+
+- Date : 2027-01-02.
+- Périmètre : ADMIN, branche locale `feat/lot4-planning-abonnements-recurrentes`. Rien n'est poussé ni publié.
+- Objectif du lot : créer les formules d'abonnement et suivre ce que les clients ont payé.
+- Fonctionnalités réellement terminées : écran « Formules » (créer, publier, retirer) ; abonnement, compteurs de repas et remboursement d'une période dans la fiche client ; « Couvert par l'abonnement » et « Commande automatique » sur la commande ; rendre ou garder les repas à l'annulation ; abonnements encaissés à part dans le rapport.
+- Fichiers modifiés : `lib/features/crm/customer_subscriptions.dart` (nouveau), écrans de gestion de `lib/features/shell/`, fiche de commande, annulation, rapport, contrats synchronisés, tests.
+- API / tables / événements modifiés : utilise `/admin/subscription-plans`, `/admin/subscriptions` et `includedMeals` du Core API.
+- Tests effectués et résultats : `flutter test` 537 réussis, 2 ignorés ; analyse sans erreur ni avertissement.
+- Tests non effectués : navigateur, API en ligne.
+- Décisions prises : mêmes droits que les coupons pour les formules, `finance.refund` pour rembourser. Aucune formule d'avance.
+- Incohérences / risques connus : à publier après le backend. « Rembourser » s'affiche même quand le serveur refusera, avec la raison.
+- Prochaine tâche recommandée : ouvrir la PR après la fusion des lots 1 à 3, puis créer les vraies formules.
+
+# Commandes de groupe et panier partagé — 2027-01-01
+
+- Date : 2027-01-01.
+- Périmètre : ADMIN, branche locale `feat/lot3-commandes-de-groupe`. Rien n'est poussé ni publié.
+- Objectif du lot : emballer une commande de groupe par personne.
+- Fonctionnalités réellement terminées : « Commande de groupe » et « Pour Awa » sur la fiche de commande, l'écran cuisine, la fiche du ticket et le ticket imprimé.
+- Fichiers modifiés : `order_snapshot.dart`, `preparation_details.dart`, `kitchen_ticket.dart`, `ticket_detail.dart`, contrats synchronisés, tests.
+- API / tables / événements modifiés : utilise `memberName` des lignes de commande du Core API.
+- Tests effectués et résultats : `flutter test` 526 réussis, 2 ignorés ; analyse sans erreur ni avertissement.
+- Tests non effectués : navigateur, tablette, impression papier, API en ligne.
+- Décisions prises : l'ordre des plats est celui du serveur, qui les range par personne.
+- Incohérences / risques connus : à publier après le backend.
+- Prochaine tâche recommandée : ouvrir la PR après la fusion des lots 1 et 2.
+
+# Notes par plat, compositions sauvegardées et coupons en % — 2026-12-31
+
+- Date : 2026-12-31.
+- Périmètre : ADMIN, branche locale `feat/lot2-notes-compositions-coupons`. Rien n'est poussé ni publié.
+- Objectif du lot : valider les notes par plat et créer des coupons en pourcentage.
+- Fonctionnalités réellement terminées : file des avis avec filtre « Plats » ou « Commandes entières », nom du plat, « Sans commentaire » ; publication d'une note sans commentaire en un geste ; pourcentage et plafond dans le formulaire de coupon ; libellés d'une commande à 0 F.
+- Fichiers modifiés : `lib/features/crm/reviews_panel.dart`, formulaire de coupon, libellés de commande, contrats synchronisés, tests.
+- API / tables / événements modifiés : utilise `target`, `productName`, `discountPercent`, `maxDiscount` et `free` du Core API.
+- Tests effectués et résultats : `flutter test` 522 réussis, 2 ignorés ; analyse sans erreur ni avertissement.
+- Tests non effectués : navigateur, API en ligne.
+- Décisions prises : le motif « Note sans commentaire » est enregistré automatiquement ; refuser, masquer ou publier un commentaire garde un motif saisi.
+- Incohérences / risques connus : à publier après le backend.
+- Prochaine tâche recommandée : ouvrir la PR après la fusion du lot 1.
+
+# Créneaux selon la capacité et choix de la cuisine — 2026-12-29
+
+- Date : 2026-12-29.
+- Périmètre : ADMIN, branche locale `feat/lot1-creneaux-cuisine`.
+- Objectif du lot : régler la capacité des créneaux et lier un plat à une autre cuisine.
+- Fonctionnalités réellement terminées : champ « Plats par créneau de 30 min » dans la cuisine ; réglage par catégorie pour ne pas compter dans la capacité ; bouton « Proposer dans une autre cuisine » sur un plat, qui crée un brouillon lié.
+- Fichiers modifiés : formulaires de cuisine et de catégorie, `dish_sheet.dart`, `admin_api.dart`, contrats synchronisés, tests.
+- API / tables / événements modifiés : utilise `slotPortions`, `usesKitchenSlot` et `offer-in-kitchen` du Core API.
+- Tests effectués et résultats : `flutter test` 512 réussis, 2 ignorés ; analyse sans erreur ni avertissement.
+- Tests non effectués : navigateur, API en ligne.
+- Décisions prises : les nouveaux champs ne partent que s'ils changent ; le brouillon lié se complète en affichant l'autre cuisine.
+- Incohérences / risques connus : à publier après le backend.
+- Prochaine tâche recommandée : régler les cuisines pilotes, lier leurs plats communs et vérifier leurs allergènes.
+
 # Cuisine, périodes, cuisines et libellés — 2026-12-28
 
 - Date : 2026-12-28.

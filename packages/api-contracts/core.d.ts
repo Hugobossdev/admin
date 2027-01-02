@@ -69,6 +69,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/business": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Coordonnées publiques de l’établissement */
+        get: operations["CatalogController_businessContact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/catalog/products": {
         parameters: {
             query?: never;
@@ -471,6 +488,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Composer jusqu’à trois assiettes dans un budget. Ne réserve rien et ne modifie aucun panier. */
+        post: operations["BudgetController_suggest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cake-quotes": {
         parameters: {
             query?: never;
@@ -625,6 +659,23 @@ export interface paths {
         get: operations["CommerceController_cart"];
         put: operations["CommerceController_saveCart"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/checkout/availability": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plages de livraison que la cuisine peut tenir pour ce panier. Ne réserve rien. */
+        post: operations["CommerceController_availability"];
         delete?: never;
         options?: never;
         head?: never;
@@ -997,6 +1048,38 @@ export interface paths {
         get: operations["ExpressAdminController_templates"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/notification-templates/{event}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExpressAdminController_saveTemplate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/express/notification-templates/{event}/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ExpressAdminController_resetTemplate"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1579,6 +1662,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/dashboard/demand-forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_demandForecast"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/dashboard": {
         parameters: {
             query?: never;
@@ -1651,6 +1750,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["AdminController_order"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/orders/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_orderMessages"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1733,6 +1848,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AdminController_refund"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/kds/busy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_kitchenBusy"];
+        put?: never;
+        post: operations["AdminController_setKitchenBusy"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1995,6 +2126,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/catalog/products/{id}/offer-in-kitchen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminController_offerInKitchen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/catalog/products/{id}/options/{optionId}/availability": {
         parameters: {
             query?: never;
@@ -2102,6 +2249,38 @@ export interface paths {
         put?: never;
         post: operations["AdminController_reorderCategories"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_brands"];
+        put?: never;
+        post: operations["AdminController_createBrand"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/catalog/brands/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["AdminController_updateBrand"];
+        post?: never;
+        delete: operations["AdminController_deleteBrand"];
         options?: never;
         head?: never;
         patch?: never;
@@ -2453,6 +2632,22 @@ export interface paths {
         get: operations["AdminController_staff"];
         put?: never;
         post: operations["AdminController_createStaff"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/staff/{id}/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminController_staffPermissions"];
+        put?: never;
+        post: operations["AdminController_setStaffPermissions"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3707,6 +3902,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/compositions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CompositionsController_list"];
+        put?: never;
+        post: operations["CompositionsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/compositions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CompositionsController_open"];
+        put: operations["CompositionsController_update"];
+        post?: never;
+        delete: operations["CompositionsController_remove"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/reviews": {
         parameters: {
             query?: never;
@@ -3749,6 +3976,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["ReviewsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orders/{id}/items/{lineId}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ReviewsController_createForDish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4251,182 +4494,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/group-orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EngagementController_groups"];
-        put?: never;
-        post: operations["EngagementController_createGroup"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/group-orders/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EngagementController_group"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/group-orders/join": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EngagementController_joinGroup"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/group-orders/{id}/close": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EngagementController_closeGroup"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/schedules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EngagementController_schedules"];
-        put?: never;
-        post: operations["EngagementController_createSchedule"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/schedules/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EngagementController_schedule"];
-        put?: never;
-        post?: never;
-        delete: operations["EngagementController_deleteSchedule"];
-        options?: never;
-        head?: never;
-        patch: operations["EngagementController_updateSchedule"];
-        trace?: never;
-    };
-    "/api/v1/schedules/{id}/enabled": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch: operations["EngagementController_enabled"];
-        trace?: never;
-    };
-    "/api/v1/subscriptions/plans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EngagementController_plans"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/subscriptions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["EngagementController_subscriptions"];
-        put?: never;
-        post: operations["EngagementController_createSubscription"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/subscriptions/{id}/pause": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EngagementController_pause"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/subscriptions/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["EngagementController_cancel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/assistant/recommendations": {
         parameters: {
             query?: never;
@@ -4453,6 +4520,582 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["EngagementController_interpret"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GroupsController_list"];
+        put?: never;
+        post: operations["GroupsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GroupsController_detail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["GroupsController_update"];
+        trace?: never;
+    };
+    "/api/v1/group-orders/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GroupsController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GroupsController_join"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/code": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GroupsController_replaceCode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["GroupsController_updateMe"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GroupsController_leave"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["GroupsController_removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GroupsController_addLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/lines/{lineId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["GroupsController_updateLine"];
+        post?: never;
+        delete: operations["GroupsController_deleteLine"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GroupsController_lock"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GroupsController_reopen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GroupsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/group-orders/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["GroupsController_close"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/week": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MealsController_week"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/times": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MealsController_times"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/copy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MealsController_copy"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MealsController_list"];
+        put?: never;
+        post: operations["MealsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MealsController_detail"];
+        put?: never;
+        post?: never;
+        delete: operations["MealsController_remove"];
+        options?: never;
+        head?: never;
+        patch: operations["MealsController_update"];
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/enabled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["MealsController_enabled"];
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/weeks/{monday}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["MealsController_setWeek"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/automation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["MealsController_automation"];
+        put?: never;
+        post: operations["MealsController_allow"];
+        delete: operations["MealsController_revoke"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedules/{id}/weeks/{monday}/quote": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["MealsController_quote"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SubscriptionsController_published"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SubscriptionsController_list"];
+        put?: never;
+        post: operations["SubscriptionsController_subscribe"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/{id}/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SubscriptionsController_renew"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SubscriptionsController_pay"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/{id}/payment/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SubscriptionsController_refreshPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SubscriptionsController_pause"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SubscriptionsController_resume"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/subscriptions/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["SubscriptionsController_cancel"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/subscription-plans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminSubscriptionsController_list"];
+        put?: never;
+        post: operations["AdminSubscriptionsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/subscription-plans/choices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminSubscriptionsController_choices"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/subscription-plans/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["AdminSubscriptionsController_update"];
+        trace?: never;
+    };
+    "/api/v1/admin/subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["AdminSubscriptionsController_subscriptionsOf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/subscriptions/{periodId}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdminSubscriptionsController_refund"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4878,12 +5521,22 @@ export interface components {
             name: string;
             slug: string;
         };
+        ProductRatingContract: {
+            /** @description Notes publiées seulement, une décimale. */
+            average: number;
+            count: number;
+        };
         PublicProductContract: {
             /** Format: date-time */
             updatedAt: string;
             /** Format: uuid */
             id: string;
             kitchenId: string | null;
+            /**
+             * Format: uuid
+             * @description Identifiant commun au même plat dans plusieurs cuisines.
+             */
+            offerId: string | null;
             name: string;
             slug: string;
             imageUrl: string | null;
@@ -4918,6 +5571,7 @@ export interface components {
             brand: components["schemas"]["PublicCategoryContract"] | null;
             /** Format: date-time */
             createdAt: string;
+            rating?: components["schemas"]["ProductRatingContract"] | null;
         };
         PublicProductsEnvelope: {
             data: components["schemas"]["PublicProductContract"][];
@@ -5060,6 +5714,135 @@ export interface components {
             password: string;
             totp: string;
         };
+        CustomerPreferencesContract: {
+            /** @enum {string|null} */
+            spiceLevel?: "Sans piment" | "Doux" | "Normal" | "Épicé" | null;
+            /** @description Consignes choisies ; aucune option ni consommation matière implicite. */
+            tags: string[];
+            instructions: string;
+        };
+        CartLineInputContract: {
+            id?: string;
+            /** Format: uuid */
+            productId: string;
+            /** Format: uuid */
+            variantId?: string | null;
+            quantity: number;
+            modifiers?: {
+                groupId: string;
+                optionId: string;
+                /** @default 1 */
+                quantity: number;
+            }[];
+            /** @description Identifiants des ingrédients retirés ; défaut []. */
+            removals?: string[];
+            note?: string | null;
+            /** @description Absent pour les anciennes lignes ; le serveur produit une note canonique si présent. */
+            preferences?: components["schemas"]["CustomerPreferencesContract"];
+            cake?: {
+                [key: string]: unknown;
+            };
+        };
+        BudgetDto: {
+            /** @description Plafond en FCFA pour toute la demande. */
+            budget: number;
+            plates: number;
+            /** @description Vrai : les frais de la zone entrent dans le budget ; `zoneId` est alors requis. */
+            deliveryIncluded: boolean;
+            /** Format: uuid */
+            zoneId?: string;
+            /**
+             * Format: uuid
+             * @description Requis sans zone.
+             */
+            kitchenId?: string;
+            /**
+             * Format: uuid
+             * @description Limiter à une formule.
+             */
+            productId?: string;
+            /** @description Choix à garder. */
+            lockedOptionIds?: string[];
+            excludedOptionIds?: string[];
+            /** @description Écarte les choix qui déclarent ces allergènes ; ne garantit pas l’absence de traces. */
+            excludedAllergens?: string[];
+            preferredOptionIds?: string[];
+            /** @description Panier en cours : sa livraison n’est pas comptée deux fois. */
+            cart?: components["schemas"]["CartLineInputContract"][];
+        };
+        BudgetCartContract: {
+            subtotal: number;
+            total: number;
+        };
+        ServingDto: {
+            /** @example Attiéké */
+            label: string;
+            quantity: number;
+            /** @example g */
+            unit: string;
+        };
+        PricedModifierContract: {
+            groupId: string;
+            groupTitle: string;
+            optionId: string;
+            optionLabel: string;
+            priceDelta: number;
+            quantity: number;
+            lineDelta: number;
+            /**
+             * @description Absent des commandes antérieures aux formules.
+             * @enum {string}
+             */
+            role?: "base" | "portion" | "protein" | "side" | "sauce" | "extra" | "spice";
+            /** @description Quantités servies dans UNE assiette, figées avec la ligne. */
+            servings?: components["schemas"]["ServingDto"][];
+            /** @description Taille appliquée à la base, en %. */
+            portionPercent?: number;
+        };
+        BudgetSuggestionContract: {
+            /** Format: uuid */
+            productId: string;
+            productName: string;
+            /** Format: uuid */
+            variantId: string | null;
+            modifiers: components["schemas"]["PricedModifierContract"][];
+            servings: components["schemas"]["ServingDto"][];
+            details: string;
+            allergens: string[];
+            unitPrice: number;
+            quantity: number;
+            subtotal: number;
+            /** @description Ce que la demande ajoute à payer, livraison comprise si elle n’est pas déjà due. */
+            total: number;
+            /** @description Négatif : montant du dépassement. */
+            remaining: number;
+            cartTotal: number | null;
+            /** @description Association conseillée par la cuisine. */
+            recommended: boolean;
+        };
+        BudgetContract: {
+            budget: number;
+            plates: number;
+            deliveryIncluded: boolean;
+            /** @description Null sans zone : rien n’est promis. */
+            deliveryFee: number | null;
+            /** Format: uuid */
+            kitchenId: string;
+            cart: components["schemas"]["BudgetCartContract"] | null;
+            suggestions: components["schemas"]["BudgetSuggestionContract"][];
+            /** @description Sans proposition dans le budget : la moins chère trouvée. */
+            cheapest: components["schemas"]["BudgetSuggestionContract"] | null;
+            /** @description Faux : recherche partielle, une absence de résultat ne prouve rien. */
+            complete: boolean;
+            /**
+             * @description Aucun code promo ni bon n’est supposé.
+             * @enum {boolean}
+             */
+            couponsApplied: false;
+        };
+        BudgetEnvelope: {
+            data: components["schemas"]["BudgetContract"];
+        };
         Object: Record<string, never>;
         CakeQuoteContract: {
             /** Format: uuid */
@@ -5174,35 +5957,6 @@ export interface components {
             /** @description Description précise de la réalisation acceptée par la cuisine */
             description: string;
         };
-        CustomerPreferencesContract: {
-            /** @enum {string|null} */
-            spiceLevel?: "Sans piment" | "Doux" | "Normal" | "Épicé" | null;
-            /** @description Consignes choisies ; aucune option ni consommation matière implicite. */
-            tags: string[];
-            instructions: string;
-        };
-        CartLineInputContract: {
-            id?: string;
-            /** Format: uuid */
-            productId: string;
-            /** Format: uuid */
-            variantId?: string | null;
-            quantity: number;
-            modifiers?: {
-                groupId: string;
-                optionId: string;
-                /** @default 1 */
-                quantity: number;
-            }[];
-            /** @description Identifiants des ingrédients retirés ; défaut []. */
-            removals?: string[];
-            note?: string | null;
-            /** @description Absent pour les anciennes lignes ; le serveur produit une note canonique si présent. */
-            preferences?: components["schemas"]["CustomerPreferencesContract"];
-            cake?: {
-                [key: string]: unknown;
-            };
-        };
         ProvenanceContract: {
             stockStatus: string | null;
             priceStatus: string | null;
@@ -5216,15 +5970,7 @@ export interface components {
             /** Format: uuid */
             variantId?: string | null;
             quantity: number;
-            modifiers: {
-                groupId: string;
-                groupTitle: string;
-                optionId: string;
-                optionLabel: string;
-                priceDelta: number;
-                quantity: number;
-                lineDelta: number;
-            }[];
+            modifiers: components["schemas"]["PricedModifierContract"][];
             /** @description Identifiants des ingrédients retirés ; défaut []. */
             removals: {
                 id: string;
@@ -5263,13 +6009,142 @@ export interface components {
             expectedUpdatedAt?: string | null;
             items: components["schemas"]["CartLineInputContract"][];
         };
+        CheckoutAvailabilityInputContract: {
+            /** Format: uuid */
+            addressId: string;
+            /** @description Panier enregistré si absent. */
+            items?: components["schemas"]["CartLineInputContract"][];
+            /**
+             * Format: date
+             * @description Jour dans le fuseau de la cuisine ; premier jour possible si absent.
+             */
+            date?: string;
+            /**
+             * Format: date-time
+             * @description Horaire souhaité, pour chercher une autre cuisine s’il est refusé ; absent = dès que possible.
+             */
+            requestedTime?: string;
+            /** @description Appliqué aux totaux de l’autre cuisine. */
+            couponCode?: string;
+        };
+        AvailabilityBlockedContract: {
+            code: string;
+            message: string;
+        };
+        AvailabilityAsapContract: {
+            available: boolean;
+            /** Format: date-time */
+            estimatedAt: string | null;
+            /**
+             * @description Heure de la cuisine, prête à afficher.
+             * @example 12:50
+             */
+            estimatedTime: string | null;
+            /** @enum {string|null} */
+            reason: "KITCHEN_CLOSED" | "SLOT_FULL" | "KITCHEN_FULL" | "SCHEDULE_REQUIRED" | null;
+        };
+        AvailabilitySlotContract: {
+            id: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            /**
+             * @description Heure de la cuisine, prête à afficher.
+             * @example 13:00
+             */
+            startTime: string;
+            /** @example 13:30 */
+            endTime: string;
+            /** @enum {string} */
+            state: "available" | "full";
+        };
+        AlternativeLineContract: {
+            /** @description Identifiant de la ligne du panier. */
+            id: string;
+            name: string;
+            quantity: number;
+            lineTotal: number;
+            /** @description Allergènes du plat de cette cuisine. */
+            allergens: string[];
+        };
+        AlternativeCurrentContract: {
+            subtotal: number;
+            deliveryFee: number;
+            total: number;
+        };
+        KitchenAlternativeContract: {
+            /** Format: uuid */
+            kitchenId: string;
+            kitchenName: string;
+            items: components["schemas"]["AlternativeLineContract"][];
+            subtotal: number;
+            deliveryFee: number;
+            discount: number;
+            total: number;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            estimatedAt: string;
+            /** Format: date */
+            date: string;
+            /** @description Heure de la cuisine ; null pour « dès que possible ». */
+            startTime: string | null;
+            /** @description Heure de la cuisine ; null pour « dès que possible ». */
+            endTime: string | null;
+            /** @example 12:50 */
+            estimatedTime: string;
+            /** @description Même panier dans la cuisine de l’adresse, pour montrer l’écart ; null s’il n’y est plus calculable. */
+            current: components["schemas"]["AlternativeCurrentContract"] | null;
+        };
+        CheckoutAvailabilityContract: {
+            /** Format: date-time */
+            serverNow: string;
+            /**
+             * Format: date
+             * @description Aujourd’hui dans le fuseau de la cuisine.
+             */
+            today: string;
+            /** @description Fuseau de la cuisine : les heures s’affichent dans ce fuseau. */
+            timezone: string;
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            minDate: string;
+            /** Format: date */
+            maxDate: string;
+            /** @description Le trajet est le délai fixe de la zone, pas une capacité de livreurs mesurée. */
+            travelEstimated: boolean;
+            /** Format: uuid */
+            kitchenId: string;
+            /** @description La cuisine ne peut pas servir ce panier, quel que soit le jour. */
+            blocked: components["schemas"]["AvailabilityBlockedContract"] | null;
+            asap: components["schemas"]["AvailabilityAsapContract"];
+            slots: components["schemas"]["AvailabilitySlotContract"][];
+            /**
+             * Format: date
+             * @description Prochain jour libre dans la semaine, seulement si le jour demandé n’a plus de place.
+             */
+            nextDate: string | null;
+            /** @description Meilleure autre cuisine, seulement si celle de l’adresse ne peut pas servir le choix. À accepter en demandant un devis avec son `kitchenId`. */
+            alternative: components["schemas"]["KitchenAlternativeContract"] | null;
+        };
+        CheckoutAvailabilityEnvelope: {
+            data: components["schemas"]["CheckoutAvailabilityContract"];
+        };
         CheckoutQuoteInputContract: {
             /** Format: uuid */
             addressId: string;
             items: components["schemas"]["CartLineInputContract"][];
             /** Format: date-time */
             requestedTime?: string;
+            /** @description Vrai quand requestedTime est le début d’une plage de 30 minutes (:00 ou :30) ; absent pour une heure libre. */
+            slot?: boolean;
             couponCode?: string;
+            /** @description Repas de l’abonnement à employer ; absent : aucun ; max : le plus possible, ou refus ; auto : le plus possible, sans refus. Non cumulable avec un coupon. */
+            includedMeals?: number | ("max" | "auto");
         };
         TrackingProgressStepContract: {
             step: string;
@@ -5369,6 +6244,11 @@ export interface components {
             environment?: "test" | "live";
             /** @description Paiement à la livraison (espèces) autorisé par la configuration serveur. */
             cashOnDelivery?: boolean;
+            /**
+             * @description Total minimal (XOF) payable en ligne ; absent : aucun minimum. Ne concerne pas les espèces.
+             * @example 200
+             */
+            minimumAmount?: number;
             /** @description Canaux réellement servis, dans l’ordre d’affichage. Liste SASPAY_CHANNELS (carte désactivée par défaut). */
             channels?: components["schemas"]["PaymentChannelDto"][];
         };
@@ -5399,6 +6279,10 @@ export interface components {
         CreateIncidentDto: Record<string, never>;
         IncidentTransitionDto: Record<string, never>;
         ReturnReceivedDto: Record<string, never>;
+        TemplateTextDto: {
+            title: string;
+            body: string;
+        };
         RetryReasonDto: {
             reason: string;
         };
@@ -5538,7 +6422,7 @@ export interface components {
             /** Format: date-time */
             to?: string;
             /** @enum {string} */
-            range?: "today" | "7d" | "30d" | "90d";
+            range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
             /** @enum {string} */
             dataset: "summary" | "orders" | "ledger";
             /** @enum {string} */
@@ -5576,6 +6460,8 @@ export interface components {
             address: string;
             active: boolean;
             capacity: number;
+            /** @description Plats par créneau de 30 minutes. */
+            slotPortions: number | null;
             version: number;
             latitude: number | null;
             longitude: number | null;
@@ -5606,6 +6492,8 @@ export interface components {
             name: string;
             address: string;
             capacity: number;
+            /** @description Plats par créneau de 30 minutes. null : seule la limite de commandes simultanées s'applique. Absent : valeur conservée. */
+            slotPortions?: number | null;
             latitude: number | null;
             longitude: number | null;
             schedules: components["schemas"]["KitchenSlotDto"][];
@@ -5615,6 +6503,8 @@ export interface components {
             name: string;
             address: string;
             capacity: number;
+            /** @description Plats par créneau de 30 minutes. null : seule la limite de commandes simultanées s'applique. Absent : valeur conservée. */
+            slotPortions?: number | null;
             latitude: number | null;
             longitude: number | null;
             schedules: components["schemas"]["KitchenSlotDto"][];
@@ -5772,6 +6662,14 @@ export interface components {
         OrderHistoryEnvelope: {
             data: components["schemas"]["OrderHistoryPage"];
         };
+        OrderMealsContract: {
+            quantity: number;
+            returned: number;
+            /** @description L’annulation peut garder les repas : la préparation a commencé. */
+            canKeep: boolean;
+            /** @description Faux : client injoignable à la livraison. */
+            returnByDefault: boolean;
+        };
         OrderDetailContract: {
             /** Format: uuid */
             id: string;
@@ -5791,6 +6689,11 @@ export interface components {
             version: number;
             subtotal: number;
             discount: number;
+            /** @description Part des plats couverte par l’abonnement. */
+            coveredAmount: number;
+            /** @description Passée par le planning, sans geste du client. */
+            automatic: boolean;
+            includedMeals: components["schemas"]["OrderMealsContract"] | null;
             deliveryFee: number;
             serviceFee: number;
             /** @description Montant encore remboursable calculé sur toutes les lignes, y compris au-delà des aperçus de 100. */
@@ -5830,6 +6733,8 @@ export interface components {
             reason?: string;
             /** @description Montant à rembourser (XOF). Par défaut : totalité du solde payé. Requiert finance.refund. */
             refundAmount?: number;
+            /** @description Rendre les repas inclus. Par défaut : oui, sauf client injoignable après préparation. Faux exige un motif. */
+            returnMeals?: boolean;
         };
         AcceptOrderDto: {
             expectedVersion?: number;
@@ -5843,6 +6748,15 @@ export interface components {
         RefundDto: {
             reason: string;
         };
+        KitchenBusyDto: {
+            /** Format: uuid */
+            kitchenId?: string;
+            /**
+             * @description Minutes ajoutées au délai annoncé ; 0 arrête le mode.
+             * @enum {number}
+             */
+            minutes: 0 | 10 | 15 | 20 | 30;
+        };
         KdsOrderContract: {
             /** @enum {string} */
             productionStatus: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
@@ -5851,6 +6765,11 @@ export interface components {
                 [key: string]: unknown;
             }[];
             instructions: string | null;
+            /**
+             * Format: date-time
+             * @description Heure de livraison demandée ; absente ou null : commande immédiate.
+             */
+            requestedAt?: string | null;
             /**
              * @description Environnement SasPay du paiement ; test = aucun débit réel.
              * @enum {string}
@@ -5895,9 +6814,14 @@ export interface components {
             estimatedReadyAt: string | null;
             /**
              * Format: date-time
-             * @description Heure « prête » retenue : estimatedReadyAt, sinon début du ticket + plus long temps de préparation des plats.
+             * @description Heure « prête » retenue : estimatedReadyAt, sinon début du ticket + plus long temps de préparation ; commande programmée : heure demandée moins le délai de livraison figé.
              */
             expectedReadyAt: string | null;
+            /**
+             * Format: date-time
+             * @description Début prévu de la préparation ; commande programmée : heure demandée moins livraison et préparation.
+             */
+            startsAt: string | null;
             /** @description Vrai quand expectedReadyAt est l’estimation par défaut (aucune heure saisie par la cuisine). */
             readyAtEstimated: boolean;
             /** Format: date-time */
@@ -5995,6 +6919,8 @@ export interface components {
             slug: string;
             sortOrder: number;
             imageUrl: string | null;
+            /** @description Faux : ne prend pas de place dans un créneau de cuisine. */
+            usesKitchenSlot: boolean;
             /** @description Tous statuts confondus, archivés compris. */
             productCount: number;
             updatedAt: string;
@@ -6005,6 +6931,11 @@ export interface components {
             /** Format: uuid */
             id: string;
             kitchenId: string | null;
+            /**
+             * Format: uuid
+             * @description Identifiant commun au même plat dans plusieurs cuisines.
+             */
+            offerId: string | null;
             name: string;
             slug: string;
             categoryId: string | null;
@@ -6127,7 +7058,39 @@ export interface components {
             modifiers: components["schemas"]["CatalogSelectionDto"][];
             removals?: string[];
         };
+        CompositionIssueContract: {
+            /**
+             * @description STRUCTURE et RECIPE : configuration à corriger. SHORTAGE : rupture passagère.
+             * @enum {string}
+             */
+            code: "STRUCTURE" | "RECIPE" | "SHORTAGE";
+            label: string;
+        };
+        CompositionNeedContract: {
+            /** Format: uuid */
+            ingredientId: string;
+            name: string;
+            unit: string;
+            /** @description Pour toutes les assiettes demandées. */
+            required: number;
+            available: number;
+            costKnown: boolean;
+        };
+        CompositionMaterialContract: {
+            needs: components["schemas"]["CompositionNeedContract"][];
+            /** @description Faux : au moins un coût manque, la marge reste inconnue. */
+            complete: boolean;
+            /** @description Coût matière d’une assiette, en XOF. */
+            unitCostMinor: number | null;
+            /** @description Prix d’une assiette moins son coût matière ; hors main-d’œuvre et frais. */
+            unitMarginMinor: number | null;
+        };
         CatalogPreviewContract: {
+            /** @description Quantités servies dans une assiette. */
+            servings: components["schemas"]["ServingDto"][];
+            issues: components["schemas"]["CompositionIssueContract"][];
+            /** @description Null sans le droit inventory.read. */
+            material: components["schemas"]["CompositionMaterialContract"] | null;
             /** @description Price calculation only; does not validate stock or kitchen availability. */
             priceOnly: boolean;
             /** Format: uuid */
@@ -6146,7 +7109,28 @@ export interface components {
         CatalogPreviewEnvelope: {
             data: components["schemas"]["CatalogPreviewContract"];
         };
+        PlateSlotDto: {
+            /** @description Centre de l’élément, en % de la largeur de l’assiette. */
+            x: number;
+            y: number;
+            /** @description Largeur de l’élément, en % de l’assiette. */
+            scale: number;
+            layer: number;
+        };
         ModifierOptionDto: {
+            /** @description Quantité servie par assiette, distincte du besoin de stock de la recette. Vide pour un mélange : elle est calculée. */
+            servings?: components["schemas"]["ServingDto"][];
+            /** @description Mélange 50/50 : ids des deux bases du même groupe. */
+            mixOf?: string[];
+            /** @description Associations conseillées par la cuisine (ids d’options). */
+            pairsWith?: string[];
+            /** @description Taille de la base, en %, pour une option du groupe portion. Absent : 100. */
+            portionPercent?: number;
+            /** @description Minutes de préparation en plus ; le plus long choix compte, sans addition. */
+            extraPrepMinutes?: number;
+            /** @description Image détourée du catalogue (HTTPS), fond transparent. */
+            imageUrl?: string;
+            plate?: components["schemas"]["PlateSlotDto"];
             /** @default false */
             isDefault: boolean;
             id: string;
@@ -6160,6 +7144,11 @@ export interface components {
             maxQuantity: number;
         };
         ModifierGroupDto: {
+            /**
+             * @description Place du groupe dans l’assiette. Une base fait du plat une formule à composer.
+             * @enum {string}
+             */
+            role?: "base" | "portion" | "protein" | "side" | "sauce" | "extra" | "spice";
             /** @default 1 */
             step: number;
             id: string;
@@ -6223,6 +7212,14 @@ export interface components {
             modifierGroups: components["schemas"]["ModifierGroupDto"][];
             removableIngredients?: components["schemas"]["RemovableIngredientDto"][];
         };
+        OfferInKitchenDto: {
+            reason: string;
+            /**
+             * Format: uuid
+             * @description Cuisine qui proposera aussi ce plat.
+             */
+            targetKitchenId: string;
+        };
         OptionAvailabilityDto: {
             available: boolean;
             /** @description Version lue ; refus 409 si le produit a changé. */
@@ -6260,6 +7257,9 @@ export interface components {
             reason: string;
             categoryIds: string[];
         };
+        BrandDto: {
+            name: string;
+        };
         CatalogCategoryPageContract: {
             items: components["schemas"]["CatalogCategoryContract"][];
             total: number;
@@ -6278,6 +7278,8 @@ export interface components {
             slug: string;
             sortOrder: number;
             imageUrl?: string | null;
+            /** @description Faux : les articles de la catégorie (boissons) ne prennent pas de place dans un créneau de cuisine. Absent : valeur conservée. */
+            usesKitchenSlot?: boolean;
         };
         IngredientContract: {
             /** Format: date-time */
@@ -6345,8 +7347,11 @@ export interface components {
             quantity: number;
         };
         RecipeSelectionDto: {
-            /** @enum {string} */
-            kind: "VARIANT" | "OPTION";
+            /**
+             * @description REMOVAL : ingrédient retiré par le client ; facultatif, quantités négatives réellement économisées.
+             * @enum {string}
+             */
+            kind: "VARIANT" | "OPTION" | "REMOVAL";
             selectionId: string;
             ingredients: components["schemas"]["RecipeDeltaDto"][];
         };
@@ -6618,6 +7623,8 @@ export interface components {
             code: string;
             label: string;
             discount: number;
+            discountPercent: number;
+            maxDiscount: number;
             minimumTotal: number;
             maxUses: number;
             usedCount: number;
@@ -6645,6 +7652,10 @@ export interface components {
             code: string;
             label: string;
             discount: number;
+            /** @description Remise en pourcentage du sous-total ; 0 = remise fixe. */
+            discountPercent?: number;
+            /** @description Plafond en XOF de la remise en pourcentage ; 0 = sans plafond. */
+            maxDiscount?: number;
             freeDelivery: boolean;
             minimumTotal: number;
             maxUses: number;
@@ -6698,6 +7709,11 @@ export interface components {
         };
         StaffEnvelope: {
             data: components["schemas"]["StaffContract"];
+        };
+        StaffPermissionsDto: {
+            reason: string;
+            granted: ("kitchens.read" | "kitchens.write" | "dashboard.read" | "orders.read" | "orders.cancel" | "orders.accept" | "orders.cancel_dispatched" | "orders.incidents" | "production.read" | "production.write" | "cake.read" | "cake.write" | "catalog.read" | "catalog.write" | "catalog.availability" | "allergens.verify" | "inventory.read" | "inventory.write" | "inventory.validate" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "customers.pii" | "customers.write" | "customers.restrict" | "loyalty.read" | "loyalty.adjust" | "support.read" | "support.write" | "privacy.prepare" | "reports.read" | "reports.export" | "audit.read" | "iam.manage" | "settings.read" | "settings.write" | "system.read" | "system.write")[];
+            revoked: ("kitchens.read" | "kitchens.write" | "dashboard.read" | "orders.read" | "orders.cancel" | "orders.accept" | "orders.cancel_dispatched" | "orders.incidents" | "production.read" | "production.write" | "cake.read" | "cake.write" | "catalog.read" | "catalog.write" | "catalog.availability" | "allergens.verify" | "inventory.read" | "inventory.write" | "inventory.validate" | "purchases.read" | "purchases.write" | "dispatch.read" | "dispatch.write" | "drivers.read" | "drivers.write" | "finance.read" | "finance.refund" | "finance.payout" | "marketing.read" | "marketing.write" | "customers.read" | "customers.pii" | "customers.write" | "customers.restrict" | "loyalty.read" | "loyalty.adjust" | "support.read" | "support.write" | "privacy.prepare" | "reports.read" | "reports.export" | "audit.read" | "iam.manage" | "settings.read" | "settings.write" | "system.read" | "system.write")[];
         };
         StaffUpdateDto: {
             reason: string;
@@ -7199,6 +8215,69 @@ export interface components {
              */
             kind: "CAKE_REFERENCE" | "AVATAR";
         };
+        CompositionContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            productId: string;
+            /** @description Ligne de panier avec libellés, `unitPrice` et `productVersion` constatés à l’enregistrement. */
+            line: {
+                [key: string]: unknown;
+            };
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CompositionListContract: {
+            items: components["schemas"]["CompositionContract"][];
+            /** @description Toujours nul : la liste entière tient en une page. */
+            nextCursor: string | null;
+        };
+        CompositionListEnvelope: {
+            data: components["schemas"]["CompositionListContract"];
+        };
+        OpenCompositionContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            productId: string;
+            /** @description Ligne de panier avec libellés, `unitPrice` et `productVersion` constatés à l’enregistrement. */
+            line: {
+                [key: string]: unknown;
+            };
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @description Faux : ce plat n’est pas proposé par la cuisine demandée. */
+            served: boolean;
+        };
+        OpenCompositionEnvelope: {
+            data: components["schemas"]["OpenCompositionContract"];
+        };
+        CompositionCreateDto: {
+            name?: string;
+            /** @description Composition complète ; le prix est calculé par le serveur. */
+            line?: components["schemas"]["CartLineInputContract"];
+            /**
+             * Format: uuid
+             * @description Duplique une composition ; `name` et `line` sont alors ignorés.
+             */
+            sourceId?: string;
+        };
+        CompositionEnvelope: {
+            data: components["schemas"]["CompositionContract"];
+        };
+        CompositionUpdateDto: {
+            version: number;
+            name?: string;
+            line?: components["schemas"]["CartLineInputContract"];
+        };
         PublicReviewContract: {
             id: string;
             rating: number;
@@ -7222,6 +8301,11 @@ export interface components {
             /** @example Client vérifié */
             author: string;
             orderId: string;
+            /** @description Ligne notée ; vide : commande entière. */
+            lineId: string;
+            /** Format: uuid */
+            productId: string | null;
+            productName: string | null;
             /** @enum {string} */
             status: "PENDING" | "PUBLISHED" | "REJECTED" | "HIDDEN";
             version: number;
@@ -7240,6 +8324,11 @@ export interface components {
         };
         ReviewEnvelope: {
             data: components["schemas"]["ReviewContract"];
+        };
+        DishReviewCreateDto: {
+            rating: number;
+            /** @default  */
+            comment: Record<string, never>;
         };
         ReviewHistoryEntry: {
             id: string;
@@ -7578,12 +8667,6 @@ export interface components {
         AccountReviewEnvelope: {
             data: components["schemas"]["AccountReviewContract"];
         };
-        GroupCreateDto: Record<string, never>;
-        GroupJoinDto: Record<string, never>;
-        ScheduleCreateDto: Record<string, never>;
-        ScheduleUpdateDto: Record<string, never>;
-        EnabledDto: Record<string, never>;
-        SubscriptionCreateDto: Record<string, never>;
         RecommendationsContract: {
             items: components["schemas"]["PublicProductContract"][];
             /** @enum {string} */
@@ -7597,6 +8680,682 @@ export interface components {
             data: components["schemas"]["RecommendationsContract"];
         };
         InterpretDto: Record<string, never>;
+        GroupCreateDto: {
+            /** @description 60 caractères au plus avec une adresse. */
+            name: string;
+            /** @default 1440 */
+            expiresInMinutes: number;
+            /**
+             * Format: uuid
+             * @description Adresse de livraison de l’organisateur. Absente : ancien groupe, sans panier commun.
+             */
+            addressId?: string;
+            /** @description Prénom affiché ; obligatoire avec une adresse. */
+            memberName?: string;
+            /**
+             * Format: date-time
+             * @description Début d’une plage de 30 minutes (:00 ou :30) ; nul : dès que possible.
+             */
+            requestedTime?: string | null;
+            /** @description Plats de l’organisateur, copiés ; son panier ne change pas. */
+            items?: components["schemas"]["CartLineInputContract"][];
+        };
+        GroupCodeDto: {
+            /** @description Code à 8 caractères ; tirets, espaces et minuscules acceptés. */
+            code: string;
+        };
+        GroupJoinDto: {
+            /** @description Code à 8 caractères ; tirets, espaces et minuscules acceptés. */
+            code: string;
+            /** @description Prénom affiché ; inutile avec un ancien code. */
+            name?: string;
+        };
+        GroupUpdateDto: {
+            name?: string;
+            /** @description Nouvelle heure limite, comptée à partir de maintenant. */
+            expiresInMinutes?: number;
+            /**
+             * Format: date-time
+             * @description Début d’une plage de 30 minutes (:00 ou :30) ; nul : dès que possible.
+             */
+            requestedTime?: string | null;
+            /**
+             * Format: uuid
+             * @description Seulement une adresse servie par la cuisine du groupe.
+             */
+            addressId?: string;
+        };
+        GroupMeDto: {
+            done?: boolean;
+            name?: string;
+        };
+        GroupLineDto: {
+            line: components["schemas"]["CartLineInputContract"];
+        };
+        GroupLineUpdateDto: {
+            line: components["schemas"]["CartLineInputContract"];
+            /** @description Version lue ; une autre est refusée en 409 GROUP_LINE_CHANGED. */
+            version: number;
+        };
+        GroupLockDto: {
+            /**
+             * Format: date-time
+             * @description Plage de 30 minutes ; nul : dès que possible ; absent : celle du groupe.
+             */
+            requestedTime?: string | null;
+            /** @description À renvoyer à chaque renouvellement du devis. */
+            couponCode?: string;
+        };
+        GroupReopenDto: {
+            /** @description Obligatoire si l’heure limite est passée ; ignoré pour reprendre une commande abandonnée. */
+            expiresInMinutes?: number;
+            /**
+             * Format: date-time
+             * @description Début d’une plage de 30 minutes (:00 ou :30) ; nul : dès que possible.
+             */
+            requestedTime?: string | null;
+        };
+        MealAddressContract: {
+            /** Format: uuid */
+            id: string;
+            label: string;
+        };
+        MealItemContract: {
+            /** Format: uuid */
+            productId: string;
+            quantity: number;
+            name: string;
+            imageAsset: string;
+            details: string;
+            /** @description Prix du jour ; nul si le plat ne peut pas être commandé. */
+            lineTotal: number | null;
+        };
+        MealReasonContract: {
+            code: string;
+            message: string;
+        };
+        MealEstimateContract: {
+            subtotal: number;
+            deliveryFee: number;
+            total: number;
+            /** @description Part que l’abonnement couvrirait. */
+            covered: number;
+        };
+        MealOrderContract: {
+            /** Format: uuid */
+            id: string;
+            status: string;
+            paymentStatus: string;
+            total: number;
+        };
+        MealContract: {
+            /** Format: uuid */
+            scheduleId: string;
+            /** Format: date */
+            monday: string;
+            version: number;
+            /** @description 0 : semaine jamais modifiée. */
+            weekVersion: number;
+            name: string;
+            recurring: boolean;
+            deleted: boolean;
+            dayOfWeek: number;
+            /** Format: date */
+            startsOn: string | null;
+            /** Format: date */
+            endsOn: string | null;
+            /** @description Cette semaine diffère de la série. */
+            changed: boolean;
+            /** Format: date */
+            date: string;
+            /** @example 12:30 */
+            time: string;
+            /** Format: date-time */
+            startsAt: string;
+            /** Format: date-time */
+            endsAt: string;
+            slotLabel: string;
+            timezone: string;
+            address: components["schemas"]["MealAddressContract"] | null;
+            /** @description Plats au format du panier, à renvoyer tels quels. */
+            lines: {
+                [key: string]: unknown;
+            }[];
+            items: components["schemas"]["MealItemContract"][];
+            /** @enum {string} */
+            state: "PLANNED" | "TO_CONFIRM" | "ORDERED" | "SKIPPED" | "SUSPENDED" | "PAST";
+            reason: components["schemas"]["MealReasonContract"] | null;
+            estimate: components["schemas"]["MealEstimateContract"] | null;
+            orderable: boolean;
+            /**
+             * @description Accord de la série.
+             * @enum {string}
+             */
+            automation: "OFF" | "ON" | "TO_CONFIRM" | "STOPPED";
+            /** @description Ce repas partira seul. */
+            automatic: boolean;
+            order: components["schemas"]["MealOrderContract"] | null;
+        };
+        MealWeekEstimateContract: {
+            total: number;
+            covered: number;
+        };
+        MealWeekContract: {
+            enabled: boolean;
+            /** @description Les commandes automatiques sont ouvertes. */
+            automationEnabled: boolean;
+            /** Format: date */
+            monday: string;
+            /**
+             * Format: date
+             * @description Nul : pas de semaine plus ancienne.
+             */
+            previous: string | null;
+            /**
+             * Format: date
+             * @description Nul : pas de semaine plus lointaine.
+             */
+            next: string | null;
+            /** Format: date */
+            today: string;
+            /**
+             * Format: date
+             * @description Dernier jour où un repas peut être prévu.
+             */
+            lastDate: string;
+            timezone: string;
+            meals: components["schemas"]["MealContract"][];
+            estimate: components["schemas"]["MealWeekEstimateContract"];
+        };
+        WeekEnvelope: {
+            data: components["schemas"]["MealWeekContract"];
+        };
+        MealTimesContract: {
+            /** Format: date */
+            date: string;
+            timezone: string;
+            /** @example [
+             *       "12:00",
+             *       "12:30"
+             *     ] */
+            times: string[];
+        };
+        TimesEnvelope: {
+            data: components["schemas"]["MealTimesContract"];
+        };
+        MealCopyDto: {
+            /**
+             * Format: date
+             * @description Jour copié, ou lundi de la semaine copiée.
+             * @example 2027-01-04
+             */
+            from: string;
+            /**
+             * Format: date
+             * @description Jour d’arrivée, ou lundi de la semaine d’arrivée.
+             * @example 2027-01-04
+             */
+            to: string;
+            /** @enum {string} */
+            scope: "DAY" | "WEEK";
+            /**
+             * @description Vrai : montre le résultat sans rien enregistrer.
+             * @default false
+             */
+            preview: Record<string, never>;
+        };
+        MealCreateDto: {
+            /**
+             * Format: uuid
+             * @description Adresse enregistrée. Absente : ancien planning, sans commande possible.
+             */
+            addressId?: string;
+            name?: string;
+            /**
+             * Format: date
+             * @description Premier jour ; obligatoire avec une adresse.
+             * @example 2027-01-04
+             */
+            date?: string;
+            /**
+             * @description Début d’une plage de 30 minutes, à l’heure de la cuisine.
+             * @example 12:30
+             */
+            time: string;
+            /**
+             * @description Chaque semaine le même jour.
+             * @default false
+             */
+            weekly: Record<string, never>;
+            /**
+             * Format: date
+             * @description Dernier jour possible d’une série.
+             * @example 2027-01-04
+             */
+            endsOn?: string;
+            /** @description Plats au format du panier, avec toutes leurs options. */
+            items?: components["schemas"]["CartLineInputContract"][];
+            /** @deprecated */
+            dayOfWeek?: number;
+            /** @deprecated */
+            timezone?: string;
+            /** @deprecated */
+            enabled?: boolean;
+        };
+        MealUpdateDto: {
+            /** @description Version lue. */
+            version?: number;
+            name?: string;
+            /** @description Faux : série suspendue. */
+            enabled?: boolean;
+            /** @description Jour d’une série, lundi = 1. */
+            dayOfWeek?: number;
+            /**
+             * Format: date
+             * @description Jour d’un repas unique.
+             * @example 2027-01-04
+             */
+            date?: string;
+            /** @example 12:30 */
+            time?: string;
+            /** Format: uuid */
+            addressId?: string;
+            /**
+             * Format: date
+             * @description Dernier jour possible d’une série ; nul : sans fin.
+             * @example 2027-01-04
+             */
+            endsOn?: string | null;
+            /** @description Plats au format du panier, avec toutes leurs options. */
+            items?: components["schemas"]["CartLineInputContract"][];
+            /** @deprecated */
+            timezone?: string;
+        };
+        EnabledDto: {
+            enabled: boolean;
+        };
+        MealWeekDto: {
+            /** @description `weekVersion` lue ; 0 pour une semaine jamais modifiée. */
+            weekVersion: number;
+            /** @description Vrai : sauter ce repas ; faux : le rétablir. */
+            skipped?: boolean;
+            /**
+             * Format: date
+             * @description Un autre jour de la même semaine.
+             * @example 2027-01-04
+             */
+            date?: string;
+            /** @example 19:00 */
+            time?: string;
+            /** Format: uuid */
+            addressId?: string;
+            /** @description Plats au format du panier, avec toutes leurs options. */
+            items?: components["schemas"]["CartLineInputContract"][];
+        };
+        AutomaticItemContract: {
+            name: string;
+            details: string;
+            quantity: number;
+        };
+        AutomaticFormulaContract: {
+            name: string;
+            /** Format: date-time */
+            endsAt: string | null;
+        };
+        AutomationContract: {
+            /** Format: uuid */
+            scheduleId: string;
+            version: number;
+            enabled: boolean;
+            /** @enum {string} */
+            state: "OFF" | "ON" | "TO_CONFIRM" | "STOPPED";
+            /** @enum {string|null} */
+            stopped: "CONDITIONS_CHANGED" | "SUBSCRIPTION_CANCELED" | "SUBSCRIPTION_ENDED" | "ACCOUNT_DELETION" | null;
+            /** Format: date-time */
+            consentAt: string | null;
+            /** @description Pourquoi l’accord n’est pas possible. */
+            reason: components["schemas"]["MealReasonContract"] | null;
+            dayOfWeek: number;
+            /** @example 12:30 */
+            time: string;
+            timezone: string;
+            /** Format: date */
+            endsOn: string | null;
+            address: components["schemas"]["MealAddressContract"] | null;
+            /** Format: date-time */
+            firstAt: string | null;
+            hoursBefore: number;
+            items: components["schemas"]["AutomaticItemContract"][];
+            mealsPerOrder: number | null;
+            /** @description Montant maximal en plus de l’abonnement. */
+            maxTotal: number;
+            formula: components["schemas"]["AutomaticFormulaContract"] | null;
+        };
+        AutomationEnvelope: {
+            data: components["schemas"]["AutomationContract"];
+        };
+        MealAutomationDto: {
+            /** @description Version lue. */
+            version: number;
+            /**
+             * @description L’accord est explicite.
+             * @enum {boolean}
+             */
+            accept: true;
+        };
+        MealQuoteDto: {
+            couponCode?: string | null;
+            /** @description Repas inclus à employer ; absent : aucun ; max : le plus possible, ou refus ; auto : le plus possible, sans refus. */
+            includedMeals?: number | ("max" | "auto");
+        };
+        NamedContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
+        PlanContract: {
+            name: string;
+            description: string;
+            price: number;
+            /** @enum {string} */
+            currency: "XOF";
+            /** @enum {number} */
+            days: 7 | 30;
+            meals: number;
+            cap: number;
+            categories: components["schemas"]["NamedContract"][];
+            deliveryIncluded: boolean;
+            deliveryDays: number[];
+            /** @description Vide : toutes les zones. */
+            zones: components["schemas"]["NamedContract"][];
+            /** Format: uuid */
+            id: string;
+            /**
+             * @deprecated
+             * @description Identique à id.
+             */
+            code: string;
+            version: number;
+        };
+        PlansEnvelope: {
+            data: components["schemas"]["PlanContract"][];
+        };
+        TermsContract: {
+            name: string;
+            description: string;
+            price: number;
+            /** @enum {string} */
+            currency: "XOF";
+            /** @enum {number} */
+            days: 7 | 30;
+            meals: number;
+            cap: number;
+            categories: components["schemas"]["NamedContract"][];
+            deliveryIncluded: boolean;
+            deliveryDays: number[];
+            /** @description Vide : toutes les zones. */
+            zones: components["schemas"]["NamedContract"][];
+        };
+        CurrentPeriodContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            /** @description Conditions figées au paiement. */
+            terms: components["schemas"]["TermsContract"];
+            price: number;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "PAID" | "EXPIRED" | "CANCELED" | "REFUNDED";
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            pausedAt: string | null;
+            /** Format: date-time */
+            resumedAt: string | null;
+            /** Format: date-time */
+            pauseEndsAt: string | null;
+        };
+        SubscriptionPeriodContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            /** @description Conditions figées au paiement. */
+            terms: components["schemas"]["TermsContract"];
+            price: number;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "PAID" | "EXPIRED" | "CANCELED" | "REFUNDED";
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+        };
+        SubscriptionRequestContract: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            planId: string;
+            /** @description Conditions figées au paiement. */
+            terms: components["schemas"]["TermsContract"];
+            price: number;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "PAID" | "EXPIRED" | "CANCELED" | "REFUNDED";
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            /** Format: date-time */
+            paymentExpiresAt: string;
+        };
+        MealCountsContract: {
+            /** @description Repas encore utilisables, reportés compris. */
+            available: number;
+            carried: number;
+            reserved: number;
+            consumed: number;
+            returned: number;
+        };
+        GraceContract: {
+            meals: number;
+            /** Format: date-time */
+            until: string | null;
+        };
+        RenewalContract: {
+            allowed: boolean;
+            reason: string | null;
+            /** @description Repas qui seraient reportés. */
+            carried: number;
+        };
+        SubscriptionPauseContract: {
+            allowed: boolean;
+            reason: string | null;
+            days: number;
+        };
+        MealUseContract: {
+            /** Format: uuid */
+            orderId: string;
+            quantity: number;
+            amount: number;
+            /** Format: date-time */
+            returnedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            deliveryAt: string | null;
+        };
+        SubscriptionContract: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "ACTIVE" | "PAUSED" | "ENDED" | "EXPIRED" | "CANCELED";
+            cancelAtEnd: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            current: components["schemas"]["CurrentPeriodContract"] | null;
+            next: components["schemas"]["SubscriptionPeriodContract"] | null;
+            /** @description Demande de paiement ouverte. */
+            request: components["schemas"]["SubscriptionRequestContract"] | null;
+            last: components["schemas"]["SubscriptionPeriodContract"] | null;
+            meals: components["schemas"]["MealCountsContract"];
+            grace: components["schemas"]["GraceContract"][];
+            renewal: components["schemas"]["RenewalContract"];
+            pause: components["schemas"]["SubscriptionPauseContract"];
+            uses: components["schemas"]["MealUseContract"][];
+        };
+        SubscriptionRulesContract: {
+            pauseDays: number;
+            /** @description Jours avant et après la fin pour renouveler. */
+            renewalDays: number;
+            /** @description Jours pour utiliser un repas rendu quand aucune période ne court. */
+            returnedMealDays: number;
+            /** @description Un paiement validé à temps peut encore être confirmé pendant ce délai. */
+            latePaymentHours: number;
+        };
+        SubscriptionList: {
+            /** @description Faux : ni souscription ni renouvellement ; les repas déjà payés restent utilisables. */
+            enabled: boolean;
+            /** @description L’abonnement en cours, sinon le dernier. */
+            items: components["schemas"]["SubscriptionContract"][];
+            /** @deprecated */
+            nextCursor: string | null;
+            rules: components["schemas"]["SubscriptionRulesContract"];
+        };
+        SubscriptionsEnvelope: {
+            data: components["schemas"]["SubscriptionList"];
+        };
+        SubscribeDto: {
+            /** Format: uuid */
+            planId: string;
+            /** @description Version lue de la formule : ses conditions sont celles acceptées. */
+            version: number;
+        };
+        SubscriptionEnvelope: {
+            data: components["schemas"]["SubscriptionContract"];
+        };
+        PeriodTargetDto: {
+            /** Format: uuid */
+            periodId: string;
+        };
+        AdminPlanContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string;
+            price: number;
+            /** @enum {number} */
+            days: 7 | 30;
+            meals: number;
+            cap: number;
+            categoryIds: string[];
+            deliveryIncluded: boolean;
+            deliveryDays: number[];
+            zoneIds: string[];
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "WITHDRAWN";
+            version: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        AdminPlanPage: {
+            items: components["schemas"]["AdminPlanContract"][];
+            total: number;
+            page: number;
+            limit: number;
+            hasMore: boolean;
+        };
+        AdminPlanPageEnvelope: {
+            data: components["schemas"]["AdminPlanPage"];
+        };
+        PlanChoices: {
+            items: components["schemas"]["NamedContract"][];
+            hasMore: boolean;
+        };
+        PlanChoicesEnvelope: {
+            data: components["schemas"]["PlanChoices"];
+        };
+        PlanDto: {
+            reason: string;
+            name: string;
+            description: string;
+            /** @description Prix en XOF ; 200 au moins pour publier. */
+            price: number;
+            /** @enum {number} */
+            days: 7 | 30;
+            meals: number;
+            /** @description Prix de plat couvert au plus par repas, en XOF. */
+            cap: number;
+            /** @description Catégories du menu couvertes. */
+            categoryIds: string[];
+            deliveryIncluded: boolean;
+            /** @description Jours de livraison, lundi = 1. */
+            deliveryDays: number[];
+            /** @description Zones autorisées ; vide : toutes. */
+            zoneIds: string[];
+            /** @enum {string} */
+            status: "DRAFT" | "PUBLISHED" | "WITHDRAWN";
+            /** @description Version lue ; 0 pour une création. */
+            expectedVersion: number;
+        };
+        AdminPlanEnvelope: {
+            data: components["schemas"]["AdminPlanContract"];
+        };
+        PaidPeriodContract: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            price: number;
+            /** @enum {string} */
+            status: "PAID" | "REFUNDED";
+            /** Format: date-time */
+            paidAt: string | null;
+            /** Format: date-time */
+            startsAt: string | null;
+            /** Format: date-time */
+            endsAt: string | null;
+            refunded: number;
+            refundable: number;
+        };
+        AdminSubscriptionContract: {
+            /** Format: uuid */
+            id: string;
+            /** @enum {string} */
+            status: "PENDING_PAYMENT" | "ACTIVE" | "PAUSED" | "ENDED" | "EXPIRED" | "CANCELED";
+            cancelAtEnd: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            current: components["schemas"]["CurrentPeriodContract"] | null;
+            next: components["schemas"]["SubscriptionPeriodContract"] | null;
+            /** @description Demande de paiement ouverte. */
+            request: components["schemas"]["SubscriptionRequestContract"] | null;
+            last: components["schemas"]["SubscriptionPeriodContract"] | null;
+            meals: components["schemas"]["MealCountsContract"];
+            grace: components["schemas"]["GraceContract"][];
+            renewal: components["schemas"]["RenewalContract"];
+            pause: components["schemas"]["SubscriptionPauseContract"];
+            uses: components["schemas"]["MealUseContract"][];
+            periods: components["schemas"]["PaidPeriodContract"][];
+        };
+        AdminSubscriptionList: {
+            items: components["schemas"]["AdminSubscriptionContract"][];
+        };
+        AdminSubscriptionsEnvelope: {
+            data: components["schemas"]["AdminSubscriptionList"];
+        };
+        PeriodRefundDto: {
+            reason: string;
+            /** @description Au plus le prix payé. Les repas restants sont retirés. */
+            amount: number;
+        };
         DeviceRegisterDto: Record<string, never>;
         DeviceUnregisterDto: Record<string, never>;
         PushTokenDto: Record<string, never>;
@@ -7779,6 +9538,23 @@ export interface operations {
         };
     };
     CatalogController_listCategories: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CatalogController_businessContact: {
         parameters: {
             query?: never;
             header?: never;
@@ -8336,6 +10112,36 @@ export interface operations {
             };
         };
     };
+    BudgetController_suggest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BudgetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BudgetEnvelope"];
+                };
+            };
+            /** @description ADDRESS_REQUIRED : la livraison ne peut pas être comptée sans zone. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CakeQuotesController_list: {
         parameters: {
             query?: {
@@ -8620,6 +10426,36 @@ export interface operations {
             };
         };
     };
+    CommerceController_availability: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckoutAvailabilityInputContract"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckoutAvailabilityEnvelope"];
+                };
+            };
+            /** @description RATE_LIMITED : quota de consultation atteint. */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     CommerceController_quote: {
         parameters: {
             query?: never;
@@ -8635,6 +10471,13 @@ export interface operations {
             };
         };
         responses: {
+            /** @description SLOT_FULL : créneau complet. ORDER_TOO_LARGE_FOR_SLOT : commande plus grosse qu’un créneau. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description RATE_LIMITED : quota de devis atteint. */
             429: {
                 headers: {
@@ -8675,7 +10518,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description UNPAID_ORDER_LIMIT : payez ou annulez une commande en attente. */
+            /** @description UNPAID_ORDER_LIMIT : payez ou annulez une commande en attente. SLOT_FULL : la dernière place du créneau vient d’être prise. */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -9131,7 +10974,7 @@ export interface operations {
         parameters: {
             query?: {
                 kitchenId?: string;
-                range?: "today" | "7d" | "30d" | "90d";
+                range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
                 from?: string;
                 to?: string;
             };
@@ -9181,6 +11024,48 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_saveTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TemplateTextDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExpressAdminController_resetTemplate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9906,7 +11791,7 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
-                range?: "today" | "7d" | "30d" | "90d";
+                range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
             };
             header?: never;
             path?: never;
@@ -10181,6 +12066,26 @@ export interface operations {
             };
         };
     };
+    AdminController_demandForecast: {
+        parameters: {
+            query?: {
+                kitchenId?: string;
+                day?: "today" | "tomorrow";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminController_dashboard: {
         parameters: {
             query?: {
@@ -10190,7 +12095,7 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
-                range?: "today" | "7d" | "30d" | "90d";
+                range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
             };
             header?: never;
             path?: never;
@@ -10217,13 +12122,13 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
-                view?: "new" | "awaiting_acceptance" | "preparing" | "ready" | "delivering" | "closed" | "problems";
+                view?: "new" | "awaiting_acceptance" | "preparing" | "ready" | "delivering" | "closed" | "problems" | "blocked";
                 /** @description Statut opérationnel dérivé des 4 axes (jamais stocké). */
                 operationalStatus?: "new" | "pending_confirmation" | "confirmed" | "preparing" | "ready" | "driver_assigned" | "in_delivery" | "delivered" | "cancelled" | "delivery_failed";
                 status?: "CREATED" | "CONFIRMED" | "FULFILLING" | "COMPLETED" | "CANCELED";
                 productionStatus?: "NOT_STARTED" | "QUEUED" | "PREPARING" | "READY" | "HANDED_OFF" | "CANCELED";
                 paymentStatus?: "PENDING" | "PROCESSING" | "SUCCEEDED" | "FAILED" | "CANCELED" | "PARTIALLY_REFUNDED" | "REFUNDED";
-                paymentMethod?: "mock" | "saspay" | "cash";
+                paymentMethod?: "mock" | "saspay" | "cash" | "free";
                 /** @description Livreur affecté à la livraison. */
                 driverId?: string;
                 sort?: "created_desc" | "created_asc" | "total_desc" | "total_asc";
@@ -10311,6 +12216,25 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["OrderDetailEnvelope"];
                 };
+            };
+        };
+    };
+    AdminController_orderMessages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -10425,6 +12349,49 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RefundDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_kitchenBusy: {
+        parameters: {
+            query?: {
+                kitchenId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_setKitchenBusy: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KitchenBusyDto"];
             };
         };
         responses: {
@@ -10944,6 +12911,35 @@ export interface operations {
             };
         };
     };
+    AdminController_offerInKitchen: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OfferInKitchenDto"];
+            };
+        };
+        responses: {
+            /** @description Brouillon lié, à compléter puis publier dans l’autre cuisine. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogProductEnvelope"];
+                };
+            };
+        };
+    };
     AdminController_optionAvailability: {
         parameters: {
             query?: never;
@@ -11109,6 +13105,86 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_brands: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_createBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_updateBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_deleteBrand: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -11920,6 +13996,48 @@ export interface operations {
             };
         };
     };
+    AdminController_staffPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdminController_setStaffPermissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StaffPermissionsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdminController_updateStaff: {
         parameters: {
             query?: never;
@@ -12050,7 +14168,7 @@ export interface operations {
                 search?: string;
                 from?: string;
                 to?: string;
-                range?: "today" | "7d" | "30d" | "90d";
+                range?: "today" | "yesterday" | "7d" | "30d" | "month" | "90d";
             };
             header?: never;
             path?: never;
@@ -13892,11 +16010,129 @@ export interface operations {
             };
         };
     };
+    CompositionsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompositionListEnvelope"];
+                };
+            };
+        };
+    };
+    CompositionsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompositionCreateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompositionEnvelope"];
+                };
+            };
+        };
+    };
+    CompositionsController_open: {
+        parameters: {
+            query?: {
+                /** @description Cuisine de la carte affichée : la ligne est traduite dans ses plats. */
+                kitchenId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenCompositionEnvelope"];
+                };
+            };
+        };
+    };
+    CompositionsController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompositionUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompositionEnvelope"];
+                };
+            };
+        };
+    };
+    CompositionsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ReviewsController_list: {
         parameters: {
             query?: {
                 limit?: components["schemas"]["Object"];
                 cursor?: string;
+                /** @description Notes d’un plat ; absent : avis sur la commande entière. */
+                productId?: string;
             };
             header?: never;
             path?: never;
@@ -13964,11 +16200,41 @@ export interface operations {
             };
         };
     };
+    ReviewsController_createForDish: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DishReviewCreateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewEnvelope"];
+                };
+            };
+        };
+    };
     AdminReviewsController_list: {
         parameters: {
             query?: {
                 limit?: components["schemas"]["Object"];
                 cursor?: string;
+                target?: "ORDER" | "DISH";
                 status?: "PENDING" | "PUBLISHED" | "REJECTED" | "HIDDEN";
                 kitchenId?: string;
             };
@@ -14858,326 +17124,6 @@ export interface operations {
             };
         };
     };
-    EngagementController_groups: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_createGroup: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GroupCreateDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_group: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_joinGroup: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GroupJoinDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_closeGroup: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_schedules: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_createSchedule: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleCreateDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_schedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_deleteSchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_updateSchedule: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ScheduleUpdateDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_enabled: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnabledDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_plans: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_subscriptions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_createSubscription: {
-        parameters: {
-            query?: never;
-            header: {
-                "idempotency-key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubscriptionCreateDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_pause: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    EngagementController_cancel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
     EngagementController_recommendations: {
         parameters: {
             query?: never;
@@ -15207,6 +17153,1085 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["InterpretDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupCreateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupCodeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_join: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupJoinDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_replaceCode: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_updateMe: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupMeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_leave: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_removeMember: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_addLine: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupLineDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_updateLine: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupLineUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_deleteLine: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_lock: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupLockDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_reopen: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupReopenDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_cancel: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    GroupsController_close: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MealsController_week: {
+        parameters: {
+            query?: {
+                /** @description Un jour de la semaine voulue ; absent : cette semaine. */
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeekEnvelope"];
+                };
+            };
+        };
+    };
+    MealsController_times: {
+        parameters: {
+            query: {
+                addressId: string;
+                date: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimesEnvelope"];
+                };
+            };
+        };
+    };
+    MealsController_copy: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealCopyDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MealsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MealsController_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealCreateDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MealsController_detail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MealsController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MealsController_update: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealUpdateDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MealsController_enabled: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnabledDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MealsController_setWeek: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string;
+            };
+            path: {
+                id: string;
+                /** @description Lundi de la semaine. */
+                monday: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealWeekDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MealsController_automation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationEnvelope"];
+                };
+            };
+        };
+    };
+    MealsController_allow: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealAutomationDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationEnvelope"];
+                };
+            };
+        };
+    };
+    MealsController_revoke: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutomationEnvelope"];
+                };
+            };
+        };
+    };
+    MealsController_quote: {
+        parameters: {
+            query?: never;
+            header?: {
+                "idempotency-key"?: string;
+            };
+            path: {
+                id: string;
+                /** @description Lundi de la semaine. */
+                monday: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MealQuoteDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SubscriptionsController_published: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlansEnvelope"];
+                };
+            };
+        };
+    };
+    SubscriptionsController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionsEnvelope"];
+                };
+            };
+        };
+    };
+    SubscriptionsController_subscribe: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscribeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionEnvelope"];
+                };
+            };
+        };
+    };
+    SubscriptionsController_renew: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubscribeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionEnvelope"];
+                };
+            };
+        };
+    };
+    SubscriptionsController_pay: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    channel?: string;
+                    payer?: {
+                        phone?: string;
+                        otp?: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SubscriptionsController_refreshPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SubscriptionsController_pause: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionEnvelope"];
+                };
+            };
+        };
+    };
+    SubscriptionsController_resume: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionEnvelope"];
+                };
+            };
+        };
+    };
+    SubscriptionsController_cancel: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodTargetDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SubscriptionEnvelope"];
+                };
+            };
+        };
+    };
+    AdminSubscriptionsController_list: {
+        parameters: {
+            query?: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlanPageEnvelope"];
+                };
+            };
+        };
+    };
+    AdminSubscriptionsController_create: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlanEnvelope"];
+                };
+            };
+        };
+    };
+    AdminSubscriptionsController_choices: {
+        parameters: {
+            query: {
+                page?: number;
+                limit?: number;
+                kitchenId?: string;
+                search?: string;
+                kind: "categories" | "zones";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanChoicesEnvelope"];
+                };
+            };
+        };
+    };
+    AdminSubscriptionsController_update: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlanDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPlanEnvelope"];
+                };
+            };
+        };
+    };
+    AdminSubscriptionsController_subscriptionsOf: {
+        parameters: {
+            query: {
+                userId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminSubscriptionsEnvelope"];
+                };
+            };
+        };
+    };
+    AdminSubscriptionsController_refund: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+                "Idempotency-Key": string;
+            };
+            path: {
+                periodId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodRefundDto"];
             };
         };
         responses: {

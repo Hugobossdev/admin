@@ -596,6 +596,100 @@ void dishSheetTests() {
     expect(find.text('2600'), findsOneWidget);
   });
 
+  testWidgets('proposer dans une autre cuisine : brouillon lié annoncé', (
+    t,
+  ) async {
+    http.Request? sent;
+    final api = dishApi(
+      {p: dish()},
+      write: (req) async {
+        sent = req;
+        return ok({...dish(id: copyId), 'kitchenId': b});
+      },
+    );
+    await openSheet(t, api, size: const Size(600, 900))();
+    expect(t.takeException(), isNull);
+    await t.tap(find.text('Proposer dans une autre cuisine'));
+    await t.pumpAndSettle();
+    // Sans cuisine ni motif, rien ne part.
+    await t.tap(find.text('Créer le brouillon'));
+    await t.pumpAndSettle();
+    expect(sent, isNull);
+    await t.tap(find.byType(DropdownButtonFormField<String>).last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('B').last);
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.widgetWithText(TextFormField, 'Motif obligatoire').last,
+      'Ouverture à Cocody',
+    );
+    await t.tap(find.text('Créer le brouillon'));
+    await t.pumpAndSettle();
+    expect(
+      sent!.url.path,
+      endsWith('/admin/catalog/products/$p/offer-in-kitchen'),
+    );
+    expect(sent!.headers['Idempotency-Key'], isNotEmpty);
+    expect(jsonDecode(sent!.body), {
+      'targetKitchenId': b,
+      'reason': 'Ouverture à Cocody',
+    });
+    // La fiche reste celle de la cuisine affichée.
+    expect(find.byType(DishSheet), findsOneWidget);
+    expect(find.textContaining('Brouillon créé dans B'), findsOneWidget);
+  });
+
+  testWidgets('proposer dans une autre cuisine : refus du serveur affiché', (
+    t,
+  ) async {
+    final api = dishApi(
+      {p: dish()},
+      write: (req) async => http.Response.bytes(
+        utf8.encode(
+          jsonEncode({
+            'error': {
+              'code': 'CONFLICT',
+              'message': 'Cette cuisine propose déjà ce plat.',
+            },
+          }),
+        ),
+        409,
+      ),
+    );
+    await openSheet(t, api)();
+    await t.tap(find.text('Proposer dans une autre cuisine'));
+    await t.pumpAndSettle();
+    await t.tap(find.byType(DropdownButtonFormField<String>).last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('B').last);
+    await t.pumpAndSettle();
+    await t.enterText(
+      find.widgetWithText(TextFormField, 'Motif obligatoire').last,
+      'Encore',
+    );
+    await t.tap(find.text('Créer le brouillon'));
+    await t.pumpAndSettle();
+    expect(find.text('Cette cuisine propose déjà ce plat.'), findsOneWidget);
+  });
+
+  testWidgets('plat archivé : pas d’autre cuisine', (t) async {
+    await openSheet(t, dishApi({p: dish(status: 'ARCHIVED')}))();
+    expect(find.text('Dupliquer'), findsOneWidget);
+    expect(find.text('Proposer dans une autre cuisine'), findsNothing);
+  });
+
+  testWidgets('une seule cuisine : pas d’autre cuisine', (t) async {
+    final api = dishApi({p: dish()});
+    api.kitchenScope
+      ..configure(const [
+        AdminDashboardKitchen(id: a, name: 'A'),
+      ], role: 'ADMIN')
+      ..select(a);
+    await openSheet(t, api)();
+    expect(find.text('Dupliquer'), findsOneWidget);
+    expect(find.text('Proposer dans une autre cuisine'), findsNothing);
+  });
+
   testWidgets('vue globale : ni Dupliquer ni Archiver', (t) async {
     final api = dishApi({p: dish()});
     api.kitchenScope.select(null);

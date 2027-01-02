@@ -49,6 +49,12 @@ Map<String, String> configurationIssues(List<dynamic> groups) {
         )) {
       problem = 'Condition invalide : le déclencheur doit appartenir à un autre groupe non conditionnel.';
     }
+    if (problem == null &&
+        options.any(
+          (o) => o['mixOf'] is List && (o['mixOf'] as List).toSet().length != 2,
+        )) {
+      problem = 'Un mélange réunit deux bases différentes de ce groupe.';
+    }
     if (problem != null) errors['${g['id']}'] = problem;
   }
   return errors;

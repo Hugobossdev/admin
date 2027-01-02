@@ -110,6 +110,41 @@ void main() {
       expect(writes.single['schedules'], isEmpty);
     },
   );
+  testWidgets('LOT1 dishes per slot are sent only when changed', (
+    tester,
+  ) async {
+    final writes = <Map<String, dynamic>>[];
+    final api = f.apiFor((r) async {
+      writes.add(jsonDecode(r.body) as Map<String, dynamic>);
+      return f.ok({...kitchenFixture(), 'version': 4});
+    })..permissions = {'kitchens.read', 'kitchens.write'};
+    const label = 'Plats par créneau de 30 min (facultatif)';
+    Future<void> save(String? portions) async {
+      await host(
+        tester,
+        (_) => KitchenForm(
+          api: api,
+          kitchen: {...kitchenFixture(), 'slotPortions': 12},
+        ),
+      );
+      expect(find.widgetWithText(TextFormField, '12'), findsOneWidget);
+      if (portions != null) await tester.enterText(field(label), portions);
+      await tester.enterText(field('Motif de la modification'), 'Réglage');
+      await tester.tap(find.text('Enregistrer'));
+      await tester.pumpAndSettle();
+    }
+
+    await save(null);
+    expect(writes.single.containsKey('slotPortions'), false);
+    await save('20');
+    expect(writes.last['slotPortions'], 20);
+    await save('');
+    expect(writes.last.containsKey('slotPortions'), true);
+    expect(writes.last['slotPortions'], null);
+    await save('0');
+    expect(writes.length, 3);
+    expect(find.text('Entier entre 1 et 10000'), findsOneWidget);
+  });
   testWidgets('L07 ambiguous save retains its body and key across reopening', (
     tester,
   ) async {
