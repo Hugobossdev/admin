@@ -6034,8 +6034,8 @@ export interface components {
             /** @description Vrai quand requestedTime est le début d’une plage de 30 minutes (:00 ou :30) ; absent pour une heure libre. */
             slot?: boolean;
             couponCode?: string;
-            /** @description Repas de l’abonnement à employer ; absent : aucun. Non cumulable avec un coupon. */
-            includedMeals?: number | "max";
+            /** @description Repas de l’abonnement à employer ; absent : aucun ; max : le plus possible, ou refus ; auto : le plus possible, sans refus. Non cumulable avec un coupon. */
+            includedMeals?: number | ("max" | "auto");
         };
         TrackingProgressStepContract: {
             step: string;
@@ -8675,6 +8675,8 @@ export interface components {
         };
         MealWeekContract: {
             enabled: boolean;
+            /** @description Les commandes automatiques sont ouvertes. */
+            automationEnabled: boolean;
             /** Format: date */
             monday: string;
             /**
@@ -8876,8 +8878,8 @@ export interface components {
         };
         MealQuoteDto: {
             couponCode?: string | null;
-            /** @description Repas inclus à employer ; absent : aucun. */
-            includedMeals?: number | "max";
+            /** @description Repas inclus à employer ; absent : aucun ; max : le plus possible, ou refus ; auto : le plus possible, sans refus. */
+            includedMeals?: number | ("max" | "auto");
         };
         NamedContract: {
             /** Format: uuid */
