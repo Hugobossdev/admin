@@ -3,7 +3,7 @@
 # Compose ton plat — 2027-01-02
 
 - Date : 2027-01-02.
-- Périmètre : ADMIN, branche locale `feat/compose-ton-plat`. Commit local seulement : rien n'est poussé ni publié.
+- Périmètre : ADMIN, branche locale `feat/compose-ton-plat`. Poussé, demande de fusion ouverte, en ligne depuis le 2 janvier 2027 (commit `ea03a6a`), non fusionné dans `main`.
 - Objectif du lot : régler une formule, la contrôler avant publication, et la lire sans erreur en cuisine.
 - Fonctionnalités réellement terminées : rôle des groupes, portions, mélanges, associations et place dans l'assiette ; aperçu serveur avec corrections à faire, ruptures passagères, besoins, coût et marge ou « Coût incomplet » ; ticket avec portions par assiette, retraits en évidence et sauces à part.
 - Fichiers modifiés : `composition_fields.dart`, `composition_report.dart` (nouveaux), éditeur de configuration, `order_snapshot.dart`, `preparation_details.dart`, `kitchen_ticket.dart`, contrats synchronisés, tests.
