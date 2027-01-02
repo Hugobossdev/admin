@@ -152,6 +152,7 @@ class _OperationsPageState extends State<OperationsPage> {
                   '/admin/suppliers',
                   '/admin/customers',
                   '/admin/coupons',
+                  '/admin/subscription-plans',
                   '/admin/campaigns',
                   '/admin/staff',
                   '/admin/audit-logs',
@@ -748,6 +749,8 @@ class _OperationsPageState extends State<OperationsPage> {
       ? dispatchLabel(row[key])
       : resource.path == '/admin/campaigns' && key == 'status'
       ? campaignLabels[row[key]] ?? displayValue(row[key])
+      : resource.path == '/admin/subscription-plans' && key == 'status'
+      ? planLabels[row[key]] ?? displayValue(row[key])
       : resource.path == '/admin/purchase-orders' && key == 'status'
       ? purchaseStatus(row[key])
       : resource.path == '/admin/customers' &&
@@ -861,6 +864,7 @@ class _StatusDot extends StatelessWidget {
     'APPROVED',
     'AVAILABLE',
     'ACTIVE',
+    'PUBLISHED',
     'SENT',
     'RECEIVED',
     'DELIVERED',

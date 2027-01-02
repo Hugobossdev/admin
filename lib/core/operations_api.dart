@@ -125,6 +125,21 @@ const operationResources = <int, List<AdminResource>>{
       detail: true,
       note: 'Validez une audience consentante depuis le détail. Les résultats distinguent acceptation, échec et résultat inconnu.',
     ),
+    AdminResource(
+      'Formules',
+      '/admin/subscription-plans',
+      'marketing.read',
+      {
+        'name': 'Nom',
+        'price': 'Prix (XOF)',
+        'days': 'Durée (jours)',
+        'meals': 'Repas',
+        'cap': 'Plafond par repas (XOF)',
+        'deliveryIncluded': 'Livraison comprise',
+        'status': 'Statut',
+      },
+      note: 'Abonnements repas. Modifier ou retirer une formule ne change pas les périodes déjà payées.',
+    ),
   ],
   12: [
     AdminResource('Personnel', '/admin/staff', 'iam.manage', {

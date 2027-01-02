@@ -718,6 +718,9 @@ class AdminOrderDetail {
     required this.deliveryStatus,
     required this.subtotal,
     required this.discount,
+    this.coveredAmount = 0,
+    this.automatic = false,
+    this.includedMeals,
     required this.deliveryFee,
     required this.serviceFee,
     required this.payments,
@@ -762,6 +765,15 @@ class AdminOrderDetail {
   final String deliveryStatus;
   final int subtotal;
   final int discount;
+
+  /// Part des plats payée par l'abonnement du client.
+  final int coveredAmount;
+
+  /// Passée par le planning, sans geste du client.
+  final bool automatic;
+
+  /// `{quantity, returned, canKeep, returnByDefault}` ; nul sans repas inclus.
+  final Map<String, dynamic>? includedMeals;
   final int deliveryFee;
   final int serviceFee;
   final List<Map<String, dynamic>> payments;
@@ -784,6 +796,11 @@ class AdminOrderDetail {
       deliveryStatus: _string(json['deliveryStatus'], fallback: 'UNASSIGNED'),
       subtotal: _int(json['subtotal']),
       discount: _int(json['discount']),
+      coveredAmount: _int(json['coveredAmount']),
+      automatic: json['automatic'] == true,
+      includedMeals: json['includedMeals'] is Map<String, dynamic>
+          ? json['includedMeals'] as Map<String, dynamic>
+          : null,
       deliveryFee: _int(json['deliveryFee']),
       serviceFee: _int(json['serviceFee']),
       payments: _maps(json['payments']),
@@ -1524,6 +1541,7 @@ class AdminApiClient {
           path.startsWith('/admin/customers') ||
           path.startsWith('/admin/campaigns') ||
           path.startsWith('/admin/coupons') ||
+          path.startsWith('/admin/subscription') ||
           path.startsWith('/support/tickets') ||
           path.startsWith('/admin/support/tickets') ||
           path.startsWith('/admin/catalog/categories') ||
@@ -1965,11 +1983,13 @@ class AdminApiClient {
     String? idempotencyKey,
     String? reasonCode,
     int? refundAmount,
+    bool? returnMeals,
   }) {
     final body = <String, dynamic>{
       if (reason.trim().isNotEmpty) 'reason': reason.trim(),
       'reasonCode': ?reasonCode,
       'refundAmount': ?refundAmount,
+      'returnMeals': ?returnMeals,
     };
     return idempotencyKey != null
         ? post(

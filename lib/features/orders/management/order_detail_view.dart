@@ -122,6 +122,11 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     final paid =
         ['SUCCEEDED', 'PARTIALLY_REFUNDED'].contains(d.order.paymentStatus) &&
         (d.refundableAmount ?? 0) > 0;
+    final meals = d.includedMeals;
+    final count = meals == null
+        ? 0
+        : (meals['quantity'] as int) - (meals['returned'] as int);
+    final canKeep = count > 0 && meals!['canKeep'] == true;
     final draft = await showOrderReasonDialog(
       context,
       title: 'Annuler la commande',
@@ -129,6 +134,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       explanation: [
         'Cette action est définitive et sera tracée dans l’historique.',
         if (['PREPARING', 'READY'].contains(d.order.productionStatus)) 'La préparation a commencé : le stock consommé sera enregistré en perte.',
+        if (count > 0 && !canKeep) 'Les repas inclus seront rendus au client.',
         if (d.driver != null)
           'Le livreur affecté sera libéré ou devra rapporter la commande.',
       ].join('\n'),
@@ -136,6 +142,8 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       refundableAmount: paid && widget.api.allows('finance.refund')
           ? d.refundableAmount
           : null,
+      includedMeals: canKeep ? count : 0,
+      returnMealsByDefault: meals?['returnByDefault'] != false,
     );
     if (draft == null || !mounted) return;
     await _run(
@@ -145,6 +153,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
         draft.text,
         reasonCode: draft.code,
         refundAmount: draft.refundAmount,
+        returnMeals: draft.returnMeals,
       ),
     );
   }
@@ -874,6 +883,8 @@ class _OrderDetailViewState extends State<OrderDetailView> {
     return _section('Paiement et montants', Icons.payments_outlined, [
       _amount('Sous-total', d.subtotal),
       if (d.discount > 0) _amount('Remise', -d.discount),
+      if (d.coveredAmount > 0)
+        _amount('Couvert par l’abonnement', -d.coveredAmount),
       _amount('Frais de livraison', d.deliveryFee),
       if (d.serviceFee > 0) _amount('Frais de service', d.serviceFee),
       _amount('Total à payer', d.order.total, strong: true),
@@ -882,6 +893,7 @@ class _OrderDetailViewState extends State<OrderDetailView> {
       if (refunded > 0) _amount('Remboursé', refunded),
       _amount('Solde restant', balance < 0 ? 0 : balance),
       const SizedBox(height: 8),
+      if (d.automatic) const Text('Commande automatique'),
       _field(
         'Moyen',
         paymentMethodLabel(

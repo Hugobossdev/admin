@@ -91,7 +91,8 @@ class _OperationDialogState extends State<OperationDialog> {
   bool busy = false, loading = true, uncertain = false;
   bool get marketingForm =>
       widget.action.path.startsWith('/admin/campaigns') ||
-      widget.action.path.startsWith('/admin/coupons');
+      widget.action.path.startsWith('/admin/coupons') ||
+      widget.action.path.startsWith('/admin/subscription');
   bool get cakeForm => widget.action.path.startsWith('/admin/cake-quotes/');
   bool get stockForm =>
       RegExp(r'/(stock-counts|stock-adjustments|counts|losses|adjustments)$')
@@ -117,13 +118,20 @@ class _OperationDialogState extends State<OperationDialog> {
           widget.action.defaults[field.key];
       if (field.type == 'bool') {
         values[field.key] = initial is bool ? initial : true;
+      } else if (field.type == 'multi') {
+        values[field.key] = [
+          if (initial is List)
+            for (final v in initial) '$v',
+        ];
       } else if (field.reference != null || field.choices != null) {
         values[field.key] =
             field.reference?.path.endsWith('/candidates') == true
             ? null
-            : field.choices != null && !field.choices!.contains(initial)
-            ? null
-            : initial;
+            : field.choices == null
+            ? initial
+            : field.choices!.contains('$initial')
+            ? '$initial'
+            : null;
       } else {
         inputs[field.key] = TextEditingController(
           text: initial == null
@@ -275,6 +283,8 @@ class _OperationDialogState extends State<OperationDialog> {
                 .toList()
           : field.type == 'int'
           ? int.parse('$value')
+          : field.key == 'deliveryDays'
+          ? ((value as List).map((v) => int.parse('$v')).toList()..sort())
           : field.type == 'date'
           ? operationDateIso(field.key, '$value')
           : field.type == 'date-fr'
@@ -335,6 +345,49 @@ class _OperationDialogState extends State<OperationDialog> {
     }
   }
 
+  /// Plusieurs choix parmi une liste fixe ou lue sur le serveur.
+  Widget _multi(OperationInput field) {
+    final selected = values[field.key] as List<String>;
+    final options =
+        field.choices ??
+        [for (final r in choices[field.key] ?? []) '${r['id']}'];
+    final names = {
+      ...field.choiceLabels,
+      for (final r in choices[field.key] ?? []) '${r['id']}': '${r['name']}',
+    };
+    return InputDecorator(
+      decoration: InputDecoration(
+        labelText: field.label,
+        helperText: field.helperText,
+        helperMaxLines: 5,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        filled: true,
+        fillColor: AdminColors.canvas,
+        border: const OutlineInputBorder(),
+      ),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: [
+          for (final option in options)
+            FilterChip(
+              label: Text(names[option] ?? option),
+              selected: selected.contains(option),
+              onSelected: busy || uncertain || !current
+                  ? null
+                  : (on) => setState(
+                      () => values[field.key] = on
+                          ? [...selected, option]
+                          : selected.where((v) => v != option).toList(),
+                    ),
+            ),
+          if (!loading && options.isEmpty)
+            const Text('Aucun choix disponible.'),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => PopScope(
     canPop: !busy,
@@ -374,6 +427,8 @@ class _OperationDialogState extends State<OperationDialog> {
                                           () => values[field.key] = v,
                                         ),
                                 )
+                              : field.type == 'multi'
+                              ? _multi(field)
                               : field.reference != null || field.choices != null
                               ? Column(
                                   children: [

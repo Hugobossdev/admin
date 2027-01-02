@@ -10,10 +10,14 @@ class OrderReasonDraft {
     required this.code,
     required this.text,
     this.refundAmount,
+    this.returnMeals,
   });
   final String code;
   final String text;
   final int? refundAmount;
+
+  /// Nul quand aucun choix n'était à faire.
+  final bool? returnMeals;
 }
 
 /// Confirmation d'une commande en attente : envoi au KDS.
@@ -66,6 +70,8 @@ Future<OrderReasonDraft?> showOrderReasonDialog(
   required String confirmLabel,
   required String explanation,
   int? refundableAmount,
+  int includedMeals = 0,
+  bool returnMealsByDefault = true,
 }) => showDialog<OrderReasonDraft>(
   context: context,
   builder: (_) => _OrderReasonDialog(
@@ -73,6 +79,8 @@ Future<OrderReasonDraft?> showOrderReasonDialog(
     confirmLabel: confirmLabel,
     explanation: explanation,
     refundableAmount: refundableAmount,
+    includedMeals: includedMeals,
+    returnMealsByDefault: returnMealsByDefault,
   ),
 );
 
@@ -82,11 +90,17 @@ class _OrderReasonDialog extends StatefulWidget {
     required this.confirmLabel,
     required this.explanation,
     this.refundableAmount,
+    required this.includedMeals,
+    required this.returnMealsByDefault,
   });
   final String title;
   final String confirmLabel;
   final String explanation;
   final int? refundableAmount;
+
+  /// Repas inclus que l'équipe peut choisir de garder ; 0 : rien à choisir.
+  final int includedMeals;
+  final bool returnMealsByDefault;
 
   @override
   State<_OrderReasonDialog> createState() => _OrderReasonDialogState();
@@ -94,6 +108,10 @@ class _OrderReasonDialog extends StatefulWidget {
 
 class _OrderReasonDialogState extends State<_OrderReasonDialog> {
   String? code;
+  bool? returnChoice;
+  bool get returnMeals =>
+      returnChoice ??
+      (widget.returnMealsByDefault && code != 'CUSTOMER_UNREACHABLE');
   final text = TextEditingController();
   late final amount = TextEditingController(
     text: widget.refundableAmount == null ? '' : '${widget.refundableAmount}',
@@ -116,6 +134,13 @@ class _OrderReasonDialogState extends State<_OrderReasonDialog> {
       setState(() => error = 'Précisez le motif (3 caractères minimum).');
       return;
     }
+    if (widget.includedMeals > 0 &&
+        !returnMeals &&
+        code != 'CUSTOMER_UNREACHABLE' &&
+        text.text.trim().length < 3) {
+      setState(() => error = 'Précisez pourquoi les repas ne sont pas rendus.');
+      return;
+    }
     int? refund;
     final maximum = widget.refundableAmount;
     if (maximum != null) {
@@ -135,6 +160,7 @@ class _OrderReasonDialogState extends State<_OrderReasonDialog> {
         text: text.text.trim(),
         // Le serveur rembourse le solde par défaut : on n'envoie le montant que s'il est réduit.
         refundAmount: maximum != null && refund != maximum ? refund : null,
+        returnMeals: widget.includedMeals > 0 ? returnMeals : null,
       ),
     );
   }
@@ -176,6 +202,21 @@ class _OrderReasonDialogState extends State<_OrderReasonDialog> {
                     : 'Précision (facultative)',
               ),
             ),
+            if (widget.includedMeals > 0)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                controlAffinity: ListTileControlAffinity.leading,
+                title: Text(
+                  widget.includedMeals == 1
+                      ? 'Rendre le repas inclus'
+                      : 'Rendre les ${widget.includedMeals} repas inclus',
+                ),
+                value: returnMeals,
+                onChanged: (value) => setState(() {
+                  returnChoice = value;
+                  error = null;
+                }),
+              ),
             if (widget.refundableAmount != null) ...[
               const SizedBox(height: 6),
               TextField(

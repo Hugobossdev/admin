@@ -79,6 +79,7 @@ ${order.instructions.isEmpty ? '' : '<div class="box"><strong>Instructions :</st
 $rows
 ${line('Sous-total', detail.subtotal)}
 ${detail.discount > 0 ? line('Remise', -detail.discount) : ''}
+${detail.coveredAmount > 0 ? line('Couvert par l’abonnement', -detail.coveredAmount) : ''}
 ${line('Frais de livraison', detail.deliveryFee)}
 ${detail.serviceFee > 0 ? line('Frais de service', detail.serviceFee) : ''}
 ${line('Total', order.total, strong: true)}

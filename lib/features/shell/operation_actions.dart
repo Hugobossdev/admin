@@ -136,6 +136,87 @@ const couponFields = [
   OperationInput('active', 'Actif', type: 'bool'),
 ];
 
+const planLabels = {
+  'DRAFT': 'Brouillon',
+  'PUBLISHED': 'Publiée',
+  'WITHDRAWN': 'Retirée',
+};
+List<OperationInput> planFields(String? status) => [
+  const OperationInput('name', 'Nom'),
+  const OperationInput('description', 'Description', optional: true),
+  const OperationInput('price', 'Prix en XOF', type: 'int'),
+  const OperationInput(
+    'days',
+    'Durée',
+    type: 'int',
+    choices: ['7', '30'],
+    choiceLabels: {'7': '7 jours', '30': '30 jours'},
+  ),
+  const OperationInput('meals', 'Nombre de repas', type: 'int', maximum: 100),
+  const OperationInput(
+    'cap',
+    'Prix de plat couvert par repas, en XOF',
+    type: 'int',
+    helperText: 'Au-delà, le client paie la différence.',
+  ),
+  const OperationInput(
+    'categoryIds',
+    'Catégories couvertes',
+    type: 'multi',
+    reference: AdminResource(
+      'Catégories',
+      '/admin/subscription-plans/choices',
+      'marketing.read',
+      {},
+      search: false,
+      filters: {'kind': 'categories'},
+    ),
+  ),
+  const OperationInput('deliveryIncluded', 'Livraison comprise', type: 'bool'),
+  const OperationInput(
+    'deliveryDays',
+    'Jours de livraison',
+    type: 'multi',
+    choices: ['1', '2', '3', '4', '5', '6', '7'],
+    choiceLabels: {
+      '1': 'lundi',
+      '2': 'mardi',
+      '3': 'mercredi',
+      '4': 'jeudi',
+      '5': 'vendredi',
+      '6': 'samedi',
+      '7': 'dimanche',
+    },
+  ),
+  const OperationInput(
+    'zoneIds',
+    'Zones',
+    type: 'multi',
+    helperText: 'Aucune zone choisie : toutes les zones.',
+    reference: AdminResource(
+      'Zones',
+      '/admin/subscription-plans/choices',
+      'marketing.read',
+      {},
+      search: false,
+      filters: {'kind': 'zones'},
+    ),
+  ),
+  OperationInput(
+    'status',
+    'Statut',
+    // Une formule publiée se retire ; elle ne redevient pas un brouillon.
+    choices: [
+      if (status == null || status == 'DRAFT') 'DRAFT',
+      'PUBLISHED',
+      'WITHDRAWN',
+    ],
+    choiceLabels: planLabels,
+    helperText: 'Seule une formule publiée est proposée aux clients.',
+  ),
+  reasonInput,
+];
+
 List<OperationAction> operationsFor(
   String path,
   Map<String, dynamic>? row,
@@ -179,6 +260,23 @@ List<OperationAction> operationsFor(
         method: row == null ? 'POST' : 'PUT',
         recoverable: true,
         defaults: {'expectedVersion': row?['version'] ?? 0},
+      ),
+    ];
+  }
+  if (path == '/admin/subscription-plans') {
+    return [
+      OperationAction(
+        row == null ? 'Nouvelle formule' : 'Modifier',
+        row == null ? path : '$path/$id',
+        'marketing.write',
+        planFields(row?['status'] as String?),
+        method: row == null ? 'POST' : 'PATCH',
+        recoverable: true,
+        defaults: {
+          'expectedVersion': row?['version'] ?? 0,
+          'description': '',
+          'deliveryIncluded': false,
+        },
       ),
     ];
   }
